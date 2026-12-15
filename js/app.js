@@ -5,7 +5,7 @@
 
 const loader = {
   cache: {},
-  $(id) { if (!(id in this.cache)) this.cache[id] = document.getElementById(id); return this.cache[id]; }
+  $(id) { return document.getElementById(id); }
 };
 
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
@@ -51,7 +51,8 @@ let state = {
   undoStack: [], redoStack: [],
   pinned: [], recent: [], selectedSet: [], focusLineage: false, theme: "dark",
   dirty: false, lastSavedAt: null,
-  showAllCodex: false, showAllSkills: false, showAllEquip: false
+  showAllCodex: false, showAllSkills: false, showAllEquip: false,
+  history: {}, trajectories: [], envOverlay: false, filterPatron: "all"
 };
 
 try {
@@ -66,6 +67,7 @@ try {
     if (p.selectedSpecies) state.selectedSpecies = p.selectedSpecies;
     if (Array.isArray(p.pinned)) state.pinned = p.pinned;
     if (Array.isArray(p.recent)) state.recent = p.recent;
+    if (p.history) state.history = p.history;
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -73,6 +75,7 @@ try {
       if (typeof p.ui.showPortraits === "boolean") state.showPortraits = p.ui.showPortraits;
       if (typeof p.ui.playerPreview === "boolean") state.playerPreview = p.ui.playerPreview;
       if (p.ui.theme) state.theme = p.ui.theme;
+      if (typeof p.ui.envOverlay === "boolean") state.envOverlay = p.ui.envOverlay;
       if (p.ui.filters) Object.assign(state, p.ui.filters);
     }
   }
@@ -80,15 +83,17 @@ try {
 
 function saveStateLocal() {
   try {
-    localStorage.setItem("ascend_bestiary_v4", JSON.stringify({
+    const payload = {
       creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
       equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies,
-      pinned: state.pinned, recent: state.recent,
-      ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme,
-        filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot,
+      pinned: state.pinned, recent: state.recent, history: state.history,
+      ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
+        filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron,
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
           equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
-    }));
+    };
+    localStorage.setItem("ascend_bestiary_v4", JSON.stringify(payload));
+    idbSave(payload);
     state.dirty = false; state.lastSavedAt = new Date();
     const ind = loader.$("savedIndicator");
     if (ind) { ind.textContent = "Saved \u2713"; ind.className = "text-[10px] text-emerald-300"; }
@@ -104,16 +109,20 @@ function markDirty() {
 function pushUndoSnapshot(label) {
   state.undoStack.push({
     label,
-    creatures: JSON.parse(JSON.stringify(state.creatures)),
-    evolutions: JSON.parse(JSON.stringify(state.evolutions)),
-    skills: JSON.parse(JSON.stringify(state.skills)),
-    equipment: JSON.parse(JSON.stringify(state.equipment)),
-    nodePositions: JSON.parse(JSON.stringify(state.nodePositions)),
+    creatures: cloneDeep(state.creatures),
+    evolutions: cloneDeep(state.evolutions),
+    skills: cloneDeep(state.skills),
+    equipment: cloneDeep(state.equipment),
+    nodePositions: cloneDeep(state.nodePositions),
     selectedSpecies: state.selectedSpecies
   });
   if (state.undoStack.length > 30) state.undoStack.shift();
   state.redoStack = [];
   if (state.selectedSpecies && !state.recent.includes(state.selectedSpecies)) { state.recent.unshift(state.selectedSpecies); state.recent = state.recent.slice(0, 8); }
+  recordHistory(label);
+  state.trajectories.push({ t: new Date().toISOString(), label, species: state.selectedSpecies, undoDepth: state.undoStack.length });
+  if (state.trajectories.length > 200) state.trajectories.shift();
+  lineageCache.clear();
   markDirty();
   updateUndoButton();
 }
@@ -197,10 +206,14 @@ function getAllRoots() {
 }
 function getFilteredCreatures() {
   const q = state.searchQuery.trim().toLowerCase();
+  const patronInvolved = state.filterPatron && state.filterPatron !== "all"
+    ? new Set(state.evolutions.filter(e => (e.variant_flags?.blessing_patron || "none") === state.filterPatron).flatMap(e => [e.source_species, e.target_species]))
+    : null;
   return state.creatures.filter(c => {
     if (state.filterTier !== "all" && String(c.tier) !== String(state.filterTier)) return false;
     if (state.filterRarity !== "all" && c.rarity !== state.filterRarity) return false;
     if (state.filterRoot !== "all" && getRootForSpecies(c.species) !== state.filterRoot) return false;
+    if (patronInvolved && !patronInvolved.has(c.species)) return false;
     if (q) {
       if (shouldHideSecret(c)) return false;
       const hay = [c.species, ...(c.tags||[]), c.habitat, c.combat_style, c.flavor_bio, c.diet, c.behavior, c.danger_rank,
@@ -261,6 +274,13 @@ function populateFilterDropdowns() {
   sSel.innerHTML = `<option value="all">All Skill Tags</option>` + tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
   if (tags.includes(cs)) sSel.value = cs;
 
+  const pSel = loader.$("filterPatron");
+  if (pSel) {
+    const patrons = [...new Set(state.evolutions.map(e => e.variant_flags?.blessing_patron || "none"))].sort(), cp = pSel.value;
+    pSel.innerHTML = `<option value="all">All Blessings</option>` + patrons.map(p => `<option value="${escapeHtml(p)}">${p === "none" ? "No Blessing" : escapeHtml(p)}</option>`).join("");
+    if (patrons.includes(cp)) pSel.value = cp;
+  }
+
   loader.$("headerCounts").textContent = `${state.creatures.length} Species · ${state.evolutions.length} Paths · ${state.skills.length} Skills · ${state.equipment.length} Equips`;
 }
 
@@ -274,16 +294,26 @@ function renderWeb() {
   loader.$("zoomLevelLabel").textContent = `${Math.round(state.zoom * 100)}%`;
   if (state.creatures.some(c => !state.nodePositions[c.species])) computeAutoLayout();
 
+  const vwEl = loader.$("viewWeb");
+  const headless = !vwEl.clientWidth;
+  const cw = vwEl.clientWidth || 6000, ch = vwEl.clientHeight || 12000;
+  const view = headless ? { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity } : { x0: -state.pan.x / state.zoom - 280, y0: -state.pan.y / state.zoom - 280, x1: (cw - state.pan.x) / state.zoom + 280, y1: (ch - state.pan.y) / state.zoom + 280 };
+  const inView = sp => { const p = state.nodePositions[sp]; return p && p.x + 164 >= view.x0 && p.x <= view.x1 && p.y + 60 >= view.y0 && p.y <= view.y1; };
+
+  const ENV_COLORS = { Morning: "#f59e0b", Daytime: "#38bdf8", Evening: "#a78bfa", Midnight: "#818cf8" };
   let edgesHtml = "";
   state.evolutions.forEach((evo, idx) => {
     if (!visibleSet.has(evo.source_species) || !visibleSet.has(evo.target_species)) return;
+    if (!inView(evo.source_species) && !inView(evo.target_species)) return;
     const p1 = state.nodePositions[evo.source_species], p2 = state.nodePositions[evo.target_species];
     if (!p1 || !p2) return;
     const x1 = p1.x + 164, y1 = p1.y + 37, x2 = p2.x, y2 = p2.y + 37, dx = Math.max(45, Math.abs(x2 - x1) * 0.5);
     const d = `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
     const tc = getCreature(evo.target_species);
     let stroke = "#64748b", marker = "url(#arrowNormal)";
-    if (evo.variant_flags?.is_bad_evolution || tc?.rarity === "Fallen") { stroke = "#ef4444"; marker = "url(#arrowFallen)"; }
+    if (state.envOverlay && evo.requirements?.time_of_day && evo.requirements.time_of_day !== "any") {
+      stroke = ENV_COLORS[evo.requirements.time_of_day] || stroke;
+    } else if (evo.variant_flags?.is_bad_evolution || tc?.rarity === "Fallen") { stroke = "#ef4444"; marker = "url(#arrowFallen)"; }
     else if (tc?.rarity === "Mythic") { stroke = "#f59e0b"; marker = "url(#arrowMythic)"; }
     edgesHtml += `<g class="evo-edge-group" data-evo-idx="${idx}"><path class="evo-edge-hit" d="${d}" /><path class="evo-edge-visible" d="${d}" stroke="${stroke}" stroke-width="2.2" marker-end="${marker}" /></g>`;
   });
@@ -299,9 +329,9 @@ function renderWeb() {
     });
   });
 
-  const lineageSet = computeLineageSet(state.selectedSpecies);
+  const lineageSet = computeLineageSetCached(state.selectedSpecies);
 
-  nodesLayer.innerHTML = filtered.map(c => {
+  nodesLayer.innerHTML = filtered.filter(c => inView(c.species)).map(c => {
     const pos = state.nodePositions[c.species] || { x: 60, y: 60 };
     const hidden = shouldHideSecret(c);
     const ring = c.species === state.selectedSpecies ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-[#0b0d12]" : state.selectedSet.includes(c.species) ? "ring-2 ring-sky-400 ring-offset-2 ring-offset-[#0b0d12]" : "";
@@ -344,7 +374,7 @@ function renderWeb() {
         const el = nodesLayer.querySelector(`.web-node[data-species="${escapeHtml(s)}"]`);
         if (el) { el.style.left = state.nodePositions[s].x + "px"; el.style.top = state.nodePositions[s].y + "px"; }
       });
-      if (moved) updateMinimap();
+      if (moved) scheduleMinimap();
     });
     window.addEventListener("mouseup", () => {
       if (!dragging) return; dragging = false;
@@ -376,7 +406,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
   const statsHtml = Object.entries(creature.base_stats || {}).map(([k, v]) => {
     const st = baseTotals[k] || { base: v, total: v };
     const pctBar = Math.min(100, Math.round((st.total / (k.startsWith("Max") ? 240 : 50)) * 100));
-    return `<div class="bg-[#0d111a] border border-[#242d42] rounded-lg px-2.5 py-1.5"><div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400 font-medium">${escapeHtml(k)}</span><span><span class="text-amber-200 font-bold">${v}</span>${st.total!==st.base?`<span class="text-emerald-300 font-semibold ml-1">&rarr; ${st.total}</span>`:""}</span></div><div class="h-1.5 bg-[#1a2233] rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width:${pctBar}%"></div></div></div>`;
+    return `<div class="bg-[#0d111a] border border-[#242d42] rounded-lg px-2.5 py-1.5"><div class="flex justify-between text-[11px] mb-1"><span class="text-slate-400 font-medium">${escapeHtml(k)} <span class="text-slate-500">(${statPercentile(k, Number(v))}th pct)</span></span><span><span class="text-amber-200 font-bold">${v}</span>${st.total!==st.base?`<span class="text-emerald-300 font-semibold ml-1">&rarr; ${st.total}</span>`:""}</span></div><div class="h-1.5 bg-[#1a2233] rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-emerald-400" style="width:${pctBar}%"></div></div></div>`;
   }).join("");
 
   const defTotals = computeCombinedStats(creature.defense_stats, creature.species_skills);
@@ -460,6 +490,12 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               ${isCreatureSecret(creature) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">SECRET</span>` : ""}
             </div>
             <div class="flex flex-wrap gap-1 mt-2">${(creature.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>
+            <div class="flex flex-wrap gap-1 mt-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Composite power: 0.5&times;core stat sum + 0.3&times;(pools/10) + 3.5&times;mean defense">Power ${powerScore(creature)}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(defenseProfile(creature))}</span>
+              ${creature.climate ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-200 border border-emerald-400/30" title="Livable temperature range">${escapeHtml(creature.climate.zone)} ${creature.climate.temp_min_c}..${creature.climate.temp_max_c}&deg;C</span>` : ""}
+              ${(() => { const z = tierZ(creature); return z ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2436] text-amber-200 border border-[#2d3852]" title="Z-scores vs same-tier peers">T${creature.tier} z: off ${z.off > 0 ? "+" : ""}${z.off}&sigma; · def ${z.def > 0 ? "+" : ""}${z.def}&sigma;</span>` : ""; })()}
+            </div>
             <!-- Q16: Explicitly labeled Species Bio -->
             <div class="mt-2.5">
               <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Species Bio</div>
@@ -467,8 +503,14 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             </div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap justify-end">
           <button id="btnQuickCompare" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Compare</button>
+          <button id="btnFutureTree" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Future Tree</button>
+          <button id="btnWikiCurrent" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Wiki</button>
+          <button id="btnExportRadar" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50">Radar SVG</button>
+          <button id="btnQuestLine" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Quest</button>
+          <button id="btnTrainingPlan" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Plan</button>
+          <button id="btnStatHistory" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-violet-400/50">History</button>
           ${!editDisabled ? `<button id="btnCloneCreature" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Clone</button>
           <button id="btnPinCreature" class="px-2.5 py-1 rounded-lg text-xs border border-amber-400/30 ${state.pinned.includes(creature.species) ? "bg-amber-500/25 text-amber-200" : "bg-[#161c2c] text-slate-300 hover:border-amber-400/50"}">${state.pinned.includes(creature.species) ? "\u2605 Pinned" : "\u2606 Pin"}</button>
           <button id="btnEditCreature" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30">Edit Entry</button>` : ""}
@@ -483,6 +525,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
         <div class="bg-[#0d111a] border border-[#232c40] rounded-lg p-2"><div class="text-[10px] uppercase text-slate-400">Size / Height</div><div class="text-slate-200 font-medium mt-0.5">${escapeHtml(creature.size_height)}</div></div>
         <div class="bg-[#0d111a] border border-[#232c40] rounded-lg p-2 col-span-2 sm:col-span-1"><div class="text-[10px] uppercase text-slate-400">Behavior</div><div class="text-slate-200 font-medium mt-0.5">${escapeHtml(creature.behavior)}</div></div>
         <div class="bg-[#0d111a] border border-[#232c40] rounded-lg p-2 col-span-2"><div class="text-[10px] uppercase text-slate-400">Combat Style</div><div class="text-slate-200 font-medium mt-0.5">${escapeHtml(creature.combat_style)}</div></div>
+        ${creature.climate ? `<div class="bg-[#0d111a] border border-[#232c40] rounded-lg p-2 col-span-2 sm:col-span-3"><div class="text-[10px] uppercase text-slate-400">Livable Climate</div><div class="text-slate-200 font-medium mt-0.5">${escapeHtml(creature.climate.zone)} — ${creature.climate.temp_min_c}&deg;C to ${creature.climate.temp_max_c}&deg;C</div></div>` : ""}
       </div>
 
       ${renderFamilyTreeHtml(creature)}
@@ -529,7 +572,10 @@ function renderRequirementsDrawerHtml(creature, incoming, pathIdx, activePath, e
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">Age &ge; <b>${req.age_days??0}d</b></span>
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">Time: <b>${escapeHtml(req.time_of_day||"any")}</b></span>
           ${activePath.dojo_locked?`<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200">Dojo Locked</span>`:""}
+          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-amber-200" title="Quota difficulty (1-5)">${difficultyStars(quotaDifficulty(activePath))}</span>
+          ${activePath.variant_flags?.blessing_required ? `<span class="px-2 py-0.5 rounded bg-violet-500/20 border border-violet-400/40 text-violet-200">Blessing: ${escapeHtml(activePath.variant_flags?.blessing_patron || "none")}</span>` : ""}
         </div>
+        ${activePath.stat_bonuses && Object.keys(activePath.stat_bonuses).length ? `<div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Path Grants (Evolution Delta):</span><div class="flex flex-wrap gap-1 mt-1">${Object.entries(activePath.stat_bonuses).map(([k, v]) => `<span class="px-1.5 py-0.5 rounded ${Number(v) >= 0 ? "bg-emerald-500/15 text-emerald-200 border border-emerald-500/30" : "bg-rose-500/15 text-rose-200 border border-rose-500/30"}">${Number(v) >= 0 ? "+" : ""}${v} ${escapeHtml(k)}</span>`).join("")}</div></div>` : ""}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2"><div class="text-[10px] uppercase font-bold text-amber-300 mb-1">Combat Stats</div>${combatEntries.map(([k,v])=>`<div class="flex justify-between py-0.5"><span>${escapeHtml(k)}</span><span class="font-mono text-amber-200">${escapeHtml(v)}</span></div>`).join("")||`<div class="text-slate-500">None</div>`}</div>
           <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2"><div class="text-[10px] uppercase font-bold text-emerald-300 mb-1">Defense Reqs</div>${defEntries.map(([k,v])=>`<div class="flex justify-between py-0.5"><span>${escapeHtml(k)}</span><span class="font-mono text-emerald-200">${escapeHtml(v)}</span></div>`).join("")||`<div class="text-slate-500">None</div>`}</div>
@@ -558,6 +604,19 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const td = container.querySelector("#btnToggleDefDrawer"); if (td) td.addEventListener("click", () => { state.defDrawerOpen = !state.defDrawerOpen; renderAll(); });
   const tr = container.querySelector("#btnToggleReqDrawer"); if (tr) tr.addEventListener("click", () => { state.reqDrawerOpen = !state.reqDrawerOpen; renderAll(); });
   const bc = container.querySelector("#btnQuickCompare"); if (bc) bc.addEventListener("click", () => openCompareModal(creature.species));
+  const ft = container.querySelector("#btnFutureTree"); if (ft) ft.addEventListener("click", () => openFutureTreeModal(creature.species));
+  const wk = container.querySelector("#btnWikiCurrent"); if (wk) wk.addEventListener("click", () => openWikiModal(creature.species));
+  const qr = container.querySelector("#btnExportRadar"); if (qr) qr.addEventListener("click", () => {
+    const svg = container.querySelector("svg");
+    if (!svg) { showToast("No radar chart found.", "warn"); return; }
+    const clone = svg.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    downloadText(`radar_${creature.species.replace(/\s+/g, "_")}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n` + clone.outerHTML);
+    showToast("Radar SVG downloaded.", "success");
+  });
+  const ql = container.querySelector("#btnQuestLine"); if (ql) ql.addEventListener("click", () => exportQuestLine(creature.species));
+  const tp = container.querySelector("#btnTrainingPlan"); if (tp) tp.addEventListener("click", () => openTrainingPlanModal(creature.species));
+  const sh = container.querySelector("#btnStatHistory"); if (sh) sh.addEventListener("click", () => openHistoryModal(creature.species));
   const ec = container.querySelector("#btnEditCreature"); if (ec) ec.addEventListener("click", () => openEditCreatureModal(creature));
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
@@ -576,7 +635,7 @@ function renderCodex() {
   const filtered = getFilteredCreatures();
   loader.$("codexCountBadge").textContent = `${filtered.length} entries`;
   const listEl = loader.$("codexIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(c.species)}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)}</div></div></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(c.species)}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span></div></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllCodex", filtered.length));
   listEl.querySelectorAll(".codex-idx-btn").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
   const pane = loader.$("codexDetailPane"), cur = getCreature(state.selectedSpecies) || filtered[0];
@@ -606,7 +665,7 @@ function renderSkillsPage() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#273046]">
         <div>
-          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2><span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span></div>
+          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2><span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span><span class="px-2 py-0.5 rounded text-xs bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Skill value: sum of flat buffs + 0.5&times;percent points (Lv.1, documented formula)">&asymp; +${skillValue(sk)} stat pts</span></div>
           <div class="flex flex-wrap gap-1 mt-2">${(sk.tags||[]).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>
           <p class="text-sm text-slate-300 mt-2.5 leading-relaxed">${escapeHtml(sk.effect)}</p>
         </div>
@@ -752,8 +811,8 @@ function renderAll() {
 // =========================================================================
 // MODALS
 // =========================================================================
-function openModal(t, html) { loader.$("modalTitle").textContent = t; loader.$("modalBody").innerHTML = html; loader.$("modalBackdrop").classList.remove("hidden"); }
-function closeModal() { loader.$("modalBackdrop").classList.add("hidden"); }
+function openModal(t, html) { document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; document.getElementById("modalBackdrop").classList.remove("hidden"); }
+function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
 
 function openSkillModal(existing = null) {
   const isNew = !existing;
@@ -993,21 +1052,70 @@ function openEditPathModal(evo) {
 }
 
 // Q3: Compare Two Monsters (Base Stats + Defense Stats)
+function radarOverlaySvg(a, b) {
+  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const axisMax = {};
+  keys.forEach(k => { axisMax[k] = Math.max(1, ...state.creatures.map(c => Number((c.base_stats || {})[k]) || 0)); });
+  const size = 230, cx = size / 2, cy = size / 2, R = size / 2 - 30;
+  const n = keys.length;
+  const pt = (i, r) => { const ang = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
+  const poly = c => keys.map((k, i) => pt(i, R * Math.min(1, (Number((c.base_stats || {})[k]) || 0) / axisMax[k])).map(v => v.toFixed(1)).join(",")).join(" ");
+  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#28324a" stroke-width="1"/>`).join("");
+  const labels = keys.map((k, i) => { const [x, y] = pt(i, R + 14); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#94a3b8">${escapeHtml(k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k)}</text>`; }).join("");
+  return `<svg width="${size}" height="${size}">${rings}<polygon points="${poly(a)}" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/><polygon points="${poly(b)}" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.5"/>${labels}</svg>`;
+}
+const ARENA_ARCHETYPES = [
+  { name: "Raid Boss", mix: { "Physical - Strike": 60, "Fire": 40 } },
+  { name: "Duelist", mix: { "Physical - Slash": 50, "Physical - Thrust": 30 } },
+  { name: "Coven", mix: { "Magic": 45, "Void": 30, "Curse": 25 } },
+];
+function arenaGrade(c) {
+  return ARENA_ARCHETYPES.map(a => {
+    const total = Object.values(a.mix).reduce((x, y) => x + y, 0);
+    let taken = 0;
+    Object.entries(a.mix).forEach(([dt, w]) => {
+      const key = DAMAGE_TO_DEFENSE[dt] || "Physical DEF";
+      const def = Number((c.defense_stats || {})[key]) || 0;
+      taken += (w / total) * (100 * (1 - def / (def + 150)));
+    });
+    const grade = taken < 40 ? "A" : taken < 55 ? "B" : taken < 70 ? "C" : "D";
+    return `<div class="flex justify-between"><span class="text-slate-400">${a.name}</span><span class="font-bold ${grade === "A" ? "text-emerald-300" : grade === "B" ? "text-sky-300" : grade === "C" ? "text-amber-300" : "text-rose-300"}">${grade} (${Math.round(taken)}% dmg taken)</span></div>`;
+  }).join("");
+}
 function openCompareModal(leftSpecies = state.selectedSpecies) {
   const rightSpecies = state.creatures.find(c => c.species !== leftSpecies)?.species || leftSpecies;
   const opts = sel => state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===sel?"selected":""}>${shouldHideSecret(c)?"???":escapeHtml(c.species)} (T${c.tier})</option>`).join("");
-  openModal("Compare Two Monsters (Stats &amp; Defenses)", `<div class="grid grid-cols-2 gap-3"><select id="cmpLeft" class="px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${opts(leftSpecies)}</select><select id="cmpRight" class="px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${opts(rightSpecies)}</select></div><div id="cmpGrid" class="grid grid-cols-2 gap-3 pt-2"></div>`);
+  openModal("Compare Two Monsters (Stats &amp; Defenses)", `<div class="grid grid-cols-2 gap-3"><select id="cmpLeft" class="px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${opts(leftSpecies)}</select><select id="cmpRight" class="px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${opts(rightSpecies)}</select></div><div id="cmpGrid" class="grid grid-cols-2 gap-3 pt-2"></div><div id="cmpAnalysis" class="pt-2"></div>`);
   function renderCmp() {
     const c1 = getCreature(loader.$("cmpLeft").value), c2 = getCreature(loader.$("cmpRight").value);
     const card = c => !c ? "" : shouldHideSecret(c) ? `<div class="bg-[#0d111a] border border-slate-700 rounded-xl p-4 text-center text-slate-400">???</div>` : `
       <div class="bg-[#0d111a] border-2 rarity-${c.rarity} rounded-xl p-3 space-y-2 text-xs">
-        <div class="flex items-center gap-2">${renderPortraitHtml(c,"w-10 h-10")}<div><div class="font-display font-bold text-amber-100">${escapeHtml(c.species)}</div><div class="text-slate-400">Tier ${c.tier} · ${c.rarity}</div></div></div>
+        <div class="flex items-center gap-2">${renderPortraitHtml(c,"w-10 h-10")}<div><div class="font-display font-bold text-amber-100">${escapeHtml(c.species)}</div><div class="text-slate-400">Tier ${c.tier} · ${c.rarity} · <span class="text-violet-300">Power ${powerScore(c)}</span></div></div></div>
         <div class="text-[11px] font-semibold text-amber-300 pt-1 border-t border-[#1e2638]">Base Stats</div>
         <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">${Object.entries(c.base_stats||{}).map(([k,v])=>`<div class="flex justify-between"><span class="text-slate-400">${k}</span><b class="text-amber-200">${v}</b></div>`).join("")}</div>
         <div class="text-[11px] font-semibold text-sky-300 pt-1 border-t border-[#1e2638]">Defense &amp; Resistances</div>
         <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">${Object.entries(c.defense_stats||{}).map(([k,v])=>`<div class="flex justify-between"><span class="text-slate-400">${k}</span><b class="text-sky-200">${v}</b></div>`).join("")}</div>
+        <div class="text-[11px] font-semibold text-violet-300 pt-1 border-t border-[#1e2638]">Arena Benchmarks</div>
+        ${arenaGrade(c)}
       </div>`;
     loader.$("cmpGrid").innerHTML = card(c1) + card(c2);
+    if (c1 && c2 && !shouldHideSecret(c1) && !shouldHideSecret(c2)) {
+      const p = duelEstimate(c1, c2);
+      loader.$("cmpAnalysis").innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-xs">
+            <div class="font-semibold text-amber-200 uppercase mb-1.5">Radar Overlay (roster-max scale)</div>
+            ${radarOverlaySvg(c1, c2)}
+            <div class="flex gap-3 text-[11px] text-slate-400 mt-1"><span><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>${escapeHtml(c1.species)}</span><span><span class="inline-block w-3 h-0.5 bg-sky-400 align-middle mr-1"></span>${escapeHtml(c2.species)}</span></div>
+          </div>
+          <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-xs space-y-2">
+            <div class="font-semibold text-rose-200 uppercase mb-1.5">Duel Estimate</div>
+            <div class="flex items-center gap-2"><span class="text-amber-200 font-semibold">${escapeHtml(c1.species)}</span><div class="flex-1 h-2 bg-[#1a2233] rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-amber-500 to-sky-400" style="width:${p}%"></div></div><span class="text-sky-200 font-semibold">${escapeHtml(c2.species)}</span></div>
+            <div class="text-center text-slate-300"><b class="text-amber-200">${p}%</b> / <b class="text-sky-200">${100 - p}%</b> <span class="text-slate-500">(modeled from skill damage types vs. defenses, AGI edge, Max Health)</span></div>
+            <div class="text-[11px]"><span class="text-slate-400">Climate overlap:</span> ${(() => { const lo = Math.max(Number(c1.climate?.temp_min_c) || -30, Number(c2.climate?.temp_min_c) || -30), hi = Math.min(Number(c1.climate?.temp_max_c) || 95, Number(c2.climate?.temp_max_c) || 95); return lo <= hi ? `<b class="text-sky-200">${lo}..${hi}&deg;C</b>` : `<b class="text-rose-300">none — incompatible habitats</b>`; })()}</div>
+          </div>
+        </div>`;
+    } else loader.$("cmpAnalysis").innerHTML = "";
   }
   loader.$("cmpLeft").addEventListener("change", renderCmp);
   loader.$("cmpRight").addEventListener("change", renderCmp);
@@ -1016,8 +1124,14 @@ function openCompareModal(leftSpecies = state.selectedSpecies) {
 
 function openNextOrderModal() {
   const defs = state.trainingDefs.defense_stats || {}, world = state.trainingDefs.world_lore_rules || {};
+  const zones = {};
+  state.creatures.forEach(c => { const z = (c.climate && c.climate.zone) || "Unknown"; zones[z] = zones[z] || { total: 0, found: 0 }; zones[z].total++; if (c.discovery_status === "discovered") zones[z].found++; });
   openModal("World Rules, Defenses &amp; Next Order Mechanics", `
     <div class="space-y-3 text-xs text-slate-300">
+      <div class="bg-emerald-500/10 border border-emerald-400/40 rounded-xl p-3 space-y-1">
+        <div class="font-semibold text-emerald-200 uppercase">Discovery Progress by Climate Zone</div>
+        ${Object.entries(zones).sort().map(([z, d]) => `<div class="flex items-center gap-2"><span class="w-40 shrink-0 text-slate-300">${escapeHtml(z)}</span><div class="flex-1 h-2 bg-[#1a2233] rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-500 to-sky-400" style="width:${Math.round((d.found / d.total) * 100)}%"></div></div><span class="text-[11px] text-slate-400 w-14 text-right">${d.found}/${d.total}</span></div>`).join("")}
+      </div>
       <div class="bg-amber-500/10 border border-amber-400/40 rounded-xl p-3 space-y-2">
         <div class="font-semibold text-amber-200 uppercase">Locked World &amp; Skill Rules</div>
         ${Object.entries(world).map(([k,v])=>`<div><b class="text-amber-100">${escapeHtml(k.replace(/_/g," "))}:</b> ${escapeHtml(v)}</div>`).join("")}
@@ -1454,6 +1568,44 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const d = eq.defense_bonuses || {};
     if (eq.slot === "Armor" && "VS Slash" in d && "VS Strike" in d && d["VS Slash"] < d["VS Strike"]) issues.push({ sev: "warn", area: "Equipment", msg: `${eq.name}: armor usually has VS Slash highest and VS Strike lowest` });
   });
+  creatures.forEach(c => {
+    if (!c.climate) issues.push({ sev: "warn", area: "Climate", msg: `${c.species}: missing climate block (temp_min_c/temp_max_c/zone)` });
+    else if (!(Number(c.climate.temp_min_c) <= Number(c.climate.temp_max_c))) issues.push({ sev: "error", area: "Climate", msg: `${c.species}: climate temp_min_c (${c.climate.temp_min_c}) exceeds temp_max_c (${c.climate.temp_max_c})` });
+    const vf = c.variant_flags || {};
+    evolutions.forEach(p => {
+      const pv = p.variant_flags || {};
+      if (p.target_species !== c.species) return;
+      if (pv.is_redemption && c.rarity === "Fallen") issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: redemption paths must target a non-Fallen species (target rarity is ${c.rarity})` });
+    });
+    if (vf.is_redemption) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: variant_flags.is_redemption belongs on evolution paths, not creatures` });
+  });
+  evolutions.forEach(p => {
+    const pv = p.variant_flags || {};
+    if (pv.blessing_required && (!pv.blessing_patron || pv.blessing_patron === "none")) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: blessing_required is true but blessing_patron is missing/"none"` });
+  });
+  const byTier = {};
+  creatures.forEach(c => { (byTier[c.tier] = byTier[c.tier] || []).push(c); });
+  Object.entries(byTier).forEach(([tier, group]) => {
+    if (group.length < 2) return;
+    const statKeys = Object.keys(group[0].base_stats || {});
+    for (let i = 0; i < group.length; i++) for (let j = 0; j < group.length; j++) {
+      if (i === j) continue;
+      const a = group[i], b = group[j];
+      const dominated = statKeys.length && statKeys.every(k => (Number(a.base_stats[k]) || 0) <= (Number(b.base_stats[k]) || 0)) && statKeys.some(k => (Number(a.base_stats[k]) || 0) < (Number(b.base_stats[k]) || 0));
+      if (dominated) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species}: strictly dominated by same-tier ${b.species} on base stats (power creep)` }); break; }
+    }
+  });
+  if (creatures.length > 1) {
+    const vec = c => COMBAT_STAT_KEYS.map(k => Number((c.base_stats || {})[k]) || 0);
+    const mag = v => Math.hypot(...v) || 1;
+    for (let i = 0; i < creatures.length; i++) for (let j = i + 1; j < creatures.length; j++) {
+      const a = creatures[i], b = creatures[j];
+      if (a.tier !== b.tier) continue;
+      const va = vec(a), vb = vec(b);
+      const cos = va.reduce((s, x, idx) => s + x * vb[idx], 0) / (mag(va) * mag(vb));
+      if (cos > 0.995) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species} and ${b.species}: near-identical same-tier stat vectors (cosine ${cos.toFixed(4)})` }); break; }
+    }
+  }
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
@@ -1603,6 +1755,7 @@ function readSimSpecimen() {
     skillIds, skillNames, conditions };
 }
 function evaluatePath(path, sp) {
+  const hasMember = (coll, key) => coll instanceof Set ? coll.has(key) : Array.isArray(coll) ? coll.includes(key) : !!(coll && typeof coll === "object" && (key in coll || coll[key] === true));
   const req = path.requirements || {}, conds = [];
   if (req.level != null) conds.push({ label: `Level >= ${req.level}`, met: sp.level >= Number(req.level) });
   Object.entries(req.combat_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.combat[k] || 0) }));
@@ -1623,9 +1776,9 @@ function evaluatePath(path, sp) {
   (req.skills || []).forEach(s => {
     const m = findSkillByNameOrId(s);
     const id = m ? m.skill_id : String(s).toLowerCase();
-    conds.push({ label: `Skill: ${m ? m.name : s}`, met: sp.skillIds.has(id) || sp.skillNames.has(String(m ? m.name : s).toLowerCase()) });
+    conds.push({ label: `Skill: ${m ? m.name : s}`, met: hasMember(sp.skillIds, id) || hasMember(sp.skillNames, String(m ? m.name : s).toLowerCase()) });
   });
-  (req.special_conditions || []).forEach(sc => conds.push({ label: `Feat: ${sc}`, met: sp.conditions.has(sc) }));
+  (req.special_conditions || []).forEach(sc => conds.push({ label: `Feat: ${sc}`, met: hasMember(sp.conditions, sc) }));
   const metCount = conds.filter(c => c.met).length;
   return { conds, metCount, qualified: metCount >= (path.required_quota || conds.length) };
 }
@@ -1652,6 +1805,11 @@ function openSimulatorModal() {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-1.5 max-h-40 overflow-y-auto">${state.skills.map(s => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simSkill accent-amber-400" value="${escapeHtml(s.skill_id)}" ${(cur.species_skills || []).some(e => e.skill_id === s.skill_id) ? "checked" : ""}/> ${escapeHtml(s.name)}</label>`).join("")}</div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-2 max-h-36 overflow-y-auto">${Object.keys(state.trainingDefs.special_conditions || {}).map(sc => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simCond accent-emerald-400" value="${escapeHtml(sc)}"/> ${escapeHtml(sc)}</label>`).join("")}</div>
     </details>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <button id="btnSimLifecycle" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Project Lifecycle (day-by-day)</button>
+      <label class="text-slate-400">Stat growth/day <input id="simGrowth" type="number" value="1" class="w-14 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
+      <button id="btnSimChallenge" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Random Evolution Challenge</button>
+    </div>
     <div id="simResults" class="space-y-2"></div>
   `);
   const rerun = debounce(renderSimResults, 200);
@@ -1659,7 +1817,53 @@ function openSimulatorModal() {
   ["simLevel","simAge","simItem","simBW","simBT"].forEach(id => loader.$(id).addEventListener("input", rerun));
   document.querySelectorAll("#modalBody .simSkill, #modalBody .simCond").forEach(cb => cb.addEventListener("change", rerun));
   document.querySelectorAll("#modalBody input[id^='simStat_'], #modalBody input[id^='simDef_'], #modalBody input[id^='simCare_']").forEach(el => el.addEventListener("input", rerun));
+  loader.$("btnSimLifecycle").addEventListener("click", runSimLifecycle);
+  loader.$("btnSimChallenge").addEventListener("click", runSimChallenge);
   renderSimResults();
+}
+function runSimLifecycle() {
+  const sp0 = readSimSpecimen(), src = loader.$("simSpecies").value, growth = Math.max(0, Number(loader.$("simGrowth").value) || 0);
+  const days = 30, timeline = [];
+  const sp = cloneDeep(sp0);
+  for (let d = 1; d <= days; d++) {
+    sp.age_days += 1;
+    sp.battles.total += 1;
+    if (sp.battles.total > 0 && sp.battles.won / sp.battles.total < 0.999) sp.battles.won += (sp.battles.won / sp.battles.total >= 0.5 ? 1 : 0);
+    COMBAT_STAT_KEYS.forEach(k => { sp.combat[k] = (sp.combat[k] || 0) + growth; });
+    const qualified = state.evolutions.filter(p => p.source_species === src).map(p => ({ p, r: evaluatePath(p, sp) })).filter(x => x.r.qualified).sort((a, b) => b.p.priority - a.p.priority);
+    timeline.push({ day: d, qualified });
+  }
+  const firstDay = {};
+  timeline.forEach(t => t.qualified.forEach(({ p }) => { if (!(p.node_id in firstDay)) firstDay[p.node_id] = { p, day: t.day }; }));
+  const rows = Object.values(firstDay).sort((a, b) => a.day - b.day);
+  loader.$("simResults").innerHTML = `<div class="bg-[#0d111a] border border-sky-500/40 rounded-xl p-3 text-xs space-y-1.5">
+    <div class="font-semibold text-sky-200 uppercase">Lifecycle Projection — ${days} days from ${escapeHtml(src)} (growth +${growth}/day)</div>
+    ${rows.length ? rows.map(({ p, day }) => `<div class="flex flex-wrap items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-sky-200">Day ${day}</span><b class="text-slate-100">${escapeHtml(p.target_species)}</b>${difficultyStars(quotaDifficulty(p))}<span class="text-slate-500">prio ${p.priority}</span></div>`).join("") : `<div class="text-slate-400">No path qualifies within ${days} days at this growth rate — raise the growth, level, or battles.</div>`}
+    <div class="text-slate-500 text-[11px]">Model: age +1 day, +1 battle/day (win rate held), combat stats +${growth}/day. Wild vs. Raised: wild specimens rarely sustain this care level.</div>
+  </div>`;
+}
+function runSimChallenge() {
+  const root = getRootForSpecies(loader.$("simSpecies").value) || loader.$("simSpecies").value;
+  let cur = root, guard = 0;
+  const chain = [cur];
+  const rngPicks = [];
+  while (guard++ < 12) {
+    const c = getCreature(cur); if (!c) break;
+    const sp = { level: c.tier * 8, combat: {}, defense: c.defense_stats || {}, care: { care_mistakes: 1, weight: 25, discipline: 40, happiness: 70, bonds: 60 }, battles: { won: 10, total: 14 }, age_days: c.tier * 3, time_of_day: "any", environment: "any", item: "", skillIds: new Set((c.species_skills || []).map(e => e.skill_id)), skillNames: new Set((c.species_skills || []).map(e => (getSkill(e.skill_id)?.name || "").toLowerCase())), conditions: new Set() };
+    COMBAT_STAT_KEYS.forEach(k => { sp.combat[k] = (Number((c.base_stats || {})[k]) || 5) + c.tier * 3; });
+    const qualified = state.evolutions.filter(p => p.source_species === cur).map(p => ({ p, r: evaluatePath(p, sp) })).filter(x => x.r.qualified).sort((a, b) => b.p.priority - a.p.priority);
+    if (!qualified.length) break;
+    const pick = (Math.random() < 0.7 && qualified.length) ? qualified[0] : qualified[Math.floor(Math.random() * qualified.length)];
+    cur = pick.p.target_species;
+    chain.push(cur);
+    rngPicks.push(`${pick.p.node_id} (prio ${pick.p.priority}, ${pick.r.metCount}/${pick.r.conds.length} met)`);
+  }
+  loader.$("simResults").innerHTML = `<div class="bg-[#0d111a] border border-violet-500/40 rounded-xl p-3 text-xs space-y-2">
+    <div class="font-semibold text-violet-200 uppercase">Random Evolution Challenge</div>
+    <div class="flex flex-wrap items-center gap-1.5">${chain.map((s, i) => `${i ? `<span class="text-slate-600">&rarr;</span>` : ""}<span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-100">${escapeHtml(s)}</span>`).join("")}</div>
+    <div class="text-slate-500 text-[11px]">Chain ended after ${chain.length - 1} evolution(s)${chain.length - 1 ? "" : " — no qualifying paths at auto-grown stats"}. 70% of steps took the highest-priority branch; 30% were random.</div>
+    ${rngPicks.length ? `<details><summary class="text-slate-400 cursor-pointer">Step log</summary><div class="mt-1 space-y-0.5 text-[11px] text-slate-400">${rngPicks.map(s => `<div>${escapeHtml(s)}</div>`).join("")}</div></details>` : ""}
+  </div>`;
 }
 function renderSimResults() {
   const sp = readSimSpecimen(), src = loader.$("simSpecies").value;
@@ -1673,11 +1877,13 @@ function renderSimResults() {
           <div class="flex items-center gap-2">
             <b class="text-slate-100">${escapeHtml(p.target_species)}</b>
             <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#182135] text-sky-200 border border-[#2d3b59]">Prio ${p.priority}</span>
+            <span class="text-[10px]" title="Quota difficulty (1-5)">${difficultyStars(quotaDifficulty(p))}</span>
             ${p.variant_flags?.is_bad_evolution ? `<span class="px-1.5 py-0.5 rounded text-[10px] badge-Fallen">Fallen path</span>` : ""}
             ${p.dojo_locked ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/20 text-rose-200 border border-rose-400/40">Dojo Locked</span>` : ""}
           </div>
           <span class="${r.qualified ? "text-emerald-300 font-bold" : "text-slate-400"}">${r.metCount}/${r.conds.length} met · quota ${p.required_quota}${r.qualified ? " — QUALIFIES" : ""}</span>
         </div>
+        ${(() => { const bn = bottleneckOf(r); return bn && !r.qualified ? `<div class="mt-1 text-[11px] text-amber-300">Bottleneck: ${escapeHtml(bn.label)} <span class="text-slate-500">(hardest condition by weight)</span></div>` : ""; })()}
         <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">${r.conds.map(c => `<div class="${c.met ? "text-emerald-300" : "text-slate-500"}">${c.met ? "&#10003;" : "&#10007;"} ${escapeHtml(c.label)}</div>`).join("")}</div>
         ${!state.playerPreview ? `<div class="mt-2 flex gap-1.5"><button class="btn-jump-species px-2 py-1 rounded bg-[#161e2f] border border-[#2f3c59] text-slate-200" data-species="${escapeHtml(p.target_species)}">View target entry</button><button class="sim-edit-path px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200" data-pid="${escapeHtml(p.node_id)}">Edit path</button></div>` : ""}
       </div>`).join("");
@@ -1690,7 +1896,7 @@ function promptRulesBlock(targetFile) {
   const world = state.trainingDefs.world_lore_rules || {};
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const files = [
-    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, base_stats, defense_stats, species_skills, flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note",
+    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
     "- data/evolutions.json \u2014 evolution paths: node_id, source/target species, requirements (level, combat_stats, care_stats, battles, age_days, time_of_day, skills, defense_stats), required_quota, priority, variant_flags, stat_bonuses, evolution_lore, alternative_evolutions",
     "- data/skills.json \u2014 skills: skill_id, activation (Active / Passive / Active + Passive), stat_buffs, damage_types, base_power, cost, status_buildup, prerequisites",
     "- data/equipment.json \u2014 weapons/armor/accessories: defense_bonuses apply in combat only and NEVER count toward evolution requirements",
@@ -1762,13 +1968,14 @@ function initExtraEvents() {
   loader.$("btnFitWeb").addEventListener("click", fitToScreen);
   loader.$("btnFocusLineage").addEventListener("click", () => {
     state.focusLineage = !state.focusLineage;
-    if (state.focusLineage) zoomBoundsTo(computeLineageSet(state.selectedSpecies));
+    if (state.focusLineage) zoomBoundsTo(computeLineageSetCached(state.selectedSpecies));
     renderAll();
   });
   loader.$("btnBulkEdit").addEventListener("click", openBulkEditModal);
   loader.$("btnRedoShift").addEventListener("click", redoAction);
   loader.$("btnViewFallen").addEventListener("click", () => { state.viewMode = "fallen"; renderAll(); });
   loader.$("recentSelect").addEventListener("change", e => { if (e.target.value) selectSpecies(e.target.value); });
+  bindExtensionEvents();
 
   document.addEventListener("click", e => {
     const cap = e.target.closest(".cap-btn");
@@ -1803,7 +2010,7 @@ function initExtraEvents() {
   try { const w = localStorage.getItem("ascend_inspector_w"); if (w) insp.style.width = w; } catch (e) {}
   loader.$("btnCollapseInspector").addEventListener("click", () => {
     insp.classList.toggle("inspector-collapsed");
-    loader.$("btnCollapseInspector").textContent = insp.classList.contains("inspector-collapsed") ? "\\u25c2 Panel" : "Panel \\u25b8";
+    loader.$("btnCollapseInspector").textContent = insp.classList.contains("inspector-collapsed") ? "&#9666; Panel" : "Panel &#9656;";
   });
 
   document.addEventListener("keydown", (e) => {
@@ -1830,7 +2037,609 @@ function initExtraEvents() {
   });
 
   window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
-  window.addEventListener("resize", () => { if (state.viewMode === "web") updateMinimap(); });
+  window.addEventListener("resize", () => { if (state.viewMode === "web") scheduleMinimap(); });
 }
+// =========================================================================
+// EXTENSIONS: stat analytics, play tools, LLM training data, optimizations
+// =========================================================================
+function cloneDeep(x) { try { return structuredClone(x); } catch (e) { return JSON.parse(JSON.stringify(x)); } }
+function djb2(s) { let h = 5381; for (let i = 0; i < String(s).length; i++) h = ((h << 5) + h + String(s).charCodeAt(i)) >>> 0; return h; }
+function copyToClipboard(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}.`, "success")).catch(() => downloadText("clipboard.txt", text));
+  else downloadText("clipboard.txt", text);
+}
+
+// --- Roster-wide stat math ---
+function coreStatSum(c) { return COMBAT_STAT_KEYS.reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0); }
+function powerScore(c) {
+  const pools = ["MaxHealth", "MaxStamina", "MaxMana"].reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0) / 10;
+  const defs = Object.values(c.defense_stats || {}).map(Number).filter(x => !isNaN(x));
+  const defMean = defs.length ? defs.reduce((a, b) => a + b, 0) / defs.length : 0;
+  return Math.round(0.5 * coreStatSum(c) + 0.3 * pools + 3.5 * defMean);
+}
+function statPercentile(k, v) {
+  const vals = state.creatures.map(c => Number((c.base_stats || {})[k]) || 0).filter(x => x > 0);
+  if (!vals.length || v <= 0) return 0;
+  return Math.round((vals.filter(x => x <= v).length / vals.length) * 100);
+}
+function tierZ(c) {
+  const peers = state.creatures.filter(x => x.tier === c.tier && x.species !== c.species);
+  if (peers.length < 2) return null;
+  const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) * (x - m)))) || 1; };
+  const off = x => coreStatSum(x) / COMBAT_STAT_KEYS.length;
+  const dv = x => { const d = Object.values(x.defense_stats || {}).map(Number).filter(y => !isNaN(y)); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 0; };
+  const offP = peers.map(off), defP = peers.map(dv);
+  return { off: +(((off(c) - mean(offP)) / sd(offP)).toFixed(2)), def: +(((dv(c) - mean(defP)) / sd(defP)).toFixed(2)) };
+}
+function quotaDifficulty(p) {
+  const req = p.requirements || {};
+  let s = 1;
+  if (countPathConditions(p) >= 6) s += 1;
+  if ((Number(req.level) || 0) >= 15) s += 1; else if ((Number(req.level) || 0) >= 8) s += 0.5;
+  if (Object.keys(req.care_stats || {}).length >= 2) s += 0.5;
+  if ((req.skills || []).length >= 2) s += 0.5;
+  if (p.dojo_locked) s += 0.5;
+  if (p.variant_flags?.is_secret) s += 1;
+  return Math.max(1, Math.min(5, Math.round(s)));
+}
+function difficultyStars(n) { return `<span class="text-amber-300">${"&#9733;".repeat(n)}</span><span class="text-slate-600">${"&#9733;".repeat(5 - n)}</span>`; }
+function offensiveRating(atk, foe) {
+  const skills = (atk.species_skills || []).map(e => getSkill(e.skill_id)).filter(s => s && (s.base_power || 0) > 0);
+  const raw = skills.length ? skills.reduce((a, s) => a + s.base_power, 0) / skills.length : (Number((atk.base_stats || {}).STR) || 5) * 3;
+  const dtypes = [...new Set(skills.flatMap(s => s.damage_types || []))];
+  const dvals = Object.values(foe.defense_stats || {}).map(Number).filter(x => !isNaN(x));
+  const defMean = dvals.length ? dvals.reduce((a, b) => a + b, 0) / dvals.length : 20;
+  let mit = defMean;
+  if (dtypes.length) {
+    const rel = dtypes.map(t => Number((foe.defense_stats || {})[DAMAGE_TO_DEFENSE[t]]) || defMean);
+    mit = rel.reduce((a, b) => a + b, 0) / rel.length;
+  }
+  const agiA = Number((atk.base_stats || {}).AGI) || 5, agiD = Number((foe.base_stats || {}).AGI) || 5;
+  return raw * (200 / (200 + mit)) * (1 + (agiA - agiD) / 100);
+}
+function duelEstimate(a, b) {
+  const pa = offensiveRating(a, b), pb = offensiveRating(b, a);
+  const hpA = (Number((a.base_stats || {}).MaxHealth) || 60), hpB = (Number((b.base_stats || {}).MaxHealth) || 60);
+  const tA = hpB / Math.max(1, pa), tB = hpA / Math.max(1, pb);
+  return Math.round(100 / (1 + Math.exp(1.6 * (tA - tB) / Math.max(tA, tB) * 3)));
+}
+const DAMAGE_TO_DEFENSE = { "Physical - Regular": "Physical DEF", "Physical - Strike": "VS Strike", "Physical - Slash": "VS Slash", "Physical - Thrust": "VS Thrust", "Magic": "Magic DEF", "Fire": "Flame DEF", "Lightning": "Lightning DEF", "Holy": "Holy DEF", "Void": "Void DEF", "Water": "Water DEF", "Bleed": "Bleed Resist", "Poison": "Poison Resist", "Curse": "Curse Resist" };
+function damageCoverageMatrix() {
+  return DAMAGE_TYPES.map(dt => {
+    const key = DAMAGE_TO_DEFENSE[dt] || "Physical DEF";
+    const vals = state.creatures.map(c => Number((c.defense_stats || {})[key]) || 0);
+    const sorted = [...vals].sort((a, b) => a - b);
+    const avg = vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length);
+    return { dt, key, avg: Math.round(avg), min: sorted[0] || 0, max: sorted[sorted.length - 1] || 0, p25: sorted[Math.floor(sorted.length * 0.25)] || 0, weak: vals.filter(v => v < avg * 0.6).length };
+  });
+}
+function defenseProfile(c) {
+  const d = c.defense_stats || {}, num = k => Number(d[k]) || 0;
+  const vals = Object.values(d).map(Number).filter(x => !isNaN(x));
+  const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  if (mean === 0) return "Unknown";
+  if (num("VS Slash") >= mean * 1.25 && num("Physical DEF") >= mean) return "Armored";
+  if (num("Magic DEF") >= mean * 1.2) return "Warded";
+  if (num("Poise") >= mean * 1.25 || (num("Bleed Resist") + num("Poison Resist") + num("Curse Resist")) / 3 >= mean * 1.25) return "Resilient";
+  if (num("Physical DEF") < mean * 0.8 && num("Magic DEF") < mean * 0.85) return "Fragile";
+  return "Balanced";
+}
+function skillValue(sk) {
+  const b = sk.stat_buffs || {};
+  const flat = Object.values(b.flat || {}).reduce((a, x) => a + (Number(x) || 0), 0);
+  const pct = Object.values(b.percent || {}).reduce((a, x) => a + (Number(x) || 0), 0);
+  return Math.round(flat + pct * 0.5);
+}
+function loreCoherence(c) {
+  const checks = [];
+  const add = (ok, label) => checks.push({ ok: !!ok, label });
+  add((c.flavor_bio || "").trim(), "Species Bio present");
+  add((c.habitat || "").trim(), "Habitat recorded");
+  add((c.tags || []).length > 0, "Tagged");
+  add((c.species_skills || []).every(e => getSkill(e.skill_id)), "All species skills exist");
+  add(c.climate && Number(c.climate.temp_min_c) <= Number(c.climate.temp_max_c), "Climate range sane");
+  const inc = getIncomingPaths(c.species);
+  add(c.tier === 1 || inc.every(p => (p.evolution_lore || "").trim()), "Evolution lore on incoming paths");
+  const score = checks.length ? checks.filter(x => x.ok).length / checks.length : 1;
+  return { score, checks };
+}
+function statVector(c) { const v = COMBAT_STAT_KEYS.map(k => Number((c.base_stats || {})[k]) || 0); const m = Math.hypot(...v) || 1; return v.map(x => x / m); }
+function statSimilarity(a, b) { const va = statVector(a), vb = statVector(b); return va.reduce((s, x, i) => s + x * vb[i], 0); }
+function nearDuplicatePairs() {
+  const out = [];
+  for (let i = 0; i < state.creatures.length; i++) for (let j = i + 1; j < state.creatures.length; j++) {
+    const a = state.creatures[i], b = state.creatures[j];
+    if (a.tier === b.tier && statSimilarity(a, b) > 0.995) out.push([a.species, b.species]);
+  }
+  return out;
+}
+
+// --- History & trajectories (Stats #15, Training #15) ---
+function recordHistory(label) {
+  const c = getCreature(state.selectedSpecies); if (!c) return;
+  state.history[c.species] = state.history[c.species] || [];
+  state.history[c.species].push({ t: new Date().toISOString(), label, stats: cloneDeep(c.base_stats || {}) });
+  if (state.history[c.species].length > 20) state.history[c.species].shift();
+}
+function openHistoryModal(sp) {
+  const c = getCreature(sp); if (!c) return;
+  const h = state.history[sp] || [];
+  const rows = h.length < 2 ? `<div class="text-xs text-slate-400">Only one snapshot recorded — edit stats to build history.</div>` : h.slice(1).map((e, i) => {
+    const prev = h[i].stats, diffs = Object.keys(e.stats).filter(k => (Number(prev[k]) || 0) !== (Number(e.stats[k]) || 0))
+      .map(k => `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-[11px]">${escapeHtml(k)} ${Number(prev[k]) || 0}&rarr;${Number(e.stats[k]) || 0}</span>`).join(" ");
+    return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2 text-xs"><div class="flex justify-between text-slate-400 text-[11px]"><span>${escapeHtml(e.label)}</span><span>${escapeHtml(e.t.slice(0, 16).replace("T", " "))}</span></div><div class="flex flex-wrap gap-1 mt-1">${diffs || "<span class='text-slate-500'>no stat change</span>"}</div></div>`;
+  }).join("");
+  openModal(`Stat History: ${escapeHtml(sp)}`, `<div class="space-y-2">${rows}</div>`);
+}
+
+// --- Optimizations ---
+const lineageCache = new Map();
+function computeLineageSetCached(sp) { if (!sp) return new Set(); if (!lineageCache.has(sp)) lineageCache.set(sp, computeLineageSet(sp)); return lineageCache.get(sp); }
+let mmRaf = false;
+function scheduleMinimap() { if (mmRaf) return; mmRaf = true; requestAnimationFrame(() => { mmRaf = false; updateMinimap(); }); }
+function idbSave(payload) {
+  try {
+    if (!window.indexedDB) return;
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => { try { req.result.transaction("kv", "readwrite").objectStore("kv").put(payload, "autosave"); } catch (e) {} };
+  } catch (e) {}
+}
+function idbLoad(cb) {
+  try {
+    if (!window.indexedDB) return;
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      const g = req.result.transaction("kv", "readonly").objectStore("kv").get("autosave");
+      g.onsuccess = () => cb(g.result || null);
+      g.onerror = () => cb(null);
+    };
+    req.onerror = () => {};
+  } catch (e) {}
+}
+
+// --- Stat Analytics modal (Stats #5, #6, #10, #14 + Gameplay #7) ---
+function histSvg(statKey, hiVal) {
+  const vals = state.creatures.map(c => Number((c.base_stats || {})[statKey]) || 0).filter(x => x > 0);
+  if (!vals.length) return "";
+  const maxV = Math.max(...vals), bins = 14, counts = new Array(bins).fill(0);
+  vals.forEach(v => counts[Math.min(bins - 1, Math.floor((v / (maxV + 1)) * bins))]++);
+  const maxC = Math.max(...counts), W = 260, H = 70, bw = W / bins;
+  const cur = Number((getCreature(state.selectedSpecies)?.base_stats || {})[statKey]) || 0;
+  const curX = (cur / (maxV + 1)) * W;
+  const bars = counts.map((n, i) => `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - (n / maxC) * (H - 10)).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${((n / maxC) * (H - 10)).toFixed(1)}" fill="#38bdf8" opacity="0.7"/>`).join("");
+  return `<svg width="${W}" height="${H}" class="bg-[#0b0d12] rounded border border-[#273046]">${bars}${cur > 0 ? `<line x1="${curX.toFixed(1)}" y1="0" x2="${curX.toFixed(1)}" y2="${H}" stroke="#f59e0b" stroke-width="2"/><text x="${Math.min(W - 30, curX + 3).toFixed(1)}" y="10" font-size="8" fill="#f59e0b">${escapeHtml(state.selectedSpecies || "")}</text>` : ""}</svg>`;
+}
+function openAnalyticsModal() {
+  const matrix = damageCoverageMatrix();
+  const profiles = {};
+  state.creatures.forEach(c => { const p = defenseProfile(c); profiles[p] = (profiles[p] || 0) + 1; });
+  const chains = state.skills.filter(s => s.milestone_evolution?.evolves_to);
+  const dupes = nearDuplicatePairs();
+  const statSel = `<select id="anaStat" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 text-xs">${[...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].map(k => `<option>${k}</option>`).join("")}</select>`;
+  openModal("Stat Analytics (Roster-Wide)", `
+    <div class="space-y-4 text-xs">
+      <div><div class="font-semibold text-sky-200 uppercase mb-1.5">Damage-Type Coverage Matrix (roster defenses)</div>
+        <div class="overflow-x-auto"><table class="w-full text-[11px]"><thead><tr class="text-slate-400 border-b border-[#273046]"><th class="text-left py-1">Damage Type</th><th>Defense Key</th><th>Avg</th><th>P25</th><th>Min</th><th>Max</th><th>Weak</th></tr></thead><tbody>
+        ${matrix.map(r => `<tr class="border-b border-[#1a2233]"><td class="py-1 text-slate-200">${escapeHtml(r.dt)}</td><td class="text-center text-slate-400">${escapeHtml(r.key)}</td><td class="text-center text-amber-200">${r.avg}</td><td class="text-center text-slate-300">${r.p25}</td><td class="text-center ${r.min < r.avg * 0.5 ? "text-rose-300" : "text-slate-300"}">${r.min}</td><td class="text-center text-emerald-300">${r.max}</td><td class="text-center ${r.weak > 5 ? "text-rose-300" : "text-slate-400"}">${r.weak}</td></tr>`).join("")}
+        </tbody></table></div><div class="text-slate-500 mt-1">Weak = species below 60% of the roster average for that defense — immunity/resist gaps.</div></div>
+      <div><div class="font-semibold text-violet-200 uppercase mb-1.5">Defense Profile Clusters</div>
+        <div class="flex flex-wrap gap-1.5">${Object.entries(profiles).sort((a, b) => b[1] - a[1]).map(([p, n]) => `<span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">${p}: <b class="text-violet-200">${n}</b></span>`).join("")}</div></div>
+      <div><div class="font-semibold text-amber-200 uppercase mb-1.5">Stat Distribution (marker = selected species)</div>
+        <div class="flex items-center gap-2">${statSel}${histSvg("STR")}</div><div id="anaHistWrap" class="mt-1"></div></div>
+      <div><div class="font-semibold text-emerald-200 uppercase mb-1.5">Skill Milestone Chains</div>
+        ${chains.length ? `<div class="flex flex-wrap gap-1.5">${chains.map(s => `<button class="ana-chain px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-emerald-200" data-skill="${escapeHtml(s.skill_id)}">${escapeHtml(s.name)} &rarr; ${escapeHtml(s.milestone_evolution.evolves_to)} (Lv ${s.milestone_evolution.at_level})</button>`).join("")}</div>` : `<div class="text-slate-500">No milestone chains defined.</div>`}</div>
+      <div><div class="font-semibold text-rose-200 uppercase mb-1.5">Near-Duplicate Species (cosine &gt; 0.995, same tier)</div>
+        ${dupes.length ? `<div class="text-slate-300">${dupes.map(([a, b]) => `${escapeHtml(a)} &harr; ${escapeHtml(b)}`).join(" · ")}</div>` : `<div class="text-slate-500">None — roster is diverse.</div>`}</div>
+    </div>`);
+  const upd = () => { loader.$("anaHistWrap").innerHTML = histSvg(loader.$("anaStat").value, 0); };
+  loader.$("anaStat").addEventListener("change", upd);
+  loader.$("modalBody").querySelectorAll(".ana-chain").forEach(b => b.addEventListener("click", () => { closeModal(); jumpToSkill(b.dataset.skill); }));
+  upd();
+}
+
+// --- Gameplay tools modal: encounter generator, variant forge, team builder ---
+const RANK_ORDER = ["D", "C", "B", "A", "S", "SS"];
+function openPlayToolsModal() {
+  const envs = state.trainingDefs.environments || ["any"];
+  openModal("Play Tools", `
+    <div class="space-y-4 text-xs">
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-emerald-200 uppercase">Encounter Generator</div>
+        <div class="flex flex-wrap gap-2 items-end">
+          <div><label class="block text-slate-400">Environment</label><select id="encEnv" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${envs.map(e => `<option>${escapeHtml(e)}</option>`).join("")}</select></div>
+          <div><label class="block text-slate-400">Max Danger</label><select id="encRank" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${RANK_ORDER.map(r => `<option>${r}</option>`).join("")}</select></div>
+          <button id="btnRollEnc" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Roll Encounter</button>
+        </div>
+        <div id="encResult" class="flex flex-wrap gap-2"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-violet-200 uppercase">Variant Forge</div>
+        <div class="flex flex-wrap gap-2 items-end">
+          <div><label class="block text-slate-400">Base Species</label><select id="vfBase" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("")}</select></div>
+          <div><label class="block text-slate-400">Variant Name</label><input id="vfSuffix" type="text" placeholder="e.g. Ashen" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 w-28" /></div>
+          <div><label class="block text-slate-400">Stat Deviation %</label><input id="vfDev" type="number" value="15" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" /></div>
+          <button id="btnForgeVariant" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Forge Variant</button>
+        </div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-amber-200 uppercase">Team Builder (Next Order duo)</div>
+        <div class="flex flex-wrap gap-2 items-end">
+          <select id="tbA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("")}</select>
+          <select id="tbB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${escapeHtml(c.species)}</option>`).join("")}</select>
+          <button id="btnTeamCheck" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Analyze Duo</button>
+        </div>
+        <div id="tbResult"></div>
+      </div>
+    </div>`);
+  loader.$("btnRollEnc").addEventListener("click", () => {
+    const env = loader.$("encEnv").value.toLowerCase(), maxRank = loader.$("encRank").value;
+    const pool = state.creatures.filter(c => !shouldHideSecret(c) && RANK_ORDER.indexOf(c.danger_rank || "D") <= RANK_ORDER.indexOf(maxRank))
+      .filter(c => env === "any" || (c.habitat || "").toLowerCase().includes(env.split("_")[0]) || ((c.climate?.zone || "").toLowerCase().includes(env.split("_")[0])));
+    const weights = { Common: 5, Rare: 3, Mythic: 2, Fallen: 2 };
+    const bag = [];
+    (pool.length ? pool : state.creatures).forEach(c => { for (let i = 0; i < (weights[c.rarity] || 2); i++) bag.push(c); });
+    const picks = [];
+    for (let i = 0; i < Math.min(3, bag.length); i++) picks.push(bag[Math.floor(Math.random() * bag.length)]);
+    loader.$("encResult").innerHTML = picks.map(c => `<div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 flex items-center gap-2">${renderPortraitHtml(c, "w-9 h-9")}<div><b class="text-slate-100">${escapeHtml(c.species)}</b><div class="text-slate-400 text-[11px]">${escapeHtml(c.climate?.zone || "")} · ${c.climate ? `${c.climate.temp_min_c}..${c.climate.temp_max_c}&deg;C` : ""}</div></div></div>`).join("");
+  });
+  loader.$("btnForgeVariant").addEventListener("click", () => {
+    const base = getCreature(loader.$("vfBase").value), suffix = loader.$("vfSuffix").value.trim() || "Variant";
+    const dev = Math.abs(Number(loader.$("vfDev").value) || 15) / 100;
+    let name = `${base.species} ${suffix}`, n = 2;
+    while (getCreature(name)) name = `${base.species} ${suffix} ${n++}`;
+    pushUndoSnapshot("Forge Variant");
+    const v = cloneDeep(base);
+    v.species = name; v.images = []; v.discovery_status = "discovered"; v.rarity = base.rarity === "Fallen" ? "Fallen" : "Rare";
+    v.tags = [...new Set([...(base.tags || []), "Variant"])];
+    v.origin = { source: "variant-forge", base: base.species, at: new Date().toISOString() };
+    Object.keys(v.base_stats || {}).forEach(k => { const x = Number(v.base_stats[k]) || 0; v.base_stats[k] = Math.max(1, Math.round(x * (1 + (Math.random() * 2 - 1) * dev))); });
+    Object.keys(v.defense_stats || {}).forEach(k => { const x = Number(v.defense_stats[k]) || 0; v.defense_stats[k] = Math.max(0, Math.round(x * (1 + (Math.random() * 2 - 1) * dev))); });
+    v.flavor_bio = `A variant of ${base.species}: ${base.flavor_bio || ""}`;
+    state.creatures.push(v);
+    saveStateLocal(); closeModal(); renderAll(); selectSpecies(name);
+    showToast(`Forged variant "${name}".`, "success");
+  });
+  const analyzeTeam = () => {
+    const a = getCreature(loader.$("tbA").value), b = getCreature(loader.$("tbB").value);
+    if (!a || !b) return;
+    const skills = (a && b) ? [...(a.species_skills || []), ...(b.species_skills || [])].map(e => getSkill(e.skill_id)).filter(Boolean) : [];
+    const covered = new Set(skills.flatMap(s => s.damage_types || []));
+    const matrix = damageCoverageMatrix();
+    const gaps = matrix.filter(r => !covered.has(r.dt) && r.p25 > 0);
+    const cli = Math.max(Number(a.climate?.temp_min_c) || -30, Number(b.climate?.temp_min_c) || -30);
+    const chi = Math.min(Number(a.climate?.temp_max_c) || 95, Number(b.climate?.temp_max_c) || 95);
+    loader.$("tbResult").innerHTML = `<div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 space-y-1">
+      <div><span class="text-slate-400">Damage types covered:</span> ${covered.size ? [...covered].map(t => `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-emerald-200 text-[11px]">${escapeHtml(t)}</span>`).join(" ") : "<span class='text-rose-300'>none (no offensive skills)</span>"}</div>
+      <div><span class="text-slate-400">Shared blind spots:</span> ${gaps.length ? gaps.map(r => `<span class="px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/40 text-rose-200 text-[11px]">${escapeHtml(r.dt)}</span>`).join(" ") : "<span class='text-emerald-300'>none</span>"}</div>
+      <div><span class="text-slate-400">Shared livable range:</span> ${cli <= chi ? `<b class="text-sky-200">${cli}..${chi}&deg;C</b>` : `<b class="text-rose-300">incompatible climates</b>`}</div>
+      <div><span class="text-slate-400">Combined power:</span> <b class="text-amber-200">${powerScore(a) + powerScore(b)}</b></div>
+    </div>`;
+  };
+  loader.$("btnTeamCheck").addEventListener("click", analyzeTeam);
+  analyzeTeam();
+}
+
+// --- Gameplay: future tree, quest export, training plan, wiki ---
+function descendantTree(sp, depth = 0, seen = new Set()) {
+  if (depth > 4 || seen.has(sp)) return [];
+  seen.add(sp);
+  return getOutgoingPaths(sp).map(p => ({ path: p, children: descendantTree(p.target_species, depth + 1, seen) }));
+}
+function openFutureTreeModal(sp) {
+  const tree = descendantTree(sp);
+  const render = (nodes, indent) => nodes.map(({ path, children }) => `
+    <div style="margin-left:${indent * 16}px" class="flex items-center gap-2 py-0.5">
+      <span class="text-slate-500">&rdquor;</span>
+      <button class="ft-jump px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200 hover:text-amber-200" data-species="${escapeHtml(path.target_species)}">${escapeHtml(path.target_species)}</button>
+      ${difficultyStars(quotaDifficulty(path))}
+      <span class="text-slate-500 text-[11px]">prio ${path.priority}${path.variant_flags?.is_bad_evolution ? " · Fallen" : ""}</span>
+    </div>${render(children, indent + 1)}`).join("");
+  openModal(`Future Tree: ${escapeHtml(sp)}`, `<div class="text-xs space-y-0.5">${tree.length ? render(tree, 0) : emptyStateHtml("No outgoing evolution paths.", "This species is a leaf in the web.")}</div><div class="text-slate-500 text-[11px] mt-2">Stars = quota difficulty (1-5). Click to jump.</div>`);
+  loader.$("modalBody").querySelectorAll(".ft-jump").forEach(b => b.addEventListener("click", () => { closeModal(); selectSpecies(b.dataset.species); }));
+}
+function lineageChain(sp) {
+  const chain = [], seen = new Set();
+  let cur = sp, guard = 0;
+  while (cur && !seen.has(cur) && guard++ < 20) { seen.add(cur); chain.unshift(cur); const inc = getIncomingPaths(cur); cur = inc.length ? inc[0].source_species : null; }
+  return chain;
+}
+function exportQuestLine(sp) {
+  const chain = lineageChain(sp);
+  const lines = [`TAMER QUEST LINE: ${chain[chain.length - 1]}`, `Lineage: ${chain.join(" -> ")}`, ""];
+  for (let i = 1; i < chain.length; i++) {
+    const p = getIncomingPaths(chain[i]).find(x => x.source_species === chain[i - 1]);
+    if (!p) continue;
+    const req = p.requirements || {};
+    lines.push(`--- Stage ${i}: Raise ${chain[i - 1]} into ${chain[i]} (difficulty ${quotaDifficulty(p)}/5) ---`);
+    lines.push(`Reach level ${req.level ?? 1}, age ${req.age_days ?? 0}+ days.`);
+    Object.entries(req.combat_stats || {}).forEach(([k, v]) => lines.push(`Train ${k} to ${v}.`));
+    Object.entries(req.care_stats || {}).forEach(([k, v]) => lines.push(`Keep ${k} at ${v}.`));
+    if (req.battles) lines.push(`Fight ${req.battles.battles_total ?? 0} battles, win ${req.battles.battles_won ?? 0} (WR >= ${Math.round((req.battles.win_rate ?? 0) * 100)}%).`);
+    if ((req.skills || []).length) lines.push(`Master skills: ${(req.skills || []).join(", ")}.`);
+    if ((req.special_conditions || []).length) lines.push(`Feats: ${(req.special_conditions || []).join(", ")}.`);
+    lines.push(`Lore: ${p.evolution_lore || ""}`, "");
+  }
+  downloadText(`quest_line_${sp.replace(/\s+/g, "_")}.txt`, lines.join("\n"));
+  showToast("Quest line downloaded.", "success");
+}
+function openTrainingPlanModal(sp) {
+  const inc = getIncomingPaths(sp), idx = Math.min(state.selectedPathIndex, Math.max(0, inc.length - 1)), p = inc[idx];
+  if (!p) { showToast("No incoming path to plan for.", "warn"); return; }
+  const req = p.requirements || {};
+  const plan = [`TRAINING PLAN: ${p.source_species} -> ${p.target_species}`, `Difficulty ${quotaDifficulty(p)}/5 · meet ${p.required_quota} of ${countPathConditions(p)} conditions`, "",
+    `1. Level: grind to ${req.level ?? 1}+ (currently the level gate).`,
+    `2. Combat stats: ${Object.entries(req.combat_stats || {}).map(([k, v]) => `${k} ${v}`).join("; ") || "none required"}.`,
+    `3. Defense reqs: ${Object.entries(req.defense_stats || {}).map(([k, v]) => `${k} ${v}`).join("; ") || "none (armor buffs do NOT count)"}.`,
+    `4. Care: ${Object.entries(req.care_stats || {}).map(([k, v]) => `${k} ${v}`).join("; ") || "no care constraints"}.`,
+    `5. Battles: ${req.battles ? `${req.battles.battles_won ?? 0}W/${req.battles.battles_total ?? 0}T (WR >= ${Math.round((req.battles.win_rate ?? 0) * 100)}%)` : "none required"}.`,
+    `6. Skills to train: ${(req.skills || []).join(", ") || "none"}.`,
+    `7. Feats: ${(req.special_conditions || []).join(", ") || "none"}.`,
+    `8. Environment/time: ${req.environment || "any"} · ${req.time_of_day || "any"}${req.item_trigger ? ` · hold ${req.item_trigger.item || req.item_trigger}` : ""}.`,
+    "", `Tip: prioritize the conditions the Simulator marks unmet — only ${p.required_quota} are needed.`].join("\n");
+  openModal(`Training Plan: ${escapeHtml(p.source_species)} &rarr; ${escapeHtml(p.target_species)}`, `<pre class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 whitespace-pre-wrap font-mono">${escapeHtml(plan)}</pre><div class="flex justify-end gap-2"><button id="btnCopyPlan" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Copy Plan</button><button id="btnDlPlan" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2e3a54] text-slate-200 text-xs">Download</button></div>`);
+  loader.$("btnCopyPlan").addEventListener("click", () => copyToClipboard(plan, "training plan"));
+  loader.$("btnDlPlan").addEventListener("click", () => downloadText(`training_plan_${p.node_id}.txt`, plan));
+}
+function wikiPageHtml(c, fullDoc = false) {
+  const inc = getIncomingPaths(c.species), out = getOutgoingPaths(c.species);
+  const statsRows = Object.entries(c.base_stats || {}).map(([k, v]) => `<tr><td class="pr-3 text-slate-400">${escapeHtml(k)}</td><td class="font-bold text-amber-200">${v}</td><td class="text-slate-500 text-[10px]">${statPercentile(k, Number(v))}th pct</td></tr>`).join("");
+  const defRows = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td class="pr-3 text-slate-400">${escapeHtml(k)}</td><td class="font-bold text-sky-200">${v}</td></tr>`).join("");
+  return `<div class="bg-[#0d111a] border border-[#273046] rounded-xl p-4 space-y-2 text-xs">
+    <div class="flex items-center gap-3">${renderPortraitHtml(c, "w-14 h-14")}<div><div class="font-display text-lg font-bold text-amber-100">${escapeHtml(c.species)}</div><div class="text-slate-400">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(c.danger_rank || "-")} · Power ${powerScore(c)} · ${escapeHtml(defenseProfile(c))}</div></div></div>
+    <div class="text-slate-300 italic">${escapeHtml(c.flavor_bio || "")}</div>
+    <div class="grid grid-cols-2 gap-2 text-[11px]">
+      <div><span class="text-slate-400">Habitat:</span> ${escapeHtml(c.habitat || "-")}</div>
+      <div><span class="text-slate-400">Climate:</span> ${c.climate ? `${escapeHtml(c.climate.zone)} (${c.climate.temp_min_c}..${c.climate.temp_max_c}&deg;C)` : "-"}</div>
+      <div><span class="text-slate-400">Diet:</span> ${escapeHtml(c.diet || "-")}</div>
+      <div><span class="text-slate-400">Behavior:</span> ${escapeHtml(c.behavior || "-")}</div>
+      <div><span class="text-slate-400">Combat style:</span> ${escapeHtml(c.combat_style || "-")}</div>
+      <div><span class="text-slate-400">Size:</span> ${escapeHtml(c.size_height || "-")}</div>
+    </div>
+    <div class="grid grid-cols-2 gap-3"><div><div class="text-amber-300 font-semibold mb-1">Base Stats</div><table>${statsRows}</table></div><div><div class="text-sky-300 font-semibold mb-1">Defenses &amp; Resistances</div><table>${defRows}</table></div></div>
+    <div><span class="text-slate-400">Species skills:</span> ${(c.species_skills || []).map(e => { const s = getSkill(e.skill_id); return s ? `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-emerald-200 text-[11px] mr-1">${escapeHtml(s.name)} Lv${e.level}</span>` : ""; }).join("") || "<span class='text-slate-500'>none</span>"}</div>
+    ${inc.length ? `<div><span class="text-slate-400">Evolves from:</span> ${inc.map(p => `<span class="text-amber-200">${escapeHtml(p.source_species)}</span>`).join(", ")}</div>` : ""}
+    ${out.length ? `<div><span class="text-slate-400">Evolves into:</span> ${out.map(p => `<span class="text-amber-200">${escapeHtml(p.target_species)}</span>`).join(", ")}</div>` : ""}
+    ${inc.length ? `<div class="border-l-2 border-amber-400/40 pl-2 text-slate-300 italic">${linkifySpecies(inc[Math.min(state.selectedPathIndex, inc.length - 1)].evolution_lore || "")}</div>` : ""}
+  </div>${fullDoc ? "" : `<div class="flex justify-end"><button id="btnWikiDl" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">Download Full Wiki (all species)</button></div>`}`;
+}
+function openWikiModal(sp) {
+  const c = getCreature(sp) || getCreature(state.selectedSpecies);
+  openModal(`Lore Wiki: ${escapeHtml(c.species)}`, wikiPageHtml(c));
+  const dl = loader.$("btnWikiDl");
+  if (dl) dl.addEventListener("click", () => {
+    const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>ASCEND Bestiary Wiki</title><style>body{background:#0b0d12;color:#e2e8f0;font-family:Georgia,serif;max-width:900px;margin:2rem auto;padding:0 1rem}div.page{border:1px solid #273046;border-radius:12px;padding:16px;margin-bottom:16px}</style></head><body><h1>ASCEND Bestiary Wiki</h1>${state.creatures.map(cc => `<div class="page">${wikiPageHtml(cc, true)}</div>`).join("")}</body></html>`;
+    downloadText("ascend_wiki.html", doc);
+    showToast("Full wiki downloaded.", "success");
+  });
+}
+
+// --- Stat Analytics header modal end ---
+
+// --- Simulator: difficulty stars, bottleneck, lifecycle projection, random challenge ---
+function condWeight(c) {
+  const l = c.label || "";
+  if (/^Level/.test(l)) return 40 + (Number(l.match(/\d+/)?.[0]) || 0);
+  if (/Feat:/.test(l)) return 30;
+  if (/Skill:/.test(l)) { const name = l.replace("Skill: ", ""); const m = findSkillByNameOrId(name); if (m && (m.learning_rank === "Rare" || m.learning_rank === "Mythic")) return 28; return 20; }
+  if (/care_mistakes/i.test(l)) return 22;
+  if (/WR/.test(l) || /Battles/.test(l)) return 15;
+  if (/^Age/.test(l)) return 8;
+  if (/Env|Time|Item/.test(l)) return 25;
+  return 10;
+}
+function bottleneckOf(r) {
+  const unmet = r.conds.filter(c => !c.met);
+  const pool = unmet.length ? unmet : r.conds;
+  if (!pool.length) return null;
+  return [...pool].sort((a, b) => condWeight(b) - condWeight(a))[0];
+}
+
+// --- LLM Training Data Studio ---
+const INSTRUCTION_STYLES = [
+  (kind, hint) => `Design a new ASCEND ${kind}${hint} for this game's bestiary. Follow every world rule exactly (Wild vs. Raised, Tier 0 banned, skills-vs-armor, active/passive skill shape, separate bios). Output ONLY one valid JSON object.`,
+  (kind, hint) => `As a game designer, create a balanced ${kind}${hint} that matches the roster's power curve and tone. Respond with a single JSON object only.`,
+  (kind, hint) => `Generate a ${kind}${hint} fitting the ASCEND dark-fantasy world. Match existing schema keys exactly. JSON only, no commentary.`,
+];
+function promptHash() { return djb2(promptRulesBlock("") + EXPAND_PROMPTS_MD).toString(16); }
+function evalSplit(c) { return djb2(c.species) % 10 === 0; }
+function entryOrigin(c) { return c.origin?.source || "human"; }
+function inferSchema(samples) {
+  const t = v => Array.isArray(v) ? "array" : v === null ? "null" : typeof v === "number" ? "number" : typeof v === "boolean" ? "boolean" : typeof v === "object" ? "object" : "string";
+  function build(arr) {
+    const props = {};
+    arr.filter(s => s && typeof s === "object" && !Array.isArray(s)).forEach(s => Object.entries(s).forEach(([k, v]) => {
+      props[k] = props[k] || { types: new Set(), children: [] };
+      props[k].types.add(t(v));
+      if (v && typeof v === "object") props[k].children.push(v);
+    }));
+    const out = { type: "object", properties: {} };
+    Object.entries(props).forEach(([k, p]) => {
+      const types = [...p.types];
+      const def = types.length === 1 ? { type: types[0] } : { type: types };
+      if (def.type === "object" || (Array.isArray(def.type) && def.type.includes("object"))) {
+        const sub = build(p.children);
+        if (Object.keys(sub.properties).length) def.properties = sub.properties;
+      }
+      if (def.type === "array") {
+        const item = p.children[0]?.[0];
+        if (item && typeof item === "object") { const sub = build([item]); if (Object.keys(sub.properties).length) def.items = { type: "object", properties: sub.properties }; }
+      }
+      out.properties[k] = def;
+    });
+    return out;
+  }
+  return build(samples);
+}
+function stripInternal(c) { const x = cloneDeep(c); delete x._critique; return x; }
+function sftRecords(kind) {
+  const hash = promptHash();
+  const mk = (entry, kindLabel, hint) => {
+    const base = { instruction: null, output: null };
+    const recs = INSTRUCTION_STYLES.map((style, si) => ({
+      instruction: style(kindLabel, hint),
+      output: JSON.stringify(stripInternal(entry), null, 2),
+      meta: { kind: kindLabel, style: si, power_score: powerScore(entry), lore_coherence: +loreCoherence(entry).score.toFixed(2), origin: entryOrigin(entry), prompt_hash: hash, split: evalSplit(entry) ? "eval" : "train" }
+    }));
+    return recs;
+  };
+  if (kind === "creatures") return state.creatures.flatMap(c => mk(c, "creature", ` (Tier ${c.tier}, tags: ${(c.tags || []).slice(0, 3).join("/")})`));
+  if (kind === "skills") return state.skills.flatMap(s => mk(s, "skill", ` (${s.activation})`));
+  if (kind === "evolutions") return state.evolutions.flatMap(p => mk(p, "evolution path", ` (${p.source_species} -> ${p.target_species})`));
+  if (kind === "equipment") return state.equipment.flatMap(e => mk(e, "equipment piece", ` (${e.slot})`));
+  return [];
+}
+function dpoPairs() {
+  const hash = promptHash();
+  return state.creatures.map(c => {
+    const rejected = cloneDeep(c);
+    COMBAT_STAT_KEYS.forEach(k => { if (rejected.base_stats?.[k] != null) rejected.base_stats[k] = Math.max(1, Math.round((Number(rejected.base_stats[k]) || 5) * 0.35)); });
+    rejected.defense_stats = {};
+    rejected.species = c.species + " (weak draft)";
+    return { prompt: INSTRUCTION_STYLES[0]("creature", ` (Tier ${c.tier})`), chosen: stripInternal(c), rejected, meta: { violations: ["defense_stats removed (world-rule violation)", "core stats scaled to 35% (power-curve violation)"], prompt_hash: hash, split: evalSplit(c) ? "eval" : "train" } };
+  });
+}
+function negativeExamples() {
+  const issues = validateAll();
+  const bySpecies = {};
+  issues.forEach(i => { const m = i.msg.match(/^([^:]+):/); const key = m ? m[1] : i.area; bySpecies[key] = bySpecies[key] || []; bySpecies[key].push(i.msg); });
+  const recs = [];
+  Object.entries(bySpecies).forEach(([name, msgs]) => {
+    const c = state.creatures.find(x => x.species === name);
+    if (c) recs.push({ entry: stripInternal(c), issues: msgs, label: "reject" });
+    else recs.push({ subject: name, issues: msgs, label: "reject" });
+  });
+  state.creatures.filter(c => c.rarity === "Fallen").forEach(c => recs.push({ entry: stripInternal(c), issues: ["Fallen form — valid as negative/neglect exemplar"], label: "reject-exemplar" }));
+  return recs;
+}
+function critiquePrompt(c) {
+  return `${promptRulesBlock("data/creatures.json")}Critique the creature entry below against every world rule above, then output a revised version. Structure your answer as:\nVIOLATIONS: (numbered list, or 'none')\nBALANCE NOTES: (power-score vs tier peers)\nREVISED JSON:\n{...}\n\nENTRY (${c.species}):\n${JSON.stringify(stripInternal(c), null, 2)}`;
+}
+function openTrainingDataModal() {
+  const hash = promptHash();
+  const origins = {};
+  state.creatures.forEach(c => { const o = entryOrigin(c); origins[o] = (origins[o] || 0) + 1; });
+  const evalN = state.creatures.filter(evalSplit).length;
+  openModal("LLM Training Data Studio", `
+    <div class="space-y-3 text-xs">
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-sky-200 uppercase mb-1.5">Dataset Provenance</div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">prompt_hash: <b class="text-sky-200">${hash}</b></span>
+          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">schema: 2 bundle</span>
+          ${Object.entries(origins).map(([o, n]) => `<span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">origin ${escapeHtml(o)}: <b class="text-violet-200">${n}</b></span>`).join("")}
+          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">held-out eval: <b class="text-amber-200">${evalN}</b> species (djb2 % 10 == 0)</span>
+        </div>
+        <div class="text-slate-500 mt-1.5">Every export records power_score, lore_coherence, origin, prompt_hash and a train/eval split so fine-tunes stay traceable and can hold out evaluation data.</div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-emerald-200 uppercase">Supervised Fine-Tuning (SFT) Exports</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="tdSftC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: creatures.jsonl</button>
+          <button id="tdSftE" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: evolutions.jsonl</button>
+          <button id="tdSftS" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: skills.jsonl</button>
+          <button id="tdSftQ" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: equipment.jsonl</button>
+        </div>
+        <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="tdDiversity" class="accent-emerald-400" checked/> Instruction-diversity: export each entry under 3 instruction phrasings</label>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-amber-200 uppercase">Preference &amp; Negative Data</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="tdDpo" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">DPO pairs (chosen vs rule-violating draft)</button>
+          <button id="tdNeg" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Negative examples (lint failures + Fallen)</button>
+        </div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-violet-200 uppercase">Schemas, Samplers &amp; Critique</div>
+        <div class="flex flex-wrap gap-1.5 items-end">
+          <select id="tdSchemaFile" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option value="creatures">data/creatures.json</option><option value="evolutions">data/evolutions.json</option><option value="skills">data/skills.json</option><option value="equipment">data/equipment.json</option></select>
+          <button id="tdSchema" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy JSON Schema</button>
+          <button id="tdInterp" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Interpolation Sampler</button>
+          <button id="tdCritique" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy Critique Prompt (selected)</button>
+          <button id="tdTraj" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Export Session Trajectories</button>
+        </div>
+        <div id="tdExtra"></div>
+      </div>
+    </div>`);
+  const dlSft = (kind, fname) => {
+    let recs = sftRecords(kind);
+    if (!loader.$("tdDiversity").checked) recs = recs.filter(r => r.meta.style === 0);
+    downloadText(fname, recs.map(r => JSON.stringify(r)).join("\n"));
+    showToast(`${fname}: ${recs.length} records.`, "success");
+  };
+  loader.$("tdSftC").addEventListener("click", () => dlSft("creatures", "sft_creatures.jsonl"));
+  loader.$("tdSftE").addEventListener("click", () => dlSft("evolutions", "sft_evolutions.jsonl"));
+  loader.$("tdSftS").addEventListener("click", () => dlSft("skills", "sft_skills.jsonl"));
+  loader.$("tdSftQ").addEventListener("click", () => dlSft("equipment", "sft_equipment.jsonl"));
+  loader.$("tdDpo").addEventListener("click", () => { downloadText("dpo_pairs.jsonl", dpoPairs().map(r => JSON.stringify(r)).join("\n")); showToast(`dpo_pairs.jsonl: ${state.creatures.length} pairs.`, "success"); });
+  loader.$("tdNeg").addEventListener("click", () => { const n = negativeExamples(); downloadText("negative_examples.jsonl", n.map(r => JSON.stringify(r)).join("\n")); showToast(`negative_examples.jsonl: ${n.length} records.`, "success"); });
+  loader.$("tdSchema").addEventListener("click", () => {
+    const f = loader.$("tdSchemaFile").value;
+    const src = f === "creatures" ? state.creatures : f === "evolutions" ? state.evolutions : f === "skills" ? state.skills : state.equipment;
+    copyToClipboard(JSON.stringify(inferSchema(src), null, 2), `schema for data/${f}.json`);
+  });
+  loader.$("tdCritique").addEventListener("click", () => { const c = getCreature(state.selectedSpecies) || state.creatures[0]; copyToClipboard(critiquePrompt(c), "critique prompt"); });
+  loader.$("tdTraj").addEventListener("click", () => {
+    const traj = (state.trajectories || []).map(t => JSON.stringify({ ...t, prompt_hash: hash }));
+    downloadText("session_trajectories.jsonl", traj.join("\n") || "");
+    showToast(traj.length ? `session_trajectories.jsonl: ${traj.length} steps.` : "No edits recorded this session.", traj.length ? "success" : "warn");
+  });
+  loader.$("tdInterp").addEventListener("click", () => openInterpModal());
+}
+function openInterpModal() {
+  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("");
+  openModal("Stat-Space Interpolation Sampler", `
+    <div class="flex flex-wrap gap-2 items-end text-xs">
+      <div><label class="block text-slate-400">Species A</label><select id="ipA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${opts}</select></div>
+      <div><label class="block text-slate-400">Species B</label><select id="ipB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${escapeHtml(c.species)}</option>`).join("")}</select></div>
+      <div><label class="block text-slate-400">t (A&rarr;B)</label><input id="ipT" type="range" min="0" max="100" value="50" class="w-32" /></div>
+      <button id="ipCopy" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy Sampler Prompt</button>
+    </div>
+    <pre id="ipOut" class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 overflow-x-auto max-h-[45vh] whitespace-pre-wrap font-mono"></pre>`);
+  const upd = () => {
+    const a = getCreature(loader.$("ipA").value), b = getCreature(loader.$("ipB").value), t = Number(loader.$("ipT").value) / 100;
+    const mid = {};
+    [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].forEach(k => {
+      const va = Number((a.base_stats || {})[k]), vb = Number((b.base_stats || {})[k]);
+      if (va != null || vb != null) mid[k] = Math.round(((va || 0) * (1 - t) + (vb || 0) * t) * 10) / 10;
+    });
+    const prompt = `${promptRulesBlock("data/creatures.json")}Design the creature that sits at t=${t.toFixed(2)} on the stat-space line between two known species. Its stats are fixed below — invent species name, tags, ecology, bios, defenses and skills that justify exactly this vector. Output ONLY valid JSON.\n\nFIXED STAT VECTOR:\n${JSON.stringify(mid, null, 2)}\n\nENDPOINTS:\nA: ${a.species} ${JSON.stringify(a.base_stats || {})}\nB: ${b.species} ${JSON.stringify(b.base_stats || {})}`;
+    loader.$("ipOut").textContent = prompt;
+    loader.$("ipCopy").onclick = () => copyToClipboard(prompt, "interpolation prompt");
+  };
+  ["ipA", "ipB", "ipT"].forEach(id => loader.$(id).addEventListener("input", upd));
+  upd();
+}
+
+// --- Wire simulator extras + analytics/play/training buttons ---
+function bindExtensionEvents() {
+  const ba = loader.$("btnAnalytics"); if (ba) ba.addEventListener("click", openAnalyticsModal);
+  const bp = loader.$("btnPlayTools"); if (bp) bp.addEventListener("click", openPlayToolsModal);
+  const bt = loader.$("btnTrainingData"); if (bt) bt.addEventListener("click", openTrainingDataModal);
+  const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Env: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
+  const fp = loader.$("filterPatron"); if (fp) fp.addEventListener("change", () => { state.filterPatron = fp.value; renderAll(); });
+}
+
+// --- IndexedDB boot restore (localStorage empty only) ---
+function bootIdbRestore() {
+  let hadLocal = false;
+  try { hadLocal = !!localStorage.getItem("ascend_bestiary_v4"); } catch (e) {}
+  if (hadLocal) return;
+  idbLoad(payload => {
+    if (!payload || !Array.isArray(payload.creatures) || !payload.creatures.length) return;
+    state.creatures = payload.creatures;
+    if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
+    if (Array.isArray(payload.skills)) state.skills = payload.skills;
+    if (Array.isArray(payload.equipment)) state.equipment = payload.equipment;
+    if (payload.nodePositions) state.nodePositions = payload.nodePositions;
+    if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
+    renderAll(); showToast("Restored autosave from IndexedDB.", "success");
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
+
+window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 })();

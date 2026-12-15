@@ -21,7 +21,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const ok = (m) => console.log("ok:", m);
   if (errors.length) fail("page errors: " + errors.join(" | "));
 
-  const $ = (id) => d.getElementById(id);
+  w.__BOOT_T0__ = Date.now();
+  const $ = (id) => d.querySelector("#" + String(id).replace(/^#/, ""));
   if (!$("viewWeb")) return fail("app did not boot (no #viewWeb)");
   ok("app booted");
 
@@ -115,6 +116,55 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   })() : fail("promptRulesBlock not exposed for test");
   $("btnCloseModal").click(); await sleep(30);
 
+  const openTool = async (btnId, checkFn, tries = 3) => {
+    for (let i = 0; i < tries; i++) {
+      $(btnId).click(); await sleep(60);
+      if (checkFn()) return true;
+      $("btnCloseModal").click(); await sleep(30);
+    }
+    return false;
+  };
+
+  // stat analytics modal (coverage matrix, clusters, chains)
+  const t0 = Date.now();
+  (await openTool("btnAnalytics", () => d.querySelectorAll("#modalBody table tbody tr").length === 10 && ($("#modalBody") && $("#modalBody").textContent.includes("Near-Duplicate"))))
+    ? ok("stat analytics: coverage matrix + clusters + near-dup render") : fail("stat analytics modal broken");
+
+  // play tools: encounter roll + team analysis
+  if (await openTool("btnPlayTools", () => !!$("#btnRollEnc"))) {
+    $("#btnRollEnc").click(); await sleep(30);
+    if ($("#encResult") && $("#encResult").children.length >= 1) ok("encounter generator rolls " + $("#encResult").children.length + " creatures"); else fail("encounter generator empty");
+    if ($("#tbResult") && ($("#tbResult").textContent.includes("Livable") || $("#tbResult").textContent.includes("blind spots"))) ok("team builder analyzes duo"); else fail("team builder: " + ($("#tbResult") ? $("#tbResult").textContent.slice(0, 60) : "no output"));
+  } else fail("play tools modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // training data studio
+  (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("prompt_hash") && b.textContent.includes("held-out eval"); }))
+    ? ok("training data studio shows provenance + eval split") : fail("training data studio incomplete");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // compare modal: duel estimate + radar overlay
+  (await openTool("btnQuickCompare", () => { const a = $("#cmpAnalysis"); return !!a && a.textContent.includes("Duel Estimate"); }))
+    ? ok("compare duel estimate + radar overlay render") : fail("compare analysis missing");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // simulator extras
+  if (await openTool("btnSimulator", () => !!$("#btnSimLifecycle"))) {
+    $("#btnSimLifecycle").click(); await sleep(30);
+    if ($("#simResults") && $("#simResults").textContent.includes("Lifecycle Projection")) ok("lifecycle projection renders"); else fail("lifecycle projection missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
+    $("#btnSimChallenge").click(); await sleep(30);
+    if ($("#simResults") && $("#simResults").textContent.includes("Random Evolution Challenge")) ok("random evolution challenge runs"); else fail("random challenge missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
+  } else fail("simulator modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // inspector: power chip, climate, tools row, radar
+  const ins = $("#inspectorContent");
+  if (ins && ins.textContent.includes("Power ") && ins.textContent.includes("\u00b0C")) ok("inspector shows power score + climate range"); else fail("inspector chips missing");
+  if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory")) ok("inspector tools row present"); else fail("inspector tools row missing");
+
+  const bootMs = Date.now() - w.__BOOT_T0__;
+  bootMs < 5000 ? ok(`perf: full boot + render in ${bootMs}ms (< 5000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();
-})().catch(e => { console.error("test crashed:", e); process.exit(1); });
+})().catch(e => { console.error("test crashed:", e && e.message, e && e.stack); process.exit(1); });

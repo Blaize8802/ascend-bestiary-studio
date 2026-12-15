@@ -46,6 +46,9 @@
         <button id="btnImportExport" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">Import / Export</button>
         <button id="btnSimulator" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition" title="Check which evolution paths a specimen qualifies for">Simulator</button>
         <button id="btnLint" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Validate data against world rules">Data Health</button>
+        <button id="btnAnalytics" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Roster-wide stat analytics">Stat Analytics</button>
+        <button id="btnPlayTools" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50 transition" title="Encounter generator, variant forge, team builder">Play Tools</button>
+        <button id="btnTrainingData" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-violet-400/50 transition" title="Export LLM training datasets">Training Data</button>
         <button id="btnThemeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-violet-400/50 transition">Theme: <span id="themeLabel" class="text-violet-300">Dark</span></button>
       </div>
     </div>
@@ -58,6 +61,8 @@
         <select id="filterRarity" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
           <option value="all">All Rarities</option><option value="Common">Common</option><option value="Rare">Rare</option><option value="Mythic">Mythic</option><option value="Fallen">Fallen</option>
         </select>
+        <select id="filterPatron" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Filter the web by blessing patron"><option value="all">All Blessings</option></select>
+        <button id="btnEnvOverlay" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Color edges by required time of day">Env: OFF</button>
         <select id="filterRoot" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Lineages</option></select>
       </div>
 

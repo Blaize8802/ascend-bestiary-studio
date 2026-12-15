@@ -54,6 +54,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -109,6 +114,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -164,6 +174,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -223,6 +238,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -278,6 +298,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 50,
     "Curse Resist": 88
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -333,6 +358,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 85,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
    }
   },
   {
@@ -391,6 +421,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -446,6 +481,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 52,
     "Poison Resist": 52,
     "Curse Resist": 45
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -498,6 +538,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -552,6 +597,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -617,6 +667,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -681,6 +736,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
    }
   },
   {
@@ -736,6 +796,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -790,6 +855,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -847,6 +917,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -897,6 +972,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 95,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -952,6 +1032,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -1016,6 +1101,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -1072,6 +1162,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -1133,6 +1228,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -1190,6 +1290,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -1246,6 +1351,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 80,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -1302,6 +1412,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -1353,6 +1468,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -1408,6 +1528,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -1472,6 +1597,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
    }
   },
   {
@@ -1528,6 +1658,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -1584,6 +1719,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -30,
+    "temp_max_c": 5,
+    "zone": "Frozen peaks"
    }
   },
   {
@@ -1641,6 +1781,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -1697,6 +1842,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 80,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -1753,6 +1903,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -1808,6 +1963,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -1863,6 +2023,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -1920,6 +2085,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 38,
+    "zone": "Humid mire"
    }
   },
   {
@@ -1976,6 +2146,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -2031,6 +2206,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 95,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -2087,6 +2267,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -2143,6 +2328,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -2199,6 +2389,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -2253,6 +2448,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 100,
     "Poison Resist": 60,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -2305,6 +2505,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -2361,6 +2566,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 10,
+    "temp_max_c": 32,
+    "zone": "Humid mire"
    }
   },
   {
@@ -2414,6 +2624,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 90,
     "Curse Resist": 124
+   },
+   "climate": {
+    "temp_min_c": -10,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -2466,6 +2681,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 90,
     "Curse Resist": 124
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -2518,6 +2738,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": -18,
+    "temp_max_c": 10,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -2574,6 +2799,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 140,
     "Poison Resist": 100,
     "Curse Resist": 133
+   },
+   "climate": {
+    "temp_min_c": 21,
+    "temp_max_c": 113,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -2630,6 +2860,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 170,
     "Poison Resist": 130,
     "Curse Resist": 160
+   },
+   "climate": {
+    "temp_min_c": -10,
+    "temp_max_c": 16,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -2681,6 +2916,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 95,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   },
   {
@@ -2732,6 +2972,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 105,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -2788,6 +3033,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
    }
   },
   {
@@ -2844,6 +3094,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -2899,6 +3154,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
    }
   },
   {
@@ -2955,6 +3215,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 145,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
    }
   },
   {
@@ -3006,6 +3271,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 115,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
    }
   },
   {
@@ -3061,6 +3331,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -3117,6 +3392,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
    }
   },
   {
@@ -3174,6 +3454,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -3229,6 +3514,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -3285,6 +3575,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -3340,6 +3635,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
    }
   },
   {
@@ -3395,6 +3695,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
    }
   },
   {
@@ -3447,6 +3752,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": 4,
+    "temp_max_c": 27,
+    "zone": "Mild forest"
    }
   },
   {
@@ -3503,6 +3813,11 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
    }
   }
  ],

@@ -89,3 +89,30 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 The embedded prompt pack enforces the project's locked world rules (Wild vs. Raised, Tier 0 banned,
 skills-vs-armor evolution rule, active/passive skill shape, separate bios). Do not weaken these
 checks without asking the data owner.
+
+## Round 3: stats deep-dive, play tools, LLM training studio, climate
+
+**Stat system**
+- Every species carries a `climate` block (`temp_min_c`, `temp_max_c`, `zone` — 9 zones from polar to volcanic) derived from habitat/tags; shown on the inspector's ecology grid and used by the encounter generator
+- Radar charts show all 15 stats for every species (missing stats render at 0) and each axis caps at the highest known value in that stat across the roster, so shapes stop being distorted by one extreme creature; Health/Stamina/Mana are weighted at 1/10 on the shape so survival pools don't flatten the offensive profile
+- Power score, stat percentiles vs. the roster, tier-Z (how strong for its tier), difficulty stars, defense profile classification, and a climate-range tile on every inspector
+- **Stat Analytics modal**: damage-type coverage matrix (10 types × roster), defensive cluster grouping, stat histograms, milestone chains, near-duplicate detection (cosine > 0.995)
+
+**Play tools**
+- **Play Tools modal**: encounter generator (rank-appropriate, climate-matched random encounters), Variant Forge (creates stat-shifted variants with origin provenance), and a team builder that analyzes a duo for coverage, blind spots, and climate livability
+- Expanded **Compare modal**: duel estimate bar, radar overlay, climate overlap
+- Simulator extras: day-by-day **Lifecycle Projection** and a **Random Evolution Challenge**
+- Evolution-history tracking with a stat-history modal per species (undo/redo and edits are recorded); future-evolution tree, exportable quest lines, and a per-species training plan
+- **Wiki modal**: downloads the whole bestiary as browsable HTML
+
+**LLM training studio**
+- **Training Data modal**: generates SFT records with `prompt_hash` + `entry_origin` provenance, a held-out eval split, DPO preference pairs from near-duplicates, negative examples, and a critique prompt for a judge model
+- Interpretability modal explaining how prompt rules map onto dataset fields
+- All prompt templates have the world rules and file references (`data/creatures.json`, climate fields, provenance) baked in
+
+**Optimization & data integrity**
+- Viewport culling for web nodes/edges (offscreen nodes are not rendered); minimap throttled with rAF; `content-visibility` on codex rows
+- Undo snapshots and autosave are cheap deep clones; lineage lookups are cached; state (history, env overlay, patron filter) persists to localStorage with an IndexedDB fallback restore
+- Environment overlay tints edges by time-of-day rule; patron filter in the toolbar
+- Lint additions in **Data Health**: climate sanity, redemption-path rule, blessing/patron consistency, same-tier strict dominance, near-duplicate warnings
+- Deferred: font subsetting (fonts are already 280K of small woff2 files and `fonttools` isn't available here); ES-module splitting (kept the single `app.js` IIFE so double-clicking `index.html` on `file://` keeps working)

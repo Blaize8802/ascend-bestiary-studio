@@ -102,6 +102,19 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (d.documentElement.classList.contains("light")) ok("light theme toggles"); else fail("theme toggle failed");
   $("btnThemeToggle").click();
 
+  // prompts modal: full titles, equipment button, rules baked into copies
+  $("btnPrompts").click(); await sleep(30);
+  const tplBtns = [...d.querySelectorAll(".btn-copy-template")];
+  tplBtns.length >= 6 ? ok(`prompt template buttons render (${tplBtns.length})`) : fail("prompt template buttons missing");
+  const eqTpl = tplBtns.find(b => b.textContent.includes("equipment.json"));
+  eqTpl ? ok("equipment template button shows full title") : fail("equipment template title truncated: " + (tplBtns[4] || {}).textContent);
+  if ($("btnCopyLiveE")) ok("live equipment prompt button exists"); else fail("no live equipment prompt button");
+  w.promptRulesBlockForTest ? (() => {
+    const blk = w.promptRulesBlockForTest();
+    blk.includes("WORLD-RULE LOCK") && blk.includes("data/creatures.json") && blk.includes("wild vs raised") ? ok("prompt rules block baked (rules + file refs)") : fail("prompt rules block incomplete");
+  })() : fail("promptRulesBlock not exposed for test");
+  $("btnCloseModal").click(); await sleep(30);
+
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();
 })().catch(e => { console.error("test crashed:", e); process.exit(1); });

@@ -1058,16 +1058,16 @@ function openPromptsModal() {
     }
   };
   loader.$("btnCopyLiveC").addEventListener("click", () => {
-    const prompt = `Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:`;
+    const prompt = `${promptRulesBlock("data/creatures.json")}Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:`;
     copyTxt(prompt, curC.species);
   });
   loader.$("btnCopyLiveS").addEventListener("click", () => {
-    const prompt = `Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:`;
+    const prompt = `${promptRulesBlock("data/skills.json")}Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:`;
     copyTxt(prompt, curS.name);
   });
   loader.$("btnCopyLiveE").addEventListener("click", () => {
     const eqName = curE?.name || "Spear of Dawn";
-    const prompt = `Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:`;
+    const prompt = `${promptRulesBlock("data/equipment.json")}Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:`;
     copyTxt(prompt, eqName);
   });
   document.querySelectorAll(".btn-copy-template").forEach(b => b.addEventListener("click", () => {
@@ -1674,7 +1674,7 @@ function renderSimResults() {
           </div>
           <span class="${r.qualified ? "text-emerald-300 font-bold" : "text-slate-400"}">${r.metCount}/${r.conds.length} met · quota ${p.required_quota}${r.qualified ? " — QUALIFIES" : ""}</span>
         </div>
-        <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">${r.conds.map(c => `<div class="${c.met ? "text-emerald-300" : "text-slate-500"}">${c.met ? "\\u2713" : "\\u2717"} ${escapeHtml(c.label)}</div>`).join("")}</div>
+        <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">${r.conds.map(c => `<div class="${c.met ? "text-emerald-300" : "text-slate-500"}">${c.met ? "&#10003;" : "&#10007;"} ${escapeHtml(c.label)}</div>`).join("")}</div>
         ${!state.playerPreview ? `<div class="mt-2 flex gap-1.5"><button class="btn-jump-species px-2 py-1 rounded bg-[#161e2f] border border-[#2f3c59] text-slate-200" data-species="${escapeHtml(p.target_species)}">View target entry</button><button class="sim-edit-path px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200" data-pid="${escapeHtml(p.node_id)}">Edit path</button></div>` : ""}
       </div>`).join("");
   loader.$("simResults").querySelectorAll(".btn-jump-species").forEach(b => b.addEventListener("click", () => { closeModal(); state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
@@ -1682,6 +1682,30 @@ function renderSimResults() {
 }
 
 // --- Prompt templates ---
+function promptRulesBlock(targetFile) {
+  const world = state.trainingDefs.world_lore_rules || {};
+  const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
+  const files = [
+    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, base_stats, defense_stats, species_skills, flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note",
+    "- data/evolutions.json \u2014 evolution paths: node_id, source/target species, requirements (level, combat_stats, care_stats, battles, age_days, time_of_day, skills, defense_stats), required_quota, priority, variant_flags, stat_bonuses, evolution_lore, alternative_evolutions",
+    "- data/skills.json \u2014 skills: skill_id, activation (Active / Passive / Active + Passive), stat_buffs, damage_types, base_power, cost, status_buildup, prerequisites",
+    "- data/equipment.json \u2014 weapons/armor/accessories: defense_bonuses apply in combat only and NEVER count toward evolution requirements",
+    "- data/training_definitions.json \u2014 monster/skill tags, special_conditions, environments, blessing_patrons, next_order_rules (required_quota, priority), and the world_lore_rules repeated below"
+  ];
+  return [
+    "=== CRITICAL WORLD-RULE LOCK (from data/training_definitions.json \u2192 world_lore_rules \u2014 obey; do NOT change, contradict, or remove without asking the user first) ===",
+    ...Object.entries(world).filter(([k]) => k !== "llm_lock_warning").map(([k, v]) => `- ${k.replace(/_/g, " ")}: ${v}`),
+    "- Tier 0 is banned: every creature starts at Tier 1 or higher; tier is fixed per species in data/creatures.json.",
+    "- Core ASCEND stats: STR, DEX, AGI, CON, END, INT, WIS, WIL, PER, CHA, LCK, ARC + MaxHealth, MaxStamina, MaxMana.",
+    `- The 14 defense_stats (exact keys): ${defKeys.join(", ")}.`,
+    "",
+    "=== PROJECT FILES (read them first; match their exact JSON shape and key names) ===",
+    ...files,
+    targetFile ? `PRIMARY TARGET FILE: ${targetFile} \u2014 output ONLY valid JSON matching that file's schema, one object.` : "",
+    ""
+  ].filter(Boolean).join("\n");
+}
+
 function promptTemplates() {
   const parts = EXPAND_PROMPTS_MD.split(/\n---\n\n(?=## )/);
   const curC = getCreature(state.selectedSpecies) || state.creatures[0];
@@ -1689,7 +1713,9 @@ function promptTemplates() {
     const m = p.match(/^## (.+)/);
     let body = p;
     if (m && m[1].includes("Monster Card")) body = p.replace("<PASTE CREATURE JSON HERE>", JSON.stringify(curC, null, 2));
-    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: body };
+    const fm = m ? m[1].match(/\(`([^`]+)`\)/) : null;
+    const target = fm ? `data/${fm[1]}` : "";
+    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}` };
   });
 }
 
@@ -1802,4 +1828,5 @@ function initExtraEvents() {
   window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
   window.addEventListener("resize", () => { if (state.viewMode === "web") updateMinimap(); });
 }
+window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 })();

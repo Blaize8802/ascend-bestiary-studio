@@ -1,0 +1,132 @@
+/* ASCEND Bestiary Studio — custom styles (Tailwind handles utilities) */
+
+:root {
+  --bg-obsidian: #0b0d12;
+  --bg-panel: #131722;
+  --bg-card: #1a2030;
+  --border-subtle: #283147;
+  --gold-accent: #e5b869;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-obsidian);
+  color: #e2e8f0;
+  overflow-x: hidden;
+}
+.font-display { font-family: 'Cinzel', Georgia, serif; }
+
+/* Fit smaller screens: scale every rem-based Tailwind size down */
+@media (max-width: 1440px), (max-height: 860px) {
+  html { font-size: 14px; }
+}
+@media (max-width: 1150px), (max-height: 740px) {
+  html { font-size: 13px; }
+}
+@media (max-width: 760px) {
+  html { font-size: 14px; }
+}
+
+/* Rarity outlines */
+.rarity-Common { border-color: #64748b !important; box-shadow: 0 0 0 1px rgba(100,116,139,0.25); }
+.rarity-Rare { border-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56,189,248,0.22); }
+.rarity-Mythic { border-color: #f59e0b !important; box-shadow: 0 0 18px rgba(245,158,11,0.30); }
+.rarity-Fallen { border-color: #ef4444 !important; box-shadow: 0 0 16px rgba(239,68,68,0.28); }
+
+/* Rarity badges */
+.badge-Common { background: rgba(100,116,139,0.2); color: #cbd5e1; border: 1px solid #475569; }
+.badge-Uncommon { background: rgba(52,211,153,0.16); color: #6ee7b7; border: 1px solid #059669; }
+.badge-Rare { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid #0284c7; }
+.badge-Mythic { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid #d97706; }
+.badge-Fallen { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid #dc2626; }
+.badge-Innate { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid #9333ea; }
+
+/* Tier accents (left edge of web nodes + badges) */
+.tier-1 { box-shadow: inset 3px 0 0 0 #94a3b8, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-2 { box-shadow: inset 3px 0 0 0 #4ade80, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-3 { box-shadow: inset 3px 0 0 0 #38bdf8, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-4 { box-shadow: inset 3px 0 0 0 #a78bfa, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-5 { box-shadow: inset 3px 0 0 0 #f59e0b, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-6 { box-shadow: inset 3px 0 0 0 #f43f5e, 0 0 0 1px rgba(100,116,139,0.15); }
+.tier-7 { box-shadow: inset 3px 0 0 0 #fbbf24, 0 0 0 1px rgba(100,116,139,0.15); }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #0f131c; }
+::-webkit-scrollbar-thumb { background: #2d374f; border-radius: 4px; }
+
+.web-grid-bg {
+  background-color: #0b0d12;
+  background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,0.12) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Evolution edges */
+.evo-edge-hit { cursor: pointer; stroke: transparent; stroke-width: 18; fill: none; }
+.evo-edge-visible { pointer-events: none; fill: none; transition: stroke-width 0.15s ease, filter 0.15s ease; }
+.evo-edge-group:hover .evo-edge-visible { stroke-width: 4 !important; filter: drop-shadow(0 0 6px rgba(229,184,105,0.85)); }
+.evo-edge-animate .evo-edge-visible { stroke-dasharray: 7 5; animation: evo-dash 0.9s linear; }
+@keyframes evo-dash { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+
+.codex-page {
+  background: linear-gradient(145deg, #161b28 0%, #111520 100%);
+  border: 1px solid #2a334a;
+  box-shadow: inset 0 0 36px rgba(0,0,0,0.45);
+}
+
+/* Web node hover tooltip */
+.web-tooltip {
+  display: none;
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #e2e8f0;
+  background: rgba(13, 17, 26, 0.96);
+  border: 1px solid #33415e;
+  border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Minimap */
+#minimap { width: 170px; height: 120px; }
+#minimap svg { display: block; }
+
+/* Inspector resize handle */
+#inspectorResize {
+  display: none;
+  position: absolute;
+  left: -2px; top: 0; bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 20;
+}
+#inspectorResize:hover { background: rgba(229, 184, 105, 0.35); }
+@media (min-width: 1024px) { #inspectorResize { display: block; } }
+
+#webInspector.inspector-collapsed { display: none; }
+
+/* Empty states */
+.empty-state {
+  border: 1px dashed #2a344c;
+  border-radius: 12px;
+  padding: 28px 16px;
+  text-align: center;
+  color: #64748b;
+  background: rgba(13, 17, 26, 0.5);
+}
+
+/* Light theme (experimental): invert trick keeps all existing dark colors intact */
+html.light body { filter: invert(0.92) hue-rotate(180deg); background: #e8eaf0; }
+html.light img, html.light video, html.light .web-node img, html.light .gallery-thumb { filter: invert(1) hue-rotate(180deg); }
+
+/* Print: clean bestiary pages from the Codex view */
+@media print {
+  header, #webInspector, #toastContainer, #modalBackdrop, #editorToolbar, #chromeBar, #viewWeb, #viewSkills, #viewEquip, #viewFallen { display: none !important; }
+  body, html { background: #fff !important; color: #111 !important; filter: none !important; }
+  #viewCodex { display: block !important; overflow: visible !important; padding: 0 !important; }
+  .codex-page { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; color: #111 !important; max-height: none !important; overflow: visible !important; }
+  .codex-page * { color: #111 !important; }
+}

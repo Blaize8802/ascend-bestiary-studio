@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCEND Bestiary, Skills, Equipment &amp; Evolution Studio</title>
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="stylesheet" href="css/fonts.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-30 bg-[#10141f]/95 backdrop-blur border-b border-[#273046] px-3 py-2.5">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-display font-bold text-sm">A</div>
+        <div>
+          <h1 class="font-display text-sm sm:text-base font-bold tracking-wide text-amber-200 leading-tight">ASCEND Bestiary &amp; Evolution Studio</h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block"><span id="headerCounts">63 Species · 56 Paths · 20 Skills · 6 Equips</span></p>
+        </div>
+        <span id="savedIndicator" class="text-[10px] text-emerald-300">Saved ✓</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="inline-flex rounded-lg bg-[#0b0d12] p-0.5 border border-[#283147]" role="group">
+          <button id="btnViewWeb" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Evolution Web</button>
+          <button id="btnViewCodex" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Codex Book</button>
+          <button id="btnViewSkills" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Skills</button>
+          <button id="btnViewEquip" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Equipment</button>
+          <button id="btnViewFallen" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Fallen</button>
+        </div>
+
+        <button id="btnRandomCard" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 transition" title="Pick a random monster card">
+          &#127922; Random
+        </button>
+
+        <button id="btnTogglePreview" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition">
+          Mode: <span id="modeLabel" class="text-emerald-300 font-semibold">Editor</span>
+        </button>
+
+        <button id="btnCompare" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition">Compare Two</button>
+        <button id="btnToggleImages" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition">Portraits: <span id="imgToggleLabel" class="text-amber-300">ON</span></button>
+        <button id="btnNextOrderGuide" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">World &amp; Rules</button>
+        <button id="btnPrompts" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">AI Prompts</button>
+        <button id="btnImportExport" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">Import / Export</button>
+        <button id="btnSimulator" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition" title="Check which evolution paths a specimen qualifies for">Simulator</button>
+        <button id="btnLint" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Validate data against world rules">Data Health</button>
+        <button id="btnThemeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-violet-400/50 transition">Theme: <span id="themeLabel" class="text-violet-300">Dark</span></button>
+      </div>
+    </div>
+
+    <!-- Filter & Action Strip -->
+    <div id="editorToolbar" class="max-w-[1680px] mx-auto mt-2 pt-2 border-t border-[#1e2638] flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="monsterFiltersWrap" class="flex flex-wrap items-center gap-1.5">
+        <input id="searchInput" type="text" placeholder="Search species, tag, habitat..." class="w-44 sm:w-56 px-2.5 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <select id="filterTier" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Tiers</option></select>
+        <select id="filterRarity" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
+          <option value="all">All Rarities</option><option value="Common">Common</option><option value="Rare">Rare</option><option value="Mythic">Mythic</option><option value="Fallen">Fallen</option>
+        </select>
+        <select id="filterRoot" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Lineages</option></select>
+      </div>
+
+      <div id="skillFiltersWrap" class="hidden flex-wrap items-center gap-1.5">
+        <input id="skillSearchInput" type="text" placeholder="Search skill name, tag, trigger..." class="w-48 sm:w-64 px-2.5 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <select id="filterSkillTag" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Skill Tags</option></select>
+        <select id="filterSkillRank" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
+          <option value="all">All Ranks</option><option value="Common">Common</option><option value="Uncommon">Uncommon</option><option value="Rare">Rare</option><option value="Mythic">Mythic</option><option value="Innate Only">Innate Only</option>
+        </select>
+        <select id="filterSkillAct" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
+          <option value="all">All Activations</option><option value="Passive">Passive</option><option value="Active">Active</option><option value="Active + Passive">Active + Passive</option>
+        </select>
+      </div>
+
+      <div id="equipFiltersWrap" class="hidden flex-wrap items-center gap-1.5">
+        <input id="equipSearchInput" type="text" placeholder="Search weapon, armor, damage type..." class="w-56 px-2.5 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" />
+        <select id="filterEquipSlot" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
+          <option value="all">All Slots</option><option value="Weapon">Weapon</option><option value="Armor">Armor</option><option value="Accessory">Accessory</option>
+        </select>
+        <span class="text-[11px] text-amber-300/90 hidden sm:inline">Armor buffs combat only (do NOT count toward evolution reqs)</span>
+      </div>
+
+      <div id="editorActionButtons" class="flex flex-wrap items-center gap-1.5">
+        <button id="btnAddNewRoot" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 hover:bg-emerald-500/25 transition">+ New Root (Tier 1)</button>
+        <button id="btnAddPathExisting" class="px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/40 text-sky-200 hover:bg-sky-500/25 transition">+ Add Path to Existing</button>
+        <button id="btnAddCreature" class="px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 hover:bg-indigo-500/25 transition">+ New Creature</button>
+        <button id="btnAddSkill" class="hidden px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">+ New Skill</button>
+        <button id="btnAddEquip" class="hidden px-2.5 py-1 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">+ New Equipment</button>
+        <button id="btnBulkEdit" class="px-2.5 py-1 rounded-md bg-violet-500/15 border border-violet-400/40 text-violet-200 hover:bg-violet-500/25 transition" title="Bulk-edit shift-clicked creatures">Bulk Edit</button>
+        <button id="btnUndoShift" disabled class="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:bg-rose-500/25 disabled:opacity-35 disabled:cursor-not-allowed transition">Undo Shift</button>
+        <button id="btnRedoShift" disabled class="px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-400/30 text-rose-200 hover:bg-rose-500/25 disabled:opacity-35 disabled:cursor-not-allowed transition">Redo</button>
+      </div>
+
+      <div id="chromeBar" class="w-full flex flex-wrap items-center gap-2 pt-1.5 mt-1 border-t border-[#1a2133] text-xs">
+        <span class="text-[10px] uppercase tracking-wider text-slate-500">Lineage</span>
+        <span id="breadcrumbs" class="flex flex-wrap items-center"></span>
+        <span class="ml-auto flex items-center gap-2">
+          <span id="pinnedStrip" class="flex flex-wrap items-center gap-1"></span>
+          <select id="recentSelect" class="px-2 py-0.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-300 text-[11px]"></select>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 flex flex-col lg:flex-row max-w-[1680px] w-full mx-auto overflow-hidden">
+    <section class="flex-1 relative min-h-[520px] lg:min-h-[calc(100vh-8rem)] flex flex-col overflow-hidden">
+
+      <!-- VIEW 1: EVOLUTION WEB -->
+      <div id="viewWeb" class="relative flex-1 web-grid-bg overflow-hidden select-none">
+        <div class="absolute top-3 left-3 z-20 flex items-center gap-1.5 bg-[#111623]/90 backdrop-blur border border-[#2a344c] rounded-lg px-2 py-1 text-xs">
+          <button id="btnZoomOut" class="px-2 py-0.5 rounded hover:bg-[#1e273b] text-slate-200">-</button>
+          <span id="zoomLevelLabel" class="w-11 text-center text-slate-300 font-mono">100%</span>
+          <button id="btnZoomIn" class="px-2 py-0.5 rounded hover:bg-[#1e273b] text-slate-200">+</button>
+          <button id="btnResetLayout" class="px-2 py-0.5 rounded hover:bg-[#1e273b] text-amber-300 border-l border-[#2a344c] ml-1 pl-2">Auto Layout</button>
+          <button id="btnFitWeb" class="px-2 py-0.5 rounded hover:bg-[#1e273b] text-slate-200 border-l border-[#2a344c] ml-1 pl-2" title="Fit whole web on screen (F)">Fit</button>
+          <button id="btnFocusLineage" class="px-2 py-0.5 rounded hover:bg-[#1e273b] text-sky-300" title="Dim everything outside the selected lineage">Focus Lineage</button>
+        </div>
+        <div class="absolute bottom-3 left-3 z-20 bg-[#111623]/85 backdrop-blur border border-[#2a344c] rounded-lg px-3 py-1.5 text-[11px] text-slate-300 pointer-events-none">
+          Scroll to zoom on cursor · Drag background to pan · Drag cards to arrange · <span class="text-amber-300 font-medium">Click any arrow</span> to Insert Between
+        </div>
+        <div id="webStage" class="absolute inset-0 origin-top-left">
+          <svg id="webEdgesSvg" class="absolute top-0 left-0 overflow-visible" width="4000" height="3000">
+            <defs>
+              <marker id="arrowNormal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>
+              <marker id="arrowMythic" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" /></marker>
+              <marker id="arrowFallen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" /></marker>
+            </defs>
+            <g id="edgesLayer"></g>
+          </svg>
+          <div id="nodesLayer" class="absolute top-0 left-0"></div>
+        </div>
+        <div id="minimap" class="absolute bottom-3 right-3 z-20 bg-[#111623]/90 backdrop-blur border border-[#2a344c] rounded-lg overflow-hidden cursor-pointer" title="Click or drag to navigate">
+          <svg width="170" height="120" viewBox="0 0 170 120"></svg>
+        </div>
+        <div class="absolute top-3 right-3 z-20 bg-[#111623]/90 backdrop-blur border border-[#2a344c] rounded-lg px-3 py-2 text-[10px] text-slate-300 space-y-1 pointer-events-none">
+          <div class="font-semibold text-slate-200 uppercase tracking-wider text-[9px] mb-0.5">Legend</div>
+          <div class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5 bg-[#94a3b8]"></span> Standard path</div>
+          <div class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5 bg-[#f59e0b]"></span> Mythic target</div>
+          <div class="flex items-center gap-1.5"><span class="inline-block w-4 h-0.5 bg-[#ef4444]"></span> Fallen / bad path</div>
+          <div class="flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded border-2 border-slate-500"></span> Tier color (left edge)</div>
+          <div class="flex items-center gap-1.5"><span class="text-purple-300 font-bold">SECRET</span> badge = hidden in Player Preview</div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: CODEX -->
+      <div id="viewCodex" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c0f17]">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 codex-page rounded-xl p-4 flex flex-col max-h-[780px]">
+            <div class="flex items-center justify-between border-b border-[#2a344c] pb-2.5 mb-3"><h2 class="font-display text-base font-bold text-amber-200">Bestiary Index</h2><span id="codexCountBadge" class="text-xs text-slate-400">63 entries</span></div>
+            <div id="codexIndexList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+          <div class="lg:col-span-8 codex-page rounded-xl p-4 sm:p-6 overflow-y-auto max-h-[780px]" id="codexDetailPane"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: SKILLS -->
+      <div id="viewSkills" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c0f17]">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 codex-page rounded-xl p-4 flex flex-col max-h-[780px]">
+            <div class="flex items-center justify-between border-b border-[#2a344c] pb-2.5 mb-3"><h2 class="font-display text-base font-bold text-amber-200">Skills Compendium</h2><span id="skillsCountBadge" class="text-xs text-slate-400">20 skills</span></div>
+            <div id="skillsIndexList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+          <div class="lg:col-span-8 codex-page rounded-xl p-4 sm:p-6 overflow-y-auto max-h-[780px]" id="skillDetailPane"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 4: EQUIPMENT -->
+      <div id="viewEquip" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c0f17]">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 codex-page rounded-xl p-4 flex flex-col max-h-[780px]">
+            <div class="flex items-center justify-between border-b border-[#2a344c] pb-2.5 mb-3"><h2 class="font-display text-base font-bold text-amber-200">Arms &amp; Armor</h2><span id="equipCountBadge" class="text-xs text-slate-400">6 items</span></div>
+            <div id="equipIndexList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+          </div>
+          <div class="lg:col-span-8 codex-page rounded-xl p-4 sm:p-6 overflow-y-auto max-h-[780px]" id="equipDetailPane"></div>
+        </div>
+      </div>
+
+      <!-- VIEW 5: FALLEN GALLERY -->
+      <div id="viewFallen" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c0f17]">
+        <div class="max-w-6xl mx-auto">
+          <div class="flex items-center justify-between border-b border-[#2a344c] pb-2.5 mb-3">
+            <h2 class="font-display text-base font-bold text-rose-200">The Fallen Gallery</h2>
+            <span id="fallenCountBadge" class="text-xs text-slate-400">0 forms</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">Every degraded or corrupted form: Fallen-rarity species, creatures reached only through <code>is_bad_evolution</code> neglect paths, or species tagged Fallen. A monument to the Wild vs. Raised rule.</p>
+          <div id="fallenGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <aside id="webInspector" class="relative w-full lg:w-[440px] xl:w-[480px] bg-[#111520] border-t lg:border-t-0 lg:border-l border-[#273046] overflow-y-auto max-h-[65vh] lg:max-h-[calc(100vh-8rem)] p-4">
+      <div id="inspectorResize" title="Drag to resize panel"></div>
+      <button id="btnCollapseInspector" class="absolute top-2 right-2 z-10 px-2 py-0.5 rounded text-[10px] bg-[#1b2336] border border-[#2e3a54] text-slate-300 hover:text-amber-200" title="Collapse / expand panel">Panel ▸</button>
+      <div id="inspectorContent"></div>
+    </aside>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="modalDialog" class="w-full max-w-3xl bg-[#141926] border border-[#2e3a54] rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#273046] bg-[#10141f]"><h3 id="modalTitle" class="font-display text-base font-bold text-amber-200">Modal</h3><button id="btnCloseModal" class="text-slate-400 hover:text-white text-lg px-2">&times;</button></div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <input id="fileImportInput" type="file" accept=".json" class="hidden" />
+  <input id="portraitUploadInput" type="file" accept="image/*" class="hidden" />
+
+  <script src="js/data.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/app.js"></script>
+

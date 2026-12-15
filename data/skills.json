@@ -1,0 +1,624 @@
+[
+  {
+    "skill_id": "swordsmanship",
+    "name": "Swordsmanship",
+    "tags": [
+      "Weapon",
+      "Active",
+      "Combat"
+    ],
+    "activation": "Active",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": {
+      "at_level": 5,
+      "evolves_to": "Blade Mastery"
+    },
+    "effort_trigger": "Land 20 melee sword strikes in battle",
+    "prerequisites": [],
+    "effect": "Channels martial form into sword strikes, improving accuracy and cutting power.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Slash"
+    ],
+    "base_power": 35,
+    "cost": "14 Stamina",
+    "status_buildup": {
+      "Bleed": 20
+    }
+  },
+  {
+    "skill_id": "blade_mastery",
+    "name": "Blade Mastery",
+    "tags": [
+      "Weapon",
+      "Active",
+      "Combat"
+    ],
+    "activation": "Active",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Reach Swordsmanship Lv.5 and win 15 duels with a blade",
+    "prerequisites": [
+      "swordsmanship"
+    ],
+    "effect": "High-tier sword art that slices through heavy armor and parries incoming blows.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Slash"
+    ],
+    "base_power": 65,
+    "cost": "24 Stamina",
+    "status_buildup": {
+      "Bleed": 35
+    }
+  },
+  {
+    "skill_id": "quickdraw_bowcraft",
+    "name": "Quickdraw Bowcraft",
+    "tags": [
+      "Weapon",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": {
+      "at_level": 5,
+      "evolves_to": "Phantom Volley"
+    },
+    "effort_trigger": "Fire 30 arrows from stealth or ambush",
+    "prerequisites": [],
+    "effect": "Nocks and looses arrows rapidly with heightened spatial perception.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Thrust"
+    ],
+    "base_power": 30,
+    "cost": "12 Stamina",
+    "status_buildup": {
+      "Bleed": 15
+    }
+  },
+  {
+    "skill_id": "phantom_volley",
+    "name": "Phantom Volley",
+    "tags": [
+      "Weapon",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Master Quickdraw Bowcraft and score 10 long-range critical hits",
+    "prerequisites": [
+      "quickdraw_bowcraft"
+    ],
+    "effect": "Fires multiple mana-guided arrows in a single breath.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Thrust"
+    ],
+    "base_power": 60,
+    "cost": "26 Stamina",
+    "status_buildup": {
+      "Bleed": 15
+    }
+  },
+  {
+    "skill_id": "pack_ambush",
+    "name": "Pack Ambush",
+    "tags": [
+      "Survival",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": {
+      "at_level": 5,
+      "evolves_to": "Shadow Stalker"
+    },
+    "effort_trigger": "Participate in 10 coordinated flanking attacks",
+    "prerequisites": [],
+    "effect": "Increases speed and critical precision when attacking alongside allies.",
+    "stat_buffs": {
+      "flat": {
+        "AGI": 2,
+        "PER": 2
+      },
+      "percent": {
+        "AGI": 4
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "shadow_stalker",
+    "name": "Shadow Stalker",
+    "tags": [
+      "Survival",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Uncommon",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Win 15 battles without taking first-turn damage",
+    "prerequisites": [
+      "pack_ambush"
+    ],
+    "effect": "Dampens footsteps and aura, making ambushes nearly undetectable.",
+    "stat_buffs": {
+      "flat": {
+        "AGI": 4,
+        "PER": 4
+      },
+      "percent": {
+        "AGI": 7
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "warlord_command",
+    "name": "Warlord Command",
+    "tags": [
+      "Tamer",
+      "Active",
+      "Passive"
+    ],
+    "activation": "Active + Passive",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Lead 20 battles with high Discipline and Bond",
+    "prerequisites": [
+      "pack_ambush"
+    ],
+    "effect": "Rallies nearby allies, boosting morale, endurance, and physical might.",
+    "stat_buffs": {
+      "flat": {
+        "CHA": 4,
+        "WIL": 3,
+        "Poise": 12
+      },
+      "percent": {
+        "MaxStamina": 8
+      }
+    },
+    "damage_types": [
+      "Physical - Regular"
+    ],
+    "base_power": 25,
+    "cost": "20 Stamina",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "iron_hide",
+    "name": "Iron Hide",
+    "tags": [
+      "Passive",
+      "Survival"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": {
+      "at_level": 5,
+      "evolves_to": "Adamant Carapace"
+    },
+    "effort_trigger": "Endure 50 physical hits in training or combat",
+    "prerequisites": [],
+    "effect": "Thickens skin and muscle density to shrug off glancing blows.",
+    "stat_buffs": {
+      "flat": {
+        "CON": 3,
+        "Physical DEF": 10,
+        "VS Slash": 14,
+        "Poise": 8
+      },
+      "percent": {
+        "CON": 5
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "adamant_carapace",
+    "name": "Adamant Carapace",
+    "tags": [
+      "Passive",
+      "Racial"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Mythic",
+    "innate_note": "Hardest to learn by effort; natural to high-tier armored monsters.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Survive 100 heavy blows at Iron Hide Lv.5",
+    "prerequisites": [
+      "iron_hide"
+    ],
+    "effect": "Transforms outer hide into near-impervious living armor.",
+    "stat_buffs": {
+      "flat": {
+        "CON": 8,
+        "Physical DEF": 28,
+        "VS Slash": 35,
+        "VS Thrust": 25,
+        "Poise": 25
+      },
+      "percent": {
+        "MaxHealth": 10
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "crimson_bloodlust",
+    "name": "Crimson Bloodlust",
+    "tags": [
+      "Cursed",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Drain vitality in 15 battles using cursed relics or fangs",
+    "prerequisites": [],
+    "effect": "Converts spilled blood into surging mana and frantic speed.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Slash",
+      "Void"
+    ],
+    "base_power": 48,
+    "cost": "22 Mana",
+    "status_buildup": {
+      "Bleed": 40
+    }
+  },
+  {
+    "skill_id": "starvation_frenzy",
+    "name": "Starvation Frenzy",
+    "tags": [
+      "Cursed",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Uncommon",
+    "innate_note": "Commonly manifests in neglected wild or Fallen monsters.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Fight while underfed with 5+ Care Mistakes",
+    "prerequisites": [],
+    "effect": "Desperation boosts erratic attack power at the cost of vitality.",
+    "stat_buffs": {
+      "flat": {
+        "STR": 4,
+        "AGI": 2,
+        "CON": -2
+      },
+      "percent": {
+        "STR": 6
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "spider_silk_weaving",
+    "name": "Spider Silk Weaving",
+    "tags": [
+      "Racial",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Innate Only",
+    "innate_note": "Cannot be learned by effort unless you possess a skill-steal ability or mimicry magic.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": null,
+    "prerequisites": [],
+    "effect": "Spins razor-sharp or adhesive silk threads from biological spinnerets.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Slash"
+    ],
+    "base_power": 22,
+    "cost": "15 Stamina",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "venom_glands",
+    "name": "Venom Glands",
+    "tags": [
+      "Racial",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Innate Only",
+    "innate_note": "Biological organ trait; requires anatomy or skill-stealing magic.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": null,
+    "prerequisites": [],
+    "effect": "Coats fangs and claws in paralytic or necrotic toxin.",
+    "stat_buffs": {
+      "flat": {
+        "DEX": 3,
+        "Poison Resist": 35
+      },
+      "percent": {
+        "MaxStamina": 5
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "dragon_breath",
+    "name": "Dragon Breath",
+    "tags": [
+      "Racial",
+      "Magic",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "Near-impossible without draconic heritage or high-tier Arcane mastery.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Channel 5000 elemental mana through a Dragonkin core",
+    "prerequisites": [],
+    "effect": "Unleashes a devastating cone of condensed elemental fire or arcane plasma.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Fire",
+      "Magic"
+    ],
+    "base_power": 95,
+    "cost": "45 Mana",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "mana_circulation",
+    "name": "Mana Circulation",
+    "tags": [
+      "Magic",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": {
+      "at_level": 5,
+      "evolves_to": "Astral Resonance"
+    },
+    "effort_trigger": "Meditate and cast 30 spells until mana exhaustion",
+    "prerequisites": [],
+    "effect": "Expands internal mana pathways and accelerates passive mana recovery.",
+    "stat_buffs": {
+      "flat": {
+        "INT": 2,
+        "WIS": 2,
+        "MaxMana": 20
+      },
+      "percent": {
+        "MaxMana": 6
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "astral_resonance",
+    "name": "Astral Resonance",
+    "tags": [
+      "Magic",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Reach Mana Circulation Lv.5 and attune to celestial or abyssal ley lines",
+    "prerequisites": [
+      "mana_circulation"
+    ],
+    "effect": "Harmonizes spellcasting with ambient world mana for massive arcane output.",
+    "stat_buffs": {
+      "flat": {
+        "INT": 6,
+        "WIS": 6,
+        "ARC": 6,
+        "MaxMana": 55
+      },
+      "percent": {
+        "ARC": 12,
+        "MaxMana": 15
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "regeneration",
+    "name": "Cellular Regeneration",
+    "tags": [
+      "Racial",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Uncommon",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Recover from critical wounds 20 times",
+    "prerequisites": [],
+    "effect": "Rapidly knits torn flesh, gel, or bone during and after battle.",
+    "stat_buffs": {
+      "flat": {
+        "CON": 3,
+        "END": 3,
+        "MaxHealth": 25
+      },
+      "percent": {
+        "MaxHealth": 8
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "necrotic_aura",
+    "name": "Necrotic Aura",
+    "tags": [
+      "Cursed",
+      "Magic",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Channel death mana in cursed crypts for 14 days",
+    "prerequisites": [
+      "mana_circulation"
+    ],
+    "effect": "Radiates chilling decay that saps enemy stamina and empowers undead.",
+    "stat_buffs": {
+      "flat": {
+        "ARC": 5,
+        "Void DEF": 18,
+        "Curse Resist": 30
+      },
+      "percent": {
+        "ARC": 8
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "unbreakable_will",
+    "name": "Unbreakable Will",
+    "tags": [
+      "Tamer",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Train WIL & END past 80 through relentless discipline",
+    "prerequisites": [],
+    "effect": "Resists fear, mind control, and exhaustion even at 1 HP.",
+    "stat_buffs": {
+      "flat": {
+        "WIL": 6,
+        "END": 5,
+        "Poise": 20,
+        "Curse Resist": 20
+      },
+      "percent": {
+        "WIL": 10
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "None (Passive)",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "skill_mimicry",
+    "name": "Skill Mimicry",
+    "tags": [
+      "Magic",
+      "Cursed",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "Rare magic allowing a creature to copy otherwise Innate-Only skills.",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Observe and absorb 25 enemy techniques with high ARC & LCK",
+    "prerequisites": [
+      "mana_circulation"
+    ],
+    "effect": "Allows the user to steal or replicate biological and innate species skills.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Magic"
+    ],
+    "base_power": 30,
+    "cost": "20 Mana",
+    "status_buildup": {}
+  }
+]

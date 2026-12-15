@@ -1,0 +1,3506 @@
+[
+  {
+    "species": "Goblin",
+    "tier": 1,
+    "tags": [
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Forest edges & caves",
+    "diet": "Omnivore",
+    "behavior": "Cunning pack-hunter",
+    "size_height": "1.1m",
+    "combat_style": "Agile ambush & traps",
+    "danger_rank": "D",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Goblin that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 50,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Orc",
+    "tier": 1,
+    "tags": [
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Rocky highlands & camps",
+    "diet": "Omnivore",
+    "behavior": "Tribal & territorial",
+    "size_height": "1.9m",
+    "combat_style": "Heavy frontline bruiser",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Orc that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 50,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Kobold",
+    "tier": 1,
+    "tags": [
+      "Humanoid",
+      "Reptilian"
+    ],
+    "habitat": "Mountain passes & burrows",
+    "diet": "Carnivore",
+    "behavior": "Loyal & alert scout",
+    "size_height": "1.2m",
+    "combat_style": "Skirmisher & spear thrust",
+    "danger_rank": "D",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Kobold that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 50,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Cave Spider",
+    "tier": 1,
+    "tags": [
+      "Insectoid",
+      "Monster"
+    ],
+    "habitat": "Deep caverns",
+    "diet": "Carnivore",
+    "behavior": "Patient web-ambusher",
+    "size_height": "0.9m",
+    "combat_style": "Silk traps & venom",
+    "danger_rank": "D",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Cave Spider that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "spider_silk_weaving",
+        "level": 1
+      },
+      {
+        "skill_id": "venom_glands",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 50,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Skeleton",
+    "tier": 1,
+    "tags": [
+      "Undead",
+      "Humanoid"
+    ],
+    "habitat": "Cursed crypts & ruins",
+    "diet": "None",
+    "behavior": "Tireless & silent",
+    "size_height": "1.7m",
+    "combat_style": "Relentless melee or bone magic",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Skeleton that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 6,
+      "Void DEF": 38,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 90,
+      "Poison Resist": 50,
+      "Curse Resist": 88
+    }
+  },
+  {
+    "species": "Slime",
+    "tier": 1,
+    "tags": [
+      "Ooze",
+      "Monster"
+    ],
+    "habitat": "Damp dungeons & swamps",
+    "diet": "Omnivore",
+    "behavior": "Adaptable & amorphous",
+    "size_height": "0.6m",
+    "combat_style": "Acidic engulf & regen",
+    "danger_rank": "E",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Slime that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "regeneration",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 40,
+      "VS Slash": 18,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 85,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Human",
+    "tier": 1,
+    "tags": [
+      "Humanoid"
+    ],
+    "habitat": "Towns & mountain shrines",
+    "diet": "Omnivore",
+    "behavior": "Ambitious & disciplined",
+    "size_height": "1.75m",
+    "combat_style": "Balanced martial & tactical",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Tier 1 Human that adapts rapidly based on combat, care, and environment.",
+    "base_stats": {
+      "STR": 5,
+      "DEX": 5,
+      "AGI": 5,
+      "CON": 5,
+      "END": 5,
+      "MaxHealth": 60,
+      "MaxStamina": 60
+    },
+    "recommended_training": [
+      "Endurance Drills",
+      "Basic Sparring"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 1
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 28,
+      "VS Thrust": 22,
+      "Magic DEF": 18,
+      "Flame DEF": 18,
+      "Lightning DEF": 18,
+      "Holy DEF": 18,
+      "Void DEF": 18,
+      "Water DEF": 18,
+      "Poise": 26,
+      "Bleed Resist": 50,
+      "Poison Resist": 50,
+      "Curse Resist": 43
+    }
+  },
+  {
+    "species": "Goblin Archer",
+    "tier": 1.1,
+    "tags": [
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "archery, Aiming",
+    "danger_rank": "D",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Practicing bowcraft and ambush aiming at low level lets a Goblin specialize into a nimble ranged skirmisher before committing to a full tier jump.",
+    "base_stats": {
+      "DEX": 8,
+      "PER": 6,
+      "AGI": 4
+    },
+    "recommended_training": [
+      "Train Archery",
+      "Train Aiming"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "quickdraw_bowcraft",
+        "level": 1
+      },
+      {
+        "skill_id": "pack_ambush",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 23,
+      "VS Strike": 18,
+      "VS Slash": 29,
+      "VS Thrust": 23,
+      "Magic DEF": 19,
+      "Flame DEF": 19,
+      "Lightning DEF": 19,
+      "Holy DEF": 19,
+      "Void DEF": 19,
+      "Water DEF": 19,
+      "Poise": 27,
+      "Bleed Resist": 52,
+      "Poison Resist": 52,
+      "Curse Resist": 45
+    }
+  },
+  {
+    "species": "Goblin Beast Tamer",
+    "tier": 1.5,
+    "tags": [
+      "Humanoid",
+      "Monster",
+      "Beast"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "beast taming, Walking",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Spending early levels surviving alongside forest wolves teaches a Goblin to command pack beasts rather than fight alone.",
+    "base_stats": {
+      "CHA": 8,
+      "WIS": 4,
+      "END": 4
+    },
+    "recommended_training": [
+      "Train Beast Taming",
+      "Train Walking"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 22,
+      "VS Slash": 35,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 23,
+      "Void DEF": 23,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 60,
+      "Poison Resist": 60,
+      "Curse Resist": 52
+    }
+  },
+  {
+    "species": "Hobgoblin",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "survival, group hunting",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Overcoming an elite foe through coordinated hunting pushes a Goblin's frail frame into a taller, battle-hardened Hobgoblin.",
+    "base_stats": {
+      "STR": 10,
+      "CON": 8
+    },
+    "recommended_training": [
+      "Train Survival",
+      "Train Group Hunting"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 28,
+      "Void DEF": 28,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 70,
+      "Poison Resist": 70,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Goblin Vampire",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "DemiDemon",
+      "Undead",
+      "Vampiric"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Mana & Blood",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "blood magic, stealth",
+    "danger_rank": "C",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Exposure to vampire essence under nightfall mutates Goblin blood into a nocturnal DemiDemon-Undead hybrid.",
+    "base_stats": {
+      "AGI": 10,
+      "ARC": 8,
+      "INT": 6
+    },
+    "recommended_training": [
+      "Train Blood Magic",
+      "Train Stealth"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "crimson_bloodlust",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 106
+    }
+  },
+  {
+    "species": "Rotting Goblin",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Polluted Swamp",
+    "diet": "Omnivore",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.8m",
+    "combat_style": "rot curse, Self Healing",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Constant defeat and starvation in a polluted mire forces a Goblin to survive on filth and rot, resulting in a degraded Fallen form.",
+    "base_stats": {
+      "CON": 4,
+      "STR": 4,
+      "ARC": 6
+    },
+    "recommended_training": [
+      "Train Rot Curse",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Ogre",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Giant",
+      "Monster"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "combat mastery, Fist",
+    "danger_rank": "B",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Relentless frontline brawling condenses a Hobgoblin's muscle and bone into the towering, high-impact physique of an Ogre.",
+    "base_stats": {
+      "STR": 20,
+      "CON": 16
+    },
+    "recommended_training": [
+      "Train Combat Mastery",
+      "Train Fist"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      },
+      {
+        "skill_id": "warlord_command",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Half Earth Lord",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Elemental"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "mining, Dig",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "secret",
+    "flavor_bio": "Years of subterranean mining and earth-shaping awaken elemental stone affinity, though incomplete mastery leaves it in a Half-Lord state.",
+    "base_stats": {
+      "CON": 14,
+      "WIL": 10
+    },
+    "recommended_training": [
+      "Train Mining",
+      "Train Dig"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Blood Lord",
+    "tier": 4,
+    "tags": [
+      "Humanoid",
+      "DemiDemon",
+      "Vampiric",
+      "Fiend"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Mana & Blood",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "blood magic, leadership",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Mastering blood magic under a Blood Moon with a Demon Lord's blessing elevates a Half Blood Lord into a full male Blood Lord.",
+    "base_stats": {
+      "STR": 24,
+      "ARC": 20,
+      "CHA": 16
+    },
+    "recommended_training": [
+      "Train Blood Magic",
+      "Train Leadership"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Orc Forgeguard",
+    "tier": 1.5,
+    "tags": [
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "blacksmithing, mining",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Hammering ore in volcanic heat until collapsing from exhaustion tempers an Orc's skin against fire and fatigue.",
+    "base_stats": {
+      "STR": 8,
+      "END": 10
+    },
+    "recommended_training": [
+      "Train Blacksmithing",
+      "Train Mining"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 22,
+      "VS Slash": 35,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 23,
+      "Void DEF": 23,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 60,
+      "Poison Resist": 60,
+      "Curse Resist": 52
+    }
+  },
+  {
+    "species": "High Orc",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Monster",
+      "Giant"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "combat mastery, spearmanship",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A hundred victorious skirmishes weed out sluggish habits, elevating a standard Orc into a disciplined High Orc warrior.",
+    "base_stats": {
+      "STR": 16,
+      "CON": 14
+    },
+    "recommended_training": [
+      "Train Combat Mastery",
+      "Train Spearmanship"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      },
+      {
+        "skill_id": "warlord_command",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 28,
+      "Void DEF": 28,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 70,
+      "Poison Resist": 70,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Gaunt Orc",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.8m",
+    "combat_style": "survival, Self Healing",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Working to skin and bones without proper food strips an Orc of its natural bulk, leaving a malnourished Fallen variant.",
+    "base_stats": {
+      "STR": 4,
+      "CON": 4,
+      "AGI": 4
+    },
+    "recommended_training": [
+      "Train Survival",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      },
+      {
+        "skill_id": "warlord_command",
+        "level": 1
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Orc Warlord",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Giant",
+      "Monster"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "leadership, combat mastery",
+    "danger_rank": "B",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Commanding fifty or more warriors in battle unlocks a High Orc's latent command aura and warlord stature.",
+    "base_stats": {
+      "STR": 22,
+      "CHA": 16,
+      "CON": 16
+    },
+    "recommended_training": [
+      "Train Leadership",
+      "Train Combat Mastery"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      },
+      {
+        "skill_id": "warlord_command",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Orc Disaster",
+    "tier": 4,
+    "tags": [
+      "Humanoid",
+      "Fiend",
+      "Cursed",
+      "Titan"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "3.2m+",
+    "combat_style": "rot curse, Self Healing",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "A starving Orc Warlord that devours a Demon Heart and slays a boss alone becomes a walking calamity blessed by a Demon Lord.",
+    "base_stats": {
+      "STR": 32,
+      "CON": 32,
+      "WIL": 20
+    },
+    "recommended_training": [
+      "Train Rot Curse",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "iron_hide",
+        "level": 4
+      },
+      {
+        "skill_id": "warlord_command",
+        "level": 3
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 36,
+      "Void DEF": 68,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 150,
+      "Poison Resist": 110,
+      "Curse Resist": 142
+    }
+  },
+  {
+    "species": "Blood Raid Empress",
+    "tier": 4,
+    "tags": [
+      "Humanoid",
+      "DemiDemon",
+      "Vampiric",
+      "Fiend"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Mana & Blood",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "blood magic, Sprinting",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "A female Crimson Valkyrie blessed under the Blood Moon channels blood magic into blinding aerial speed as a Blood Raid Empress.",
+    "base_stats": {
+      "AGI": 24,
+      "ARC": 20,
+      "DEX": 16
+    },
+    "recommended_training": [
+      "Train Blood Magic",
+      "Train Sprinting"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Crimson Boar",
+    "tier": 2.5,
+    "tags": [
+      "Beast",
+      "Monster",
+      "Elemental"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "Fist, Sprinting",
+    "danger_rank": "C+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Surviving lethal burns in a volcanic cavern awakens primal flame inside an Orc's tusks and charges.",
+    "base_stats": {
+      "STR": 14,
+      "AGI": 10,
+      "END": 8
+    },
+    "recommended_training": [
+      "Train Fist",
+      "Train Sprinting"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 40,
+      "VS Strike": 32,
+      "VS Slash": 50,
+      "VS Thrust": 40,
+      "Magic DEF": 33,
+      "Flame DEF": 33,
+      "Lightning DEF": 33,
+      "Holy DEF": 33,
+      "Void DEF": 33,
+      "Water DEF": 33,
+      "Poise": 47,
+      "Bleed Resist": 80,
+      "Poison Resist": 80,
+      "Curse Resist": 70
+    }
+  },
+  {
+    "species": "Ashen Titan",
+    "tier": 5,
+    "tags": [
+      "Giant",
+      "Titan",
+      "Elemental"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "blacksmithing, combat mastery",
+    "danger_rank": "S",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "An Ancient Dragon's blessing rewards a century-hardened Orc Warlord with colossal volcanic armor and Titan rank.",
+    "base_stats": {
+      "STR": 44,
+      "CON": 40,
+      "END": 30
+    },
+    "recommended_training": [
+      "Train Blacksmithing",
+      "Train Combat Mastery"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 5
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 4
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 70,
+      "VS Strike": 56,
+      "VS Slash": 88,
+      "VS Thrust": 70,
+      "Magic DEF": 58,
+      "Flame DEF": 58,
+      "Lightning DEF": 58,
+      "Holy DEF": 58,
+      "Void DEF": 58,
+      "Water DEF": 58,
+      "Poise": 82,
+      "Bleed Resist": 130,
+      "Poison Resist": 130,
+      "Curse Resist": 115
+    }
+  },
+  {
+    "species": "Kobold Tracker",
+    "tier": 1.5,
+    "tags": [
+      "Humanoid",
+      "Reptilian",
+      "Beast"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "Walking, stealth",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Scouting forest trails early on sharpens a Kobold's senses into a dedicated Tracker class.",
+    "base_stats": {
+      "PER": 8,
+      "AGI": 8
+    },
+    "recommended_training": [
+      "Train Walking",
+      "Train Stealth"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 22,
+      "VS Slash": 35,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 23,
+      "Void DEF": 23,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 60,
+      "Poison Resist": 60,
+      "Curse Resist": 52
+    }
+  },
+  {
+    "species": "Kobold Knight",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Reptilian"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "swordsmanship, shield bash",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Standing ground against an elite foe with sword and shield elevates a lowly Kobold into an armored Knight.",
+    "base_stats": {
+      "STR": 10,
+      "CON": 10,
+      "DEX": 8
+    },
+    "recommended_training": [
+      "Train Swordsmanship",
+      "Train Shield Bash"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 28,
+      "Void DEF": 28,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 70,
+      "Poison Resist": 70,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Scrapyard Kobold",
+    "tier": 2,
+    "tags": [
+      "Beast",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Polluted Swamp",
+    "diet": "Omnivore",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.5m",
+    "combat_style": "Dig, poison resistance",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Enduring endless defeats while scavenging toxic scrap warps a Kobold into a scruffy, foul-smelling Fallen form.",
+    "base_stats": {
+      "CON": 4,
+      "CHA": 4,
+      "LCK": 4
+    },
+    "recommended_training": [
+      "Train Dig",
+      "Train Poison Resistance"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Dragonewt",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Dragonkin",
+      "Reptilian"
+    ],
+    "habitat": "Mountain Gate",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "spearmanship, Jumping",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Following the Dragon Gate legend, a Kobold Knight that leaps the mountain gate and slays a higher-tier foe awakens true Dragonkin blood.",
+    "base_stats": {
+      "STR": 18,
+      "AGI": 16,
+      "CON": 14
+    },
+    "recommended_training": [
+      "Train Spearmanship",
+      "Train Jumping"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "dragon_breath",
+        "level": 2
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 78,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 63,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 72,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Storm Wyvern",
+    "tier": 4,
+    "tags": [
+      "Dragonkin",
+      "Dragon",
+      "Avian",
+      "Elemental"
+    ],
+    "habitat": "Frost Peaks",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "wind magic, lightning magic",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "Mastering wind and lightning atop frozen peaks sprouts full wyvern wings on a Dragonewt.",
+    "base_stats": {
+      "AGI": 28,
+      "INT": 20
+    },
+    "recommended_training": [
+      "Train Wind Magic",
+      "Train Lightning Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "dragon_breath",
+        "level": 3
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 92,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 73,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 86,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Fairy Dragon",
+    "tier": 4,
+    "tags": [
+      "Dragon",
+      "Fae",
+      "Elemental",
+      "Spirit"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "alchemy, wind magic",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "An Elemental Spirit's blessing in a mana-rich forest transforms a nimble Dragonewt into an iridescent, illusion-weaving Fairy Dragon.",
+    "base_stats": {
+      "INT": 30,
+      "ARC": 28,
+      "AGI": 24
+    },
+    "recommended_training": [
+      "Train Alchemy",
+      "Train Wind Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "dragon_breath",
+        "level": 3
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 92,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 73,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 86,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Shadow Kobold",
+    "tier": 2.5,
+    "tags": [
+      "Humanoid",
+      "Reptilian",
+      "Shadow"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "stealth, Climbing",
+    "danger_rank": "C+",
+    "rarity": "Rare",
+    "discovery_status": "secret",
+    "flavor_bio": "Stealing final blows from the dark teaches a Kobold to step through dungeon shadows.",
+    "base_stats": {
+      "AGI": 16,
+      "DEX": 14,
+      "PER": 10
+    },
+    "recommended_training": [
+      "Train Stealth",
+      "Train Climbing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      },
+      {
+        "skill_id": "swordsmanship",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 40,
+      "VS Strike": 32,
+      "VS Slash": 50,
+      "VS Thrust": 40,
+      "Magic DEF": 33,
+      "Flame DEF": 33,
+      "Lightning DEF": 33,
+      "Holy DEF": 33,
+      "Void DEF": 33,
+      "Water DEF": 33,
+      "Poise": 47,
+      "Bleed Resist": 80,
+      "Poison Resist": 80,
+      "Curse Resist": 70
+    }
+  },
+  {
+    "species": "Apex Sky Dragon",
+    "tier": 5,
+    "tags": [
+      "Dragon",
+      "Celestial",
+      "Elemental"
+    ],
+    "habitat": "Mountain Gate",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "wind magic, lightning magic",
+    "danger_rank": "S",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Surpassing the Dragon Gate with a Dragon Core earns a divine blessing, completing the ultimate leap from lowly Kobold to Apex Dragon.",
+    "base_stats": {
+      "STR": 40,
+      "INT": 40,
+      "CON": 36
+    },
+    "recommended_training": [
+      "Train Wind Magic",
+      "Train Lightning Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "dragon_breath",
+        "level": 4
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 70,
+      "VS Strike": 56,
+      "VS Slash": 108,
+      "VS Thrust": 70,
+      "Magic DEF": 58,
+      "Flame DEF": 83,
+      "Lightning DEF": 58,
+      "Holy DEF": 88,
+      "Void DEF": 73,
+      "Water DEF": 58,
+      "Poise": 115,
+      "Bleed Resist": 130,
+      "Poison Resist": 130,
+      "Curse Resist": 115
+    }
+  },
+  {
+    "species": "Trap Weaver",
+    "tier": 1.5,
+    "tags": [
+      "Insectoid",
+      "Monster"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "web weaving, stealth",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Focusing purely on silk engineering turns a Cave Spider into an ambush-focused Trap Weaver.",
+    "base_stats": {
+      "DEX": 8,
+      "PER": 6,
+      "INT": 4
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Stealth"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 22,
+      "VS Slash": 35,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 23,
+      "Void DEF": 23,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 60,
+      "Poison Resist": 60,
+      "Curse Resist": 52
+    }
+  },
+  {
+    "species": "Shadow Arachnid",
+    "tier": 2,
+    "tags": [
+      "Insectoid",
+      "Shadow",
+      "Monster"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "web weaving, Climbing",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Hunting exclusively in pitch-black caverns darkens a spider's carapace into soundless shadow chitin.",
+    "base_stats": {
+      "AGI": 12,
+      "DEX": 12
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Climbing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "spider_silk_weaving",
+        "level": 2
+      },
+      {
+        "skill_id": "venom_glands",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 28,
+      "Void DEF": 28,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 70,
+      "Poison Resist": 70,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Blighted Mite",
+    "tier": 2,
+    "tags": [
+      "Insectoid",
+      "Fungal",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Polluted Swamp",
+    "diet": "Omnivore",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.5m",
+    "combat_style": "poison resistance, rot curse",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Starving in a fungal mire lets parasitic mold overtake the spider's shell, creating a weak Fallen mite.",
+    "base_stats": {
+      "STR": 4,
+      "CON": 4,
+      "ARC": 6
+    },
+    "recommended_training": [
+      "Train Poison Resistance",
+      "Train Rot Curse"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Arachne Matriarch",
+    "tier": 3,
+    "tags": [
+      "Insectoid",
+      "Humanoid",
+      "Monster"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "web weaving, leadership",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Commanding a nest of fifty hatchlings reshapes a Shadow Arachnid's upper torso into an intelligent Arachne Matriarch.",
+    "base_stats": {
+      "INT": 18,
+      "CHA": 16,
+      "DEX": 20
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Leadership"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Ironclad Tarantula",
+    "tier": 3,
+    "tags": [
+      "Insectoid",
+      "Construct",
+      "Monster"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "mining, Dig",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Burrowing through metallic veins until exhausted fuses iron ore directly into the spider's exoskeleton.",
+    "base_stats": {
+      "CON": 24,
+      "STR": 18
+    },
+    "recommended_training": [
+      "Train Mining",
+      "Train Dig"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Gossamer Fae",
+    "tier": 4,
+    "tags": [
+      "Insectoid",
+      "Fae",
+      "Spirit"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "web weaving, wind magic",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "An Elemental Spirit's blessing transforms heavy dungeon silk into luminous fae threads that drift on forest winds.",
+    "base_stats": {
+      "AGI": 28,
+      "INT": 28,
+      "CHA": 20
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Wind Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Rift Weaver",
+    "tier": 4,
+    "tags": [
+      "Insectoid",
+      "Voidborn",
+      "Aberration"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "web weaving, stealth",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Surviving a solo boss clash at 1% HP inside an abyssal rift twists iron silk into spatial void-threads.",
+    "base_stats": {
+      "ARC": 32,
+      "PER": 24,
+      "DEX": 24
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Stealth"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Abyssal Silk Empress",
+    "tier": 5,
+    "tags": [
+      "Insectoid",
+      "Voidborn",
+      "DemiDemon"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "web weaving, blood magic",
+    "danger_rank": "S",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "A Demon Lord's pact crowns a veteran Rift Weaver as an Abyssal Empress spinning dimensional webs.",
+    "base_stats": {
+      "ARC": 44,
+      "INT": 36,
+      "AGI": 32
+    },
+    "recommended_training": [
+      "Train Web Weaving",
+      "Train Blood Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 5
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 4
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 70,
+      "VS Strike": 56,
+      "VS Slash": 88,
+      "VS Thrust": 70,
+      "Magic DEF": 58,
+      "Flame DEF": 58,
+      "Lightning DEF": 58,
+      "Holy DEF": 58,
+      "Void DEF": 58,
+      "Water DEF": 58,
+      "Poise": 82,
+      "Bleed Resist": 130,
+      "Poison Resist": 130,
+      "Curse Resist": 115
+    }
+  },
+  {
+    "species": "Bone Deadeye",
+    "tier": 1.5,
+    "tags": [
+      "Undead",
+      "Humanoid"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Arcane Energy",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "Pistol, Aiming",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Drilling firearm aim with steady, unbreathing bone hands turns a Skeleton into a Bone Deadeye.",
+    "base_stats": {
+      "DEX": 10,
+      "PER": 8
+    },
+    "recommended_training": [
+      "Train Pistol",
+      "Train Aiming"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 22,
+      "VS Slash": 35,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 11,
+      "Void DEF": 43,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 100,
+      "Poison Resist": 60,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Skeleton Knight",
+    "tier": 2,
+    "tags": [
+      "Undead",
+      "Humanoid",
+      "Construct"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Arcane Energy",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "swordsmanship, shield bash",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "A hundred battles bind rusty armor onto a Skeleton's frame, forging an unyielding Skeleton Knight.",
+    "base_stats": {
+      "STR": 12,
+      "CON": 12,
+      "WIL": 8
+    },
+    "recommended_training": [
+      "Train Swordsmanship",
+      "Train Shield Bash"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 106
+    }
+  },
+  {
+    "species": "Cracked Rattler",
+    "tier": 2,
+    "tags": [
+      "Undead",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Polluted Swamp",
+    "diet": "Arcane Energy",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.5m",
+    "combat_style": "Self Healing, rot curse",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Shattering over and over without rest leaves a Skeleton held together by weak rot magic.",
+    "base_stats": {
+      "CON": 4,
+      "STR": 4,
+      "AGI": 4
+    },
+    "recommended_training": [
+      "Train Self Healing",
+      "Train Rot Curse"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Dullahan",
+    "tier": 3,
+    "tags": [
+      "Undead",
+      "Humanoid",
+      "Cursed",
+      "Shadow"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Arcane Energy",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "spearmanship, beast taming",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Slaying a higher-tier rival at midnight detaches the knight's skull and binds it to spectral shadow steeds.",
+    "base_stats": {
+      "STR": 20,
+      "AGI": 18,
+      "WIL": 16
+    },
+    "recommended_training": [
+      "Train Spearmanship",
+      "Train Beast Taming"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 26,
+      "Void DEF": 58,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 130,
+      "Poison Resist": 90,
+      "Curse Resist": 124
+    }
+  },
+  {
+    "species": "Elder Lich",
+    "tier": 3,
+    "tags": [
+      "Undead",
+      "Humanoid",
+      "Spirit"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Arcane Energy",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "necromancy, alchemy",
+    "danger_rank": "B",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "A century of arcane study and a Soul Phylactery transforms a Bone Acolyte directly into an Elder Lich.",
+    "base_stats": {
+      "INT": 28,
+      "ARC": 24,
+      "WIS": 16
+    },
+    "recommended_training": [
+      "Train Necromancy",
+      "Train Alchemy"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 26,
+      "Void DEF": 58,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 130,
+      "Poison Resist": 90,
+      "Curse Resist": 124
+    }
+  },
+  {
+    "species": "Astral Archlich",
+    "tier": 4,
+    "tags": [
+      "Undead",
+      "Spirit",
+      "Voidborn"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Arcane Energy",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "necromancy, Rifle",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Flawlessly sniping a rift boss earns an enigmatic divine blessing, elevating an Elder Lich into an Astral Archlich.",
+    "base_stats": {
+      "INT": 36,
+      "ARC": 32,
+      "PER": 20
+    },
+    "recommended_training": [
+      "Train Necromancy",
+      "Train Rifle"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 36,
+      "Void DEF": 68,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 150,
+      "Poison Resist": 110,
+      "Curse Resist": 142
+    }
+  },
+  {
+    "species": "Ashen Reaper",
+    "tier": 3.5,
+    "tags": [
+      "Undead",
+      "Fiend",
+      "Elemental"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Arcane Energy",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "swordsmanship, fire magic",
+    "danger_rank": "B+",
+    "rarity": "Rare",
+    "discovery_status": "secret",
+    "flavor_bio": "Surviving lethal flames under a Blood Moon ignites a Dullahan's blade with demonic hellfire.",
+    "base_stats": {
+      "STR": 28,
+      "AGI": 28,
+      "ARC": 20
+    },
+    "recommended_training": [
+      "Train Swordsmanship",
+      "Train Fire Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 52,
+      "VS Strike": 42,
+      "VS Slash": 65,
+      "VS Thrust": 52,
+      "Magic DEF": 43,
+      "Flame DEF": 43,
+      "Lightning DEF": 43,
+      "Holy DEF": 31,
+      "Void DEF": 63,
+      "Water DEF": 43,
+      "Poise": 61,
+      "Bleed Resist": 140,
+      "Poison Resist": 100,
+      "Curse Resist": 133
+    }
+  },
+  {
+    "species": "Ossuary Seraph",
+    "tier": 5,
+    "tags": [
+      "Undead",
+      "Celestial",
+      "Spirit"
+    ],
+    "habitat": "Mountain Gate",
+    "diet": "Arcane Energy",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "Self Healing, necromancy",
+    "danger_rank": "S",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "By forming a selfless pact with a human and purifying its phylactery with a Holy Relic, an Elder Lich ascends into a radiant Ossuary Seraph.",
+    "base_stats": {
+      "WIS": 44,
+      "CHA": 36,
+      "WIL": 36
+    },
+    "recommended_training": [
+      "Train Self Healing",
+      "Train Necromancy"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 5
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 4
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 70,
+      "VS Strike": 56,
+      "VS Slash": 88,
+      "VS Thrust": 70,
+      "Magic DEF": 58,
+      "Flame DEF": 58,
+      "Lightning DEF": 58,
+      "Holy DEF": 76,
+      "Void DEF": 93,
+      "Water DEF": 58,
+      "Poise": 97,
+      "Bleed Resist": 170,
+      "Poison Resist": 130,
+      "Curse Resist": 160
+    }
+  },
+  {
+    "species": "Alchemical Slime",
+    "tier": 1.5,
+    "tags": [
+      "Ooze",
+      "Monster"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "alchemy, poison resistance",
+    "danger_rank": "D+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Absorbing spilled reagents lets a Slime brew corrosive potions inside its own gelatinous core.",
+    "base_stats": {
+      "INT": 6,
+      "ARC": 6,
+      "CON": 4
+    },
+    "recommended_training": [
+      "Train Alchemy",
+      "Train Poison Resistance"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "regeneration",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 28,
+      "VS Strike": 44,
+      "VS Slash": 25,
+      "VS Thrust": 28,
+      "Magic DEF": 23,
+      "Flame DEF": 23,
+      "Lightning DEF": 23,
+      "Holy DEF": 23,
+      "Void DEF": 23,
+      "Water DEF": 23,
+      "Poise": 33,
+      "Bleed Resist": 60,
+      "Poison Resist": 95,
+      "Curse Resist": 52
+    }
+  },
+  {
+    "species": "Giant Slime",
+    "tier": 2,
+    "tags": [
+      "Ooze",
+      "Monster",
+      "Giant"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "Self Healing, Breathing",
+    "danger_rank": "C",
+    "rarity": "Common",
+    "discovery_status": "discovered",
+    "flavor_bio": "Simply enduring 100 days in the wild allows a Slime to steadily accumulate mass and resilience.",
+    "base_stats": {
+      "CON": 16,
+      "END": 12
+    },
+    "recommended_training": [
+      "Train Self Healing",
+      "Train Breathing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "regeneration",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 49,
+      "VS Slash": 32,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 28,
+      "Void DEF": 28,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 70,
+      "Poison Resist": 105,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Foul Sludge",
+    "tier": 2,
+    "tags": [
+      "Ooze",
+      "Cursed",
+      "Fallen"
+    ],
+    "habitat": "Polluted Swamp",
+    "diet": "Omnivore",
+    "behavior": "Degraded & desperate",
+    "size_height": "1.5m",
+    "combat_style": "rot curse, Dig",
+    "danger_rank": "C",
+    "rarity": "Fallen",
+    "discovery_status": "discovered",
+    "flavor_bio": "Starvation and repeated defeats in toxic runoff curdle a Slime into foul, sluggish sewage.",
+    "base_stats": {
+      "CON": 4,
+      "CHA": 4,
+      "AGI": 4
+    },
+    "recommended_training": [
+      "Train Rot Curse",
+      "Train Dig"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 1
+      },
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Common in the wild: harsh neglect and unmet evolution needs push wild monsters into Fallen forms.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 30,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 91
+    }
+  },
+  {
+    "species": "Quicksilver Ooze",
+    "tier": 3,
+    "tags": [
+      "Ooze",
+      "Construct",
+      "Elemental"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "blacksmithing, Self Healing",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Surviving extreme furnace heat turns liquid jelly into reflective, high-defense liquid metal.",
+    "base_stats": {
+      "CON": 20,
+      "AGI": 16,
+      "WIL": 12
+    },
+    "recommended_training": [
+      "Train Blacksmithing",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Tidal Ooze",
+    "tier": 3,
+    "tags": [
+      "Ooze",
+      "Aquatic",
+      "Elemental"
+    ],
+    "habitat": "Varied biomes",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "Walking, Self Healing",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Soaking in mana-rich waters lets a Giant Slime merge with oceanic currents and frost.",
+    "base_stats": {
+      "WIS": 18,
+      "CON": 18
+    },
+    "recommended_training": [
+      "Train Walking",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 53,
+      "Lightning DEF": 28,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 68,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Abyssal Slime",
+    "tier": 4,
+    "tags": [
+      "Ooze",
+      "Fiend",
+      "Voidborn"
+    ],
+    "habitat": "Abyssal Rift",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "Self Healing, stealth",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "A humble Slime that slays a boss alone and claims a Demon Lord's blessing fulfills the Dragon Gate legend as an Abyssal Slime.",
+    "base_stats": {
+      "ARC": 32,
+      "CON": 28,
+      "INT": 28
+    },
+    "recommended_training": [
+      "Train Self Healing",
+      "Train Stealth"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "regeneration",
+        "level": 4
+      },
+      {
+        "skill_id": "skill_mimicry",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 68,
+      "VS Slash": 62,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 145,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Sapling Slime",
+    "tier": 2.5,
+    "tags": [
+      "Ooze",
+      "Plant",
+      "Fae"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "cooking, alchemy",
+    "danger_rank": "C+",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Befriending a human herbalist in an ancient forest lets moss and healing blossoms symbiotically root inside a Slime.",
+    "base_stats": {
+      "WIS": 14,
+      "CHA": 12
+    },
+    "recommended_training": [
+      "Train Cooking",
+      "Train Alchemy"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "regeneration",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 40,
+      "VS Strike": 54,
+      "VS Slash": 40,
+      "VS Thrust": 40,
+      "Magic DEF": 33,
+      "Flame DEF": 33,
+      "Lightning DEF": 33,
+      "Holy DEF": 33,
+      "Void DEF": 33,
+      "Water DEF": 33,
+      "Poise": 47,
+      "Bleed Resist": 80,
+      "Poison Resist": 115,
+      "Curse Resist": 70
+    }
+  },
+  {
+    "species": "Ascended Vanguard",
+    "tier": 2,
+    "tags": [
+      "Humanoid",
+      "Spirit"
+    ],
+    "habitat": "Mountain Gate",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "Breathing, Fist",
+    "danger_rank": "C",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Humans lack monster rank-up instincts; only by shattering their mortal limiter against a higher-tier foe do they force a true biological evolution.",
+    "base_stats": {
+      "STR": 20,
+      "END": 20,
+      "WIL": 20
+    },
+    "recommended_training": [
+      "Train Breathing",
+      "Train Fist"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "unbreakable_will",
+        "level": 2
+      },
+      {
+        "skill_id": "blade_mastery",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 58,
+      "Void DEF": 43,
+      "Water DEF": 28,
+      "Poise": 55,
+      "Bleed Resist": 70,
+      "Poison Resist": 70,
+      "Curse Resist": 61
+    }
+  },
+  {
+    "species": "Half Dragon Ascetic",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Dragonkin",
+      "Spirit"
+    ],
+    "habitat": "Mountain Gate",
+    "diet": "Omnivore",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "Breathing, Climbing",
+    "danger_rank": "B",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Enduring 100 days atop the Mountain Gate with a Dragon Core earns an Ancient Dragon's blessing, granting a Human partial draconic scales.",
+    "base_stats": {
+      "STR": 30,
+      "CON": 28,
+      "AGI": 24
+    },
+    "recommended_training": [
+      "Train Breathing",
+      "Train Climbing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "dragon_breath",
+        "level": 2
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 78,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 63,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 72,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Crimson Apostle",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "Vampiric",
+      "DemiDemon",
+      "Fallen"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Mana & Blood",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "swordsmanship, blood magic",
+    "danger_rank": "B",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Abandoning humanity under a Blood Moon with vampire essence and a Demon Lord's blessing transforms a mortal into an immortal Crimson Apostle.",
+    "base_stats": {
+      "AGI": 30,
+      "ARC": 28,
+      "DEX": 24
+    },
+    "recommended_training": [
+      "Train Swordsmanship",
+      "Train Blood Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Half Blood Lord",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "DemiDemon",
+      "Vampiric"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Mana & Blood",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.8m",
+    "combat_style": "blood magic, swordsmanship",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "secret",
+    "flavor_bio": "Ingesting vampire essence while honing blade work lets a Hobgoblin unlock an incomplete Half Blood Lord form.",
+    "base_stats": {
+      "STR": 16,
+      "ARC": 14
+    },
+    "recommended_training": [
+      "Train Blood Magic",
+      "Train Swordsmanship"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Crimson Valkyrie",
+    "tier": 3,
+    "tags": [
+      "Humanoid",
+      "DemiDemon",
+      "Vampiric"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Mana & Blood",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "blood magic, spearmanship",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "A female High Orc that pairs spear speed with night-forged blood magic evolves into an agile Crimson Valkyrie.",
+    "base_stats": {
+      "AGI": 18,
+      "ARC": 14,
+      "DEX": 12
+    },
+    "recommended_training": [
+      "Train Blood Magic",
+      "Train Spearmanship"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  },
+  {
+    "species": "Obsidian Colossus",
+    "tier": 4,
+    "tags": [
+      "Giant",
+      "Elemental",
+      "Construct"
+    ],
+    "habitat": "Volcanic Cavern",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "3.2m+",
+    "combat_style": "blacksmithing, combat mastery",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "Enduring volcanic heat until exhausted fuses obsidian plates into an Orc Warlord's hide.",
+    "base_stats": {
+      "CON": 32,
+      "STR": 28
+    },
+    "recommended_training": [
+      "Train Blacksmithing",
+      "Train Combat Mastery"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 48,
+      "Void DEF": 48,
+      "Water DEF": 48,
+      "Poise": 68,
+      "Bleed Resist": 110,
+      "Poison Resist": 110,
+      "Curse Resist": 97
+    }
+  },
+  {
+    "species": "Bone Acolyte",
+    "tier": 2,
+    "tags": [
+      "Undead",
+      "Humanoid",
+      "Spirit"
+    ],
+    "habitat": "Cursed Crypt",
+    "diet": "Arcane Energy",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.8m",
+    "combat_style": "necromancy, alchemy",
+    "danger_rank": "C",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Studying forbidden grimoires in a mana-dense crypt awakens spellcasting inside a Skeleton's ribcage.",
+    "base_stats": {
+      "INT": 14,
+      "ARC": 12
+    },
+    "recommended_training": [
+      "Train Necromancy",
+      "Train Alchemy"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 1
+      }
+    ],
+    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
+    "defense_stats": {
+      "Physical DEF": 34,
+      "VS Strike": 27,
+      "VS Slash": 42,
+      "VS Thrust": 34,
+      "Magic DEF": 28,
+      "Flame DEF": 28,
+      "Lightning DEF": 28,
+      "Holy DEF": 16,
+      "Void DEF": 48,
+      "Water DEF": 28,
+      "Poise": 40,
+      "Bleed Resist": 110,
+      "Poison Resist": 70,
+      "Curse Resist": 106
+    }
+  },
+  {
+    "species": "Hallowed Lich",
+    "tier": 4,
+    "tags": [
+      "Undead",
+      "Celestial",
+      "Spirit"
+    ],
+    "habitat": "Ancient Forest",
+    "diet": "Arcane Energy",
+    "behavior": "Elusive & nocturnal",
+    "size_height": "1.5m",
+    "combat_style": "Self Healing, necromancy",
+    "danger_rank": "A",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "Forming a genuine pact with a mortal purifies an Elder Lich's necrotic aura into golden spirit fire.",
+    "base_stats": {
+      "WIS": 30,
+      "CHA": 24,
+      "INT": 24
+    },
+    "recommended_training": [
+      "Train Self Healing",
+      "Train Necromancy"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "necrotic_aura",
+        "level": 3
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 58,
+      "VS Strike": 46,
+      "VS Slash": 72,
+      "VS Thrust": 58,
+      "Magic DEF": 48,
+      "Flame DEF": 48,
+      "Lightning DEF": 48,
+      "Holy DEF": 66,
+      "Void DEF": 83,
+      "Water DEF": 48,
+      "Poise": 83,
+      "Bleed Resist": 150,
+      "Poison Resist": 110,
+      "Curse Resist": 142
+    }
+  },
+  {
+    "species": "Shadow Ooze",
+    "tier": 3,
+    "tags": [
+      "Ooze",
+      "Shadow",
+      "Voidborn"
+    ],
+    "habitat": "Deep Dungeon",
+    "diet": "Omnivore",
+    "behavior": "Disciplined & territorial",
+    "size_height": "1.5m",
+    "combat_style": "stealth, Self Healing",
+    "danger_rank": "B",
+    "rarity": "Rare",
+    "discovery_status": "discovered",
+    "flavor_bio": "Surviving near-death in pitch-dark caverns turns a Giant Slime's core jet-black and stealth-capable.",
+    "base_stats": {
+      "ARC": 20,
+      "AGI": 16,
+      "CON": 16
+    },
+    "recommended_training": [
+      "Train Stealth",
+      "Train Self Healing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 3
+      },
+      {
+        "skill_id": "iron_hide",
+        "level": 2
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 46,
+      "VS Strike": 37,
+      "VS Slash": 58,
+      "VS Thrust": 46,
+      "Magic DEF": 38,
+      "Flame DEF": 38,
+      "Lightning DEF": 38,
+      "Holy DEF": 38,
+      "Void DEF": 38,
+      "Water DEF": 38,
+      "Poise": 54,
+      "Bleed Resist": 90,
+      "Poison Resist": 90,
+      "Curse Resist": 79
+    }
+  }
+]

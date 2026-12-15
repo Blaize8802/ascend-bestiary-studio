@@ -65,6 +65,9 @@
         <button id="btnEnvOverlay" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Color edges by required time of day">Env: OFF</button>
         <select id="langSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Display language for species names (falls back to English when a translation is missing)"><option value="en">EN</option><option value="jp">JP</option></select>
         <select id="seasonSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Season — affects migration zones and encounter generation"><option>spring</option><option>summer</option><option>autumn</option><option>winter</option></select>
+        <select id="timePreviewSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Preview which evolution paths are active at this time of day"><option value="all">Any Time</option><option>Morning</option><option>Daytime</option><option>Evening</option><option>Midnight</option></select>
+        <button id="btnCameras" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Save and jump between named camera positions">Cameras</button>
+        <button id="btnDiffView" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-amber-400/50" title="Highlight species changed since the last import/baseline">Diff: OFF</button>
         <select id="filterRoot" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Lineages</option></select>
       </div>
 
@@ -127,6 +130,7 @@
           Scroll to zoom on cursor · Drag background to pan · Drag cards to arrange · <span class="text-amber-300 font-medium">Click any arrow</span> to Insert Between
         </div>
         <div id="webStage" class="absolute inset-0 origin-top-left">
+          <div id="regionsLayer" class="absolute top-0 left-0 pointer-events-none"></div>
           <svg id="webEdgesSvg" class="absolute top-0 left-0 overflow-visible" width="4000" height="3000">
             <defs>
               <marker id="arrowNormal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker>

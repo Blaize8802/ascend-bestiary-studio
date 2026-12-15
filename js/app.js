@@ -334,6 +334,7 @@ function renderWeb() {
   state.evolutions.forEach((evo, idx) => {
     if (!visibleSet.has(evo.source_species) || !visibleSet.has(evo.target_species)) return;
     if (cull && !inView(evo.source_species) && !inView(evo.target_species)) return;
+    if (state.timePreview !== "all") { const t = (evo.requirements && evo.requirements.time_of_day) || "any"; if (t !== "any" && t !== state.timePreview) return; }
     const p1 = state.nodePositions[evo.source_species], p2 = state.nodePositions[evo.target_species];
     if (!p1 || !p2) return;
     const x1 = p1.x + 164, y1 = p1.y + 37, x2 = p2.x, y2 = p2.y + 37, dx = Math.max(45, Math.abs(x2 - x1) * 0.5);
@@ -359,6 +360,24 @@ function renderWeb() {
   });
 
   const lineageSet = computeLineageSetCached(state.selectedSpecies);
+  const q = state.searchQuery.trim().toLowerCase();
+  const matchesQ = c => !q || c.species.toLowerCase().includes(q) || (c.tags || []).some(t => String(t).toLowerCase().includes(q)) || String(c.habitat || "").toLowerCase().includes(q);
+  const diffSet = getDiffChangedSet();
+  const regLayer = loader.$("regionsLayer");
+  if (regLayer) {
+    const byRegion = {};
+    filtered.forEach(c => { ((c.region_ids && c.region_ids.length) ? c.region_ids : ["everywhere"]).forEach(r => { (byRegion[r] = byRegion[r] || []).push(c.species); }); });
+    const RCOL = { verdant_wilds: "#34d399", cinder_reach: "#f97316", frost_crown: "#7dd3fc", mist_mire: "#a78bfa", abyssal_trench: "#38bdf8", alpine_passes: "#cbd5e1", underdark: "#94a3b8", crypt_hollows: "#c084fc", everywhere: null };
+    regLayer.innerHTML = Object.entries(byRegion).map(([rid, sps]) => {
+      const pts = sps.map(s => state.nodePositions[s]).filter(Boolean);
+      if (!pts.length) return "";
+      const x0 = Math.min(...pts.map(p => p.x)) - 26, y0 = Math.min(...pts.map(p => p.y)) - 26;
+      const x1 = Math.max(...pts.map(p => p.x + 164)) + 26, y1 = Math.max(...pts.map(p => p.y + 74)) + 26;
+      const reg = (state.regions || []).find(r => r.region_id === rid);
+      const col = RCOL[rid] || "#64748b";
+      return `<div class="region-blob" style="left:${x0}px; top:${y0}px; width:${x1-x0}px; height:${y1-y0}px; border-color:${col}55; background:${col}0d;"><span class="region-name" style="color:${col}">${escapeHtml(reg ? reg.name : rid)}</span><span class="region-count">${sps.length}</span></div>`;
+    }).join("");
+  }
 
   nodesLayer.innerHTML = filtered.filter(c => !cull || inView(c.species)).map(c => {
     const pos = state.nodePositions[c.species] || { x: 60, y: 60 };
@@ -366,9 +385,13 @@ function renderWeb() {
     const ring = c.species === state.selectedSpecies ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-[#0b0d12]" : state.selectedSet.includes(c.species) ? "ring-2 ring-sky-400 ring-offset-2 ring-offset-[#0b0d12]" : "";
     const dim = state.focusLineage && !lineageSet.has(c.species) ? "opacity-30" : "";
     const tierCls = "tier-" + Math.min(7, Math.max(1, Math.floor(Number(c.tier) || 1)));
+    const searchCls = q ? (matchesQ(c) ? "search-hit" : "search-dim") : "";
+    const diffCls = diffSet.has(c.species) ? "diff-halo" : "";
     return `
-      <div class="web-node absolute w-[164px] rounded-xl bg-[#151b29] border-2 ${hidden?"border-slate-700":`rarity-${c.rarity}`} ${tierCls} ${ring} ${dim} p-2 cursor-pointer transition-shadow hover:brightness-110 flex items-center gap-2.5"
+      <div class="web-node absolute w-[164px] rounded-xl bg-[#151b29] border-2 ${hidden?"border-slate-700":`rarity-${c.rarity}`} ${tierCls} ${ring} ${dim} ${searchCls} ${diffCls} p-2 cursor-pointer transition-shadow hover:brightness-110 flex items-center gap-2.5"
            data-species="${escapeHtml(c.species)}" style="left:${pos.x}px; top:${pos.y}px;">
+        ${c.starred ? `<span class="node-star" title="Bookmarked — right-click to unstar">&#9733;</span>` : ""}
+        ${c.notes ? `<span class="node-note" title="Has notes">&#9998;</span>` : ""}
         ${renderPortraitHtml(c, "w-11 h-11")}
         <div class="min-w-0 flex-1">
           <div class="text-xs font-semibold text-slate-100 truncate">${hidden ? "???" : escapeHtml(displayName(c))}</div>
@@ -385,6 +408,7 @@ function renderWeb() {
     const sp = nodeEl.dataset.species;
     nodeEl.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return; e.stopPropagation();
+      if (e.altKey) { startLinkDrag(sp, e); return; }
       if (e.shiftKey) {
         const i = state.selectedSet.indexOf(sp);
         if (i >= 0) state.selectedSet.splice(i, 1); else state.selectedSet.push(sp);
@@ -415,6 +439,109 @@ function renderWeb() {
 }
 
 function selectSpecies(sp) { state.selectedSpecies = sp; state.selectedPathIndex = 0; state.selectedSet = []; saveStateLocal(); renderAll(); }
+
+function startLinkDrag(srcSp, e) {
+  const svg = loader.$("webEdgesSvg");
+  if (!svg) return;
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("class", "temp-link");
+  svg.appendChild(path);
+  const move = ev => {
+    const p = { x: (ev.clientX - state.pan.x) / state.zoom, y: (ev.clientY - state.pan.y) / state.zoom };
+    const o = state.nodePositions[srcSp] || { x: 0, y: 0 };
+    path.setAttribute("d", `M ${o.x + 164} ${o.y + 37} L ${p.x} ${p.y}`);
+  };
+  const up = ev => {
+    window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up);
+    path.remove();
+    const el = document.elementFromPoint(ev.clientX, ev.clientY);
+    const node = el && el.closest ? el.closest(".web-node") : null;
+    const tgt = node && node.dataset && node.dataset.species;
+    if (tgt && tgt !== srcSp) openAddPathExistingModal(srcSp, tgt);
+    else showToast("Alt-drag dropped on empty space — release over a species card to link.", "info");
+  };
+  window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+  move(e);
+}
+
+function setImportBaseline() {
+  const snap = {};
+  state.creatures.forEach(c => { snap[c.species] = JSON.stringify(c); });
+  state.importSnapshot = snap;
+}
+function getDiffChangedSet() {
+  if (!state.diffView || !state.importSnapshot) return new Set();
+  const s = new Set();
+  state.creatures.forEach(c => { if (state.importSnapshot[c.species] !== JSON.stringify(c)) s.add(c.species); });
+  return s;
+}
+
+function openNodeContextMenu(cx, cy, sp) {
+  const old = document.getElementById("nodeCtxMenu"); if (old) old.remove();
+  const c = getCreature(sp); if (!c) return;
+  const actions = [
+    { label: c.starred ? "&#9733; Unstar" : "&#9734; Star", fn: () => { pushUndoSnapshot("Star"); c.starred = !c.starred; saveStateLocal(); renderAll(); } },
+    { label: "&#9782; Focus Lineage", fn: () => { state.focusLineage = true; selectSpecies(sp); zoomBoundsTo(computeLineageSetCached(sp)); } },
+    { label: "&#8680; Compare", fn: () => openCompareModal(sp) },
+    { label: "&#9998; Notes", fn: () => openNotesModal(sp) },
+    { label: "&#10010; Path from here", fn: () => openAddPathExistingModal(sp) },
+    { label: "&#10697; Clone", fn: () => cloneCreature(c) },
+    { label: "&#128465; Delete", fn: () => {
+      pushUndoSnapshot("Delete " + sp);
+      state.creatures = state.creatures.filter(x => x.species !== sp);
+      state.evolutions = state.evolutions.filter(ev => ev.source_species !== sp && ev.target_species !== sp);
+      delete state.nodePositions[sp];
+      if (state.selectedSpecies === sp) state.selectedSpecies = state.creatures[0]?.species || "";
+      saveStateLocal(); renderAll(); showToast(`Deleted ${sp} (undo with Ctrl+Z).`, "success");
+    } },
+  ];
+  const R = 86, menu = document.createElement("div");
+  menu.id = "nodeCtxMenu";
+  menu.innerHTML = `<div class="ctx-center">${escapeHtml(displayName(c).slice(0, 10))}</div>` + actions.map((a, i) => {
+    const ang = (Math.PI * 2 * i) / actions.length - Math.PI / 2;
+    return `<button class="ctx-item" style="left:${Math.round(R * Math.cos(ang))}px; top:${Math.round(R * Math.sin(ang))}px;" data-i="${i}" title="${a.label.replace(/<[^>]*>/g, "")}">${a.label}</button>`;
+  }).join("");
+  document.body.appendChild(menu);
+  menu.style.left = Math.min(cx, window.innerWidth - 260) + "px";
+  menu.style.top = Math.min(cy, window.innerHeight - 260) + "px";
+  menu.querySelectorAll(".ctx-item").forEach(b => b.addEventListener("click", () => { menu.remove(); actions[Number(b.dataset.i)].fn(); }));
+  setTimeout(() => document.addEventListener("mousedown", function h(ev) { if (!menu.contains(ev.target)) { menu.remove(); document.removeEventListener("mousedown", h); } }), 0);
+}
+
+function openNotesModal(sp) {
+  const c = getCreature(sp); if (!c) return;
+  openModal(`Notes — ${escapeHtml(displayName(c))}`, `
+    <textarea id="spNotes" rows="6" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" placeholder="Curation notes, to-do, playtest observations...">${escapeHtml(c.notes || "")}</textarea>
+    <div class="flex justify-end gap-2 mt-2"><button id="btnSaveNotes" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Save Notes</button></div>`);
+  loader.$("btnSaveNotes").addEventListener("click", () => {
+    pushUndoSnapshot("Notes");
+    c.notes = loader.$("spNotes").value;
+    saveStateLocal(); closeModal(); renderAll(); showToast("Notes saved.", "success");
+  });
+}
+
+function openCameraPresetsModal() {
+  const list = state.cameraPresets.map((p, i) => `<div class="flex items-center gap-2 bg-[#0d111a] border border-[#273046] rounded-lg px-2.5 py-1.5"><span class="flex-1 text-xs text-slate-200">${escapeHtml(p.name)} <span class="text-slate-500">(${Math.round(p.zoom * 100)}%)</span></span><button data-go="${i}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px]">Go</button><button data-del="${i}" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px]">Del</button></div>`).join("") || `<div class="text-xs text-slate-500">No saved cameras yet.</div>`;
+  openModal("Camera Presets", `
+    <div class="flex gap-2 items-end mb-3">
+      <div class="flex-1"><label class="block text-[10px] text-slate-400 mb-1">Save current view as</label><input id="camName" class="w-full px-2.5 py-1.5 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" placeholder="e.g. Volcanic line" /></div>
+      <button id="btnCamSave" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Save View</button>
+    </div>
+    <div class="space-y-1.5">${list}</div>`);
+  loader.$("btnCamSave").addEventListener("click", () => {
+    const name = (loader.$("camName").value || "").trim() || `Camera ${state.cameraPresets.length + 1}`;
+    state.cameraPresets.push({ name, x: state.pan.x, y: state.pan.y, zoom: state.zoom });
+    saveStateLocal(); closeModal(); openCameraPresetsModal();
+  });
+  loader.$("modalBody").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => {
+    const p = state.cameraPresets[Number(b.dataset.go)]; if (!p) return;
+    state.pan = { x: p.x, y: p.y }; state.zoom = p.zoom;
+    loader.$("webStage").style.transform = `translate(${p.x}px, ${p.y}px) scale(${p.zoom})`;
+    loader.$("zoomLevelLabel").textContent = `${Math.round(p.zoom * 100)}%`;
+    closeModal(); updateMinimap(); showToast(`Jumped to "${p.name}".`, "info");
+  }));
+  loader.$("modalBody").querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => { state.cameraPresets.splice(Number(b.dataset.del), 1); saveStateLocal(); closeModal(); openCameraPresetsModal(); }));
+}
 function jumpToSkill(id) { state.selectedSkillId = id; state.skillPreviewLevel = 1; state.viewMode = "skills"; renderAll(); }
 
 // =========================================================================
@@ -987,9 +1114,10 @@ function openAddRootModal() {
   });
 }
 
-function openAddPathExistingModal() {
-  const opts = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
-  openModal("+ Add Path to Existing Creature", `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-slate-400 mb-1">Source</label><select id="apSource" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${opts}</select></div><div><label class="block text-xs text-slate-400 mb-1">Target</label><select id="apTarget" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${opts}</select></div></div><div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmAddPath" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Add Path</button></div>`);
+function openAddPathExistingModal(preSrc, preTgt) {
+  const opts = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preSrc?"selected":""}>${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
+  const optsT = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preTgt?"selected":""}>${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
+  openModal("+ Add Path to Existing Creature", `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-slate-400 mb-1">Source</label><select id="apSource" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${opts}</select></div><div><label class="block text-xs text-slate-400 mb-1">Target</label><select id="apTarget" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${optsT}</select></div></div><div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmAddPath" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Add Path</button></div>`);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnConfirmAddPath").addEventListener("click", () => {
     const src = loader.$("apSource").value, tgt = loader.$("apTarget").value;
@@ -1347,6 +1475,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initExtraEvents();
   applyTheme(state.theme);
   renderAll();
+  setImportBaseline();
 });
 
 // =========================================================================
@@ -1444,7 +1573,7 @@ function updateMinimap() {
   let dots = "";
   Object.entries(state.nodePositions).forEach(([sp, p]) => {
     const sel = sp === state.selectedSpecies;
-    dots += `<circle cx="${(p.x * sx).toFixed(1)}" cy="${(p.y * sy).toFixed(1)}" r="${sel ? 3.2 : 2}" fill="${sel ? "#fbbf24" : "#64748b"}" />`;
+    dots += `<circle class="${sel ? "mm-pulse" : ""}" cx="${(p.x * sx).toFixed(1)}" cy="${(p.y * sy).toFixed(1)}" r="${sel ? 3.2 : 2}" fill="${sel ? "#fbbf24" : "#64748b"}" />`;
   });
   const r = loader.$("viewWeb").getBoundingClientRect();
   const vx = (-state.pan.x / state.zoom) * sx, vy = (-state.pan.y / state.zoom) * sy;
@@ -1700,6 +1829,7 @@ function openImportDiffModal(d) {
     pushUndoSnapshot("Import");
     Object.entries(det.plan).forEach(([k, v]) => { state[k] = v; });
     if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
+    setImportBaseline();
     saveStateLocal(); closeModal(); renderAll();
     showToast("Import applied.", "success");
   });
@@ -2681,6 +2811,22 @@ function bindExtensionEvents() {
   const bt = loader.$("btnTrainingData"); if (bt) bt.addEventListener("click", openTrainingDataModal);
   const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Env: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
   const fp = loader.$("filterPatron"); if (fp) fp.addEventListener("change", () => { state.filterPatron = fp.value; renderAll(); });
+  const tp = loader.$("timePreviewSelect"); if (tp) tp.addEventListener("change", () => { state.timePreview = tp.value; renderWeb(); showToast(tp.value === "all" ? "Time preview off — all paths shown." : `Previewing paths active at ${tp.value}.`, "info"); });
+  const bc = loader.$("btnCameras"); if (bc) bc.addEventListener("click", openCameraPresetsModal);
+  const bd = loader.$("btnDiffView"); if (bd) bd.addEventListener("click", () => {
+    state.diffView = !state.diffView;
+    bd.textContent = `Diff: ${state.diffView ? "ON" : "OFF"}`;
+    bd.classList.toggle("bg-amber-500/20", state.diffView);
+    if (state.diffView && !state.importSnapshot) setImportBaseline();
+    renderWeb();
+    const n = getDiffChangedSet().size;
+    if (state.diffView) showToast(n ? `${n} species changed since baseline (amber halo).` : "No changes since baseline.", "info");
+  });
+  const nl = loader.$("nodesLayer");
+  if (nl) nl.addEventListener("contextmenu", e => {
+    const n = e.target.closest(".web-node"); if (!n) return;
+    e.preventDefault(); openNodeContextMenu(e.clientX, e.clientY, n.dataset.species);
+  });
 }
 
 // --- IndexedDB boot restore (localStorage empty only) ---
@@ -2696,11 +2842,10 @@ function bootIdbRestore() {
     if (Array.isArray(payload.equipment)) state.equipment = payload.equipment;
     if (payload.nodePositions) state.nodePositions = payload.nodePositions;
     if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
-    renderAll(); showToast("Restored autosave from IndexedDB.", "success");
+    renderAll(); setImportBaseline(); showToast("Restored autosave from IndexedDB.", "success");
   });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
 
-window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 })();

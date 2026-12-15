@@ -667,6 +667,8 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <button id="btnQuestLine" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Quest</button>
           <button id="btnTrainingPlan" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Plan</button>
           <button id="btnStatHistory" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-violet-400/50">History</button>
+          <button id="btnVersionSave" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50" title="Snapshot this species' stats (v1, v2, ...)">Save Version</button>
+          <button id="btnVersionList" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50" title="Browse saved versions and restore">Versions</button>
           ${!editDisabled ? `<button id="btnCloneCreature" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Clone</button>
           <button id="btnPinCreature" class="px-2.5 py-1 rounded-lg text-xs border border-amber-400/30 ${state.pinned.includes(creature.species) ? "bg-amber-500/25 text-amber-200" : "bg-[#161c2c] text-slate-300 hover:border-amber-400/50"}">${state.pinned.includes(creature.species) ? "\u2605 Pinned" : "\u2606 Pin"}</button>
           <button id="btnEditCreature" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30">Edit Entry</button>` : ""}
@@ -773,6 +775,8 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const ql = container.querySelector("#btnQuestLine"); if (ql) ql.addEventListener("click", () => exportQuestLine(creature.species));
   const tp = container.querySelector("#btnTrainingPlan"); if (tp) tp.addEventListener("click", () => openTrainingPlanModal(creature.species));
   const sh = container.querySelector("#btnStatHistory"); if (sh) sh.addEventListener("click", () => openHistoryModal(creature.species));
+  const vs = container.querySelector("#btnVersionSave"); if (vs) vs.addEventListener("click", () => saveCreatureVersion(creature));
+  const vl = container.querySelector("#btnVersionList"); if (vl) vl.addEventListener("click", () => openVersionsModal(creature.species));
   const ec = container.querySelector("#btnEditCreature"); if (ec) ec.addEventListener("click", () => openEditCreatureModal(creature));
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
@@ -1761,7 +1765,8 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
       if (a.tier !== b.tier) continue;
       const va = vec(a), vb = vec(b);
       const cos = va.reduce((s, x, idx) => s + x * vb[idx], 0) / (mag(va) * mag(vb));
-      if (cos > 0.995) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species} and ${b.species}: near-identical same-tier stat vectors (cosine ${cos.toFixed(4)})` }); break; }
+      if (cos > 0.995) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species} and ${b.species}: near-identical same-tier stat vectors (cosine ${cos.toFixed(4)})` }); }
+      else if (cos > 0.98) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species} and ${b.species}: echo — very similar same-tier stat shapes (cosine ${cos.toFixed(3)}), consider differentiating` }); }
     }
   }
   return issues;
@@ -2804,6 +2809,248 @@ function openInterpModal() {
   upd();
 }
 
+// =========================================================================
+// BALANCE & SIMULATION LAB (#21-#28) + creature versioning (#30)
+// =========================================================================
+function tierPowerTargets() {
+  const byTier = {};
+  state.creatures.forEach(c => { (byTier[c.tier] = byTier[c.tier] || []).push(powerScore(c)); });
+  return Object.fromEntries(Object.entries(byTier).map(([t, arr]) => [t, Math.round(arr.reduce((a, b) => a + b, 0) / arr.length)]));
+}
+function autoScaledStats(c, targets) {
+  const target = targets[c.tier];
+  if (!target) return null;
+  const f = target / Math.max(1, powerScore(c));
+  const nb = JSON.parse(JSON.stringify(c.base_stats || {}));
+  Object.keys(nb).forEach(k => { nb[k] = Math.max(1, Math.round((Number(nb[k]) || 0) * f * 10) / 10); });
+  return { stats: nb, from: powerScore(c), to: target, factor: f };
+}
+function threatStars(c) {
+  const z = tierZ(c) || { off: 0, def: 0 };
+  return Math.max(1, Math.min(5, Math.round(1 + ((Number(c.tier) || 1) - 1) * 0.65 + z.off * 0.5)));
+}
+function winRateTable(n) {
+  const pool = state.creatures.filter(c => !shouldHideSecret(c));
+  const wins = {}, fights = {};
+  for (let i = 0; i < n; i++) {
+    const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+    if (a.species === b.species) continue;
+    fights[a.species] = (fights[a.species] || 0) + 1; fights[b.species] = (fights[b.species] || 0) + 1;
+    const w = duelEstimate(a, b) >= 50 ? a : b;
+    wins[w.species] = (wins[w.species] || 0) + 1;
+  }
+  return Object.keys(fights).map(sp => ({ sp, wr: Math.round((wins[sp] || 0) / fights[sp] * 100), n: fights[sp] })).sort((a, b) => b.wr - a.wr);
+}
+function foodChainOf(sp) {
+  const c = getCreature(sp); if (!c) return { beats: [], loses: [] };
+  const beats = [], loses = [];
+  state.creatures.forEach(o => {
+    if (o.species === sp || shouldHideSecret(o)) return;
+    const p = duelEstimate(c, o);
+    if (p >= 65) beats.push({ sp: o.species, p });
+    else if (p <= 35) loses.push({ sp: o.species, p: 100 - p });
+  });
+  return { beats: beats.sort((a, b) => b.p - a.p), loses: loses.sort((a, b) => a.p - b.p) };
+}
+function cheapestRoute(src, dst) {
+  if (src === dst) return { path: [src], cost: 0 };
+  const dist = { [src]: 0 }, prev = {}, pq = [[0, src]];
+  while (pq.length) {
+    pq.sort((a, b) => a[0] - b[0]);
+    const [d, u] = pq.shift();
+    if (u === dst) break;
+    if (d > (dist[u] ?? Infinity)) continue;
+    getOutgoingPaths(u).forEach(e => {
+      const req = e.requirements || {};
+      const w = 10 * quotaDifficulty(e) + (Number(req.level) || 0) + (req.battles ? 5 : 0) + (req.item_trigger ? 8 : 0);
+      const nd = d + w;
+      if (nd < (dist[e.target_species] ?? Infinity)) { dist[e.target_species] = nd; prev[e.target_species] = u; pq.push([nd, e.target_species]); }
+    });
+  }
+  if (dist[dst] == null) return null;
+  const path = [dst]; let cur = dst;
+  while (prev[cur]) { cur = prev[cur]; path.unshift(cur); }
+  return { path, cost: dist[dst] };
+}
+function teamRating(species) {
+  const cs = species.map(getCreature).filter(Boolean);
+  if (!cs.length) return 0;
+  const avgP = cs.reduce((a, c) => a + powerScore(c), 0) / cs.length;
+  const cov = new Set(cs.flatMap(c => (c.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat())).size;
+  const zones = new Set(cs.map(c => (c.climate || {}).zone)).size;
+  return Math.round(avgP + cov * 6 + zones * 8);
+}
+function biomeHeatRows() {
+  const zones = {};
+  state.creatures.forEach(c => {
+    const z = (c.climate || {}).zone || "Any climate";
+    (zones[z] = zones[z] || []).push(c);
+  });
+  return Object.entries(zones).map(([z, cs]) => {
+    const avgP = Math.round(cs.reduce((a, c) => a + powerScore(c), 0) / cs.length);
+    const tiers = [...new Set(cs.map(c => Number(c.tier) || 1))].sort((a, b) => a - b);
+    const missing = [1, 2, 3, 4, 5, 6, 7].filter(t => !tiers.includes(t));
+    return { z, n: cs.length, avgP, tiers, missing };
+  }).sort((a, b) => b.avgP - a.avgP);
+}
+function saveCreatureVersion(c) {
+  const arr = state.creatureVersions[c.species] = state.creatureVersions[c.species] || [];
+  arr.push({ v: arr.length + 1, at: new Date().toISOString(), base_stats: JSON.parse(JSON.stringify(c.base_stats || {})), defense_stats: JSON.parse(JSON.stringify(c.defense_stats || {})), power: powerScore(c) });
+  saveStateLocal();
+  showToast(`${displayName(c)} saved as version ${arr.length}.`, "success");
+}
+function openBalanceLabModal() {
+  const targets = tierPowerTargets();
+  openModal("Balance & Simulation Lab", `
+    <div class="space-y-3 text-xs">
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-emerald-200 uppercase">Auto-Balance to Tier Targets</div>
+        <div class="text-slate-400">Scales a species' base stats so its power score matches the roster-wide average for its tier. Real edit — undo with Ctrl+Z.</div>
+        <div class="flex flex-wrap gap-1.5 items-end">
+          <select id="balSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === state.selectedSpecies ? "selected" : ""}>${escapeHtml(displayName(c))} (P${powerScore(c)}, T${c.tier} target ${targets[c.tier] || "?"})</option>`).join("")}</select>
+          <button id="btnAutoBalOne" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance This Species</button>
+          <button id="btnAutoBalAll" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance Whole Roster</button>
+        </div>
+        <div id="balOut" class="text-slate-300"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-sky-200 uppercase">Monte Carlo Season Simulator</div>
+        <div class="text-slate-400">Runs random matchups weighted by rarity and reports win rates — find overtuned and forgotten species.</div>
+        <div class="flex gap-1.5 items-end"><select id="mcN" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option>200</option><option selected>500</option><option>1000</option></select><button id="btnMcRun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Run Season</button></div>
+        <div id="mcOut" class="overflow-x-auto"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-rose-200 uppercase">Food Chain</div>
+        <div class="flex gap-1.5 items-end"><select id="fcSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select><button id="btnFcRun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Analyze</button></div>
+        <div id="fcOut" class="text-slate-300"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-amber-200 uppercase">Threat Budget Encounter Builder</div>
+        <div class="text-slate-400">Builds an encounter worth a target number of difficulty stars (1&ndash;15) using rarity-weighted picks.</div>
+        <div class="flex gap-1.5 items-end"><input id="tbBudget" type="number" min="1" max="15" value="8" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" /><button id="btnTbBuild" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Build Encounter</button></div>
+        <div id="tbBudgetOut" class="text-slate-300"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-violet-200 uppercase">What-If Sandbox (preview only)</div>
+        <div class="flex flex-wrap gap-3 text-slate-300">
+          <label>HP <input id="wiHp" type="range" min="50" max="150" value="100" class="w-28" /> <span id="wiHpV">100%</span></label>
+          <label>Combat <input id="wiCombat" type="range" min="50" max="150" value="100" class="w-28" /> <span id="wiCombatV">100%</span></label>
+          <label>Defenses <input id="wiDef" type="range" min="50" max="150" value="100" class="w-28" /> <span id="wiDefV">100%</span></label>
+        </div>
+        <div id="wiOut" class="overflow-x-auto"></div>
+        <div class="text-slate-500">Nothing is applied — this previews how a global change would reshape power scores.</div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-sky-200 uppercase">Evolution Route Optimizer</div>
+        <div class="flex flex-wrap gap-1.5 items-end">
+          <select id="roA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <select id="roB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 2 ? "selected" : ""}>${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <button id="btnRoRun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Cheapest Route</button>
+        </div>
+        <div id="roOut" class="text-slate-300"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-emerald-200 uppercase">Team Ladder</div>
+        <div class="flex gap-1.5 items-end">
+          <input id="tlName" class="flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" placeholder="Team name" />
+          <input id="tlSpecies" class="flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" placeholder="Species, comma-separated" />
+          <button id="btnTlAdd" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Rate &amp; Save</button>
+        </div>
+        <div id="tlOut" class="space-y-1"></div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-violet-200 uppercase">Biome Heatmap</div>
+        <div id="bhOut" class="space-y-1"></div>
+      </div>
+    </div>`);
+  const bh = biomeHeatRows();
+  const maxP = Math.max(...bh.map(r => r.avgP), 1);
+  loader.$("bhOut").innerHTML = bh.map(r => `<div class="flex items-center gap-2"><span class="w-32 truncate text-slate-300">${escapeHtml(r.z)}</span><div class="flex-1 h-4 rounded bg-[#0b0e17] overflow-hidden"><div style="width:${Math.round(r.avgP / maxP * 100)}%; background: linear-gradient(90deg,#7c3aed,#ec4899);" class="h-full"></div></div><span class="text-slate-400 w-40 text-right">n=${r.n} · P${r.avgP} · gaps T${r.missing.join(",") || "none"}</span></div>`).join("");
+  loader.$("btnAutoBalOne").addEventListener("click", () => {
+    const c = getCreature(loader.$("balSp").value); if (!c) return;
+    const plan = autoScaledStats(c, targets); if (!plan) return;
+    pushUndoSnapshot("Auto-Balance");
+    c.base_stats = plan.stats; saveStateLocal(); renderAll();
+    loader.$("balOut").innerHTML = `<span class="text-emerald-300">${escapeHtml(displayName(c))}: P${plan.from} &rarr; ~P${plan.to} (factor ${plan.factor.toFixed(2)}). Undo with Ctrl+Z.</span>`;
+  });
+  loader.$("btnAutoBalAll").addEventListener("click", () => {
+    pushUndoSnapshot("Auto-Balance All");
+    let n = 0;
+    state.creatures.forEach(c => { const plan = autoScaledStats(c, targets); if (plan) { c.base_stats = plan.stats; n++; } });
+    saveStateLocal(); renderAll();
+    loader.$("balOut").innerHTML = `<span class="text-emerald-300">Balanced ${n} species to tier averages. Undo with Ctrl+Z.</span>`;
+  });
+  loader.$("btnMcRun").addEventListener("click", () => {
+    const rows = winRateTable(Number(loader.$("mcN").value));
+    const top = rows.slice(0, 8), bot = rows.slice(-8).reverse();
+    loader.$("mcOut").innerHTML = `<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Apex (win &gt; 70%)</div>${top.map(r => `<div class="flex justify-between ${r.wr >= 70 ? "text-emerald-300" : "text-slate-400"}"><span>${escapeHtml(r.sp)}</span><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div><div><div class="text-rose-300 font-semibold mb-1">Bottom (win &lt; 45%)</div>${bot.map(r => `<div class="flex justify-between ${r.wr <= 45 ? "text-rose-300" : "text-slate-400"}"><span>${escapeHtml(r.sp)}</span><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div></div>`;
+  });
+  loader.$("btnFcRun").addEventListener("click", () => {
+    const sp = loader.$("fcSp").value, fc = foodChainOf(sp);
+    loader.$("fcOut").innerHTML = `<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Beats (${fc.beats.length})</div>${fc.beats.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><span>${escapeHtml(b.sp)}</span><span>${b.p}%</span></div>`).join("") || "—"}</div><div><div class="text-rose-300 font-semibold mb-1">Loses to (${fc.loses.length})</div>${fc.loses.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><span>${escapeHtml(b.sp)}</span><span>${b.p}%</span></div>`).join("") || "—"}</div></div>`;
+  });
+  loader.$("btnTbBuild").addEventListener("click", () => {
+    const budget = Math.max(1, Math.min(15, Number(loader.$("tbBudget").value) || 8));
+    const pool = state.creatures.filter(c => !shouldHideSecret(c));
+    const weights = state.trainingDefs.rarity_weights || {};
+    const picks = []; let sum = 0;
+    for (let guard = 0; guard < 200 && sum < budget; guard++) {
+      const totalW = pool.reduce((a, c) => a + (weights[c.rarity] || 20), 0);
+      let roll = Math.random() * totalW, pick = pool[0];
+      for (const c of pool) { roll -= (weights[c.rarity] || 20); if (roll <= 0) { pick = c; break; } }
+      if (picks.includes(pick)) continue;
+      picks.push(pick); sum += threatStars(pick);
+    }
+    loader.$("tbBudgetOut").innerHTML = picks.length ? picks.map(c => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(displayName(c))} <span class="text-slate-500">T${c.tier} ${escapeHtml(c.rarity)}</span></span><span>${difficultyStars(threatStars(c))} (${threatStars(c)})</span></div>`).join("") + `<div class="text-amber-300 mt-1">Total threat: ${sum} / budget ${budget}</div>` : "Could not build an encounter.";
+  });
+  const wiUpdate = () => {
+    const hp = Number(loader.$("wiHp").value), cb = Number(loader.$("wiCombat").value), df = Number(loader.$("wiDef").value);
+    loader.$("wiHpV").textContent = hp + "%"; loader.$("wiCombatV").textContent = cb + "%"; loader.$("wiDefV").textContent = df + "%";
+    const rows = state.creatures.slice(0, 10).map(c => {
+      const nb = JSON.parse(JSON.stringify(c.base_stats || {}));
+      Object.keys(nb).forEach(k => { const v = Number(nb[k]) || 0; nb[k] = k.startsWith("Max") ? Math.round(v * hp / 100) : Math.round(v * cb / 100); });
+      const nd = JSON.parse(JSON.stringify(c.defense_stats || {}));
+      Object.keys(nd).forEach(k => { nd[k] = Math.round((Number(nd[k]) || 0) * df / 100); });
+      const after = powerScore({ ...c, base_stats: nb, defense_stats: nd });
+      return `<tr><td class="px-2 py-0.5">${escapeHtml(displayName(c))}</td><td class="px-2 text-violet-300">P${powerScore(c)} &rarr; P${after}</td><td class="px-2 ${after > powerScore(c) ? "text-emerald-300" : "text-rose-300"}">${after > powerScore(c) ? "+" : ""}${after - powerScore(c)}</td></tr>`;
+    }).join("");
+    loader.$("wiOut").innerHTML = `<table class="w-full text-left"><tbody>${rows}</tbody></table>`;
+  };
+  ["wiHp", "wiCombat", "wiDef"].forEach(id => loader.$(id).addEventListener("input", wiUpdate));
+  wiUpdate();
+  loader.$("btnRoRun").addEventListener("click", () => {
+    const r = cheapestRoute(loader.$("roA").value, loader.$("roB").value);
+    loader.$("roOut").innerHTML = r ? `<div class="text-sky-200">Cost ${r.cost}: ${r.path.map(escapeHtml).join(" &rarr; ")}</div>` : `<div class="text-rose-300">No evolution route exists between those species.</div>`;
+  });
+  const renderLadder = () => {
+    const sorted = state.savedTeams.map(t => ({ ...t, rating: teamRating(t.species) })).sort((a, b) => b.rating - a.rating);
+    loader.$("tlOut").innerHTML = sorted.length ? sorted.map((t, i) => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2 py-1"><span class="text-amber-300 w-6">#${i + 1}</span><span class="flex-1 truncate text-slate-200">${escapeHtml(t.name)}: <span class="text-slate-400">${t.species.map(escapeHtml).join(", ")}</span></span><span class="text-emerald-300">${t.rating}</span><button data-tldel="${t.name}" class="text-rose-300 px-1">&times;</button></div>`).join("") : `<div class="text-slate-500">No teams saved yet.</div>`;
+    loader.$("tlOut").querySelectorAll("[data-tldel]").forEach(b => b.addEventListener("click", () => { state.savedTeams = state.savedTeams.filter(t => t.name !== b.dataset.tldel); saveStateLocal(); renderLadder(); }));
+  };
+  loader.$("btnTlAdd").addEventListener("click", () => {
+    const name = (loader.$("tlName").value || "").trim() || `Team ${state.savedTeams.length + 1}`;
+    const species = loader.$("tlSpecies").value.split(",").map(s => s.trim()).filter(s => getCreature(s));
+    if (!species.length) { showToast("No valid species names found.", "warn"); return; }
+    state.savedTeams = state.savedTeams.filter(t => t.name !== name);
+    state.savedTeams.push({ name, species }); saveStateLocal(); renderLadder();
+  });
+  renderLadder();
+}
+function openVersionsModal(sp) {
+  const c = getCreature(sp); if (!c) return;
+  const versions = state.creatureVersions[sp] || [];
+  openModal(`Versions — ${escapeHtml(displayName(c))}`, `
+    <div class="space-y-1.5 text-xs">
+      ${versions.length ? versions.slice().reverse().map(v => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">v${v.v}</span><span class="text-slate-500 text-[10px]">${new Date(v.at).toLocaleString()}</span><span class="flex-1 text-slate-300">P${v.power} &rarr; now P${powerScore(c)} (${v.power - powerScore(c) >= 0 ? "+" : ""}${powerScore(c) - v.power})</span><button data-vrestore="${v.v}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Restore</button></div>`).join("") : `<div class="text-slate-500">No versions saved. Use "Save Version" in the inspector to snapshot a species before big edits.</div>`}
+    </div>`);
+  loader.$("modalBody").querySelectorAll("[data-vrestore]").forEach(b => b.addEventListener("click", () => {
+    const v = versions.find(x => x.v === Number(b.dataset.vrestore)); if (!v) return;
+    pushUndoSnapshot("Restore Version");
+    c.base_stats = JSON.parse(JSON.stringify(v.base_stats)); c.defense_stats = JSON.parse(JSON.stringify(v.defense_stats));
+    saveStateLocal(); closeModal(); renderAll(); showToast(`Restored ${sp} to v${v.v}.`, "success");
+  }));
+}
+
 // --- Wire simulator extras + analytics/play/training buttons ---
 function bindExtensionEvents() {
   const ba = loader.$("btnAnalytics"); if (ba) ba.addEventListener("click", openAnalyticsModal);
@@ -2827,6 +3074,7 @@ function bindExtensionEvents() {
     const n = e.target.closest(".web-node"); if (!n) return;
     e.preventDefault(); openNodeContextMenu(e.clientX, e.clientY, n.dataset.species);
   });
+  const bl = loader.$("btnBalanceLab"); if (bl) bl.addEventListener("click", openBalanceLabModal);
 }
 
 // --- IndexedDB boot restore (localStorage empty only) ---

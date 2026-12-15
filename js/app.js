@@ -1040,6 +1040,7 @@ function openPromptsModal() {
       <div class="flex flex-wrap gap-1.5">
         <button id="btnCopyLiveC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curC?.species || "Creature")}</button>
         <button id="btnCopyLiveS" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curS?.name || "Skill")}</button>
+        <button id="btnCopyLiveE" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 text-xs font-semibold">Copy Equipment Prompt Using ${escapeHtml(curE?.name || "Equipment")}</button>
         <button id="btnDlPrompts" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Download expand_prompts.md</button>
       </div>
     </div>
@@ -1063,6 +1064,11 @@ function openPromptsModal() {
   loader.$("btnCopyLiveS").addEventListener("click", () => {
     const prompt = `Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:`;
     copyTxt(prompt, curS.name);
+  });
+  loader.$("btnCopyLiveE").addEventListener("click", () => {
+    const eqName = curE?.name || "Spear of Dawn";
+    const prompt = `Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:`;
+    copyTxt(prompt, eqName);
   });
   document.querySelectorAll(".btn-copy-template").forEach(b => b.addEventListener("click", () => {
     const t = promptTemplates()[Number(b.dataset.tplIdx)];
@@ -1680,7 +1686,7 @@ function promptTemplates() {
   const parts = EXPAND_PROMPTS_MD.split(/\n---\n\n(?=## )/);
   const curC = getCreature(state.selectedSpecies) || state.creatures[0];
   return parts.map(p => {
-    const m = p.match(/^## ([^\\n]+)/);
+    const m = p.match(/^## (.+)/);
     let body = p;
     if (m && m[1].includes("Monster Card")) body = p.replace("<PASTE CREATURE JSON HERE>", JSON.stringify(curC, null, 2));
     return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: body };
@@ -1703,11 +1709,11 @@ function updateChrome() {
   if (ps) {
     ps.innerHTML = state.pinned.length
       ? state.pinned.map(s => `<button class="pin-btn px-2 py-0.5 rounded text-[11px] bg-amber-500/10 border border-amber-400/30 text-amber-200 hover:bg-amber-500/25" data-species="${escapeHtml(s)}">&#9733; ${escapeHtml(s)}</button>`).join("")
-      : `<span class="text-[10px] text-slate-500">Pin species with the \\u2606 button to keep them here.</span>`;
+      : `<span class="text-[10px] text-slate-500">Pin species with the &#9733; button to keep them here.</span>`;
     ps.querySelectorAll(".pin-btn").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
   }
   const rs = loader.$("recentSelect");
-  if (rs) rs.innerHTML = `<option value="">Recent\\u2026</option>` + state.recent.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+  if (rs) rs.innerHTML = `<option value="">Recent&#8230;</option>` + state.recent.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
   const tl = loader.$("themeLabel");
   if (tl) tl.textContent = state.theme === "dark" ? "Dark" : "Light";
   const fl = loader.$("btnFocusLineage");

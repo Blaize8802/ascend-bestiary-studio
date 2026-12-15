@@ -16,6 +16,17 @@ body {
 }
 .font-display { font-family: 'Cinzel', Georgia, serif; }
 
+/* Fit smaller screens: scale every rem-based Tailwind size down */
+@media (max-width: 1440px), (max-height: 860px) {
+  html { font-size: 14px; }
+}
+@media (max-width: 1150px), (max-height: 740px) {
+  html { font-size: 13px; }
+}
+@media (max-width: 760px) {
+  html { font-size: 14px; }
+}
+
 /* Rarity outlines */
 .rarity-Common { border-color: #64748b !important; box-shadow: 0 0 0 1px rgba(100,116,139,0.25); }
 .rarity-Rare { border-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56,189,248,0.22); }

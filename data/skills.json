@@ -60,7 +60,13 @@
     "cost": "24 Stamina",
     "status_buildup": {
       "Bleed": 35
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "swordsmanship",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "quickdraw_bowcraft",
@@ -121,7 +127,13 @@
     "cost": "26 Stamina",
     "status_buildup": {
       "Bleed": 15
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "quickdraw_bowcraft",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "pack_ambush",
@@ -184,7 +196,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      }
+    ]
   },
   {
     "skill_id": "warlord_command",
@@ -219,7 +237,13 @@
     ],
     "base_power": 25,
     "cost": "20 Stamina",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "iron_hide",
@@ -287,7 +311,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "crimson_bloodlust",
@@ -316,7 +346,13 @@
     "cost": "22 Mana",
     "status_buildup": {
       "Bleed": 40
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ]
   },
   {
     "skill_id": "starvation_frenzy",
@@ -429,7 +465,13 @@
     ],
     "base_power": 95,
     "cost": "45 Mana",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "crimson_bloodlust",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "mana_circulation",
@@ -496,7 +538,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      }
+    ]
   },
   {
     "skill_id": "regeneration",
@@ -559,7 +607,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "regeneration",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "unbreakable_will",
@@ -619,6 +673,12 @@
     ],
     "base_power": 30,
     "cost": "20 Mana",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      }
+    ]
   }
 ]

@@ -57,7 +57,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Goblin",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Orc",
@@ -117,7 +133,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Orc",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Kobold",
@@ -177,7 +209,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Kobold",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Cave Spider",
@@ -241,7 +289,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Cave Spider",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Skeleton",
@@ -301,7 +365,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Skeleton",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Slime",
@@ -361,7 +441,23 @@
       "temp_min_c": 14,
       "temp_max_c": 34,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Slime",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Human",
@@ -424,7 +520,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Human",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Goblin Archer",
@@ -484,7 +596,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Goblin Archer",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Goblin Beast Tamer",
@@ -541,7 +669,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Goblin Beast Tamer",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Hobgoblin",
@@ -600,7 +744,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Hobgoblin",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Goblin Vampire",
@@ -670,7 +828,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Goblin Vampire",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Rotting Goblin",
@@ -739,7 +913,23 @@
       "temp_min_c": 14,
       "temp_max_c": 34,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Rotting Goblin",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Ogre",
@@ -799,7 +989,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Ogre",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Half Earth Lord",
@@ -858,7 +1062,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Half Earth Lord",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Blood Lord",
@@ -920,7 +1140,23 @@
       "temp_min_c": -8,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Blood Lord",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Orc Forgeguard",
@@ -975,7 +1211,23 @@
       "temp_min_c": 25,
       "temp_max_c": 95,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Orc Forgeguard",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "High Orc",
@@ -1035,7 +1287,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "High Orc",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Gaunt Orc",
@@ -1104,7 +1370,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Gaunt Orc",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Orc Warlord",
@@ -1165,7 +1445,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Orc Warlord",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Orc Disaster",
@@ -1231,7 +1525,23 @@
       "temp_min_c": -8,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Orc Disaster",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Blood Raid Empress",
@@ -1293,7 +1603,23 @@
       "temp_min_c": -8,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Blood Raid Empress",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Crimson Boar",
@@ -1354,7 +1680,23 @@
       "temp_min_c": 25,
       "temp_max_c": 115,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Crimson Boar",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Ashen Titan",
@@ -1415,7 +1757,23 @@
       "temp_min_c": 25,
       "temp_max_c": 115,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Ashen Titan",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Kobold Tracker",
@@ -1471,7 +1829,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Kobold Tracker",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Kobold Knight",
@@ -1531,7 +1905,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Kobold Knight",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Scrapyard Kobold",
@@ -1600,7 +1988,23 @@
       "temp_min_c": 14,
       "temp_max_c": 34,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Scrapyard Kobold",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Dragonewt",
@@ -1661,7 +2065,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Dragonewt",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Storm Wyvern",
@@ -1722,7 +2142,23 @@
       "temp_min_c": -30,
       "temp_max_c": 5,
       "zone": "Frozen peaks"
-    }
+    },
+    "names": {
+      "en": "Storm Wyvern",
+      "jp": ""
+    },
+    "region_ids": [
+      "frost_crown"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Frozen peaks",
+      "summer": "Frozen peaks",
+      "autumn": "Frozen peaks",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Fairy Dragon",
@@ -1784,7 +2220,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Fairy Dragon",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Shadow Kobold",
@@ -1845,7 +2297,23 @@
       "temp_min_c": 0,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Shadow Kobold",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Apex Sky Dragon",
@@ -1906,7 +2374,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Apex Sky Dragon",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Trap Weaver",
@@ -1966,7 +2450,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Trap Weaver",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Shadow Arachnid",
@@ -2026,7 +2526,23 @@
       "temp_min_c": 0,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Shadow Arachnid",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Blighted Mite",
@@ -2088,7 +2604,23 @@
       "temp_min_c": 14,
       "temp_max_c": 38,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Blighted Mite",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Arachne Matriarch",
@@ -2149,7 +2681,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Arachne Matriarch",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Ironclad Tarantula",
@@ -2209,7 +2757,23 @@
       "temp_min_c": 25,
       "temp_max_c": 95,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Ironclad Tarantula",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Gossamer Fae",
@@ -2270,7 +2834,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Gossamer Fae",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Rift Weaver",
@@ -2331,7 +2911,23 @@
       "temp_min_c": -14,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Rift Weaver",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Abyssal Silk Empress",
@@ -2392,7 +2988,23 @@
       "temp_min_c": -14,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Abyssal Silk Empress",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Bone Deadeye",
@@ -2451,7 +3063,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Bone Deadeye",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Skeleton Knight",
@@ -2508,7 +3136,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Skeleton Knight",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Cracked Rattler",
@@ -2569,7 +3213,23 @@
       "temp_min_c": 10,
       "temp_max_c": 32,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Cracked Rattler",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Dullahan",
@@ -2627,7 +3287,23 @@
       "temp_min_c": -10,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Dullahan",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Elder Lich",
@@ -2684,7 +3360,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Elder Lich",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Astral Archlich",
@@ -2741,7 +3433,23 @@
       "temp_min_c": -18,
       "temp_max_c": 10,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Astral Archlich",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Ashen Reaper",
@@ -2802,7 +3510,23 @@
       "temp_min_c": 21,
       "temp_max_c": 113,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Ashen Reaper",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Ossuary Seraph",
@@ -2863,7 +3587,23 @@
       "temp_min_c": -10,
       "temp_max_c": 16,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Ossuary Seraph",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Alchemical Slime",
@@ -2919,7 +3659,23 @@
       "temp_min_c": 6,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Alchemical Slime",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Giant Slime",
@@ -2975,7 +3731,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Giant Slime",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Foul Sludge",
@@ -3036,7 +3806,23 @@
       "temp_min_c": 14,
       "temp_max_c": 34,
       "zone": "Humid mire"
-    }
+    },
+    "names": {
+      "en": "Foul Sludge",
+      "jp": ""
+    },
+    "region_ids": [
+      "mist_mire"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Humid mire",
+      "summer": "Humid mire",
+      "autumn": "Humid mire",
+      "winter": "Mild forest"
+    },
+    "starred": false
   },
   {
     "species": "Quicksilver Ooze",
@@ -3097,7 +3883,23 @@
       "temp_min_c": 25,
       "temp_max_c": 115,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Quicksilver Ooze",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Tidal Ooze",
@@ -3157,7 +3959,21 @@
       "temp_min_c": -12,
       "temp_max_c": 36,
       "zone": "Any climate"
-    }
+    },
+    "names": {
+      "en": "Tidal Ooze",
+      "jp": ""
+    },
+    "region_ids": [],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Any climate",
+      "summer": "Any climate",
+      "autumn": "Any climate",
+      "winter": "Any climate"
+    },
+    "starred": false
   },
   {
     "species": "Abyssal Slime",
@@ -3218,7 +4034,23 @@
       "temp_min_c": -14,
       "temp_max_c": 12,
       "zone": "Abyssal cold"
-    }
+    },
+    "names": {
+      "en": "Abyssal Slime",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Sapling Slime",
@@ -3274,7 +4106,23 @@
       "temp_min_c": 8,
       "temp_max_c": 29,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Sapling Slime",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Ascended Vanguard",
@@ -3334,7 +4182,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Ascended Vanguard",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Half Dragon Ascetic",
@@ -3395,7 +4259,23 @@
       "temp_min_c": -6,
       "temp_max_c": 18,
       "zone": "Alpine passes"
-    }
+    },
+    "names": {
+      "en": "Half Dragon Ascetic",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false
   },
   {
     "species": "Crimson Apostle",
@@ -3457,7 +4337,23 @@
       "temp_min_c": 0,
       "temp_max_c": 16,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Crimson Apostle",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Half Blood Lord",
@@ -3517,7 +4413,23 @@
       "temp_min_c": 0,
       "temp_max_c": 16,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Half Blood Lord",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Crimson Valkyrie",
@@ -3578,7 +4490,23 @@
       "temp_min_c": 0,
       "temp_max_c": 16,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Crimson Valkyrie",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Obsidian Colossus",
@@ -3638,7 +4566,23 @@
       "temp_min_c": 25,
       "temp_max_c": 115,
       "zone": "Volcanic heat"
-    }
+    },
+    "names": {
+      "en": "Obsidian Colossus",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Bone Acolyte",
@@ -3698,7 +4642,23 @@
       "temp_min_c": -4,
       "temp_max_c": 14,
       "zone": "Chill crypt dark"
-    }
+    },
+    "names": {
+      "en": "Bone Acolyte",
+      "jp": ""
+    },
+    "region_ids": [
+      "crypt_hollows"
+    ],
+    "notes": "",
+    "growth_curve": "early",
+    "migration": {
+      "spring": "Chill crypt dark",
+      "summer": "Chill crypt dark",
+      "autumn": "Chill crypt dark",
+      "winter": "Underground cool"
+    },
+    "starred": false
   },
   {
     "species": "Hallowed Lich",
@@ -3755,7 +4715,23 @@
       "temp_min_c": 4,
       "temp_max_c": 27,
       "zone": "Mild forest"
-    }
+    },
+    "names": {
+      "en": "Hallowed Lich",
+      "jp": ""
+    },
+    "region_ids": [
+      "verdant_wilds"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Mild forest",
+      "summer": "Mild forest",
+      "autumn": "Mild forest",
+      "winter": "Humid mire"
+    },
+    "starred": false
   },
   {
     "species": "Shadow Ooze",
@@ -3816,6 +4792,22 @@
       "temp_min_c": 0,
       "temp_max_c": 22,
       "zone": "Underground cool"
-    }
+    },
+    "names": {
+      "en": "Shadow Ooze",
+      "jp": ""
+    },
+    "region_ids": [
+      "underdark"
+    ],
+    "notes": "",
+    "growth_curve": "balanced",
+    "migration": {
+      "spring": "Underground cool",
+      "summer": "Underground cool",
+      "autumn": "Underground cool",
+      "winter": "Mild forest"
+    },
+    "starred": false
   }
 ]

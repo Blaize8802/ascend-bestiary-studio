@@ -1,0 +1,89 @@
+[
+  {
+    "region_id": "underdark",
+    "name": "Underdark",
+    "climate_zone": "Underground cool",
+    "description": "Cool tunnel networks and buried ruins beneath the continent.",
+    "adjacent_zones": [
+      "Mild forest",
+      "Chill crypt dark"
+    ]
+  },
+  {
+    "region_id": "crypt_hollows",
+    "name": "Crypt Hollows",
+    "climate_zone": "Chill crypt dark",
+    "description": "Cold, dark barrow-lands where old magic lingers.",
+    "adjacent_zones": [
+      "Underground cool",
+      "Humid mire"
+    ]
+  },
+  {
+    "region_id": "everywhere",
+    "name": "Everywhere",
+    "climate_zone": "Any climate",
+    "description": "Migratory or ubiquitously adapted species with no fixed home.",
+    "adjacent_zones": []
+  },
+  {
+    "region_id": "alpine_passes",
+    "name": "Alpine Passes",
+    "climate_zone": "Alpine passes",
+    "description": "Wind-scoured high passes linking the ranges.",
+    "adjacent_zones": [
+      "Frozen peaks",
+      "Mild forest"
+    ]
+  },
+  {
+    "region_id": "verdant_wilds",
+    "name": "Verdant Wilds",
+    "climate_zone": "Mild forest",
+    "description": "Mild temperate forest, the cradle of most young species.",
+    "adjacent_zones": [
+      "Humid mire",
+      "Alpine passes"
+    ]
+  },
+  {
+    "region_id": "abyssal_trench",
+    "name": "Abyssal Trench",
+    "climate_zone": "Abyssal cold",
+    "description": "Sunless deep waters under crushing pressure.",
+    "adjacent_zones": [
+      "Humid mire",
+      "Frozen peaks"
+    ]
+  },
+  {
+    "region_id": "cinder_reach",
+    "name": "Cinder Reach",
+    "climate_zone": "Volcanic heat",
+    "description": "Ash fields and lava veins around the sleeping caldera.",
+    "adjacent_zones": [
+      "Humid mire",
+      "Underground cool"
+    ]
+  },
+  {
+    "region_id": "mist_mire",
+    "name": "Mist Mire",
+    "climate_zone": "Humid mire",
+    "description": "Steam-bog wetlands dense with spores and fog.",
+    "adjacent_zones": [
+      "Mild forest",
+      "Volcanic heat"
+    ]
+  },
+  {
+    "region_id": "frost_crown",
+    "name": "Frost Crown",
+    "climate_zone": "Frozen peaks",
+    "description": "The glacial summit, permanent winter above the clouds.",
+    "adjacent_zones": [
+      "Alpine passes",
+      "Abyssal cold"
+    ]
+  }
+]

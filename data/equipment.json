@@ -59,7 +59,13 @@
       "Flame DEF": 24,
       "Poise": 38
     },
-    "notes": "Combat armor only \u2014 does NOT count toward evolution stat requirements."
+    "notes": "Combat armor only \u2014 does NOT count toward evolution stat requirements.",
+    "set_bonus": {
+      "set_id": "obsidian_bulwark",
+      "set_name": "Obsidian Bulwark",
+      "pieces": 2,
+      "effect": "+15% MaxHealth, immune to poison status"
+    }
   },
   {
     "equip_id": "poisonbite_ring",
@@ -72,7 +78,13 @@
     "defense_bonuses": {
       "Poison Resist": 65
     },
-    "notes": "Raises Poison Resist only (does not raise Toxic resist). Does not count toward evolution."
+    "notes": "Raises Poison Resist only (does not raise Toxic resist). Does not count toward evolution.",
+    "set_bonus": {
+      "set_id": "obsidian_bulwark",
+      "set_name": "Obsidian Bulwark",
+      "pieces": 2,
+      "effect": "+15% MaxHealth, immune to poison status"
+    }
   },
   {
     "equip_id": "abyssal_ward_charm",

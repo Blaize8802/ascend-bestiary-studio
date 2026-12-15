@@ -197,5 +197,148 @@
     "Holy",
     "Void",
     "Water"
-  ]
+  ],
+  "damage_affinities": {
+    "Physical - Regular": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Physical - Strike": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Physical - Slash": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Physical - Thrust": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Magic": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Fire": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 0.5
+    },
+    "Lightning": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 2.0
+    },
+    "Holy": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Void": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 1.0,
+      "Lightning": 1.0,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    },
+    "Water": {
+      "Physical - Regular": 1.0,
+      "Physical - Strike": 1.0,
+      "Physical - Slash": 1.0,
+      "Physical - Thrust": 1.0,
+      "Magic": 1.0,
+      "Fire": 2.0,
+      "Lightning": 0.5,
+      "Holy": 1.0,
+      "Void": 1.0,
+      "Water": 1.0
+    }
+  },
+  "rarity_weights": {
+    "Common": 60,
+    "Uncommon": 25,
+    "Rare": 10,
+    "Mythic": 4,
+    "Fallen": 1
+  },
+  "age_stages": {
+    "juvenile": {
+      "stat_mult": 0.7,
+      "max_level": 15
+    },
+    "adult": {
+      "stat_mult": 1.0,
+      "max_level": 60
+    },
+    "elder": {
+      "stat_mult": 1.15,
+      "max_level": 99
+    }
+  }
 }

@@ -33,6 +33,7 @@ let state = {
   skills: JSON.parse(JSON.stringify(window.ASCEND_DATA.skills)),
   equipment: JSON.parse(JSON.stringify(window.ASCEND_DATA.equipment)),
   trainingDefs: JSON.parse(JSON.stringify(window.ASCEND_DATA.trainingDefs)),
+  regions: JSON.parse(JSON.stringify(window.ASCEND_DATA.regions || [])),
   viewMode: "web",
   playerPreview: false,
   showPortraits: true,
@@ -52,13 +53,30 @@ let state = {
   pinned: [], recent: [], selectedSet: [], focusLineage: false, theme: "dark",
   dirty: false, lastSavedAt: null,
   showAllCodex: false, showAllSkills: false, showAllEquip: false,
-  history: {}, trajectories: [], envOverlay: false, filterPatron: "all"
+  history: {}, trajectories: [], envOverlay: false, filterPatron: "all",
+  lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
+  savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1
 };
+
+function migrateDataset(p) {
+  if (Array.isArray(p.creatures)) p.creatures.forEach(c => {
+    if (!c.names) c.names = { en: c.species, jp: "" };
+    if (!Array.isArray(c.region_ids)) c.region_ids = [];
+    if (typeof c.notes !== "string") c.notes = "";
+    if (!c.growth_curve) c.growth_curve = "balanced";
+    if (!c.migration) c.migration = { spring: c.climate?.zone || "Any climate", summer: c.climate?.zone || "Any climate", autumn: c.climate?.zone || "Any climate", winter: c.climate?.zone || "Any climate" };
+    if (typeof c.starred !== "boolean") c.starred = false;
+  });
+  if (Array.isArray(p.skills)) p.skills.forEach(s => { if (!s.requires) s.requires = []; });
+  if (Array.isArray(p.equipment)) p.equipment.forEach(e => { if (!e.set_bonus) e.set_bonus = null; });
+  return p;
+}
 
 try {
   const saved = localStorage.getItem("ascend_bestiary_v4");
   if (saved) {
     const p = JSON.parse(saved);
+    migrateDataset(p);
     if (Array.isArray(p.creatures) && p.creatures.length) state.creatures = p.creatures;
     if (Array.isArray(p.evolutions)) state.evolutions = p.evolutions;
     if (Array.isArray(p.skills) && p.skills.length) state.skills = p.skills;
@@ -68,6 +86,13 @@ try {
     if (Array.isArray(p.pinned)) state.pinned = p.pinned;
     if (Array.isArray(p.recent)) state.recent = p.recent;
     if (p.history) state.history = p.history;
+    if (p.lang) state.lang = p.lang;
+    if (p.season) state.season = p.season;
+    if (Array.isArray(p.cameraPresets)) state.cameraPresets = p.cameraPresets;
+    if (Array.isArray(p.goldenSet)) state.goldenSet = p.goldenSet;
+    if (Array.isArray(p.trainingJournal)) state.trainingJournal = p.trainingJournal;
+    if (Array.isArray(p.savedTeams)) state.savedTeams = p.savedTeams;
+    if (p.creatureVersions) state.creatureVersions = p.creatureVersions;
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -87,6 +112,8 @@ function saveStateLocal() {
       creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
       equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies,
       pinned: state.pinned, recent: state.recent, history: state.history,
+      lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
+      trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
       ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
         filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron,
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
@@ -150,6 +177,7 @@ function getOutgoingPaths(sp) { return state.evolutions.filter(e => e.source_spe
 function isCreatureSecret(c) { return c && (c.discovery_status === "secret" || getIncomingPaths(c.species).some(p => p.variant_flags?.is_secret)); }
 function shouldHideSecret(c) { return state.playerPreview && isCreatureSecret(c); }
 function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function displayName(c) { const n = (c && c.names) || {}; return (state.lang === "jp" && n.jp) ? n.jp : (n.en || (c && c.species) || ""); }
 function getRankBadgeClass(r) { return r==="Innate Only"?"badge-Innate":r==="Uncommon"?"badge-Uncommon":r==="Rare"?"badge-Rare":r==="Mythic"?"badge-Mythic":"badge-Common"; }
 function getTagPalette(tags = []) {
   const t = (tags[0] || "Monster").toLowerCase();
@@ -343,7 +371,7 @@ function renderWeb() {
            data-species="${escapeHtml(c.species)}" style="left:${pos.x}px; top:${pos.y}px;">
         ${renderPortraitHtml(c, "w-11 h-11")}
         <div class="min-w-0 flex-1">
-          <div class="text-xs font-semibold text-slate-100 truncate">${hidden ? "???" : escapeHtml(c.species)}</div>
+          <div class="text-xs font-semibold text-slate-100 truncate">${hidden ? "???" : escapeHtml(displayName(c))}</div>
           <div class="mt-1 flex items-center gap-1">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0b0e17] text-amber-300 border border-[#2d3852]">T${c.tier}</span>
             ${!state.playerPreview && isCreatureSecret(c) ? `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">SECRET</span>` : ""}
@@ -636,7 +664,7 @@ function renderCodex() {
   const filtered = getFilteredCreatures();
   loader.$("codexCountBadge").textContent = `${filtered.length} entries`;
   const listEl = loader.$("codexIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(c.species)}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span></div></div></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(displayName(c))}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span>${c.starred?' <span class="text-amber-300">★</span>':""}</div></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllCodex", filtered.length));
   listEl.querySelectorAll(".codex-idx-btn").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
   const pane = loader.$("codexDetailPane"), cur = getCreature(state.selectedSpecies) || filtered[0];
@@ -1201,7 +1229,7 @@ function openImportExportModal() {
         <button id="expSkills" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download skills.json (${state.skills.length})</button>
         <button id="expEquip" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download equipment.json (${state.equipment.length})</button>
         <button id="expTrainDefs" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download training_definitions.json</button>
-        <button id="expBundle" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Download full bundle (schema 2)</button>
+        <button id="expBundle" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Download full bundle (schema 3)</button>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3.5 space-y-2.5">
         <div class="font-semibold text-sky-200">Import JSON</div>
@@ -1216,7 +1244,7 @@ function openImportExportModal() {
   loader.$("expSkills").addEventListener("click", () => downloadText("skills.json", JSON.stringify(state.skills, null, 2)));
   loader.$("expEquip").addEventListener("click", () => downloadText("equipment.json", JSON.stringify(state.equipment, null, 2)));
   loader.$("expTrainDefs").addEventListener("click", () => downloadText("training_definitions.json", JSON.stringify(state.trainingDefs, null, 2)));
-  loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 2, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, trainingDefs: state.trainingDefs }, null, 2)));
+  loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 3, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions }, null, 2)));
   loader.$("btnTriggerImport").addEventListener("click", () => loader.$("fileImportInput").click());
   loader.$("btnResetDefaults").addEventListener("click", () => confirmModal("Reset to factory data?", "This replaces all current creatures, paths, skills and equipment with the bundled defaults. You can undo afterwards.", () => {
     pushUndoSnapshot("Reset");
@@ -1633,8 +1661,8 @@ function diffArraySummary(oldArr, newArr, keyFn) {
   return { added, removed, changed, unchanged: newArr.length - added.length - changed.length };
 }
 function detectImportPlan(d) {
-  if (d && d.schema === 2 && Array.isArray(d.creatures)) return { plan: { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs } };
-  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: d } };
+  if (d && (d.schema === 2 || d.schema === 3) && Array.isArray(d.creatures)) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; return { plan: { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs } } };
+  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
@@ -1643,7 +1671,7 @@ function detectImportPlan(d) {
 }
 function openImportDiffModal(d) {
   const det = detectImportPlan(d);
-  if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment arrays, training definitions, or a schema-2 bundle.", "error"); return; }
+  if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment arrays, training definitions, or a schema-2/3 bundle.", "error"); return; }
   const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
   const sections = Object.entries(det.plan).map(([k, v]) => {
     if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Replaces tag / condition / mechanic definitions.</div></div>`;
@@ -1976,6 +2004,8 @@ function initExtraEvents() {
   loader.$("btnRedoShift").addEventListener("click", redoAction);
   loader.$("btnViewFallen").addEventListener("click", () => { state.viewMode = "fallen"; renderAll(); });
   loader.$("recentSelect").addEventListener("change", e => { if (e.target.value) selectSpecies(e.target.value); });
+  const langSel = loader.$("langSelect"); if (langSel) langSel.addEventListener("change", e => { state.lang = e.target.value; renderAll(); });
+  const seasonSel = loader.$("seasonSelect"); if (seasonSel) seasonSel.addEventListener("change", e => { state.season = e.target.value; renderAll(); showToast(`Season set to ${e.target.value} — migration zones updated.`, "info"); });
   bindExtensionEvents();
 
   document.addEventListener("click", e => {
@@ -2534,7 +2564,7 @@ function openTrainingDataModal() {
         <div class="font-semibold text-sky-200 uppercase">Step 1 — Know your provenance</div>
         <div class="flex flex-wrap gap-1.5">
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">prompt_hash: <b class="text-sky-200">${hash}</b></span>
-          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">schema: 2 bundle</span>
+          <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">schema: 3 bundle</span>
           ${Object.entries(origins).map(([o, n]) => `<span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">origin ${escapeHtml(o)}: <b class="text-violet-200">${n}</b></span>`).join("")}
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">held-out eval: <b class="text-amber-200">${evalN}</b> species (djb2 % 10 == 0)</span>
         </div>

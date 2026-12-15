@@ -55,7 +55,7 @@ let state = {
   showAllCodex: false, showAllSkills: false, showAllEquip: false,
   history: {}, trajectories: [], envOverlay: false, filterPatron: "all",
   lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
-  savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1
+  savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {}
 };
 
 function migrateDataset(p) {
@@ -114,6 +114,7 @@ function saveStateLocal() {
       pinned: state.pinned, recent: state.recent, history: state.history,
       lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
       trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
+      dpoRejectedEdits: state.dpoRejectedEdits, goldenSet: state.goldenSet,
       ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
         filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron,
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
@@ -2640,22 +2641,35 @@ function inferSchema(samples) {
   return build(samples);
 }
 function stripInternal(c) { const x = cloneDeep(c); delete x._critique; return x; }
-function sftRecords(kind) {
+function estTokens(s) { return Math.ceil(String(s || "").length / 4); }
+function originWeight(c) { return entryOrigin(c) === "human" ? 1 : (entryOrigin(c) === "generated" ? 0.5 : 0.75); }
+function sftRecords(kind, opts = {}) {
   const hash = promptHash();
-  const mk = (entry, kindLabel, hint) => {
-    const base = { instruction: null, output: null };
-    const recs = INSTRUCTION_STYLES.map((style, si) => ({
-      instruction: style(kindLabel, hint),
-      output: JSON.stringify(stripInternal(entry), null, 2),
-      meta: { kind: kindLabel, style: si, power_score: powerScore(entry), lore_coherence: +loreCoherence(entry).score.toFixed(2), origin: entryOrigin(entry), prompt_hash: hash, split: evalSplit(entry) ? "eval" : "train" }
-    }));
-    return recs;
+  const rules = promptRulesBlock("data/creatures.json");
+  const fmt = opts.format || "messages";
+  const wrap = (instruction, output, entry, kindLabel, si) => {
+    const meta = { kind: kindLabel, style: si, power_score: powerScore(entry), lore_coherence: +loreCoherence(entry).score.toFixed(2), origin: entryOrigin(entry), weight: originWeight(entry), prompt_hash: hash, split: evalSplit(entry) ? "eval" : "train" };
+    if (fmt === "anthropic") return { system: rules, messages: [{ role: "user", content: instruction }, { role: "assistant", content: output }], meta };
+    if (fmt === "bedrock") return { prompt: `Instruction: ${rules}\n\n${instruction}\n\nResponse:`, completion: output, meta };
+    return { messages: [{ role: "system", content: rules }, { role: "user", content: instruction }, { role: "assistant", content: output }], meta };
   };
-  if (kind === "creatures") return state.creatures.flatMap(c => mk(c, "creature", ` (Tier ${c.tier}, tags: ${(c.tags || []).slice(0, 3).join("/")})`));
-  if (kind === "skills") return state.skills.flatMap(s => mk(s, "skill", ` (${s.activation})`));
-  if (kind === "evolutions") return state.evolutions.flatMap(p => mk(p, "evolution path", ` (${p.source_species} -> ${p.target_species})`));
-  if (kind === "equipment") return state.equipment.flatMap(e => mk(e, "equipment piece", ` (${e.slot})`));
-  return [];
+  const mk = (entry, kindLabel, hint) => INSTRUCTION_STYLES.map((style, si) => wrap(style(kindLabel, hint), JSON.stringify(stripInternal(entry), null, 2), entry, kindLabel, si));
+  let recs = [];
+  if (kind === "creatures") recs = state.creatures.flatMap(c => mk(c, "creature", ` (Tier ${c.tier}, tags: ${(c.tags || []).slice(0, 3).join("/")})`));
+  else if (kind === "skills") recs = state.skills.flatMap(s => mk(s, "skill", ` (${s.activation})`));
+  else if (kind === "evolutions") recs = state.evolutions.flatMap(p => mk(p, "evolution path", ` (${p.source_species} -> ${p.target_species})`));
+  else if (kind === "equipment") recs = state.equipment.flatMap(e => mk(e, "equipment piece", ` (${e.slot})`));
+  else if (kind === "attributes") recs = state.creatures.map(c => wrap(`Design a ${c.rarity} Tier ${c.tier} creature from ${(c.region_ids || []).join("/") || "any region"} with these species skills: ${(c.species_skills || []).map(s => (getSkill(s.skill_id) || {}).name || s.skill_id).join(", ")}. Output the full creature JSON.`, JSON.stringify(stripInternal(c), null, 2), c, "creature-attribute-conditioned", 0));
+  if (opts.goldenOnly) recs = recs.filter(r => state.goldenSet.includes(getGoldenKey(r)));
+  if (opts.curriculum && kind === "creatures") {
+    const tierOf = r => { const c = state.creatures.find(x => x.species === getGoldenKey(r)); return c ? Number(c.tier) || 1 : 99; };
+    recs = recs.slice().sort((a, b) => tierOf(a) - tierOf(b));
+  }
+  return recs;
+}
+function getGoldenKey(r) {
+  const out = r.completion || (r.messages || []).slice(-1)[0]?.content || "";
+  try { return JSON.parse(out).species || ""; } catch (e) { return ""; }
 }
 function dpoPairs() {
   const hash = promptHash();
@@ -2664,7 +2678,9 @@ function dpoPairs() {
     COMBAT_STAT_KEYS.forEach(k => { if (rejected.base_stats?.[k] != null) rejected.base_stats[k] = Math.max(1, Math.round((Number(rejected.base_stats[k]) || 5) * 0.35)); });
     rejected.defense_stats = {};
     rejected.species = c.species + " (weak draft)";
-    return { prompt: INSTRUCTION_STYLES[0]("creature", ` (Tier ${c.tier})`), chosen: stripInternal(c), rejected, meta: { violations: ["defense_stats removed (world-rule violation)", "core stats scaled to 35% (power-curve violation)"], prompt_hash: hash, split: evalSplit(c) ? "eval" : "train" } };
+    const override = (state.dpoRejectedEdits || {})[c.species];
+    const rejectedOut = override || JSON.stringify(rejected, null, 2);
+    return { prompt: INSTRUCTION_STYLES[0]("creature", ` (Tier ${c.tier})`), chosen: stripInternal(c), rejected: override ? JSON.parse(override) : rejected, meta: { violations: ["defense_stats removed (world-rule violation)", "core stats scaled to 35% (power-curve violation)"], prompt_hash: hash, split: evalSplit(c) ? "eval" : "train", edited: !!override } };
   });
 }
 function negativeExamples() {
@@ -2708,15 +2724,23 @@ function openTrainingDataModal() {
 
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-emerald-200 uppercase">Step 2 — Export supervised fine-tuning (SFT) data</div>
-        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> download one JSONL per dataset. Each line is a chat-format record: a system prompt (the locked world rules), a user instruction ("Design a Tier 3 forest predator..."), and an assistant reply that is the actual JSON from your data — i.e. examples of <i>correct</i> output. <b class="text-slate-200">Why:</b> SFT teaches the model the format, tier math, and rule constraints by imitation; it is always the first stage. <b class="text-slate-200">Settings that work:</b> 2&ndash;3 epochs, learning rate 1e-5&ndash;2e-5 (full fine-tune) or 1e-4 (LoRA), and stop when eval loss flattens — your dataset is small (63 species), so more epochs just memorizes.</div>
+        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> download one JSONL per dataset. Each line is a chat-format record: a system prompt (the locked world rules), a user instruction ("Design a Tier 3 forest predator..."), and an assistant reply that is the actual JSON from your data — i.e. examples of <i>correct</i> output. <b class="text-slate-200">Why:</b> SFT teaches the model the format, tier math, and rule constraints by imitation; it is always the first stage. <b class="text-slate-200">Settings that work:</b> 2&ndash;3 epochs, learning rate 1e-5&ndash;2e-5 (full fine-tune) or 1e-4 (LoRA), and stop when eval loss flattens — your dataset is small (63 species), so more epochs just memorizes. Pick the export format your trainer expects (OpenAI messages / Anthropic / Bedrock); <b>curriculum order</b> sorts creatures tier-ascending (helps some trainers learn simple forms first); <b>augmented.jsonl</b> adds attribute-conditioned prompts (tier + region + skills) mapped to real entries so the model learns to hit specs, not just mimic whole-file prompts; the <b>golden set</b> is your hand-picked best records, exported alone for a clean final epoch at low learning rate.</div>
         <div class="flex flex-wrap gap-1.5">
           <button id="tdSftC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: creatures.jsonl</button>
           <button id="tdSftE" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: evolutions.jsonl</button>
           <button id="tdSftS" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: skills.jsonl</button>
           <button id="tdSftQ" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: equipment.jsonl</button>
+          <button id="tdSftA" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold" title="Synthetic augmentation: attribute-conditioned prompts (tier/region/skills) mapped to real entries">SFT: augmented.jsonl</button>
         </div>
-        <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="tdDiversity" class="accent-emerald-400" checked/> Instruction-diversity: export each entry under 3 instruction phrasings</label>
-        <div class="text-slate-500">Instruction-diversity multiplies your effective dataset &times;3 by rephrasing each instruction (formal, casual, terse) while keeping the target JSON identical. Keep it on: it reduces the model latching onto wording instead of content. Turn it off only if your trainer chokes on duplicates.</div>
+        <div class="flex flex-wrap gap-3 text-slate-300">
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="tdDiversity" class="accent-emerald-400" checked/> Instruction-diversity (&times;3 phrasings)</label>
+          <label class="flex items-center gap-1.5"><input type="checkbox" id="tdCurriculum" class="accent-emerald-400" title="Sort creature records tier-ascending"/> Curriculum order</label>
+          <label class="flex items-center gap-1.5">Format
+            <select id="tdFormat" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option value="messages">OpenAI messages</option><option value="anthropic">Anthropic</option><option value="bedrock">Bedrock/SageMaker</option></select>
+          </label>
+          <span id="tdTokenEst" class="text-slate-500"></span>
+        </div>
+        <div class="text-slate-500">Golden set: <b id="tdGoldenCount" class="text-amber-200">${state.goldenSet.length}</b> hand-picked records export separately and skip bulk export quality weighting.</div>
       </div>
 
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
@@ -2750,6 +2774,12 @@ function openTrainingDataModal() {
         <div class="flex flex-wrap gap-1.5">
           <button id="tdCritique" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy Critique Prompt (selected)</button>
           <button id="tdTraj" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Export Session Trajectories</button>
+          <button id="tdHarness" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="Download an eval harness: prompts + expected JSON + lint checks for the held-out species">Export Eval Harness</button>
+          <button id="tdGoldenAdd" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold" title="Add the currently selected species to the golden set">Golden Set + Selected</button>
+          <button id="tdGolden" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Export Golden Set</button>
+          <button id="tdDpoEdit" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold" title="Hand-edit the rejected drafts used in DPO pairs">Edit DPO Rejected Drafts</button>
+          <button id="tdJournal" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold" title="Keep a training-run journal stored alongside the prompt hash">Training Journal</button>
+          <button id="tdModelCard" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold" title="Download a model-card markdown generated from dataset stats">Model Card (MD)</button>
         </div>
         <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> give the critique prompt (plus a candidate creature's JSON) to any strong model and let it score rule compliance, lore coherence and stat sanity against the checklist. Accept only candidates that pass; feed failures back as new negative examples (Step 4) — that loop is what makes each training round better than the last. <b class="text-slate-200">Trajectories:</b> your own edits this session are recorded as step-by-step (state &rarr; action &rarr; result) traces; export them to train on <i>how a human curator fixes drafts</i>, which is often more valuable than the final data alone.</div>
       </div>
@@ -2759,16 +2789,49 @@ function openTrainingDataModal() {
         <div class="text-slate-400 leading-relaxed">1. Export SFT JSONL &rarr; 2. fine-tune 2&ndash;3 epochs &rarr; 3. score held-out species &rarr; 4. DPO on pairs + negatives &rarr; 5. re-score &rarr; 6. generate candidates with schema mode &rarr; 7. judge with the critique prompt &rarr; 8. import winners through the normal diff-preview import (lint runs automatically) &rarr; 9. re-export with the new prompt_hash and start the next round.</div>
       </div>
     </div>`);
-  const dlSft = (kind, fname) => {
-    let recs = sftRecords(kind);
-    if (!loader.$("tdDiversity").checked) recs = recs.filter(r => r.meta.style === 0);
-    downloadText(fname, recs.map(r => JSON.stringify(r)).join("\n"));
-    showToast(`${fname}: ${recs.length} records.`, "success");
+  const dlSft = (kind, fname, opts = {}) => {
+    let recs = sftRecords(kind, { format: loader.$("tdFormat").value, curriculum: loader.$("tdCurriculum").checked, ...opts });
+    if (!loader.$("tdDiversity").checked && !opts.keepStyles) recs = recs.filter(r => (r.meta.style ?? 0) === 0);
+    const text = recs.map(r => JSON.stringify(r)).join("\n");
+    downloadText(fname, text);
+    showToast(`${fname}: ${recs.length} records, ~${estTokens(text).toLocaleString()} tokens.`, "success");
   };
+  const updTokenEst = () => { loader.$("tdTokenEst").textContent = `~${estTokens(JSON.stringify(sftRecords("creatures", { format: loader.$("tdFormat").value }))).toLocaleString()} tokens in creatures export`; };
+  updTokenEst();
+  loader.$("tdFormat").addEventListener("change", updTokenEst);
   loader.$("tdSftC").addEventListener("click", () => dlSft("creatures", "sft_creatures.jsonl"));
   loader.$("tdSftE").addEventListener("click", () => dlSft("evolutions", "sft_evolutions.jsonl"));
   loader.$("tdSftS").addEventListener("click", () => dlSft("skills", "sft_skills.jsonl"));
   loader.$("tdSftQ").addEventListener("click", () => dlSft("equipment", "sft_equipment.jsonl"));
+  loader.$("tdSftA").addEventListener("click", () => dlSft("attributes", "sft_augmented.jsonl", { keepStyles: true }));
+  loader.$("tdHarness").addEventListener("click", () => {
+    const cases = state.creatures.filter(evalSplit).map(c => ({
+      id: c.species, prompt: INSTRUCTION_STYLES[0]("creature", ` (Tier ${c.tier})`),
+      expected: stripInternal(c),
+      checks: ["valid-json", "schema-match", "tier-match", "world-rule-lint", "power-within-20pct"]
+    }));
+    downloadText("eval_harness.json", JSON.stringify({ prompt_hash: hash, split_rule: "djb2(species) % 10 == 0", runner_hint: "generate with schema mode, run validateDataset() from the studio's lint rules, diff stats vs expected", cases }, null, 2));
+    showToast(`eval_harness.json: ${cases.length} held-out cases.`, "success");
+  });
+  loader.$("tdGoldenAdd").addEventListener("click", () => {
+    const c = getCreature(state.selectedSpecies); if (!c) return;
+    if (!state.goldenSet.includes(c.species)) state.goldenSet.push(c.species);
+    saveStateLocal(); loader.$("tdGoldenCount").textContent = state.goldenSet.length;
+    showToast(`${displayName(c)} added to golden set (${state.goldenSet.length}).`, "success");
+  });
+  loader.$("tdGolden").addEventListener("click", () => {
+    const recs = sftRecords("creatures", { format: loader.$("tdFormat").value, goldenOnly: true, keepStyles: true });
+    downloadText("golden_set.jsonl", recs.map(r => JSON.stringify(r)).join("\n"));
+    showToast(`golden_set.jsonl: ${recs.length} records from ${state.goldenSet.length} species.`, state.goldenSet.length ? "success" : "warn");
+  });
+  loader.$("tdDpoEdit").addEventListener("click", openDpoEditorModal);
+  loader.$("tdJournal").addEventListener("click", openTrainingJournalModal);
+  loader.$("tdModelCard").addEventListener("click", () => {
+    const powers = state.creatures.map(powerScore);
+    const md = `# ASCEND Bestiary Fine-Tune — Model Card\n\n- **Dataset**: ${state.creatures.length} creatures, ${state.evolutions.length} paths, ${state.skills.length} skills, ${state.equipment.length} equipment\n- **prompt_hash**: \`${hash}\` (world rules + prompt pack fingerprint — do not mix datasets across hashes)\n- **Origins**: ${Object.entries(origins).map(([o, n]) => `${o}=${n}`).join(", ")} (quality weights: human=1.0, generated=0.5, other=0.75)\n- **Eval split**: ${evalN} held-out species (djb2 % 10 == 0); harness in eval_harness.json\n- **Golden set**: ${state.goldenSet.length} hand-picked records\n- **Power score range**: P${Math.min(...powers)}–P${Math.max(...powers)} (mean ${Math.round(powers.reduce((a, b) => a + b, 0) / powers.length)})\n- **Schemas**: creatures/skills/evolutions/equipment inferred via JSON Schema export\n- **Known negatives**: lint failures + Fallen exemplars (negative_examples.jsonl); DPO pairs in dpo_pairs.jsonl\n- **Intended use**: generate new bestiary entries that comply with the locked world rules (Wild vs. Raised, Tier 0 banned, skill shape, skills-vs-armor rule)\n- **Limitations**: small dataset (~63 examples per kind); prone to memorization — keep temperature 0.2–0.7 and verify with the critique prompt\n`;
+    downloadText("model_card.md", md);
+    showToast("model_card.md downloaded.", "success");
+  });
   loader.$("tdDpo").addEventListener("click", () => { downloadText("dpo_pairs.jsonl", dpoPairs().map(r => JSON.stringify(r)).join("\n")); showToast(`dpo_pairs.jsonl: ${state.creatures.length} pairs.`, "success"); });
   loader.$("tdNeg").addEventListener("click", () => { const n = negativeExamples(); downloadText("negative_examples.jsonl", n.map(r => JSON.stringify(r)).join("\n")); showToast(`negative_examples.jsonl: ${n.length} records.`, "success"); });
   loader.$("tdSchema").addEventListener("click", () => {
@@ -2783,6 +2846,41 @@ function openTrainingDataModal() {
     showToast(traj.length ? `session_trajectories.jsonl: ${traj.length} steps.` : "No edits recorded this session.", traj.length ? "success" : "warn");
   });
   loader.$("tdInterp").addEventListener("click", () => openInterpModal());
+}
+function openDpoEditorModal() {
+  const pairs = dpoPairs();
+  openModal("Edit DPO Rejected Drafts", `
+    <div class="text-xs text-slate-400 mb-2">Each pair's <b class="text-amber-200">rejected</b> draft is what the model must learn to prefer <i>against</i>. Edit the JSON below per species — saved edits are marked in the exported pairs (meta.edited=true).</div>
+    <div class="space-y-2 max-h-[55vh] overflow-y-auto">
+      ${pairs.map(p => `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="flex items-center gap-2 mb-1"><span class="text-slate-200 font-semibold">${escapeHtml(String(p.chosen.species))}</span>${p.meta.edited ? '<span class="text-[9px] px-1.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40">edited</span>' : ""}</div><textarea data-dpo="${escapeHtml(String(p.chosen.species))}" rows="4" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-[10px] text-slate-200">${escapeHtml(typeof p.rejected === "string" ? p.rejected : JSON.stringify(p.rejected, null, 2))}</textarea></div>`).join("")}
+    </div>
+    <div class="flex justify-end gap-2 mt-2"><button id="btnDpoSave" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 text-xs font-semibold">Save Edits</button></div>`);
+  loader.$("btnDpoSave").addEventListener("click", () => {
+    const edits = {};
+    loader.$("modalBody").querySelectorAll("[data-dpo]").forEach(t => {
+      const sp = t.dataset.dpo;
+      try { JSON.parse(t.value); edits[sp] = t.value; } catch (e) { showToast(`Rejected draft for ${sp} is not valid JSON — left unchanged.`, "warn"); }
+    });
+    state.dpoRejectedEdits = edits; saveStateLocal(); closeModal();
+    showToast(`Saved ${Object.keys(edits).length} rejected-draft edits.`, "success");
+  });
+}
+function openTrainingJournalModal() {
+  const entries = state.trainingJournal || [];
+  openModal("Training Run Journal", `
+    <div class="text-xs text-slate-400 mb-2">Log each fine-tuning run (loss, settings, observations). Entries are stored with the current prompt_hash so runs stay comparable. <b class="text-sky-200">prompt_hash: ${promptHash()}</b></div>
+    <div class="space-y-1.5 max-h-[30vh] overflow-y-auto mb-2 text-xs">
+      ${entries.slice().reverse().map(e => `<div class="bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5"><span class="text-slate-500 text-[10px]">${new Date(e.at).toLocaleString()} · hash ${String(e.hash).slice(0, 8)}</span><div class="text-slate-200 whitespace-pre-wrap">${escapeHtml(e.note)}</div></div>`).join("") || '<div class="text-slate-500">No journal entries yet.</div>'}
+    </div>
+    <textarea id="tjNote" rows="3" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" placeholder="e.g. epoch 3, lr 1.5e-5, eval loss 0.42 — tier-5 creatures drift toward over-HP"></textarea>
+    <div class="flex justify-end gap-2 mt-2"><button id="btnTjSave" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Add Entry</button></div>`);
+  loader.$("btnTjSave").addEventListener("click", () => {
+    const note = (loader.$("tjNote").value || "").trim();
+    if (!note) { showToast("Nothing to log.", "warn"); return; }
+    state.trainingJournal = state.trainingJournal || [];
+    state.trainingJournal.push({ at: new Date().toISOString(), hash: promptHash(), note });
+    saveStateLocal(); closeModal(); openTrainingJournalModal();
+  });
 }
 function openInterpModal() {
   const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("");

@@ -1351,7 +1351,11 @@ function renderRadarSvg(creature) {
   if (Object.keys(stats).length < 3) return "";
   const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
   const size = 210, cx = size / 2, cy = size / 2, R = size / 2 - 30;
-  const norm = (k, v) => Math.min(1, (k.startsWith("Max") ? (Number(v) || 0) / 10 : (Number(v) || 0)) / 50);
+  const axisMax = {};
+  for (const k of keys) {
+    axisMax[k] = Math.max(1, (Number(stats[k]) || 0), ...state.creatures.map(c => Number(c.base_stats?.[k]) || 0));
+  }
+  const norm = (k, v) => Math.min(1, (Number(v) || 0) / axisMax[k]);
   const n = keys.length;
   const pt = (i, r) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
   const totals = computeCombinedStats(stats, creature.species_skills);
@@ -1366,7 +1370,7 @@ function renderRadarSvg(creature) {
     <div class="text-[11px] text-slate-400 space-y-1">
       <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
       <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
-      <div class="text-slate-500 pt-1">All 15 stats on every chart; core stats cap at 50. Max Health/Stamina/Mana are plotted at 1/10 value (240 &rarr; 24) so pools don't distort the shape.</div>
+      <div class="text-slate-500 pt-1">All 15 stats on every chart. No fixed cap: each axis scales to the highest value known for that stat across all species, so shapes show relative standing. Missing stats plot at center.</div>
     </div></div>`;
 }
 

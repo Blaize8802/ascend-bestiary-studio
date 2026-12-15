@@ -1,0 +1,91 @@
+[
+  {
+    "equip_id": "goblin_shortblade",
+    "name": "Goblin Shortblade",
+    "slot": "Weapon",
+    "damage_types": [
+      "Physical - Slash"
+    ],
+    "physical_damage": 28,
+    "elemental_damage": {},
+    "status_buildup": {
+      "Bleed": 18
+    },
+    "defense_bonuses": {},
+    "notes": "Common early-game slashing blade; weak against heavy Slash DEF."
+  },
+  {
+    "equip_id": "iron_warhammer",
+    "name": "Iron Warhammer",
+    "slot": "Weapon",
+    "damage_types": [
+      "Physical - Strike"
+    ],
+    "physical_damage": 42,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {},
+    "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest)."
+  },
+  {
+    "equip_id": "dawn_spear",
+    "name": "Spear of Dawn",
+    "slot": "Weapon",
+    "damage_types": [
+      "Physical - Thrust",
+      "Holy"
+    ],
+    "physical_damage": 38,
+    "elemental_damage": {
+      "Holy": 26
+    },
+    "status_buildup": {},
+    "defense_bonuses": {},
+    "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes."
+  },
+  {
+    "equip_id": "obsidian_plate",
+    "name": "Obsidian Plate Armor",
+    "slot": "Armor",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 32,
+      "VS Slash": 44,
+      "VS Thrust": 30,
+      "VS Strike": 18,
+      "Flame DEF": 24,
+      "Poise": 38
+    },
+    "notes": "Combat armor only \u2014 does NOT count toward evolution stat requirements."
+  },
+  {
+    "equip_id": "poisonbite_ring",
+    "name": "Poisonbite Ring",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Poison Resist": 65
+    },
+    "notes": "Raises Poison Resist only (does not raise Toxic resist). Does not count toward evolution."
+  },
+  {
+    "equip_id": "abyssal_ward_charm",
+    "name": "Abyssal Ward Charm",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Void DEF": 25,
+      "Curse Resist": 50
+    },
+    "notes": "Protects against Curse instant-death buildup in crypts."
+  }
+]

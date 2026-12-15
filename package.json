@@ -1,0 +1,16 @@
+{
+  "name": "ascend-bestiary-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASCEND Bestiary, Skills, Equipment & Evolution Studio",
+  "scripts": {
+    "build:data": "node tools/build-data.js",
+    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify",
+    "build": "npm run build:data && npm run build:css",
+    "test": "node test/smoke.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "jsdom": "^24.0.0"
+  }
+}

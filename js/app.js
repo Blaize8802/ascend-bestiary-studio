@@ -1348,28 +1348,25 @@ function confirmModal(title, msg, onOk) {
 // --- Stat radar chart ---
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
-  const allKeys = Object.keys(stats);
-  if (allKeys.length < 3) return "";
-  const coreKeys = allKeys.filter(k => !k.startsWith("Max"));
-  const keys = coreKeys.length >= 3 ? coreKeys : allKeys;
-  const poolsExcluded = keys !== allKeys;
+  if (Object.keys(stats).length < 3) return "";
+  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
   const size = 210, cx = size / 2, cy = size / 2, R = size / 2 - 30;
-  const maxVal = k => poolsExcluded ? 50 : (k.startsWith("Max") ? 240 : 50);
+  const norm = (k, v) => Math.min(1, (k.startsWith("Max") ? (Number(v) || 0) / 10 : (Number(v) || 0)) / 50);
   const n = keys.length;
   const pt = (i, r) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
   const totals = computeCombinedStats(stats, creature.species_skills);
   const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#28324a" stroke-width="1"/>`).join("");
   const axes = keys.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#28324a" stroke-width="1"/>`; }).join("");
-  const shapeBase = keys.map((k, i) => pt(i, R * Math.min(1, (Number(stats[k]) || 0) / maxVal(k))).map(v => v.toFixed(1)).join(",")).join(" ");
-  const shapeTotal = keys.map((k, i) => pt(i, R * Math.min(1, ((totals[k]?.total) ?? stats[k]) / maxVal(k))).map(v => v.toFixed(1)).join(",")).join(" ");
-  const labels = keys.map((k, i) => { const [x, y] = pt(i, R + 14); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#94a3b8">${escapeHtml(k)}</text>`; }).join("");
+  const shapeBase = keys.map((k, i) => pt(i, R * norm(k, stats[k])).map(v => v.toFixed(1)).join(",")).join(" ");
+  const shapeTotal = keys.map((k, i) => pt(i, R * norm(k, (totals[k]?.total) ?? stats[k])).map(v => v.toFixed(1)).join(",")).join(" ");
+  const labels = keys.map((k, i) => { const [x, y] = pt(i, R + 14); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#94a3b8">${escapeHtml(k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k)}</text>`; }).join("");
   return `<div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 flex flex-wrap items-center gap-4">
     <div><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Stat Profile</div>
     <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/><polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>${labels}</svg></div>
     <div class="text-[11px] text-slate-400 space-y-1">
       <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
       <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
-      <div class="text-slate-500 pt-1">Core stats cap at 50${poolsExcluded ? "; Max Health/Stamina/Mana pools are excluded from the shape so they don't distort the profile" : "; Max pools cap at 240"}.</div>
+      <div class="text-slate-500 pt-1">All 15 stats on every chart; core stats cap at 50. Max Health/Stamina/Mana are plotted at 1/10 value (240 &rarr; 24) so pools don't distort the shape.</div>
     </div></div>`;
 }
 

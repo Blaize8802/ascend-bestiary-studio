@@ -296,6 +296,7 @@ function renderWeb() {
 
   const vwEl = loader.$("viewWeb");
   const headless = !vwEl.clientWidth;
+  const cull = !headless && filtered.length > 200;
   const cw = vwEl.clientWidth || 6000, ch = vwEl.clientHeight || 12000;
   const view = headless ? { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity } : { x0: -state.pan.x / state.zoom - 280, y0: -state.pan.y / state.zoom - 280, x1: (cw - state.pan.x) / state.zoom + 280, y1: (ch - state.pan.y) / state.zoom + 280 };
   const inView = sp => { const p = state.nodePositions[sp]; return p && p.x + 164 >= view.x0 && p.x <= view.x1 && p.y + 60 >= view.y0 && p.y <= view.y1; };
@@ -304,7 +305,7 @@ function renderWeb() {
   let edgesHtml = "";
   state.evolutions.forEach((evo, idx) => {
     if (!visibleSet.has(evo.source_species) || !visibleSet.has(evo.target_species)) return;
-    if (!inView(evo.source_species) && !inView(evo.target_species)) return;
+    if (cull && !inView(evo.source_species) && !inView(evo.target_species)) return;
     const p1 = state.nodePositions[evo.source_species], p2 = state.nodePositions[evo.target_species];
     if (!p1 || !p2) return;
     const x1 = p1.x + 164, y1 = p1.y + 37, x2 = p2.x, y2 = p2.y + 37, dx = Math.max(45, Math.abs(x2 - x1) * 0.5);
@@ -331,7 +332,7 @@ function renderWeb() {
 
   const lineageSet = computeLineageSetCached(state.selectedSpecies);
 
-  nodesLayer.innerHTML = filtered.filter(c => inView(c.species)).map(c => {
+  nodesLayer.innerHTML = filtered.filter(c => !cull || inView(c.species)).map(c => {
     const pos = state.nodePositions[c.species] || { x: 60, y: 60 };
     const hidden = shouldHideSecret(c);
     const ring = c.species === state.selectedSpecies ? "ring-2 ring-amber-400 ring-offset-2 ring-offset-[#0b0d12]" : state.selectedSet.includes(c.species) ? "ring-2 ring-sky-400 ring-offset-2 ring-offset-[#0b0d12]" : "";
@@ -2522,20 +2523,27 @@ function openTrainingDataModal() {
   const origins = {};
   state.creatures.forEach(c => { const o = entryOrigin(c); origins[o] = (origins[o] || 0) + 1; });
   const evalN = state.creatures.filter(evalSplit).length;
-  openModal("LLM Training Data Studio", `
+  openModal("LLM Training Data Studio — Step-by-Step Guide", `
     <div class="space-y-3 text-xs">
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
-        <div class="font-semibold text-sky-200 uppercase mb-1.5">Dataset Provenance</div>
+        <div class="font-semibold text-slate-100 text-sm mb-1">How to fine-tune a model on your bestiary</div>
+        <div class="text-slate-400 leading-relaxed">This page turns your world data into a fine-tuning dataset and walks you through the whole pipeline: export records &rarr; hold out eval data &rarr; run supervised fine-tuning &rarr; add preference data &rarr; verify with a judge model. Do the steps in order. Nothing leaves your machine — every button downloads or copies a file you feed to your own training run.</div>
+      </div>
+
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-sky-200 uppercase">Step 1 — Know your provenance</div>
         <div class="flex flex-wrap gap-1.5">
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">prompt_hash: <b class="text-sky-200">${hash}</b></span>
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">schema: 2 bundle</span>
           ${Object.entries(origins).map(([o, n]) => `<span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">origin ${escapeHtml(o)}: <b class="text-violet-200">${n}</b></span>`).join("")}
           <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">held-out eval: <b class="text-amber-200">${evalN}</b> species (djb2 % 10 == 0)</span>
         </div>
-        <div class="text-slate-500 mt-1.5">Every export records power_score, lore_coherence, origin, prompt_hash and a train/eval split so fine-tunes stay traceable and can hold out evaluation data.</div>
+        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What this means:</b> <b>prompt_hash</b> fingerprints the exact rule block + prompt pack baked into every record. If you ever change the world rules, the hash changes — old and new datasets are then visibly different versions, and you should not mix them in one training run. <b>origin</b> counts how many species were authored by hand vs. generated or imported, so a fine-tune can be weighted toward human data. Every export embeds power_score, lore_coherence, origin and this hash so any trained model can be traced back to the exact data that made it.</div>
       </div>
+
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
-        <div class="font-semibold text-emerald-200 uppercase">Supervised Fine-Tuning (SFT) Exports</div>
+        <div class="font-semibold text-emerald-200 uppercase">Step 2 — Export supervised fine-tuning (SFT) data</div>
+        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> download one JSONL per dataset. Each line is a chat-format record: a system prompt (the locked world rules), a user instruction ("Design a Tier 3 forest predator..."), and an assistant reply that is the actual JSON from your data — i.e. examples of <i>correct</i> output. <b class="text-slate-200">Why:</b> SFT teaches the model the format, tier math, and rule constraints by imitation; it is always the first stage. <b class="text-slate-200">Settings that work:</b> 2&ndash;3 epochs, learning rate 1e-5&ndash;2e-5 (full fine-tune) or 1e-4 (LoRA), and stop when eval loss flattens — your dataset is small (63 species), so more epochs just memorizes.</div>
         <div class="flex flex-wrap gap-1.5">
           <button id="tdSftC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: creatures.jsonl</button>
           <button id="tdSftE" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: evolutions.jsonl</button>
@@ -2543,24 +2551,47 @@ function openTrainingDataModal() {
           <button id="tdSftQ" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">SFT: equipment.jsonl</button>
         </div>
         <label class="flex items-center gap-1.5 text-slate-300"><input type="checkbox" id="tdDiversity" class="accent-emerald-400" checked/> Instruction-diversity: export each entry under 3 instruction phrasings</label>
+        <div class="text-slate-500">Instruction-diversity multiplies your effective dataset &times;3 by rephrasing each instruction (formal, casual, terse) while keeping the target JSON identical. Keep it on: it reduces the model latching onto wording instead of content. Turn it off only if your trainer chokes on duplicates.</div>
       </div>
+
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
-        <div class="font-semibold text-amber-200 uppercase">Preference &amp; Negative Data</div>
+        <div class="font-semibold text-sky-200 uppercase">Step 3 — Respect the eval split</div>
+        <div class="text-slate-400 leading-relaxed">Roughly every 10th species is flagged as held-out eval data and is <i>excluded from training</i> — the split is chosen by a deterministic hash of the species name, so it stays the same across exports and model versions. Train on the rest, then measure on the held-out set: generate JSON for those species with the fine-tuned model and diff against the real entries. Good targets: valid JSON 100% of the time, exact tier &amp; stat-shape match, and no rule violations (that is what the lint checks in Data Health measure too). If eval accuracy is perfect but free-form generations drift, you are memorizing — add the DPO stage below.</div>
+      </div>
+
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-amber-200 uppercase">Step 4 — Add preference data (DPO)</div>
+        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> export the DPO pairs and run a preference stage after SFT. Each pair contains a <b>chosen</b> record (your real, rule-abiding creature) and a <b>rejected</b> one (a plausible draft that violates a locked rule — banned Tier 0, wrong skill shape, skills-vs-armor violation). <b class="text-slate-200">Why:</b> SFT only shows the model what right looks like; DPO teaches it to prefer right over wrong when the two are close. Typical settings: 1 epoch, beta 0.1&ndash;0.3, and keep the SFT checkpoint as reference model.</div>
         <div class="flex flex-wrap gap-1.5">
           <button id="tdDpo" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">DPO pairs (chosen vs rule-violating draft)</button>
           <button id="tdNeg" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Negative examples (lint failures + Fallen)</button>
         </div>
+        <div class="text-slate-500">Negative examples are lint-failing drafts and Fallen-rarity edge cases. Use them as extra rejected samples in DPO, or train a small classifier on them to pre-screen generations before they reach your world.</div>
       </div>
+
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
-        <div class="font-semibold text-violet-200 uppercase">Schemas, Samplers &amp; Critique</div>
+        <div class="font-semibold text-violet-200 uppercase">Step 5 — Constrain output &amp; sample new species</div>
         <div class="flex flex-wrap gap-1.5 items-end">
           <select id="tdSchemaFile" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option value="creatures">data/creatures.json</option><option value="evolutions">data/evolutions.json</option><option value="skills">data/skills.json</option><option value="equipment">data/equipment.json</option></select>
           <button id="tdSchema" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy JSON Schema</button>
           <button id="tdInterp" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Interpolation Sampler</button>
+        </div>
+        <div class="text-slate-400 leading-relaxed">Paste the copied JSON Schema into your inference server's structured-output / function-calling mode so the model <i>cannot</i> emit malformed JSON. Keep temperature low (0.2&ndash;0.7) for canon-consistent creatures. The Interpolation Sampler generates prompts for genuinely <i>new</i> species: pick two endpoints, slide t, and the model must invent everything else to justify the fixed stat vector — a good acceptance test for whether the fine-tune learned stat-shape reasoning instead of memorizing names.</div>
+        <div id="tdExtra"></div>
+      </div>
+
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-sky-200 uppercase">Step 6 — Judge every generation before it enters the world</div>
+        <div class="flex flex-wrap gap-1.5">
           <button id="tdCritique" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy Critique Prompt (selected)</button>
           <button id="tdTraj" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Export Session Trajectories</button>
         </div>
-        <div id="tdExtra"></div>
+        <div class="text-slate-400 leading-relaxed"><b class="text-slate-200">What to do:</b> give the critique prompt (plus a candidate creature's JSON) to any strong model and let it score rule compliance, lore coherence and stat sanity against the checklist. Accept only candidates that pass; feed failures back as new negative examples (Step 4) — that loop is what makes each training round better than the last. <b class="text-slate-200">Trajectories:</b> your own edits this session are recorded as step-by-step (state &rarr; action &rarr; result) traces; export them to train on <i>how a human curator fixes drafts</i>, which is often more valuable than the final data alone.</div>
+      </div>
+
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-slate-100 uppercase mb-1">Recommended pipeline at a glance</div>
+        <div class="text-slate-400 leading-relaxed">1. Export SFT JSONL &rarr; 2. fine-tune 2&ndash;3 epochs &rarr; 3. score held-out species &rarr; 4. DPO on pairs + negatives &rarr; 5. re-score &rarr; 6. generate candidates with schema mode &rarr; 7. judge with the critique prompt &rarr; 8. import winners through the normal diff-preview import (lint runs automatically) &rarr; 9. re-export with the new prompt_hash and start the next round.</div>
       </div>
     </div>`);
   const dlSft = (kind, fname) => {

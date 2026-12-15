@@ -1348,10 +1348,13 @@ function confirmModal(title, msg, onOk) {
 // --- Stat radar chart ---
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
-  const keys = Object.keys(stats);
-  if (keys.length < 3) return "";
+  const allKeys = Object.keys(stats);
+  if (allKeys.length < 3) return "";
+  const coreKeys = allKeys.filter(k => !k.startsWith("Max"));
+  const keys = coreKeys.length >= 3 ? coreKeys : allKeys;
+  const poolsExcluded = keys !== allKeys;
   const size = 210, cx = size / 2, cy = size / 2, R = size / 2 - 30;
-  const maxVal = k => k.startsWith("Max") ? 240 : 50;
+  const maxVal = k => poolsExcluded ? 50 : (k.startsWith("Max") ? 240 : 50);
   const n = keys.length;
   const pt = (i, r) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
   const totals = computeCombinedStats(stats, creature.species_skills);
@@ -1366,7 +1369,7 @@ function renderRadarSvg(creature) {
     <div class="text-[11px] text-slate-400 space-y-1">
       <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
       <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
-      <div class="text-slate-500 pt-1">Scales: stats cap at 50, Max pools at 240.</div>
+      <div class="text-slate-500 pt-1">Core stats cap at 50${poolsExcluded ? "; Max Health/Stamina/Mana pools are excluded from the shape so they don't distort the profile" : "; Max pools cap at 240"}.</div>
     </div></div>`;
 }
 

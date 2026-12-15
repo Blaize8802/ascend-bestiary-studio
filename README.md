@@ -32,7 +32,8 @@ data/creatures.json         source of truth: 63 species
 data/evolutions.json        56 evolution paths
 data/skills.json            20 skills
 data/equipment.json         6 items
-data/training_definitions.json  tags, feats, world rules
+data/training_definitions.json  tags, feats, world rules, affinities, age stages
+data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data.js from data/
 test/smoke.js               jsdom smoke test
 docs/original.html          the original single-file version (kept for reference)
@@ -89,6 +90,22 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 The embedded prompt pack enforces the project's locked world rules (Wild vs. Raised, Tier 0 banned,
 skills-vs-armor evolution rule, active/passive skill shape, separate bios). Do not weaken these
 checks without asking the data owner.
+
+## Round 4: schema 3, 50-feature expansion
+
+**Data model (schema 3, auto-migrating)**
+- `data/regions.json`: 9 regions mapped to climate zones, with adjacency for migration
+- Creatures: `names` (EN/JP with toolbar language switcher, EN fallback), `region_ids`, `growth_curve`, seasonal `migration`, `notes`, `starred` bookmarks
+- Skills: `requires[]` prerequisites on 10 advanced skills; equipment: `set_bonus` (Obsidian Bulwark); trainingDefs: damage-affinity matrix, rarity weights, age-stage defaults
+- Importing a schema-2 bundle or old localStorage save auto-migrates; new bundles export as schema 3
+
+**Web & navigation**: edge hover pulse, search glow/dim, star badges, radial right-click context menu (star/focus/compare/notes/path/clone/delete), Alt-drag node-to-node path creation, region blobs, time-of-day path preview, diff-view halos vs. import baseline, named camera presets, pulsing minimap selection
+
+**Balance Lab** (toolbar): tier-target auto-balance (real edits + undo), Monte Carlo season simulator with win-rate tables, food-chain analysis, threat-budget encounter builder, what-if global sliders (sandbox), cheapest evolution route (Dijkstra), team ladder, biome heatmaps with tier gaps; creature versioning (save/restore stat snapshots); echo lint for similar same-tier stat shapes (cosine 0.98–0.995)
+
+**Training studio**: SFT exports in OpenAI/Anthropic/Bedrock formats with per-origin quality weights and token estimates; attribute-conditioned augmentation export; curriculum ordering; golden set; eval harness (held-out prompts + expected JSON + lint checks); DPO rejected-draft editor; training-run journal keyed to prompt_hash; auto model card
+
+**UX**: Ctrl+K command palette; multi-file batch import; column lineage browser; rolling autosave history (last 15 saves, undoable restore); theme cycle dark/light/system/high-contrast; Export Center with printable field guide, read-only shareable snapshot HTML, and change log generated from session history; first-run onboarding tour (`?` button replays it)
 
 ## Round 3: stats deep-dive, play tools, LLM training studio, climate
 

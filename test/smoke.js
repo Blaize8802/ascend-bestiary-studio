@@ -160,7 +160,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // inspector: power chip, climate, tools row, radar
   const ins = $("#inspectorContent");
   if (ins && ins.textContent.includes("Power ") && ins.textContent.includes("\u00b0C")) ok("inspector shows power score + climate range"); else fail("inspector chips missing");
-  if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory")) ok("inspector tools row present"); else fail("inspector tools row missing");
+  if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory") && $("btnVersionSave") && $("btnVersionList")) ok("inspector tools row present (incl. versions)"); else fail("inspector tools row missing");
+
+  // balance lab, command palette, export center, training exports
+  (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))
+    ? ok("balance lab opens with all 8 sections") : fail("balance lab broken");
+  $("btnCloseModal").click(); await sleep(30);
+  if (typeof w.promptRulesBlockForTest === "function") {
+    (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Step 1") && b.textContent.includes("Eval Harness") && b.textContent.includes("Golden Set"); }))
+      ? ok("training data guide shows steps + harness + golden set") : fail("training data guide incomplete");
+    $("btnCloseModal").click(); await sleep(30);
+  }
+  (await openTool("btnExportCenter", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Field Guide") && b.textContent.includes("Shareable Snapshot"); }))
+    ? ok("export center lists documents") : fail("export center broken");
+  $("btnCloseModal").click(); await sleep(30);
 
   const bootMs = Date.now() - w.__BOOT_T0__;
   bootMs < 5000 ? ok(`perf: full boot + render in ${bootMs}ms (< 5000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);

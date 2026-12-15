@@ -121,6 +121,7 @@ function saveStateLocal() {
           equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
     };
     localStorage.setItem("ascend_bestiary_v4", JSON.stringify(payload));
+    pushHistoryRing();
     idbSave(payload);
     state.dirty = false; state.lastSavedAt = new Date();
     const ind = loader.$("savedIndicator");
@@ -1459,13 +1460,34 @@ function initEvents() {
   vw.addEventListener("wheel", e => { e.preventDefault(); zoomAroundPoint(state.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX, e.clientY); }, { passive: false });
 
   loader.$("fileImportInput").addEventListener("change", e => {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try { openImportDiffModal(JSON.parse(r.result)); }
-      catch (err) { showToast("Failed to parse JSON.", "error"); }
-    };
-    r.readAsText(f); e.target.value = "";
+    const files = [...e.target.files]; if (!files.length) return;
+    if (files.length === 1) {
+      const r = new FileReader();
+      r.onload = () => { try { openImportDiffModal(JSON.parse(r.result)); } catch (err) { showToast("Failed to parse JSON.", "error"); } };
+      r.readAsText(files[0]); e.target.value = ""; return;
+    }
+    let done = 0;
+    const merged = { creatures: [], evolutions: [], skills: [], equipment: [] };
+    files.forEach(f => {
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(r.result);
+          migrateDataset(d);
+          if (Array.isArray(d.creatures)) merged.creatures.push(...d.creatures);
+          if (Array.isArray(d.evolutions)) merged.evolutions.push(...d.evolutions);
+          if (Array.isArray(d.skills)) merged.skills.push(...d.skills);
+          if (Array.isArray(d.equipment)) merged.equipment.push(...d.equipment);
+          if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
+        } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
+        if (++done === files.length) {
+          const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length;
+          total ? openImportDiffModal(merged) : showToast("No importable datasets found in those files.", "error");
+        }
+      };
+      r.readAsText(f);
+    });
+    e.target.value = "";
   });
 
   loader.$("portraitUploadInput").addEventListener("change", e => {
@@ -2120,14 +2142,9 @@ function updateChrome() {
   const fl = loader.$("btnFocusLineage");
   if (fl) { fl.classList.toggle("bg-[#1e273b]", state.focusLineage); fl.classList.toggle("rounded", state.focusLineage); }
 }
-function applyTheme(t) {
-  state.theme = t;
-  document.documentElement.classList.toggle("light", t === "light");
-}
-
 // --- Extra event bindings ---
 function initExtraEvents() {
-  loader.$("btnThemeToggle").addEventListener("click", () => { applyTheme(state.theme === "dark" ? "light" : "dark"); saveStateLocal(); updateChrome(); });
+  loader.$("btnThemeToggle").addEventListener("click", () => { applyTheme(THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length] || "dark"); saveStateLocal(); updateChrome(); });
   loader.$("btnLint").addEventListener("click", openLintModal);
   loader.$("btnSimulator").addEventListener("click", openSimulatorModal);
   loader.$("btnFitWeb").addEventListener("click", fitToScreen);
@@ -3149,7 +3166,181 @@ function openVersionsModal(sp) {
   }));
 }
 
-// --- Wire simulator extras + analytics/play/training buttons ---
+// =========================================================================
+// UX: command palette, batch import, column view, history ring, themes,
+// field guide, shareable snapshot, changelog, onboarding tour (#41-#50)
+// =========================================================================
+const COMMANDS = () => [
+  { label: "Go: Evolution Web", fn: () => { state.viewMode = "web"; renderAll(); } },
+  { label: "Go: Codex Book", fn: () => { state.viewMode = "codex"; renderAll(); } },
+  { label: "Go: Skills", fn: () => { state.viewMode = "skills"; renderAll(); } },
+  { label: "Go: Equipment", fn: () => { state.viewMode = "equip"; renderAll(); } },
+  { label: "Go: Fallen Gallery", fn: () => { state.viewMode = "fallen"; renderAll(); } },
+  { label: "Open: Stat Analytics", fn: openAnalyticsModal },
+  { label: "Open: Play Tools", fn: openPlayToolsModal },
+  { label: "Open: Balance Lab", fn: openBalanceLabModal },
+  { label: "Open: Training Data Studio", fn: openTrainingDataModal },
+  { label: "Open: Evolution Simulator", fn: openSimulatorModal },
+  { label: "Open: Data Health Lint", fn: openLintModal },
+  { label: "Open: Export Center", fn: openExportCenterModal },
+  { label: "Open: Autosave History", fn: openAutosaveHistoryModal },
+  { label: "Open: Column Lineage View", fn: openColumnViewModal },
+  { label: "Open: Camera Presets", fn: openCameraPresetsModal },
+  { label: "Toggle: Env Overlay", fn: () => loader.$("btnEnvOverlay").click() },
+  { label: "Toggle: Diff View", fn: () => loader.$("btnDiffView").click() },
+  { label: "Toggle: Focus Lineage", fn: () => loader.$("btnFocusLineage").click() },
+  { label: "Fit Web to Screen", fn: fitToScreen },
+  { label: "Cycle Theme", fn: () => loader.$("btnThemeToggle").click() },
+  { label: "New Creature", fn: openNewCreatureModal },
+  { label: "Bulk Edit", fn: openBulkEditModal },
+  { label: "Start Onboarding Tour", fn: startTour },
+];
+function openCommandPalette() {
+  const old = document.getElementById("cmdPalette"); if (old) { old.remove(); return; }
+  const pal = document.createElement("div");
+  pal.id = "cmdPalette";
+  pal.innerHTML = `<div class="cmd-box"><input id="cmdInput" placeholder="Type a command..." /><div id="cmdList"></div></div>`;
+  document.body.appendChild(pal);
+  const renderList = q => {
+    const items = COMMANDS().filter(c => c.label.toLowerCase().includes((q || "").toLowerCase()));
+    pal.querySelector("#cmdList").innerHTML = items.map((c, i) => `<button class="cmd-item ${i === 0 ? "cmd-active" : ""}" data-i="${COMMANDS().indexOf(c)}">${escapeHtml(c.label)}</button>`).join("") || `<div class="cmd-item text-slate-500">No matching command</div>`;
+    pal.querySelectorAll(".cmd-item[data-i]").forEach(b => b.addEventListener("click", () => { pal.remove(); COMMANDS()[Number(b.dataset.i)].fn(); }));
+  };
+  renderList("");
+  const inp = pal.querySelector("#cmdInput");
+  inp.addEventListener("input", () => renderList(inp.value));
+  inp.addEventListener("keydown", e => {
+    if (e.key === "Escape") pal.remove();
+    if (e.key === "Enter") { const first = pal.querySelector(".cmd-item[data-i]"); if (first) { pal.remove(); COMMANDS()[Number(first.dataset.i)].fn(); } }
+  });
+  inp.focus();
+}
+function openColumnViewModal(startSp) {
+  const roots = getAllRoots();
+  const line = sp => { const chain = [], seen = new Set(); let cur = sp, g = 0; while (cur && !seen.has(cur) && g++ < 30) { seen.add(cur); chain.unshift(cur); cur = (getIncomingPaths(cur)[0] || {}).source_species; } return chain; };
+  let lineage = line(startSp && getCreature(startSp) ? startSp : roots[0]);
+  const render = () => {
+    const root = lineage[0];
+    const tiers = {};
+    const collect = sp => { const c = getCreature(sp); if (!c) return; (tiers[Number(c.tier) || 1] = tiers[Number(c.tier) || 1] || []).push(sp); getOutgoingPaths(sp).map(e => e.target_species).filter(t => line(t)[0] === root).forEach(collect); };
+    collect(root);
+    openModal("Column Lineage View", `<div id="colWrap" class="flex gap-2 overflow-x-auto pb-2 text-xs">${Object.keys(tiers).map(Number).sort((a, b) => a - b).map(t => `<div class="min-w-[170px]"><div class="font-semibold text-amber-200 uppercase mb-1">Tier ${t}</div><div class="space-y-1">${tiers[t].map(sp => `<button data-colsp="${escapeHtml(sp)}" class="w-full text-left px-2 py-1.5 rounded-lg border ${sp === state.selectedSpecies ? "bg-amber-500/15 border-amber-400/50" : "bg-[#121725] border-[#222c42] hover:border-[#39496b]"}">${escapeHtml(displayName(getCreature(sp)))}</button>`).join("")}</div></div>`).join("")}</div><div class="text-[11px] text-slate-500 mt-1">Click a species to select it and re-column from there. Lineage: ${escapeHtml(root)}.</div>`);
+    loader.$("modalBody").querySelectorAll("[data-colsp]").forEach(b => b.addEventListener("click", () => { const sp = b.dataset.colsp; selectSpecies(sp); lineage = line(sp); closeModal(); render(); }));
+  };
+  render();
+}
+function pushHistoryRing() {
+  try {
+    const ring = JSON.parse(localStorage.getItem("ascend_history_ring") || "[]");
+    ring.push({ at: new Date().toISOString(), creatures: JSON.parse(JSON.stringify(state.creatures)), evolutions: JSON.parse(JSON.stringify(state.evolutions)) });
+    while (ring.length > 15) ring.shift();
+    localStorage.setItem("ascend_history_ring", JSON.stringify(ring));
+  } catch (e) {}
+}
+function openAutosaveHistoryModal() {
+  let ring = [];
+  try { ring = JSON.parse(localStorage.getItem("ascend_history_ring") || "[]"); } catch (e) {}
+  openModal("Autosave History", `
+    <div class="text-xs text-slate-400 mb-2">Rolling snapshots of the last ${15} saves (creatures + evolutions). Restore any point — undoable.</div>
+    <div class="space-y-1.5 max-h-[55vh] overflow-y-auto">
+      ${ring.slice().reverse().map((s, i) => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5 text-xs"><span class="flex-1 text-slate-300">${new Date(s.at).toLocaleString()} <span class="text-slate-500">· ${s.creatures.length} species</span></span><button data-hr="${ring.length - 1 - i}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Restore</button></div>`).join("") || '<div class="text-slate-500 text-xs">No snapshots yet — they accumulate as you edit.</div>'}
+    </div>`);
+  loader.$("modalBody").querySelectorAll("[data-hr]").forEach(b => b.addEventListener("click", () => {
+    const s = ring[Number(b.dataset.hr)]; if (!s) return;
+    pushUndoSnapshot("Restore Autosave");
+    state.creatures = JSON.parse(JSON.stringify(s.creatures)); state.evolutions = JSON.parse(JSON.stringify(s.evolutions));
+    state.nodePositions = {}; computeAutoLayout();
+    saveStateLocal(); closeModal(); renderAll(); showToast("Autosave restored.", "success");
+  }));
+}
+const THEMES = ["dark", "light", "system", "contrast"];
+function applyTheme(t) {
+  state.theme = t;
+  const effective = t === "system" ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
+  document.documentElement.classList.toggle("light", effective === "light");
+  document.documentElement.classList.toggle("high-contrast", t === "contrast");
+  const btn = loader.$("btnThemeToggle"); if (btn) btn.textContent = { dark: "Theme: Dark", light: "Theme: Light", system: "Theme: System", contrast: "Theme: HC" }[t] || "Theme";
+}
+function fieldGuideHtml() {
+  const pages = state.creatures.map(c => {
+    const stats = COMBAT_STAT_KEYS.map(k => `<tr><td>${k}</td><td>${Number((c.base_stats || {})[k]) || 0}</td></tr>`).join("");
+    const defs = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
+    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(c.danger_rank || "—")} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table><p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
+  }).join("");
+  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
+}
+function shareSnapshotHtml() {
+  const payload = JSON.stringify({ creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, exported_at: new Date().toISOString() });
+  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Bestiary — Read-Only Snapshot</title><style>body{background:#0b0d12;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:20px}#list{max-width:300px;float:left}#list button{display:block;width:100%;text-align:left;margin:2px 0;padding:6px 10px;background:#121725;border:1px solid #222c42;color:#e2e8f0;border-radius:8px;cursor:pointer}#detail{margin-left:320px;border:1px solid #222c42;border-radius:12px;padding:16px;min-height:300px}td{padding:2px 12px 2px 0;color:#94a3b8}</style></head><body><h2>ASCEND Bestiary — Read-Only Snapshot</h2><div id="list"></div><div id="detail"><i>Pick a species…</i></div><script>const D=${payload};const L=document.getElementById("list"),Dt=document.getElementById("detail");D.creatures.forEach(c=>{const b=document.createElement("button");b.textContent="T"+c.tier+" · "+c.species;b.onclick=()=>{const rows=Object.entries(c.base_stats||{}).map(([k,v])=>"<tr><td>"+k+"</td><td>"+v+"</td></tr>").join("");Dt.innerHTML="<h3>"+c.species+" (Tier "+c.tier+", "+c.rarity+")</h3><p>"+(c.flavor_bio||"")+"</p><table>"+rows+"</table><p><small>"+(c.habitat||"")+" · "+((c.climate||{}).zone||"")+" "+((c.climate||{}).temp_min_c??"?")+"–"+((c.climate||{}).temp_max_c??"?")+"°C</small></p>";};L.appendChild(b);});</script></body></html>`;
+}
+function changelogMarkdown() {
+  const groups = {};
+  (state.trajectories || []).forEach(t => { const k = t.label || t.action || "edit"; (groups[k] = groups[k] || []).push(t); });
+  const lines = [`# Change Log`, ``, `Generated ${new Date().toISOString()} · prompt_hash \`${promptHash()}\``, ``];
+  Object.entries(groups).forEach(([k, ts]) => {
+    lines.push(`## ${k} (${ts.length})`);
+    ts.slice(-10).forEach(t => lines.push(`- ${new Date(t.at || Date.now()).toLocaleString()} — ${t.detail || t.summary || JSON.stringify(t).slice(0, 120)}`));
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+const TOUR_STEPS = [
+  { sel: "btnViewWeb", text: "The Evolution Web is your main canvas — every species is a card, every arrow an evolution path. Scroll to zoom, drag to pan, right-click any card for actions." },
+  { sel: "searchInput", text: "Search matches stats, skills and habitats — matching nodes glow in the web." },
+  { sel: "inspectorContent", text: "The inspector shows the selected species: radar chart, percentiles, climate range, difficulty stars and tool buttons (versions, history, quest line, wiki)." },
+  { sel: "btnSimulator", text: "The Simulator checks a live specimen against every evolution path's quota, with day-by-day lifecycle projection." },
+  { sel: "btnBalanceLab", text: "The Balance Lab auto-balances tiers, simulates seasons, builds food chains and what-if previews." },
+  { sel: "btnTrainingData", text: "The Training Data studio walks you through fine-tuning an LLM on this world, step by step." },
+  { sel: "btnExportCenter", text: "The Export Center bundles field guides, read-only snapshots and the full data export." },
+];
+function startTour() {
+  state.tourStep = 0; renderTourStep();
+}
+function renderTourStep() {
+  const old = document.getElementById("tourOverlay"); if (old) old.remove();
+  if (state.tourStep < 0 || state.tourStep >= TOUR_STEPS.length) {
+    state.tourStep = -1; state.tourDone = true; saveStateLocal(); return;
+  }
+  const step = TOUR_STEPS[state.tourStep];
+  const el = document.getElementById(step.sel) || document.querySelector("." + step.sel);
+  if (el) el.scrollIntoView({ block: "center" });
+  const ov = document.createElement("div");
+  ov.id = "tourOverlay";
+  ov.innerHTML = `<div class="tour-tip"><div class="text-[11px] text-amber-300 uppercase tracking-wider font-semibold">Tour ${state.tourStep + 1}/${TOUR_STEPS.length}</div><div class="text-xs text-slate-200 my-1.5">${step.text}</div><div class="flex gap-2 justify-end"><button id="tourSkip" class="px-2.5 py-1 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Skip</button><button id="tourNext" class="px-3 py-1 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 text-xs font-semibold">${state.tourStep === TOUR_STEPS.length - 1 ? "Finish" : "Next"}</button></div></div>`;
+  document.body.appendChild(ov);
+  if (el) { el.classList.add("tour-highlight"); const r = el.getBoundingClientRect(); ov.querySelector(".tour-tip").style.top = Math.min(window.innerHeight - 160, r.bottom + 10) + "px"; ov.querySelector(".tour-tip").style.left = Math.max(8, Math.min(window.innerWidth - 340, r.left)) + "px"; }
+  ov.querySelector("#tourSkip").addEventListener("click", () => { el && el.classList.remove("tour-highlight"); state.tourStep = TOUR_STEPS.length; renderTourStep(); });
+  ov.querySelector("#tourNext").addEventListener("click", () => { el && el.classList.remove("tour-highlight"); state.tourStep++; renderTourStep(); });
+}
+function openExportCenterModal() {
+  openModal("Export Center", `
+    <div class="space-y-2 text-xs">
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
+        <div class="font-semibold text-emerald-200 uppercase">World Data</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="ecBundle" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Full Bundle (schema 3)</button>
+          <button id="ecChangelog" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold" title="Markdown change log generated from your session edit history">Change Log (MD)</button>
+        </div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
+        <div class="font-semibold text-sky-200 uppercase">Documents</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="ecGuide" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="One page per species — open the download and print to PDF">Field Guide (printable HTML)</button>
+          <button id="ecSnapshot" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="Single HTML file with embedded data — send to playtesters, no server needed">Shareable Snapshot (read-only)</button>
+          <button id="ecWiki" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Full Wiki (HTML)</button>
+        </div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-slate-400">
+        LLM training exports (SFT, DPO, harness, model card) live in the <button id="ecToTraining" class="text-violet-300 underline">Training Data Studio</button>.
+      </div>
+    </div>`);
+  loader.$("ecBundle").addEventListener("click", () => loader.$("expBundle") ? loader.$("expBundle").click() : showToast("Open Import/Export for the bundle.", "info"));
+  loader.$("ecChangelog").addEventListener("click", () => { downloadText("changelog.md", changelogMarkdown()); showToast("changelog.md downloaded.", "success"); });
+  loader.$("ecGuide").addEventListener("click", () => { downloadText("field_guide.html", fieldGuideHtml()); showToast("field_guide.html downloaded — open it and print to PDF.", "success"); });
+  loader.$("ecSnapshot").addEventListener("click", () => { downloadText("bestiary_snapshot.html", shareSnapshotHtml()); showToast("bestiary_snapshot.html downloaded — send it to anyone.", "success"); });
+  loader.$("ecWiki").addEventListener("click", () => openWikiModal());
+  loader.$("ecToTraining").addEventListener("click", () => { closeModal(); openTrainingDataModal(); });
+}
 function bindExtensionEvents() {
   const ba = loader.$("btnAnalytics"); if (ba) ba.addEventListener("click", openAnalyticsModal);
   const bp = loader.$("btnPlayTools"); if (bp) bp.addEventListener("click", openPlayToolsModal);
@@ -3173,6 +3364,13 @@ function bindExtensionEvents() {
     e.preventDefault(); openNodeContextMenu(e.clientX, e.clientY, n.dataset.species);
   });
   const bl = loader.$("btnBalanceLab"); if (bl) bl.addEventListener("click", openBalanceLabModal);
+  const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
+  const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); openCommandPalette(); }
+    if (e.key === "F2") { e.preventDefault(); openCommandPalette(); }
+  });
+  try { if (!localStorage.getItem("ascend_tour_done")) { localStorage.setItem("ascend_tour_done", "1"); setTimeout(startTour, 800); } } catch (e) {}
 }
 
 // --- IndexedDB boot restore (localStorage empty only) ---

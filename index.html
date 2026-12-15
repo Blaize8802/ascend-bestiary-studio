@@ -44,6 +44,8 @@
         <button id="btnNextOrderGuide" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">World &amp; Rules</button>
         <button id="btnPrompts" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">AI Prompts</button>
         <button id="btnImportExport" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">Import / Export</button>
+        <button id="btnExportCenter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Field guide, shareable snapshot, change log, wiki">Export</button>
+        <button id="btnTour" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition" title="Guided tour of the studio">?</button>
         <button id="btnSimulator" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition" title="Check which evolution paths a specimen qualifies for">Simulator</button>
         <button id="btnLint" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Validate data against world rules">Data Health</button>
         <button id="btnAnalytics" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Roster-wide stat analytics">Stat Analytics</button>
@@ -217,7 +219,7 @@
     </div>
   </div>
 
-  <input id="fileImportInput" type="file" accept=".json" class="hidden" />
+  <input id="fileImportInput" type="file" accept=".json" multiple class="hidden" />
   <input id="portraitUploadInput" type="file" accept="image/*" class="hidden" />
 
   <script src="js/data.js"></script>

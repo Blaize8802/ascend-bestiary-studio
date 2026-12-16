@@ -179,3 +179,8 @@ body.compact #headerCounts, body.compact header p { display: none; }
 body.compact #editorToolbar { margin-top: 4px; padding-top: 4px; }
 body.compact .codex-page { max-height: calc(100vh - 9rem) !important; }
 #btnCompact { letter-spacing: 0; }
+
+/* --- species intel --- */
+.intel-link { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.intel-link:hover { color: #fbbf24; }
+#speciesIntel details summary { user-select: none; }

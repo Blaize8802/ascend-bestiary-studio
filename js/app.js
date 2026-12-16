@@ -55,7 +55,8 @@ let state = {
   showAllCodex: false, showAllSkills: false, showAllEquip: false,
   history: {}, trajectories: [], envOverlay: false, filterPatron: "all",
   lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
-  savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {}
+  savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {},
+  specimens: {}, edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
 function migrateDataset(p) {
@@ -93,6 +94,11 @@ try {
     if (Array.isArray(p.trainingJournal)) state.trainingJournal = p.trainingJournal;
     if (Array.isArray(p.savedTeams)) state.savedTeams = p.savedTeams;
     if (p.creatureVersions) state.creatureVersions = p.creatureVersions;
+    if (p.specimens) state.specimens = p.specimens;
+    if (typeof p.edgeLabels === "boolean") state.edgeLabels = p.edgeLabels;
+    if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
+    if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
+    if (typeof p.layoutLock === "boolean") state.layoutLock = p.layoutLock;
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -114,7 +120,8 @@ function saveStateLocal() {
       pinned: state.pinned, recent: state.recent, history: state.history,
       lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
       trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
-      dpoRejectedEdits: state.dpoRejectedEdits, goldenSet: state.goldenSet,
+      dpoRejectedEdits: state.dpoRejectedEdits, goldenSet: state.goldenSet, specimens: state.specimens,
+      edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
       ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
         filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron,
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
@@ -347,7 +354,10 @@ function renderWeb() {
       stroke = ENV_COLORS[evo.requirements.time_of_day] || stroke;
     } else if (evo.variant_flags?.is_bad_evolution || tc?.rarity === "Fallen") { stroke = "#ef4444"; marker = "url(#arrowFallen)"; }
     else if (tc?.rarity === "Mythic") { stroke = "#f59e0b"; marker = "url(#arrowMythic)"; }
-    edgesHtml += `<g class="evo-edge-group" data-evo-idx="${idx}"><path class="evo-edge-hit" d="${d}" /><path class="evo-edge-visible" d="${d}" stroke="${stroke}" stroke-width="2.2" marker-end="${marker}" /></g>`;
+    const req = evo.requirements || {};
+    const glyphs = [req.time_of_day && req.time_of_day !== "any" ? "\u2600" : "", req.item_trigger ? "\u2692" : "", (req.skills || []).length ? "\u2726" : "", req.environment && req.environment !== "any" ? "\u26f0" : "", req.co_evo ? "\u21c4" : ""].filter(Boolean).join("");
+    const label = state.edgeLabels ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 6}" fill="#94a3b8" font-size="10" text-anchor="middle">${escapeHtml(`${req.level ? "LV" + req.level : ""} ${glyphs}`.trim())}</text>` : "";
+    edgesHtml += `<g class="evo-edge-group" data-evo-idx="${idx}"><path class="evo-edge-hit" d="${d}" /><path class="evo-edge-visible" d="${d}" stroke="${stroke}" stroke-width="2.2" marker-end="${marker}" />${label}</g>`;
   });
   edgesLayer.innerHTML = edgesHtml;
   if (state.edgeAnimate) { edgesLayer.classList.add("evo-edge-animate"); state.edgeAnimate = false; setTimeout(() => edgesLayer.classList.remove("evo-edge-animate"), 950); }
@@ -379,6 +389,11 @@ function renderWeb() {
       const col = RCOL[rid] || "#64748b";
       return `<div class="region-blob" style="left:${x0}px; top:${y0}px; width:${x1-x0}px; height:${y1-y0}px; border-color:${col}55; background:${col}0d;"><span class="region-name" style="color:${col}">${escapeHtml(reg ? reg.name : rid)}</span><span class="region-count">${sps.length}</span></div>`;
     }).join("");
+    if (state.densityHeat) {
+      const cell = 400, grid = {};
+      Object.values(state.nodePositions).forEach(p => { const kx = Math.floor(p.x / cell), ky = Math.floor(p.y / cell); grid[`${kx},${ky}`] = (grid[`${kx},${ky}`] || 0) + 1; });
+      regLayer.innerHTML += Object.entries(grid).filter(([, n]) => n >= 2).map(([k, n]) => { const [gx, gy] = k.split(","); return `<div style="position:absolute; left:${gx * cell}px; top:${gy * cell}px; width:${cell}px; height:${cell}px; border-radius:32px; background:rgba(239,68,68,${Math.min(0.28, n * 0.06)});"></div>`; }).join("");
+    }
   }
 
   nodesLayer.innerHTML = filtered.filter(c => !cull || inView(c.species)).map(c => {
@@ -389,9 +404,10 @@ function renderWeb() {
     const tierCls = "tier-" + Math.min(7, Math.max(1, Math.floor(Number(c.tier) || 1)));
     const searchCls = q ? (matchesQ(c) ? "search-hit" : "search-dim") : "";
     const diffCls = diffSet.has(c.species) ? "diff-halo" : "";
+    const scale = state.nodePowerSize ? (0.85 + Math.min(0.4, powerScore(c) / 250)) : 1;
     return `
       <div class="web-node absolute w-[164px] rounded-xl bg-[#151b29] border-2 ${hidden?"border-slate-700":`rarity-${c.rarity}`} ${tierCls} ${ring} ${dim} ${searchCls} ${diffCls} p-2 cursor-pointer transition-shadow hover:brightness-110 flex items-center gap-2.5"
-           data-species="${escapeHtml(c.species)}" style="left:${pos.x}px; top:${pos.y}px;">
+           data-species="${escapeHtml(c.species)}" style="left:${pos.x}px; top:${pos.y}px; ${state.nodePowerSize ? `transform: scale(${scale.toFixed(2)}); transform-origin: top left;` : ""}">
         ${c.starred ? `<span class="node-star" title="Bookmarked — right-click to unstar">&#9733;</span>` : ""}
         ${c.notes ? `<span class="node-note" title="Has notes">&#9998;</span>` : ""}
         ${renderPortraitHtml(c, "w-11 h-11")}
@@ -410,6 +426,7 @@ function renderWeb() {
     const sp = nodeEl.dataset.species;
     nodeEl.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return; e.stopPropagation();
+      if (state.layoutLock && !e.altKey) { selectSpecies(sp); return; }
       if (e.altKey) { startLinkDrag(sp, e); return; }
       if (e.shiftKey) {
         const i = state.selectedSet.indexOf(sp);
@@ -922,8 +939,9 @@ function renderEquipmentPage() {
 
 function renderInspector() {
   const insp = loader.$("inspectorContent"), cur = getCreature(state.selectedSpecies) || state.creatures[0];
-  insp.innerHTML = buildBestiaryEntryHtml(cur, false);
+  insp.innerHTML = buildBestiaryEntryHtml(cur, false) + (cur ? speciesIntelHtml(cur) : "");
   if (cur) { const inc = getIncomingPaths(cur.species); bindEntryButtons(insp, cur, inc, inc[Math.min(state.selectedPathIndex, Math.max(0, inc.length-1))]||null); }
+  if (cur) bindSpeciesIntel(insp, cur);
 }
 
 function renderAll() {
@@ -1792,6 +1810,20 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
       else if (cos > 0.98) { issues.push({ sev: "warn", area: "Balance", msg: `${a.species} and ${b.species}: echo — very similar same-tier stat shapes (cosine ${cos.toFixed(3)}), consider differentiating` }); }
     }
   }
+  const tmeans = {}, tlists = {};
+  creatures.forEach(c => { const t = Number(c.tier) || 1; (tlists[t] = tlists[t] || []).push(powerScore(c)); });
+  Object.entries(tlists).forEach(([t, arr]) => tmeans[t] = arr.reduce((a, b) => a + b, 0) / arr.length);
+  creatures.forEach(c => {
+    const t = Number(c.tier) || 1, peers = tlists[t] || [];
+    if (peers.length >= 3) {
+      const mean = tmeans[t], sd = Math.sqrt(peers.reduce((a, b) => a + (b - mean) ** 2, 0) / peers.length) || 1;
+      const resid = powerScore(c) - mean;
+      if (Math.abs(resid) > 2 * sd) issues.push({ sev: "warn", area: "Balance", msg: `${c.species}: power P${powerScore(c)} is a regression outlier for Tier ${t} (peer mean ${Math.round(mean)})` });
+    }
+    const bio = (c.flavor_bio || "") + " " + (c.wild_vs_raised_note || "");
+    const mentioned = creatures.filter(o => o.species !== c.species && bio.includes(o.species));
+    mentioned.forEach(o => { const p = duelEstimate(c, o); if (p <= 40) issues.push({ sev: "warn", area: "Lore", msg: `${c.species}'s bio mentions ${o.species} as prey/foe, but ${c.species} only wins ${p}% of duels against it` }); });
+  });
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
@@ -1960,6 +1992,7 @@ function evaluatePath(path, sp) {
   if (req.time_of_day && req.time_of_day !== "any") conds.push({ label: `Time: ${req.time_of_day}`, met: sp.time_of_day === req.time_of_day });
   if (req.environment && req.environment !== "any") conds.push({ label: `Env: ${req.environment}`, met: sp.environment === req.environment });
   if (req.item_trigger) conds.push({ label: `Item: ${req.item_trigger.item || req.item_trigger}`, met: !!sp.item && sp.item === (req.item_trigger.item || req.item_trigger) });
+  if (req.co_evo) conds.push({ label: `Co-evolution: train with ${req.co_evo.with} (${req.co_evo.shared_battles} shared battles)`, met: !!getCreature(req.co_evo.with) });
   (req.skills || []).forEach(s => {
     const m = findSkillByNameOrId(s);
     const id = m ? m.skill_id : String(s).toLowerCase();
@@ -3167,6 +3200,417 @@ function openVersionsModal(sp) {
 }
 
 // =========================================================================
+// SPECIES INTEL (info ideas 1-25), MAP TOOLS (26-50), STAT MECHANICS (51-75),
+// INTERACTIONS (76-100) — UI + logic
+// =========================================================================
+const STAT_WEIGHTS = { STR: 0.25, DEX: 0.2, AGI: 0.2, CON: 0.15, END: 0.1, MaxHealth: 0.04, MaxStamina: 0.03, MaxMana: 0.03 };
+function derivedStats(c) {
+  const s = c.base_stats || {};
+  return {
+    crit: Math.round(5 + (Number(s.DEX) || 0) * 0.4),
+    dodge: Math.round((Number(s.AGI) || 0) * 0.8),
+    block: Math.round((Number(s.CON) || 0) * 0.5),
+    initiative: Math.round((Number(s.AGI) || 0) * 1.5 + (Number(s.DEX) || 0) * 0.5),
+  };
+}
+function effStat(k, v) {
+  const vals = state.creatures.map(c => Number((c.base_stats || {})[k]) || 0).filter(x => x > 0).sort((a, b) => a - b);
+  const cap = (vals[Math.floor(vals.length / 2)] || v) * 2;
+  return v <= cap ? v : cap + (v - cap) * 0.5;
+}
+function stageOf(c, ageDays) {
+  const m = c.maturity_days || 20, life = (c.life_expectancy_years || 50) * 365;
+  const t = Number(ageDays) || 0;
+  if (t < m) return { stage: "juvenile", mult: 0.55 + 0.45 * (t / m) };
+  if (t < life * 0.7) return { stage: "adult", mult: 1 };
+  return { stage: "elder", mult: 1 + Math.min(0.15, (t - life * 0.7) / life * 0.3) };
+}
+function exposureScore(c) {
+  const aff = (state.trainingDefs.damage_affinities || {});
+  let score = 0;
+  DAMAGE_TYPES.forEach(dt => {
+    const short = dt.split(" ")[0];
+    const row = aff[short] || aff[dt];
+    if (row) { const v = row[short] ?? row[dt] ?? 1; if (v > 1) score += (v - 1) * 25; }
+  });
+  const dvals = Object.values(c.defense_stats || {}).map(Number).filter(x => !isNaN(x));
+  const defMean = dvals.length ? dvals.reduce((a, b) => a + b, 0) / dvals.length : 20;
+  return { exposure: Math.round(score + Math.max(0, 25 - defMean)), defMean: Math.round(defMean) };
+}
+function weightedPercentile(c) {
+  const entries = Object.entries(STAT_WEIGHTS);
+  const vals = state.creatures.map(x => entries.reduce((a, [k, w]) => a + w * (Number((x.base_stats || {})[k]) || 0), 0));
+  const mine = entries.reduce((a, [k, w]) => a + w * (Number((c.base_stats || {})[k]) || 0), 0);
+  return Math.round((vals.filter(v => v <= mine).length / Math.max(1, vals.length)) * 100);
+}
+function efficiencyScore(c) {
+  const inc = getIncomingPaths(c.species);
+  const q = inc.length ? inc.reduce((a, p) => a + quotaDifficulty(p), 0) / inc.length : 1;
+  return Math.round(powerScore(c) / Math.max(1, q));
+}
+function tradeValue(c) {
+  const rw = { Common: 10, Uncommon: 25, Rare: 60, Mythic: 150, Fallen: 90 }[c.rarity] || 10;
+  return Math.round(rw * (1 + powerScore(c) / 100) * (1 - (c.trainer_difficulty || 1) * 0.05));
+}
+function completenessScore(c) {
+  const keys = ["flavor_bio", "habitat", "diet", "behavior", "combat_style", "danger_rank", "defense_stats", "species_skills", "wild_vs_raised_note", "climate", "diet_web", "reproduction", "taming", "origin_myth", "vocalization", "fear_triggers", "anatomy", "weather_affinity", "migration", "notes"];
+  const filled = keys.filter(k => { const v = c[k]; return Array.isArray(v) ? v.length > 0 : typeof v === "object" && v ? Object.keys(v).length > 0 : v != null && v !== ""; }).length;
+  return Math.round(filled / keys.length * 100);
+}
+function confusableWith(c) {
+  return state.creatures.filter(o => o.species !== c.species && o.tier === c.tier && statSimilarity(c, o) > 0.96).slice(0, 3).map(o => o.species);
+}
+function strengthsWeaknessesText(c) {
+  const dtypes = [...new Set((c.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat())];
+  const aff = state.trainingDefs.damage_affinities || {};
+  const strong = dtypes.filter(t => ((aff[t] || {})[t] ?? 1) > 1 || Object.values(aff[t] || {}).some(v => v > 1));
+  const defRow = Object.entries(c.defense_stats || {});
+  const lowDef = defRow.sort((a, b) => Number(a[1]) - Number(b[1])).slice(0, 2).map(([k]) => k);
+  return `Hits hardest with ${strong.length ? strong.join(" / ") : "basic attacks"}; weakest defenses are ${lowDef.join(" & ") || "even across the board"}.`;
+}
+function dietWebHtml(c) {
+  const link = sp => getCreature(sp) ? `<button class="intel-link" data-jump="${escapeHtml(sp)}">${escapeHtml(displayName(getCreature(sp)))}</button>` : escapeHtml(sp);
+  const dw = c.diet_web || {};
+  return `<div class="text-[11px] text-slate-400">Prey: ${dw.prey?.length ? dw.prey.map(link).join(", ") : "—"} · Predators: ${dw.predators?.length ? dw.predators.map(link).join(", ") : "—"}</div>`;
+}
+function zRadarSvg(c) {
+  const peers = state.creatures.filter(x => x.tier === c.tier);
+  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const mean = k => peers.reduce((a, x) => a + (Number((x.base_stats || {})[k]) || 0), 0) / Math.max(1, peers.length);
+  const sd = k => { const m = mean(k); return Math.sqrt(peers.reduce((a, x) => a + ((Number((x.base_stats || {})[k]) || 0) - m) ** 2, 0) / Math.max(1, peers.length)) || 1; };
+  const zs = keys.map(k => Math.max(-2.5, Math.min(2.5, ((Number((c.base_stats || {})[k]) || 0) - mean(k)) / sd(k))));
+  const size = 200, cx = size / 2, cy = size / 2, R = size / 2 - 26, n = keys.length;
+  const pt = (i, r) => `${cx + r * Math.cos(2 * Math.PI * i / n - Math.PI / 2)},${cy + r * Math.sin(2 * Math.PI * i / n - Math.PI / 2)}`;
+  const poly = zs.map((z, i) => pt(i, ((z + 2.5) / 5) * R)).join(" ");
+  return `<svg width="${size}" height="${size}" class="mx-auto"><polygon points="${[0,1,2,3].map(q => keys.map((_, i) => pt(i, R * (q + 1) / 4)).join(" ")).join('" fill="none" stroke="#243050" /><polygon points="')}" fill="none" stroke="#243050" /><polygon points="${poly}" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2" />${keys.map((k, i) => `<text x="${cx + (R + 14) * Math.cos(2 * Math.PI * i / n - Math.PI / 2)}" y="${cy + (R + 14) * Math.sin(2 * Math.PI * i / n - Math.PI / 2)}" fill="#64748b" font-size="8" text-anchor="middle">${k.replace("Max", "")}</text>`).join("")}</svg><div class="text-[10px] text-slate-500 text-center">Z-scored vs. Tier ${c.tier} peers (0 = average for the tier)</div>`;
+}
+function growthPreviewSvg(c) {
+  const curves = { early: t => 1 - Math.pow(1 - t, 2), balanced: t => t, late: t => Math.pow(t, 2) };
+  const f = curves[c.growth_curve] || curves.balanced;
+  const w = 220, h = 70, pts = [];
+  for (let lv = 1; lv <= 30; lv++) { const t = lv / 30; pts.push(`${(w * t).toFixed(1)},${(h - 6 - f(t) * (h - 14)).toFixed(1)}`); }
+  const stages = [["juvenile", c.maturity_days || 20], ["adult", 0], ["elder", (c.life_expectancy_years || 50) * 365 * 0.7]];
+  return `<svg width="${w}" height="${h}" class="mx-auto"><polyline points="${pts.join(" ")}" fill="none" stroke="#34d399" stroke-width="2" /><line x1="0" y1="${h - 6}" x2="${w}" y2="${h - 6}" stroke="#243050" /></svg><div class="text-[10px] text-slate-500 text-center">Growth curve: <b class="text-emerald-300">${c.growth_curve || "balanced"}</b> — matures at ~${c.maturity_days || 20}d, elder past ~${Math.round((c.life_expectancy_years || 50) * 365 * 0.7)}d</div>`;
+}
+function statHistoryReplay(c) {
+  const hist = (state.history || {})[c.species] || [];
+  if (hist.length < 2) return `<div class="text-[10px] text-slate-500">Edit this species a few times to build a replayable stat history (currently ${hist.length} snapshots).</div>`;
+  const powers = hist.map(h => h.power ?? h.power_score ?? 0);
+  const w = 220, h = 54, mx = Math.max(...powers, 1);
+  const pts = powers.map((p, i) => `${(w * i / Math.max(1, powers.length - 1)).toFixed(1)},${(h - 6 - (p / mx) * (h - 12)).toFixed(1)}`).join(" ");
+  return `<svg width="${w}" height="${h}" class="mx-auto"><polyline points="${pts}" fill="none" stroke="#fbbf24" stroke-width="2" /></svg><div class="text-[10px] text-slate-500 text-center">${hist.length} snapshots · power ${powers[0]} → ${powers[powers.length - 1]}</div>`;
+}
+function speciesIntelHtml(c) {
+  const dv = derivedStats(c), ex = exposureScore(c), comp = completenessScore(c);
+  const rep = c.reproduction || {}, tam = c.taming || {}, act = c.activity_budget || {}, voc = c.vocalization || {}, wthr = c.weather_affinity || {};
+  const pop = Object.entries(c.population || {}).map(([r, v]) => `${escapeHtml((state.regions.find(x => x.region_id === r) || {}).name || r)}: ${v}`).join(", ") || "unknown";
+  const tile = (label, val) => `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-[9px] uppercase tracking-wider text-slate-500">${label}</div><div class="text-[11px] text-slate-200">${val}</div></div>`;
+  const chips = `<div class="flex flex-wrap gap-1.5 text-[10px]">
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Role: <b class="text-sky-200">${escapeHtml(c.role || "striker")}</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Faction: <b class="text-violet-200">${escapeHtml(c.faction || "Unaligned")}</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Trade value: <b class="text-amber-200">${tradeValue(c)}</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Efficiency: <b class="text-emerald-200">${efficiencyScore(c)}</b> P/quota</span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">W-Percentile: <b class="text-sky-200">${weightedPercentile(c)}%</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Exposure: <b class="${ex.exposure > 40 ? "text-rose-300" : "text-emerald-200"}">${ex.exposure}</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Info completeness: <b class="${comp > 85 ? "text-emerald-200" : comp > 60 ? "text-amber-200" : "text-rose-300"}">${comp}%</b></span>
+    <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Stats: <b class="text-slate-400">${escapeHtml(c.stat_provenance || "estimated")}</b></span>
+  </div>`;
+  return `<div class="mt-3 pt-3 border-t border-[#273046] space-y-2" id="speciesIntel">
+    <div class="font-semibold text-slate-100 text-xs uppercase tracking-wider">Species Intel</div>
+    ${chips}
+    <details class="bg-[#0d111a] border border-[#273046] rounded-xl p-2.5"><summary class="text-xs font-semibold text-sky-200 cursor-pointer">Ecology &amp; Life History</summary>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-2">
+        ${tile("Lifespan", `${c.life_expectancy_years || "?"} yrs · matures ${c.maturity_days || "?"}d`)}
+        ${tile("Reproduction", `${escapeHtml(rep.season || "—")} · clutch ${rep.clutch_size ?? "?"} · ${rep.parental_care ? "parental" : "scatter"}`)}
+        ${tile("Activity", `hunt ${act.hunt ?? "?"}% / rest ${act.rest ?? "?"}% · ${escapeHtml(act.active_hours || "—")}`)}
+        ${tile("Territory", `${c.territory_km2 ?? "?"} km² · ${escapeHtml(c.altitude_band || "—")}`)}
+        ${tile("Trainer difficulty", `${"\u2605".repeat(c.trainer_difficulty || 1)}${"\u2605".repeat(5 - (c.trainer_difficulty || 1))}`)}
+        ${tile("Taming", `${escapeHtml(tam.method || "—")} (${escapeHtml(tam.item || "—")})`)}
+        ${tile("Population", pop)}
+        ${tile("Weather", `thrives: ${escapeHtml((wthr.thrives || []).join("/") || "—")} · weak: ${escapeHtml((wthr.weakened || []).join("/") || "—")}`)}
+        ${tile("Stealth footprint", `${c.stealth_footprint ?? "?"}/10`)}
+        ${tile("Anatomy", escapeHtml((c.anatomy || []).join(", ") || "—"))}
+        ${tile("Vocalization", `${escapeHtml(voc.language || "—")}${voc.pack_coordination ? " · coordinates" : ""}`)}
+        ${tile("Pack size", c.pack_size || 1)}
+      </div>
+      <div class="mt-2 space-y-1 text-[11px] text-slate-400">
+        <div><b class="text-slate-300">Diet web:</b> ${dietWebHtml(c)}</div>
+        <div><b class="text-slate-300">Symbionts:</b> ${(c.symbionts || []).map(s => `${escapeHtml(s.species)} (${escapeHtml(s.effect)})`).join("; ") || "none known"}</div>
+        <div><b class="text-slate-300">Rivals:</b> ${(c.rivals || []).map(r => getCreature(r) ? `<button class="intel-link" data-jump="${escapeHtml(r)}">${escapeHtml(displayName(getCreature(r)))}</button>` : escapeHtml(r)).join(", ") || "none"}</div>
+        <div><b class="text-slate-300">Fear triggers:</b> ${escapeHtml((c.fear_triggers || []).join("; ") || "—")}</div>
+        <div><b class="text-slate-300">Combos:</b> ${(c.combo_with || []).map(k => `<b class="text-amber-200">${escapeHtml(k.species)}</b> — ${escapeHtml(k.effect)}`).join("; ") || "none"}</div>
+      </div>
+    </details>
+    <details class="bg-[#0d111a] border border-[#273046] rounded-xl p-2.5"><summary class="text-xs font-semibold text-violet-200 cursor-pointer">Lore, Rumors &amp; Named Specimens</summary>
+      <div class="mt-2 space-y-1 text-[11px] text-slate-400">
+        <div><b class="text-slate-300">Origin myth:</b> ${escapeHtml(c.origin_myth || "—")}</div>
+        <div><b class="text-slate-300">Rumors:</b> ${(c.rumors || []).map(r => `<div class="italic">&ldquo;${escapeHtml(r)}&rdquo;</div>`).join("") || "—"}</div>
+        <div><b class="text-slate-300">Named specimens:</b> ${(c.named_specimens || []).map(s => `<b class="text-amber-200">${escapeHtml(s.name)}</b> — ${escapeHtml(s.note)}`).join("<br>") || "—"}</div>
+        <div><b class="text-slate-300">Strengths &amp; weaknesses:</b> ${escapeHtml(strengthsWeaknessesText(c))}</div>
+        <div><b class="text-slate-300">Confusable with:</b> ${confusableWith(c).map(sp => `<button class="intel-link" data-jump="${escapeHtml(sp)}">${escapeHtml(displayName(getCreature(sp)))}</button>`).join(", ") || "distinctive"}</div>
+      </div>
+    </details>
+    <details class="bg-[#0d111a] border border-[#273046] rounded-xl p-2.5"><summary class="text-xs font-semibold text-emerald-200 cursor-pointer">Derived Stats &amp; Shapes</summary>
+      <div class="grid grid-cols-4 gap-1.5 mt-2 text-center">
+        ${tile("Crit", dv.crit + "%")}${tile("Dodge", dv.dodge + "%")}${tile("Block", dv.block)}${tile("Initiative", dv.initiative)}
+      </div>
+      <div class="grid grid-cols-2 gap-2 mt-2">${zRadarSvg(c)}${growthPreviewSvg(c)}</div>
+      <div class="mt-1">${statHistoryReplay(c)}</div>
+      <details class="mt-1 text-[11px] text-slate-400"><summary class="cursor-pointer">Power score decomposition</summary>
+        <div class="mt-1 font-mono">0.5 &times; stat-sum (${coreStatSum(c)}) + 0.3 &times; pools/10 + 3.5 &times; def-mean (${Math.round(Object.values(c.defense_stats || {}).reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, Object.keys(c.defense_stats || {}).length))}) = <b class="text-amber-200">P${powerScore(c)}</b><br>Soft caps: stats past 2&times; the roster median count at half value in duels (see deep duel).</div>
+      </details>
+    </details>
+    <div class="flex flex-wrap gap-1.5">
+      <button id="btnAllocate" class="px-2.5 py-1 rounded-lg text-[11px] bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Stat Allocator</button>
+      <button id="btnRollIv" class="px-2.5 py-1 rounded-lg text-[11px] bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold" title="Roll per-specimen individual values (±5%)">Roll Specimen IVs</button>
+      <button id="btnBondWith" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Pair-Bond With&hellip;</button>
+      <button id="btnDeepDuel" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Deep Duel vs&hellip;</button>
+    </div>
+  </div>`;
+}
+function bindSpeciesIntel(container, c) {
+  container.querySelectorAll(".intel-link[data-jump]").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.jump)));
+  const al = container.querySelector("#btnAllocate"); if (al) al.addEventListener("click", () => openAllocatorModal(c));
+  const iv = container.querySelector("#btnRollIv"); if (iv) iv.addEventListener("click", () => {
+    const mods = {}; Object.keys(c.base_stats || {}).forEach(k => { mods[k] = +(0.95 + Math.random() * 0.1).toFixed(3); });
+    state.specimens = state.specimens || {}; state.specimens[c.species] = mods; saveStateLocal();
+    showToast(`Specimen IVs rolled for ${displayName(c)}: ${Object.entries(mods).map(([k, v]) => `${k}×${v}`).join(", ")}`, "success");
+  });
+  const bw = container.querySelector("#btnBondWith"); if (bw) bw.addEventListener("click", openBondModal);
+  const dd = container.querySelector("#btnDeepDuel"); if (dd) dd.addEventListener("click", openDeepDuelModal);
+}
+// --- deep duel (stamina, mana, initiative, status, soft caps, interactions) ---
+function deepDuel(a, b, opts = {}) {
+  const eff = (c, k) => effStat(k, Math.round((Number((c.base_stats || {})[k]) || 0) * ((state.specimens || {})[c.species]?.[k] || 1)));
+  let hpA = eff(a, "MaxHealth") || 60, hpB = eff(b, "MaxHealth") || 60;
+  let stA = eff(a, "MaxStamina") || 40, stB = eff(b, "MaxStamina") || 40;
+  const manaA = eff(a, "MaxMana") || 20, manaB = eff(b, "MaxMana") || 20;
+  const log = [];
+  const packBoost = c => 1 + (c.pack_size > 1 && opts.pack ? 0.08 : 0);
+  const rivalBoost = (x, y) => (x.rivals || []).includes(y.species) && opts.rivalry ? 1.1 : 1;
+  const factionStance = (state.trainingDefs.faction_matrix || {})[a.faction]?.[b.faction];
+  const facMod = opts.factions && factionStance === "hostile" ? 1.1 : 1;
+  const bond = opts.bond && a.pair_bond === b.species && b.pair_bond === a.species ? 1.08 : 1;
+  const herd = c => opts.herd && (c.pack_size || 1) > 1 ? 0.92 : 1;
+  const initA = derivedStats(a).initiative, initB = derivedStats(b).initiative;
+  const firstA = initA >= initB;
+  const tierGap = Math.abs((Number(a.tier) || 1) - (Number(b.tier) || 1));
+  const underdog = opts.crossTier && tierGap >= 2 ? 1.15 : 1;
+  const intimidate = c => (Number((c.base_stats || {}).STR) || 0) >= 15 ? 0.95 : 1;
+  let offA = intimidate(b), offB = intimidate(a);
+  let statusA = null, statusB = null;
+  const applyStatus = (atk, dfn) => {
+    const types = (atk.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat();
+    if (types.includes("Poison") && Math.random() < 0.3) return "poison";
+    if (types.includes("Fire") && Math.random() < 0.25) return "burn";
+    if (types.includes("Ice") && Math.random() < 0.2) return "freeze";
+    if (types.includes("Void") && Math.random() < 0.2) return "curse";
+    return null;
+  };
+  for (let turn = 1; turn <= 30 && hpA > 0 && hpB > 0; turn++) {
+    const order = firstA ? [a, b] : [b, a];
+    for (const atk of order) {
+      const dfn = atk === a ? b : a;
+      let off = offensiveRating(atk, dfn) * packBoost(atk) * rivalBoost(atk, dfn) * facMod * bond * (atk === a ? offA : offB);
+      if (atk === a) off *= underdog * (tierGap >= 2 && (Number(a.tier) || 1) < (Number(b.tier) || 1) ? 1 : 1);
+      const stOk = (atk === a ? stA : stB) >= 8, manaOk = ((atk === a ? manaA : manaB)) >= 6;
+      const dmg = stOk ? off * 0.22 : off * 0.08;
+      if (atk === a) { stA = Math.max(0, stA - (stOk ? 8 : 0)); stA = Math.min(eff(a, "MaxStamina") || 40, stA + 3); if (!stOk && manaOk) stA += 5; }
+      else { stB = Math.max(0, stB - (stOk ? 8 : 0)); stB = Math.min(eff(b, "MaxStamina") || 40, stB + 3); }
+      let d = dmg * herd(dfn);
+      if ((atk === a ? statusA : statusB) === "freeze") d *= 0.6;
+      if (dfn === a) hpA -= d; else hpB -= d;
+      if (turn === 1 && Math.random() < 0.35) { const s = applyStatus(atk, dfn); if (atk === a) statusB = s; else statusA = s; }
+      if (hpA <= 0 || hpB <= 0) break;
+    }
+    if (statusA === "poison") hpA -= (eff(a, "MaxHealth") || 60) * 0.03;
+    if (statusB === "poison") hpB -= (eff(b, "MaxHealth") || 60) * 0.03;
+  }
+  const winner = hpA <= 0 && hpB <= 0 ? (hpA < hpB ? b : a) : hpA <= 0 ? b : hpB <= 0 ? a : (hpA / Math.max(1, eff(a, "MaxHealth") || 60)) > (hpB / Math.max(1, eff(b, "MaxHealth") || 60)) ? a : b;
+  return { winner: winner.species, hpA: Math.max(0, Math.round(hpA)), hpB: Math.max(0, Math.round(hpB)), log };
+}
+function openDeepDuelModal() {
+  const a = getCreature(state.selectedSpecies) || state.creatures[0];
+  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("");
+  openModal(`Deep Duel — ${escapeHtml(displayName(a))}`, `
+    <div class="flex flex-wrap gap-2 items-end text-xs">
+      <select id="ddFoe" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${opts}</select>
+      <button id="btnDdRun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Fight (30 turns max)</button>
+    </div>
+    <div class="flex flex-wrap gap-3 text-[11px] text-slate-300">
+      ${["pack", "rivalry", "factions", "bond", "herd", "crossTier"].map(k => `<label class="flex items-center gap-1"><input type="checkbox" id="dd_${k}" checked/> ${k}</label>`).join("")}
+    </div>
+    <pre id="ddOut" class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 whitespace-pre-wrap">Pick a foe and fight. Uses stamina economy, initiative, statuses (poison/burn/freeze/curse), soft-capped stats, pack/rival/faction/bond modifiers and a cross-tier underdog bonus.</pre>`);
+  loader.$("btnDdRun").addEventListener("click", () => {
+    const b = getCreature(loader.$("ddFoe").value); if (!b) return;
+    const o = {}; ["pack", "rivalry", "factions", "bond", "herd", "crossTier"].forEach(k => o[k] = loader.$("dd_" + k).checked);
+    const r = deepDuel(a, b, o);
+    loader.$("ddOut").textContent = `WINNER: ${r.winner}\n${a.species}: ${r.hpA} HP left\n${b.species}: ${r.hpB} HP left\n\nFast estimate says ${duelEstimate(a, b)}% for ${a.species}; deep duel adds stamina attrition, initiative, statuses and interaction modifiers.`;
+  });
+}
+function openBondModal() {
+  const a = getCreature(state.selectedSpecies); if (!a) return;
+  const candidates = state.creatures.filter(c => c.species !== a.species);
+  openModal(`Pair-Bond — ${escapeHtml(displayName(a))}`, `
+    <div class="text-xs text-slate-400 mb-2">Bonded duos fight with +8% effectiveness together and coordinate better in the team builder. Both entries store the bond.</div>
+    <select id="bondSp" class="w-full px-2 py-1.5 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-200 text-xs">${candidates.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))} ${c.pair_bond ? "(already bonded to " + escapeHtml(c.pair_bond) + ")" : ""}</option>`).join("")}</select>
+    <div class="flex justify-end gap-2 mt-2"><button id="btnBondConfirm" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 text-xs font-semibold">Form Bond</button></div>`);
+  loader.$("btnBondConfirm").addEventListener("click", () => {
+    const b = getCreature(loader.$("bondSp").value); if (!b) return;
+    pushUndoSnapshot("Pair Bond");
+    a.pair_bond = b.species; b.pair_bond = a.species;
+    saveStateLocal(); closeModal(); renderAll(); showToast(`${displayName(a)} and ${displayName(b)} are now pair-bonded.`, "success");
+  });
+}
+function openAllocatorModal(c) {
+  const keys = Object.keys(c.base_stats || {});
+  const sliders = keys.map(k => `<div><label class="block text-[10px] text-slate-400">${k}: <span id="al_${k}v">${c.base_stats[k]}</span></label><input id="al_${k}" type="range" min="0" max="${Math.max(60, Math.ceil((Number(c.base_stats[k]) || 0) * 2))}" value="${Number(c.base_stats[k]) || 0}" class="w-full" /></div>`).join("");
+  openModal(`Stat Allocator — ${escapeHtml(displayName(c))}`, `
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">${sliders}</div>
+    <div id="alOut" class="text-xs text-slate-300 mt-2"></div>
+    <div class="flex justify-end gap-2 mt-2"><button id="btnAlApply" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Apply (undoable)</button></div>`);
+  const upd = () => {
+    const nb = {}; keys.forEach(k => { nb[k] = Number(loader.$("al_" + k).value); loader.$("al_" + k + "v").textContent = nb[k]; });
+    const after = powerScore({ ...c, base_stats: nb });
+    const z = tierZ({ ...c, base_stats: nb }) || { off: 0 };
+    loader.$("alOut").innerHTML = `Power: P${powerScore(c)} &rarr; <b class="text-amber-200">P${after}</b> · tier-Z offense: <b class="${(z.off || 0) > 1 ? "text-rose-300" : "text-emerald-200"}">${z.off ?? 0}</b> · duel% vs tier mean: ${duelEstimate({ ...c, base_stats: nb }, state.creatures.find(x => x.tier === c.tier && x.species !== c.species) || c)}%`;
+  };
+  keys.forEach(k => loader.$("al_" + k).addEventListener("input", upd));
+  upd();
+  loader.$("btnAlApply").addEventListener("click", () => {
+    pushUndoSnapshot("Allocate Stats");
+    keys.forEach(k => { c.base_stats[k] = Number(loader.$("al_" + k).value); });
+    saveStateLocal(); closeModal(); renderAll(); showToast("Stats applied.", "success");
+  });
+}
+function openBookmarksDrawer() {
+  const starred = state.creatures.filter(c => c.starred);
+  openModal("Bookmarks", `
+    <div class="space-y-1.5 text-xs">${starred.length ? starred.map(c => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5"><span class="flex-1">${escapeHtml(displayName(c))} <span class="text-slate-500">T${c.tier}</span></span><button data-bmjump="${escapeHtml(c.species)}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Jump</button><button data-bmun="${escapeHtml(c.species)}" class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200">Unstar</button></div>`).join("") : '<div class="text-slate-500">No bookmarks — right-click a node and choose Star.</div>'}</div>`);
+  loader.$("modalBody").querySelectorAll("[data-bmjump]").forEach(b => b.addEventListener("click", () => { closeModal(); selectSpecies(b.dataset.bmjump); }));
+  loader.$("modalBody").querySelectorAll("[data-bmun]").forEach(b => b.addEventListener("click", () => { const c = getCreature(b.dataset.bmun); if (c) { c.starred = false; saveStateLocal(); renderAll(); } closeModal(); openBookmarksDrawer(); }));
+}
+function relaxLayout() {
+  const sps = Object.keys(state.nodePositions);
+  const children = {}; state.evolutions.forEach(e => { (children[e.source_species] = children[e.source_species] || []).push(e.target_species); });
+  for (let iter = 0; iter < 60; iter++) {
+    sps.forEach(a => {
+      const pa = state.nodePositions[a]; if (!pa) return;
+      sps.forEach(b => {
+        if (a === b) return; const pb = state.nodePositions[b]; if (!pb) return;
+        const dx = pa.x - pb.x, dy = pa.y - pb.y, d2 = dx * dx + dy * dy || 1;
+        if (d2 < 210 * 210) { const f = 1.2 / Math.sqrt(d2); pa.x += dx * f; pa.y += dy * f; }
+      });
+      (children[a] || []).forEach(t => { const pt = state.nodePositions[t]; if (!pt) return; pa.x += (pt.x - 214 - pa.x) * 0.03; pa.y += (pt.y - pa.y) * 0.02; });
+    });
+  }
+  sps.forEach(s => { const p = state.nodePositions[s]; p.x = Math.round(p.x); p.y = Math.round(p.y); });
+  saveStateLocal(); renderWeb(); showToast("Layout relaxed — siblings spread, lineages pulled together.", "success");
+}
+function layoutTierShelves() {
+  const byTier = {};
+  state.creatures.forEach(c => { (byTier[Number(c.tier) || 1] = byTier[Number(c.tier) || 1] || []).push(c.species); });
+  Object.keys(byTier).map(Number).sort((a, b) => a - b).forEach(t => {
+    byTier[t].forEach((sp, i) => { state.nodePositions[sp] = { x: 60 + i * 250, y: 60 + (t - 1) * 190 }; });
+  });
+  saveStateLocal(); renderWeb(); showToast("Tier shelves layout applied.", "success");
+}
+function layoutByRegion() {
+  const byRegion = {};
+  state.creatures.forEach(c => { const r = (c.region_ids || [])[0] || "everywhere"; (byRegion[r] = byRegion[r] || []).push(c.species); });
+  Object.entries(byRegion).forEach(([r, sps], ri) => {
+    sps.forEach((sp, i) => { state.nodePositions[sp] = { x: 60 + (ri % 4) * 1300 + (i % 5) * 250, y: 60 + Math.floor(ri / 4) * 700 + Math.floor(i / 5) * 130 }; });
+  });
+  saveStateLocal(); renderWeb(); showToast("Region clusters layout applied.", "success");
+}
+function layoutRadial() {
+  const roots = getAllRoots(); const cx = 1800, cy = 1500;
+  roots.forEach((r, ri) => {
+    const ang = (2 * Math.PI * ri) / Math.max(1, roots.length);
+    const descend = sp => { const arr = [sp]; (getOutgoingPaths(sp).map(e => e.target_species)).forEach(t => arr.push(...descend(t))); return arr; };
+    const members = descend(r);
+    members.forEach((sp, mi) => {
+      const t = (mi + 1) / (members.length + 1);
+      const rad = 200 + t * 900;
+      state.nodePositions[sp] = { x: Math.round(cx + rad * Math.cos(ang + (t - 0.5) * 0.5)), y: Math.round(cy + rad * Math.sin(ang + (t - 0.5) * 0.5)) };
+    });
+  });
+  saveStateLocal(); renderWeb(); showToast("Radial lineage layout applied.", "success");
+}
+function posterSvg() {
+  const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="3000"><rect width="4000" height="3000" fill="#0b0d12"/>`];
+  state.regions.forEach(r => { const nodes = state.creatures.filter(c => (c.region_ids || []).includes(r.region_id)).map(c => state.nodePositions[c.species]).filter(Boolean); if (!nodes.length) return; const x0 = Math.min(...nodes.map(p => p.x)) - 30, y0 = Math.min(...nodes.map(p => p.y)) - 30, x1 = Math.max(...nodes.map(p => p.x + 164)) + 30, y1 = Math.max(...nodes.map(p => p.y + 74)) + 30; parts.push(`<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="#334155" stroke-dasharray="6 5" rx="20"/><text x="${x0 + 14}" y="${y0 - 8}" fill="#64748b" font-size="22">${escapeHtml(r.name)}</text>`); });
+  state.evolutions.forEach(e => { const p1 = state.nodePositions[e.source_species], p2 = state.nodePositions[e.target_species]; if (p1 && p2) parts.push(`<line x1="${p1.x + 164}" y1="${p1.y + 37}" x2="${p2.x}" y2="${p2.y + 37}" stroke="#475569" stroke-width="2"/>`); });
+  state.creatures.forEach(c => { const p = state.nodePositions[c.species]; if (p) parts.push(`<rect x="${p.x}" y="${p.y}" width="164" height="74" rx="12" fill="#151b29" stroke="#334155"/><text x="${p.x + 10}" y="${p.y + 28}" fill="#e2e8f0" font-size="15" font-weight="bold">${escapeHtml(displayName(c))}</text><text x="${p.x + 10}" y="${p.y + 50}" fill="#94a3b8" font-size="12">T${c.tier} · P${powerScore(c)} · ${escapeHtml(c.rarity)}</text>`); });
+  parts.push(`<text x="60" y="2960" fill="#f59e0b" font-size="30" font-weight="bold">ASCEND Bestiary — ${state.creatures.length} species · ${state.evolutions.length} paths</text></svg>`);
+  downloadText("bestiary_poster.svg", parts.join(""));
+  showToast("bestiary_poster.svg downloaded.", "success");
+}
+function interactionMatrixModal() {
+  const a = getCreature(state.selectedSpecies) || state.creatures[0];
+  const rows = state.creatures.filter(c => c.species !== a.species).map(c => {
+    const duel = duelEstimate(a, c);
+    const rival = (a.rivals || []).includes(c.species);
+    const symb = (a.symbionts || []).some(s => s.species === c.species);
+    const combo = (a.combo_with || []).some(k => k.species === c.species);
+    const stance = ((state.trainingDefs.faction_matrix || {})[a.faction] || {})[c.faction] || "neutral";
+    const cls = duel >= 65 ? "text-emerald-300" : duel <= 35 ? "text-rose-300" : "text-slate-300";
+    return `<tr class="border-t border-[#1e2638]"><td class="px-2 py-1">${escapeHtml(displayName(c))}</td><td class="px-2 ${cls}">${duel}%</td><td class="px-2">${rival ? '<b class="text-rose-300">rival</b>' : ""}</td><td class="px-2">${symb ? '<b class="text-emerald-300">symbiont</b>' : ""}</td><td class="px-2">${combo ? '<b class="text-amber-200">combo</b>' : ""}</td><td class="px-2 ${stance === "hostile" ? "text-rose-300" : "text-slate-400"}">${escapeHtml(stance)}</td><td class="px-2 text-slate-500">${escapeHtml(c.faction || "Unaligned")}</td></tr>`;
+  }).join("");
+  openModal(`Interaction Matrix — ${escapeHtml(displayName(a))}`, `<div class="overflow-x-auto max-h-[60vh]"><table class="text-xs w-full text-left"><thead><tr class="text-slate-400"><th class="px-2 py-1">Species</th><th class="px-2">Duel %</th><th class="px-2">Rival</th><th class="px-2">Symbiosis</th><th class="px-2">Combo</th><th class="px-2">Stance</th><th class="px-2">Faction</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+}
+function openEcosystemLab() {
+  // keystone, ecosystem pressure, migration collisions, territory capture, invasion, champions
+  const predatorsOf = sp => state.creatures.filter(c => (c.diet_web || {}).predators?.includes(sp));
+  const keystones = state.creatures.filter(c => { const preds = predatorsOf(c.species); return preds.length >= 2 && (c.diet_web || {}).prey?.length; }).slice(0, 6);
+  const press = {};
+  state.creatures.forEach(c => { const r = (c.region_ids || [])[0] || "everywhere"; const p = press[r] = press[r] || { pred: 0, prey: 0 }; if ((c.diet_web || {}).predators?.length) p.prey++; if ((c.diet_web || {}).prey?.length) p.pred++; });
+  const pressures = Object.entries(press).map(([r, p]) => ({ r, ratio: p.prey / Math.max(1, p.pred) })).sort((a, b) => a.ratio - b.ratio);
+  const winter = {};
+  state.creatures.forEach(c => { const z = (c.migration || {}).winter || "Any climate"; (winter[z] = winter[z] || []).push(c); });
+  const collisions = Object.entries(winter).filter(([z, cs]) => cs.length >= 6).map(([z, cs]) => ({ z, pairs: Math.floor(cs.length * (cs.length - 1) / 2), n: cs.length }));
+  const regionControl = {};
+  state.regions.forEach(r => { regionControl[r.region_id] = { name: r.name, champ: null, champP: 0 }; });
+  state.creatures.forEach(c => { (c.region_ids || []).forEach(rid => { const rc = regionControl[rid]; if (rc && powerScore(c) > rc.champP) { rc.champ = c; rc.champP = powerScore(c); } }); });
+  openModal("Ecosystem Lab", `
+    <div class="space-y-3 text-xs">
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-amber-200 uppercase mb-1">Keystone Species</div>
+        <div class="text-slate-400 mb-1">Species that 2+ predators feed on — removing one starves the chain.</div>
+        ${keystones.length ? keystones.map(c => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(displayName(c))}</span><span class="text-slate-500">${predatorsOf(c.species).length} predators rely on it</span></div>`).join("") : '<div class="text-slate-500">No keystone pressures detected.</div>'}
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-rose-200 uppercase mb-1">Ecosystem Pressure (predator:prey ratio)</div>
+        ${pressures.map(p => `<div class="flex justify-between ${p.ratio < 0.5 ? "text-rose-300" : "text-slate-300"}"><span>${escapeHtml((state.regions.find(x => x.region_id === p.r) || {}).name || p.r)}</span><span>${p.ratio.toFixed(2)} ${p.ratio < 0.5 ? "— collapsing: too few prey" : ""}</span></div>`).join("")}
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-sky-200 uppercase mb-1">Winter Migration Collisions</div>
+        ${collisions.map(c => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(c.z)}</span><span>${c.n} species share this winter zone → ~${c.pairs} potential encounters</span></div>`).join("")}
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3">
+        <div class="font-semibold text-violet-200 uppercase mb-1">Regional Champions</div>
+        ${Object.values(regionControl).filter(r => r.champ).map(r => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(r.name)}</span><span><b class="text-amber-200">${escapeHtml(displayName(r.champ))}</b> P${r.champP}</span></div>`).join("")}
+        <div class="text-slate-500 mt-1">Challengers must beat the champion's stat profile — use Deep Duel to test a challenger.</div>
+      </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-emerald-200 uppercase">Invasion Sandbox (preview only)</div>
+        <div class="flex gap-1.5 items-end">
+          <select id="invSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <select id="invRg" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.name)}</option>`).join("")}</select>
+          <button id="btnInvRun" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Simulate Invasion</button>
+        </div>
+        <div id="invOut" class="text-slate-300"></div>
+      </div>
+    </div>`);
+  loader.$("btnInvRun").addEventListener("click", () => {
+    const inv = getCreature(loader.$("invSp").value); if (!inv) return;
+    const natives = state.creatures.filter(c => (c.region_ids || []).includes(loader.$("invRg").value) && c.species !== inv.species);
+    const displaced = natives.filter(n => duelEstimate(inv, n) >= 65);
+    loader.$("invOut").innerHTML = natives.length ? `<div class="text-emerald-300">${escapeHtml(displayName(inv))} would displace ${displaced.length}/${natives.length} natives:</div><div class="text-slate-400">${displaced.map(n => escapeHtml(displayName(n))).join(", ") || "no native loses to it directly"}</div>` : "<div class='text-slate-500'>Region has no native species data.</div>";
+  });
+}
+
+// =========================================================================
 // UX: command palette, batch import, column view, history ring, themes,
 // field guide, shareable snapshot, changelog, onboarding tour (#41-#50)
 // =========================================================================
@@ -3329,6 +3773,7 @@ function openExportCenterModal() {
           <button id="ecGuide" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="One page per species — open the download and print to PDF">Field Guide (printable HTML)</button>
           <button id="ecSnapshot" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="Single HTML file with embedded data — send to playtesters, no server needed">Shareable Snapshot (read-only)</button>
           <button id="ecWiki" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Full Wiki (HTML)</button>
+          <button id="ecPoster" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="High-res SVG of the whole web with region labels">Poster (SVG)</button>
         </div>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-slate-400">
@@ -3340,6 +3785,7 @@ function openExportCenterModal() {
   loader.$("ecGuide").addEventListener("click", () => { downloadText("field_guide.html", fieldGuideHtml()); showToast("field_guide.html downloaded — open it and print to PDF.", "success"); });
   loader.$("ecSnapshot").addEventListener("click", () => { downloadText("bestiary_snapshot.html", shareSnapshotHtml()); showToast("bestiary_snapshot.html downloaded — send it to anyone.", "success"); });
   loader.$("ecWiki").addEventListener("click", () => openWikiModal());
+  loader.$("ecPoster").addEventListener("click", posterSvg);
   loader.$("ecToTraining").addEventListener("click", () => { closeModal(); openTrainingDataModal(); });
 }
 function bindExtensionEvents() {
@@ -3365,6 +3811,20 @@ function bindExtensionEvents() {
     e.preventDefault(); openNodeContextMenu(e.clientX, e.clientY, n.dataset.species);
   });
   const bl = loader.$("btnBalanceLab"); if (bl) bl.addEventListener("click", openBalanceLabModal);
+  const eco = loader.$("btnEcoLab"); if (eco) eco.addEventListener("click", openEcosystemLab);
+  const im = loader.$("btnInterMatrix"); if (im) im.addEventListener("click", interactionMatrixModal);
+  const bm = loader.$("btnBookmarks"); if (bm) bm.addEventListener("click", openBookmarksDrawer);
+  const lay = loader.$("layoutSelect"); if (lay) lay.addEventListener("change", () => {
+    if (lay.value === "shelves") layoutTierShelves();
+    else if (lay.value === "regions") layoutByRegion();
+    else if (lay.value === "radial") layoutRadial();
+    else if (lay.value === "relax") relaxLayout();
+    if (lay.value !== "manual") lay.value = "manual";
+  });
+  const el = loader.$("btnEdgeLabels"); if (el) el.addEventListener("click", () => { state.edgeLabels = !state.edgeLabels; el.textContent = `Labels: ${state.edgeLabels ? "ON" : "OFF"}`; el.classList.toggle("bg-sky-500/20", state.edgeLabels); renderWeb(); });
+  const np = loader.$("btnNodePower"); if (np) np.addEventListener("click", () => { state.nodePowerSize = !state.nodePowerSize; np.textContent = `Node size: ${state.nodePowerSize ? "POWER" : "FIXED"}`; np.classList.toggle("bg-sky-500/20", state.nodePowerSize); renderWeb(); });
+  const dh = loader.$("btnDensity"); if (dh) dh.addEventListener("click", () => { state.densityHeat = !state.densityHeat; dh.textContent = `Density: ${state.densityHeat ? "ON" : "OFF"}`; dh.classList.toggle("bg-sky-500/20", state.densityHeat); renderWeb(); });
+  const ll = loader.$("btnLayoutLock"); if (ll) ll.addEventListener("click", () => { state.layoutLock = !state.layoutLock; ll.textContent = `Lock: ${state.layoutLock ? "ON" : "OFF"}`; ll.classList.toggle("bg-rose-500/20", state.layoutLock); showToast(state.layoutLock ? "Layout locked — node dragging disabled." : "Layout unlocked.", "info"); });
   const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
   const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
   const bcp = loader.$("btnCompact"); if (bcp) bcp.addEventListener("click", () => {

@@ -94,9 +94,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if ([...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Test Wyvern")) ok("redo restores creature"); else fail("redo failed");
   $("btnUndoShift").click(); await sleep(30);
 
-  // localStorage autosave
-  if (!w.localStorage) { ok("localStorage unavailable on file: origin in jsdom — autosave skipped"); }
-  else { w.localStorage.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save"); }
+  // localStorage autosave (access may throw SecurityError on opaque origins depending on Node version)
+  let ls = null, lsErr = null;
+  try { ls = w.localStorage; } catch (e) { lsErr = e; }
+  if (!ls) { ok("localStorage unavailable on file: origin in jsdom — autosave skipped" + (lsErr ? " (SecurityError)" : "")); }
+  else { ls.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save"); }
 
   // theme toggle
   $("btnThemeToggle").click(); await sleep(30);

@@ -108,26 +108,33 @@ Markup in `index.html`, logic in `js/app.js`. If you add/alter class strings, ru
 
 ### Change LLM prompts
 `js/prompts.js` holds the template bodies (`## Template N: ...` sections split on `\n---\n`).
-`js/app.js` wraps them at copy time: `promptTemplates()` prepends a **YOUR TASK** header and
-appends `outputContract()` (strict JSON-or-nothing) to everything, and `promptRulesBlock()`
-prepends the world rules + file references. Live "Copy Prompt Using X" buttons build their own
-prompt strings in `openPromptsModal()`. If you change any of this, keep the sandwich intact:
-**task header → world rules → template body → output contract**.
+There are **9 single-job templates** — one template does exactly one thing (T3 updater and T4
+Fallen-variant creator are separate; T7/T8/T9 are separate monster-tag / skill-tag /
+special-condition generators). `js/app.js` wraps them at copy time: `promptTemplates()` prepends
+a **YOUR TASK** header and appends `outputContract()` (strict JSON-or-nothing) to everything, and
+`promptRulesBlock()` prepends the world rules + file references. **`TEMPLATE_USES` is keyed by
+template index** — if you add, remove, or reorder templates in `js/prompts.js`, remap
+`TEMPLATE_USES` and re-check `promptTemplates()`'s Monster-Card auto-fill in the same commit.
+Live "Copy Prompt Using X" buttons build their own prompt strings in `openPromptsModal()`. If you
+change any of this, keep the sandwich intact: **task header → world rules → template body →
+output contract**.
 
 ### Change the Monster Tinder (Ollama direct connect)
 The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks straight to a
 local Ollama server: `GET /api/tags` for the model list, `POST /api/chat` with
 `format: "json"` for drafts. Two prompt sources: the built-in one-species prompt
-(`tinderPrompt()`: world rules + a real roster entry as the shape example + a randomized seed +
-all existing names), or any AI-Prompts-pack template (`tinderTemplates()` reuses
-`promptTemplates()`'s filled task-header/rules/contract sandwich). Replies are classified by
-`tinderClassify()` and queued; `tinderApprove()` merges creature/skill/equipment/evolution/
-trainingdef records into the matching state array with an undo snapshot, duplicate-ID blocking,
-and `stat_provenance.added_via: "ollama-tinder"` on creatures. Settings live in the `tinderCfg`
-cache persisted to `localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack
-localStorage). If you change world rules or the creature shape, the built-in tinder prompt
-inherits them automatically; keep `tinderNormalize()` in sync with `validateDataset()`
-requirements. Smoke coverage mocks `window.fetch` — see `test/smoke.js`.
+(`tinderPrompt()`), or any AI-Prompts-pack template (`tinderTemplates()` reuses
+`promptTemplates()`'s filled sandwich). Template rolls get **live data auto-attached** by
+`tinderAutoAttach(target)` — species names, a live example entry, the skill registry, live
+example paths, tags/conditions (it handles object-map vs array shapes in `trainingDefs`) —
+marked as superseding the templates' static lists. Replies are classified by `tinderClassify()`
+and queued; creature previews render through the **real inspector HTML**
+(`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open, read-only) and
+non-creature records as JSON cards. `tinderApprove()` merges records into the matching state
+array with an undo snapshot, duplicate-ID blocking, and `stat_provenance` stamped
+`ollama-tinder (<model>)`. Settings live in the `tinderCfg` cache persisted to
+`localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack localStorage). Smoke coverage
+mocks `window.fetch` — see `test/smoke.js`.
 
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in

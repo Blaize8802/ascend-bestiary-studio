@@ -46,14 +46,16 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
 - **Monster Tinder** (`openTinderModal()` + `tinder*` helpers): one-press drafts from a local
   Ollama server (`http://localhost:11434/api/chat`, `format: "json"`). Two prompt sources: the
   built-in single-species prompt (`tinderPrompt()`: world rules + a real roster entry as shape +
-  randomized seed + existing names), or any template from the AI Prompts pack — `tinderTemplates()`
-  reuses `promptTemplates()`'s filled sandwich verbatim. Replies are classified by
-  `tinderClassify()` (creature/skill/equipment/evolution/trainingdef), queued, and reviewed as
-  swipe cards (approve/reject, ←/→ keys); creature cards show base stats, all 14 defenses, radar
-  and skills. `tinderApprove()` merges into the matching state array with an undo snapshot and
-  duplicate-ID blocking, stamping `stat_provenance.added_via: "ollama-tinder"` on creatures.
-  Settings (host/model/template) live in `tinderCfg` (memory) persisted to
-  `localStorage["ascend_tinder"]` when available.
+  randomized seed + existing names), or any of the 9 single-job templates — `tinderTemplates()`
+  reuses `promptTemplates()`'s filled sandwich and `tinderAutoAttach()` injects live project
+  data (names, example entry, skill registry, example paths, tags) marked as superseding the
+  templates' static lists. Replies are classified by `tinderClassify()`
+  (creature/skill/equipment/evolution/trainingdef), queued, and reviewed: creature previews
+  render through the real inspector (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`,
+  read-only); other records as JSON cards. `tinderApprove()` merges into the matching state
+  array with an undo snapshot and duplicate-ID blocking, stamping `stat_provenance` as
+  `"ollama-tinder (<model>)"`. Settings (host/model/template) live in `tinderCfg` (memory)
+  persisted to `localStorage["ascend_tinder"]` when available.
 - **LLM tooling**: `promptRulesBlock()` (rules + file refs), `outputContract()` (strict
   JSON-or-nothing appended to everything), `promptTemplates()` + `TEMPLATE_USES` (task header →
   rules → body → contract sandwich), `sftRecords()` / `dpoPairs()` / `negativeExamples()` /

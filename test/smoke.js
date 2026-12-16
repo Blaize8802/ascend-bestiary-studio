@@ -176,7 +176,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     tinderCalls ? ok("tinder connects + auto-rolls first suggestion") : fail("tinder did not roll after connect");
     await sleep(60);
     $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("tinder card renders species draft + radar + stats") : fail("tinder card missing draft");
-    $("#modalBody").textContent.includes("Defenses") && d.querySelectorAll("#tinderStage .grid").length >= 2 ? ok("tinder card shows base stats + all 14 defenses + skills row") : fail("tinder card missing defense stats");
+    $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
     const tplOpts = d.querySelectorAll("#tinderTpl option").length;
     tplOpts >= 7 ? ok(`tinder template picker lists ${tplOpts - 1} prompt-pack templates + built-in`) : fail("tinder template picker missing");
     $("#btnTinderReject").click(); await sleep(30);

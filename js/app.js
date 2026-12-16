@@ -2224,10 +2224,13 @@ function promptRulesBlock(targetFile) {
 const TEMPLATE_USES = {
   1: { task: "Design ONE brand-new Tier 1 root creature for data/creatures.json, using the inspiration entry inside as your reference for stat scale, defense balance, bio tone, and JSON shape. Do not duplicate any existing species name. Reply with the new creature's JSON object only.", makes: "new Tier 1 root species (brand-new starting monsters)", files: "data/creatures.json (roster for tone & stat scale) and data/skills.json (valid skill_ids)", how: "Paste the prompt into the LLM, then copy the returned JSON into data/creatures.json (or use Import / Export). Keep the world-rule block at the top — it locks Tier >= 1 and the Wild vs. Raised rule." },
   2: { task: "Create ONE new evolution path object for data/evolutions.json between two existing species, matching the style, quotas, and split-bio tone of the two example paths (one good path, one Fallen path). Reply with the new path's JSON object only.", makes: "new evolution paths between existing species", files: "data/evolutions.json plus the two species entries from data/creatures.json (source & target)", how: "Merge the returned path object into data/evolutions.json. evolution_lore must explain HOW the source becomes the target — it is a separate bio from the species entry." },
-  3: { task: "Rewrite and enrich the ONE creature JSON at the bottom of this prompt so it matches the depth and balance of our roster. Keep its tier and species name unchanged. Fill defense_stats, ecology fields, tool_use, and the Species Bio. Reply with the updated creature JSON only.", makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE creature card in the slot — a batch of cards makes the model write an analysis instead. Replace the pasted JSON if you want to revise a different species; batch-updating several species means one prompt per species. If the model replies with prose, reply: 'Output only the JSON object, no commentary.' The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
-  4: { task: "Design ONE new skill for data/skills.json following the four blueprint examples inside (Pure Active / Pure Passive / Hybrid / Innate Only — their activation rules are hard constraints). Reply with the new skill's JSON object only.", makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
-  5: { task: "Design ONE new weapon, armor, or accessory for data/equipment.json in the style and balance of the example items inside. Reply with the new item's JSON object only.", makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
-  6: { task: "Propose ONE new monster tag, skill tag, or special condition for data/training_definitions.json, consistent with the existing tag lists inside. Reply with the single key/value JSON object only.", makes: "new monster/skill tags or special conditions", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." }
+  3: { task: "Rewrite and enrich the ONE creature JSON at the bottom of this prompt so it matches the depth and balance of our roster. Keep its species name and tier unchanged. Fill defense_stats, ecology fields, tool_use, and the Species Bio. Reply with the updated creature JSON only.", makes: "one enriched/revised creature card", files: "data/creatures.json; the species' JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE creature card in the slot — a batch of cards makes the model write an analysis instead. For a degraded/Fallen version of a healthy creature use Template 4 instead." },
+  4: { task: "Create a Fallen (degraded/neglected) variant of the ONE healthy creature JSON at the bottom of this prompt, matching the tone and depth of the real Fallen example inside. New species name, tags include Fallen, stats twisted by the neglect. Reply with the variant's JSON object only.", makes: "one Fallen variant of an existing healthy creature", files: "data/creatures.json; the healthy creature's JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE healthy creature card in the slot. The variant gets its own species entry in data/creatures.json. For plain enrichment/revision of the same creature use Template 3 instead." },
+  5: { task: "Design ONE new skill for data/skills.json following the four blueprint examples inside (Pure Active / Pure Passive / Hybrid / Innate Only — their activation rules are hard constraints). Reply with the new skill's JSON object only.", makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
+  6: { task: "Design ONE new weapon, armor, or accessory for data/equipment.json in the style and balance of the example items inside. Reply with the new item's JSON object only.", makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
+  7: { task: "Propose ONE new monster tag for data/training_definitions.json, consistent with the existing monster-tag list inside. Reply with the single key/value JSON object only.", makes: "new monster tags", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." },
+  8: { task: "Propose ONE new skill tag for data/training_definitions.json, consistent with the existing skill-tag list inside. Reply with the single key/value JSON object only.", makes: "new skill tags", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." },
+  9: { task: "Propose ONE new special condition (evolution requirement feat, snake_case key) for data/training_definitions.json, consistent with the existing conditions inside. Reply with the single key/value JSON object only.", makes: "new special conditions usable in evolution requirements", files: "data/training_definitions.json and data/evolutions.json (for condition usage)", how: "Merge the returned key/value pair into data/training_definitions.json; the key becomes valid in evolution requirements.special_conditions." }
 };
 function promptTemplates() {
   const parts = EXPAND_PROMPTS_MD.split(/\n---\n\n(?=## )/);
@@ -2240,7 +2243,7 @@ function promptTemplates() {
     const target = fm ? `data/${fm[1]}` : "";
     const use = TEMPLATE_USES[pi] || null;
     const filled = use ? `${taskHeader(use.task)}${promptRulesBlock(target)}\n${body}\n\n${outputContract()}` : `${promptRulesBlock(target)}\n${body}\n\n${outputContract()}`;
-    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled, use };
+    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled, use, target };
   });
 }
 
@@ -3992,7 +3995,7 @@ function tinderNormalize(c) {
   if (!c.tool_use || typeof c.tool_use !== "object") c.tool_use = { capability: "None", max_complexity: "" };
   if (typeof c.flavor_bio !== "string" || !c.flavor_bio) c.flavor_bio = "An AI-drafted species awaiting lore.";
   c.images = []; c.variants = [];
-  c.stat_provenance = Object.assign({}, typeof c.stat_provenance === "object" && c.stat_provenance ? c.stat_provenance : {}, { added_via: "ollama-tinder", model: tinderSettings().model || "unknown" });
+  c.stat_provenance = `ollama-tinder (${tinderSettings().model || "unknown"})`;
   return c;
 }
 function tinderPrompt() {
@@ -4045,33 +4048,49 @@ async function ollamaChat(prompt) {
   return out;
 }
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
-function tinderCardHtml(c) {
-  const statKeys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
-  const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
-  const dup = getCreature(c.species);
-  const skillNames = (c.species_skills || []).map(s => typeof s === "string" ? s : (s.skill_id || s.name || "")).filter(Boolean);
-  return `
-    <div class="max-w-sm mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
-      <div class="flex items-start justify-between gap-2">
-        <div><div class="text-base font-bold text-slate-100">${escapeHtml(c.species)}</div>
-        <div class="text-[11px] text-slate-400">Tier ${c.tier} · ${escapeHtml(String(c.rarity))} · Danger ${escapeHtml(c.danger_rank)} · HP ${Number(c.base_stats?.MaxHealth) || 0} / STA ${Number(c.base_stats?.MaxStamina) || 0} / MP ${Number(c.base_stats?.MaxMana) || 0}</div></div>
-        ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate name!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
-      </div>
-      <div class="flex flex-wrap gap-1">${(c.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-[10px] text-slate-300">${escapeHtml(String(t))}</span>`).join("")}</div>
-      ${renderRadarSvg(c) ? `<div class="flex justify-center">${renderRadarSvg(c)}</div>` : ""}
-      <div>
-        <div class="text-[9px] text-slate-500 uppercase tracking-wider mb-1">Base stats</div>
-        <div class="grid grid-cols-4 gap-1 text-[10px] text-slate-300">${statKeys.map(k => `<div class="bg-[#111726] rounded px-1 py-0.5 text-center" title="${k}">${k.slice(0, 3)} <b class="text-amber-200">${Number(c.base_stats?.[k]) || 0}</b></div>`).join("")}</div>
-      </div>
-      ${defKeys.length ? `
-      <div>
-        <div class="text-[9px] text-slate-500 uppercase tracking-wider mb-1">Defenses (all 14)</div>
-        <div class="grid grid-cols-4 gap-1 text-[10px] text-slate-300">${defKeys.map(k => `<div class="bg-[#111726] rounded px-1 py-0.5 text-center" title="${escapeHtml(k)}">${escapeHtml(String(k).slice(0, 8))} <b class="text-sky-200">${Number(c.defense_stats?.[k]) || 0}</b></div>`).join("")}</div>
-      </div>` : ""}
-      ${skillNames.length ? `<div class="flex flex-wrap gap-1">${skillNames.map(n => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30 text-[10px] text-emerald-200" title="species_skills">${escapeHtml(n)}</span>`).join("")}</div>` : `<div class="text-[10px] text-slate-600">no species_skills</div>`}
-      <div class="text-[11px] text-slate-400 leading-snug">${escapeHtml(c.flavor_bio || "")}</div>
-      <div class="text-[10px] text-slate-500">Climate: ${escapeHtml(String(c.climate?.zone || "Any climate"))} (${c.climate?.temp_min_c ?? "?"} to ${c.climate?.temp_max_c ?? "?"}&deg;C) · Tool use: ${escapeHtml(String(c.tool_use?.capability || "None"))}${c.tool_use?.max_complexity ? ` (${escapeHtml(String(c.tool_use.max_complexity))})` : ""} · Growth: ${escapeHtml(String(c.growth_curve || "balanced"))}</div>
-    </div>`;
+function tinderAutoAttach(targetFile) {
+  const t = targetFile || "";
+  const sections = [];
+  const keyList = v => Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v) : [];
+  const names = state.creatures.map(c => c.species);
+  const monsterTags = keyList(state.trainingDefs.tags);
+  const skillTags = keyList(state.trainingDefs.skill_tags);
+  const conditions = keyList(state.trainingDefs.special_conditions);
+  const skillRegistry = state.skills.map(s => `${s.skill_id} | ${s.name} | ${s.activation} | ${(s.tags || []).join("/")}`).join("\n");
+  const creatureExample = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(getCreature(state.selectedSpecies) || state.creatures[0]))] }).creatures[0];
+  delete creatureExample.origin;
+  if (!t || t.includes("creatures")) {
+    sections.push(["data/creatures.json — ALL existing species names (do not duplicate any)", names.join(", ")]);
+    sections.push(["data/creatures.json — LIVE example entry (current selection; copy this structure and stat scale)", JSON.stringify(creatureExample)]);
+    sections.push(["data/skills.json — LIVE skill registry (skill_id | name | activation | tags) — species_skills may only use these ids", skillRegistry]);
+    sections.push(["data/training_definitions.json — LIVE monster tags", monsterTags.join(", ")]);
+    sections.push(["data/regions.json — LIVE regions", (state.regions || []).map(r => r.name || r.region_id).join(", ")]);
+  }
+  if (t.includes("evolutions")) {
+    const good = state.evolutions.find(e => e.variant_flags?.is_bad_evolution === false) || state.evolutions[0];
+    const bad = state.evolutions.find(e => e.variant_flags?.is_bad_evolution === true) || state.evolutions[1];
+    sections.push(["data/creatures.json — ALL species names (source_species/target_species MUST be existing species)", names.join(", ")]);
+    sections.push(["data/evolutions.json — LIVE example path (standard)", JSON.stringify(good)]);
+    sections.push(["data/evolutions.json — LIVE example path (Fallen/bad)", JSON.stringify(bad)]);
+    sections.push(["data/skills.json — LIVE skill names usable in requirements.skills", state.skills.map(s => s.name).join(", ")]);
+    sections.push(["data/training_definitions.json — LIVE special_conditions usable in requirements.special_conditions (key — definition)", conditions.map(k => `${k} — ${String((state.trainingDefs.special_conditions || {})[k] || "").slice(0, 120)}`).join("\n")]);
+  }
+  if (t.includes("skills")) {
+    sections.push(["data/skills.json — LIVE skill registry (do not duplicate any skill_id; prerequisites may only use these ids)", skillRegistry]);
+    sections.push(["data/training_definitions.json — LIVE skill tags", skillTags.join(", ")]);
+  }
+  if (t.includes("equipment")) {
+    sections.push(["data/equipment.json — LIVE equipment registry (do not duplicate any equip_id)", state.equipment.map(e => `${e.equip_id} | ${e.name} | ${e.slot}`).join("\n")]);
+  }
+  if (t.includes("training_definitions")) {
+    const defs = state.trainingDefs.special_conditions || {};
+    sections.push(["data/training_definitions.json — LIVE monster tags (do not duplicate)", monsterTags.join(", ")]);
+    sections.push(["data/training_definitions.json — LIVE skill tags (do not duplicate)", skillTags.join(", ")]);
+    sections.push(["data/training_definitions.json — LIVE special_conditions (do not duplicate; key — definition)", conditions.map(k => `${k} — ${String(defs[k] || "").slice(0, 120)}`).join("\n")]);
+  }
+  if (!sections.length) return "";
+  return "\n\n=== AUTO-ATTACHED LIVE FILES (current app state — these SUPERSEDE any static lists mentioned above) ===\n" +
+    sections.map(([label, body]) => `--- ${label} ---\n${body}`).join("\n\n");
 }
 function tinderStage(html) { const st = loader.$("tinderStage"); if (st) st.innerHTML = html; }
 function tinderTemplates() { return promptTemplates().filter(t => t.use); }
@@ -4137,7 +4156,7 @@ async function tinderRoll() {
   if (!s.model) { tinderStage(`<div class="text-center text-xs text-amber-300 py-8">Pick a model first (connect above), then roll.</div>`); return; }
   const tpls = tinderTemplates();
   const idx = Number.isInteger(s.templateIdx) && s.templateIdx >= 0 && s.templateIdx < tpls.length ? s.templateIdx : -1;
-  const prompt = idx >= 0 ? tpls[idx].filled : tinderPrompt();
+  const prompt = idx >= 0 ? tpls[idx].filled + tinderAutoAttach(tpls[idx].target) : tinderPrompt();
   const tplName = idx >= 0 ? tpls[idx].title : "built-in single-species draft";
   tinderStage(`<div class="text-center text-xs text-slate-400 py-10">Consulting <b class="text-slate-200">${escapeHtml(s.model)}</b> on <span class="text-slate-500">${escapeHtml(s.host)}</span><br /><span class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)}</span><br /><span class="text-[10px] text-slate-600 mt-1">first roll loads the model — can take 15&ndash;90s on CPU</span></div>`);
   try {
@@ -4158,7 +4177,10 @@ function tinderShow() {
   const q = state.tinderQueue || [], item = q[state.tinderQIdx];
   if (!item) { tinderDecided("skipped"); return; }
   const queueTag = q.length > 1 ? `<div class="text-center text-[10px] text-slate-500 mb-2">Draft ${state.tinderQIdx + 1} of ${q.length} — swipe through all of them</div>` : "";
-  const card = item.kind === "creature" ? tinderCardHtml(item.rec) : tinderOtherCardHtml(item);
+  const card = item.kind === "creature"
+    ? `<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then select it on the map to interact.</div>
+       <div class="max-h-[62vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(item.rec, false) + speciesIntelHtml(item.rec); state.defDrawerOpen = prev; return html; })()}</div>`
+    : tinderOtherCardHtml(item);
   tinderStage(`${queueTag}${card}${tinderButtons(false)}`);
   const ap = loader.$("btnTinderApprove"), rj = loader.$("btnTinderReject"), rr = loader.$("btnTinderReroll");
   if (ap) ap.addEventListener("click", tinderApprove);

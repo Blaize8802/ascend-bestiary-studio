@@ -3259,7 +3259,8 @@ function applyTheme(t) {
   const effective = t === "system" ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
   document.documentElement.classList.toggle("light", effective === "light");
   document.documentElement.classList.toggle("high-contrast", t === "contrast");
-  const btn = loader.$("btnThemeToggle"); if (btn) btn.textContent = { dark: "Theme: Dark", light: "Theme: Light", system: "Theme: System", contrast: "Theme: HC" }[t] || "Theme";
+  const btn = loader.$("btnThemeToggle");
+  if (btn) { const lbl = btn.querySelector("#themeLabel"); if (lbl) lbl.textContent = { dark: "Dark", light: "Light", system: "System", contrast: "HC" }[t] || t; else btn.textContent = "Theme: " + ({ dark: "Dark", light: "Light", system: "System", contrast: "HC" }[t] || t); }
 }
 function fieldGuideHtml() {
   const pages = state.creatures.map(c => {
@@ -3366,6 +3367,13 @@ function bindExtensionEvents() {
   const bl = loader.$("btnBalanceLab"); if (bl) bl.addEventListener("click", openBalanceLabModal);
   const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
   const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
+  const bcp = loader.$("btnCompact"); if (bcp) bcp.addEventListener("click", () => {
+    const on = !document.body.classList.contains("compact");
+    document.body.classList.toggle("compact", on);
+    bcp.textContent = `Compact: ${on ? "ON" : "OFF"}`;
+    try { localStorage.setItem("ascend_compact", on ? "1" : "0"); } catch (e) {}
+  });
+  try { if (localStorage.getItem("ascend_compact") === "1") { document.body.classList.add("compact"); const b2 = loader.$("btnCompact"); if (b2) b2.textContent = "Compact: ON"; } } catch (e) {}
   document.addEventListener("keydown", e => {
     if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); openCommandPalette(); }
     if (e.key === "F2") { e.preventDefault(); openCommandPalette(); }

@@ -340,5 +340,56 @@
       "stat_mult": 1.15,
       "max_level": 99
     }
-  }
+  },
+  "factions": [
+    "Verdant Ward",
+    "Cinder Pact",
+    "Abyssal Choir",
+    "Frost Tribunal",
+    "Unaligned"
+  ],
+  "faction_matrix": {
+    "Verdant Ward": {
+      "Verdant Ward": "neutral",
+      "Cinder Pact": "hostile",
+      "Abyssal Choir": "hostile",
+      "Frost Tribunal": "hostile",
+      "Unaligned": "neutral"
+    },
+    "Cinder Pact": {
+      "Verdant Ward": "hostile",
+      "Cinder Pact": "neutral",
+      "Abyssal Choir": "hostile",
+      "Frost Tribunal": "hostile",
+      "Unaligned": "neutral"
+    },
+    "Abyssal Choir": {
+      "Verdant Ward": "hostile",
+      "Cinder Pact": "hostile",
+      "Abyssal Choir": "neutral",
+      "Frost Tribunal": "hostile",
+      "Unaligned": "neutral"
+    },
+    "Frost Tribunal": {
+      "Verdant Ward": "hostile",
+      "Cinder Pact": "hostile",
+      "Abyssal Choir": "hostile",
+      "Frost Tribunal": "neutral",
+      "Unaligned": "neutral"
+    },
+    "Unaligned": {
+      "Verdant Ward": "neutral",
+      "Cinder Pact": "neutral",
+      "Abyssal Choir": "neutral",
+      "Frost Tribunal": "neutral",
+      "Unaligned": "neutral"
+    }
+  },
+  "roles": [
+    "striker",
+    "tank",
+    "support",
+    "bruiser",
+    "disruptor"
+  ]
 }

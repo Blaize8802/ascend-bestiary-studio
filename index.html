@@ -22,7 +22,7 @@
         <span id="savedIndicator" class="text-[10px] text-emerald-300">Saved ✓</span>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex flex-wrap items-center gap-1.5 header-btnrow">
         <div class="inline-flex rounded-lg bg-[#0b0d12] p-0.5 border border-[#283147]" role="group">
           <button id="btnViewWeb" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Evolution Web</button>
           <button id="btnViewCodex" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Codex Book</button>
@@ -46,6 +46,7 @@
         <button id="btnImportExport" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">Import / Export</button>
         <button id="btnExportCenter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Field guide, shareable snapshot, change log, wiki">Export</button>
         <button id="btnTour" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition" title="Guided tour of the studio">?</button>
+        <button id="btnCompact" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Shrink header/panes to fit small windows">Compact: OFF</button>
         <button id="btnSimulator" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition" title="Check which evolution paths a specimen qualifies for">Simulator</button>
         <button id="btnLint" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Validate data against world rules">Data Health</button>
         <button id="btnAnalytics" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Roster-wide stat analytics">Stat Analytics</button>
@@ -117,7 +118,7 @@
 
   <!-- MAIN WORKSPACE -->
   <main class="flex-1 flex flex-col lg:flex-row max-w-[1680px] w-full mx-auto overflow-hidden">
-    <section class="flex-1 relative min-h-[520px] lg:min-h-[calc(100vh-8rem)] flex flex-col overflow-hidden">
+    <section class="flex-1 relative web-min min-h-[520px] lg:min-h-[calc(100vh-8rem)] flex flex-col overflow-hidden">
 
       <!-- VIEW 1: EVOLUTION WEB -->
       <div id="viewWeb" class="relative flex-1 web-grid-bg overflow-hidden select-none">

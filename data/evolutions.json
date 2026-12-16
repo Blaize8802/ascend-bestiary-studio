@@ -543,7 +543,11 @@
         "overworked_to_exhaustion"
       ],
       "environment": "volcanic_cavern",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Hallowed Lich",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -992,7 +996,11 @@
         "100_days_survived"
       ],
       "environment": "volcanic_cavern",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Orc Disaster",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -1051,7 +1059,11 @@
       ],
       "special_conditions": [],
       "environment": "ancient_forest",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Trap Weaver",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -1632,7 +1644,11 @@
         "nighttime_only"
       ],
       "environment": "deep_dungeon",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Crimson Boar",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,
@@ -2642,7 +2658,11 @@
         "100_days_survived"
       ],
       "environment": "any",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Hallowed Lich",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,
@@ -2704,7 +2724,11 @@
         "survived_100_losses"
       ],
       "environment": "polluted_swamp",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Quicksilver Ooze",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,

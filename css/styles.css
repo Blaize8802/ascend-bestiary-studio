@@ -166,3 +166,16 @@ html.light img, html.light video, html.light .web-node img, html.light .gallery-
 .tour-highlight { position: relative; z-index: 10000; outline: 3px solid #f59e0b !important; outline-offset: 3px; border-radius: 8px; }
 html.high-contrast { filter: contrast(1.18) saturate(1.15); }
 html.high-contrast .web-node { border-width: 3px; }
+
+/* --- window-fit: single-row scrollable header, viewport-sized panes, compact mode --- */
+.header-btnrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
+.header-btnrow > * { flex: 0 0 auto; }
+.codex-page { max-height: calc(100vh - 13rem) !important; }
+@media (max-height: 820px) { .web-min { min-height: 360px !important; } }
+body.compact { font-size: 13px; }
+body.compact header { padding-top: 4px; padding-bottom: 4px; }
+body.compact header button, body.compact header select, body.compact header input { padding-top: 2px !important; padding-bottom: 2px !important; font-size: 11px !important; }
+body.compact #headerCounts, body.compact header p { display: none; }
+body.compact #editorToolbar { margin-top: 4px; padding-top: 4px; }
+body.compact .codex-page { max-height: calc(100vh - 9rem) !important; }
+#btnCompact { letter-spacing: 0; }

@@ -12,7 +12,8 @@
       "Bleed": 18
     },
     "defense_bonuses": {},
-    "notes": "Common early-game slashing blade; weak against heavy Slash DEF."
+    "notes": "Common early-game slashing blade; weak against heavy Slash DEF.",
+    "weight": 2
   },
   {
     "equip_id": "iron_warhammer",
@@ -25,7 +26,8 @@
     "elemental_damage": {},
     "status_buildup": {},
     "defense_bonuses": {},
-    "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest)."
+    "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest).",
+    "weight": 2
   },
   {
     "equip_id": "dawn_spear",
@@ -41,7 +43,8 @@
     },
     "status_buildup": {},
     "defense_bonuses": {},
-    "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes."
+    "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes.",
+    "weight": 2
   },
   {
     "equip_id": "obsidian_plate",
@@ -65,7 +68,8 @@
       "set_name": "Obsidian Bulwark",
       "pieces": 2,
       "effect": "+15% MaxHealth, immune to poison status"
-    }
+    },
+    "weight": 8
   },
   {
     "equip_id": "poisonbite_ring",
@@ -84,7 +88,8 @@
       "set_name": "Obsidian Bulwark",
       "pieces": 2,
       "effect": "+15% MaxHealth, immune to poison status"
-    }
+    },
+    "weight": 1
   },
   {
     "equip_id": "abyssal_ward_charm",
@@ -98,6 +103,7 @@
       "Void DEF": 25,
       "Curse Resist": 50
     },
-    "notes": "Protects against Curse instant-death buildup in crypts."
+    "notes": "Protects against Curse instant-death buildup in crypts.",
+    "weight": 1
   }
 ]

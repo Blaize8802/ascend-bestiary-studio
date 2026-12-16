@@ -75,7 +75,91 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": true
+   },
+   "symbionts": [
+    {
+     "species": "Trap Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin signs near underdark — none have brought back proof.",
+    "An old ranger claims the Goblin only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Goblin was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Kobold",
+    "Cave Spider",
+    "Trap Weaver"
+   ]
   },
   {
    "species": "Orc",
@@ -151,7 +235,83 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Orc signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Orc only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "alpine_passes": "common"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Orc was forged in the alpine passes during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Kobold",
@@ -227,7 +387,85 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Kobold signs near underdark — none have brought back proof.",
+    "An old ranger claims the Kobold only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "raw meat",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Kobold was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Cave Spider"
+   ]
   },
   {
    "species": "Cave Spider",
@@ -307,7 +545,87 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Cave Spider signs near underdark — none have brought back proof.",
+    "An old ranger claims the Cave Spider only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "raw meat",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Cave Spider was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Kobold",
+    "Trap Weaver",
+    "Alchemical Slime"
+   ]
   },
   {
    "species": "Skeleton",
@@ -383,7 +701,91 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Goblin Vampire",
+     "Skeleton Knight",
+     "Dullahan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Bone Acolyte",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Skeleton signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Skeleton only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "crypt_hollows": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Skeleton was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Bone Deadeye"
+   ]
   },
   {
    "species": "Slime",
@@ -459,7 +861,84 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Rotting Goblin",
+     "Scrapyard Kobold",
+     "Blighted Mite"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Slime signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Slime only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "mist_mire": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Slime was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Human",
@@ -538,7 +1017,83 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Human signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Human only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "alpine_passes": "common"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Human was forged in the alpine passes during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Goblin Archer",
@@ -614,7 +1169,92 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin Archer signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Goblin Archer only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Goblin Archer was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Archer",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Goblin Beast Tamer",
@@ -687,7 +1327,93 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin Beast Tamer signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Goblin Beast Tamer only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Goblin Beast Tamer was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tamer",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Hobgoblin",
@@ -760,7 +1486,83 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Hobgoblin signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Hobgoblin only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Hobgoblin was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "High Orc",
+    "Kobold Knight"
+   ]
   },
   {
    "species": "Goblin Vampire",
@@ -846,7 +1648,102 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Crimson Apostle",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Goblin Vampire signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Goblin Vampire only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Goblin Vampire was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Vampire",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Skeleton Knight"
+   ]
   },
   {
    "species": "Rotting Goblin",
@@ -931,7 +1828,85 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Rotting Goblin signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Rotting Goblin only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Rotting Goblin was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Cracked Rattler",
+    "Foul Sludge"
+   ]
   },
   {
    "species": "Ogre",
@@ -1005,7 +1980,78 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ogre signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Ogre only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Ogre was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Half Earth Lord",
@@ -1080,7 +2126,92 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Earth Lord signs near underdark — none have brought back proof.",
+    "An old ranger claims the Half Earth Lord only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Half Earth Lord was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Arachne Matriarch",
+    "Shadow Ooze"
+   ]
   },
   {
    "species": "Blood Lord",
@@ -1158,7 +2289,97 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Rift Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Blood Lord signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Blood Lord only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Blood Lord was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Orc Disaster",
+    "Blood Raid Empress"
+   ]
   },
   {
    "species": "Orc Forgeguard",
@@ -1229,7 +2450,91 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Crimson Boar",
+     "Ashen Titan",
+     "Ironclad Tarantula"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Orc Forgeguard signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Orc Forgeguard only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Orc Forgeguard was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Forgeguard",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "High Orc",
@@ -1303,7 +2608,88 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Hobgoblin",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of High Orc signs near everywhere — none have brought back proof.",
+    "An old ranger claims the High Orc only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first High Orc was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hobgoblin",
+    "Kobold Knight"
+   ]
   },
   {
    "species": "Gaunt Orc",
@@ -1386,7 +2772,84 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "High Orc",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Gaunt Orc signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Gaunt Orc only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Gaunt Orc was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Orc Warlord",
@@ -1461,7 +2924,78 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Orc Warlord signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Orc Warlord only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Orc Warlord was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Orc Disaster",
@@ -1543,7 +3077,93 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 155,
+   "rumors": [
+    "Trappers speak of Orc Disaster signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Orc Disaster only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal",
+    "colossal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Orc Disaster was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Disaster",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Lord",
+    "Rift Weaver"
+   ]
   },
   {
    "species": "Blood Raid Empress",
@@ -1621,7 +3241,92 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Blood Raid Empress signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Blood Raid Empress only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Blood Raid Empress was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Empress",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Lord",
+    "Astral Archlich"
+   ]
   },
   {
    "species": "Crimson Boar",
@@ -1698,7 +3403,93 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Ironclad Tarantula",
+     "Ashen Reaper"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Crimson Boar signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Crimson Boar only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "quadruped"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Crimson Boar was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Boar",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Ashen Titan",
@@ -1775,7 +3566,94 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar",
+     "Ironclad Tarantula"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Obsidian Colossus",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 180,
+   "rumors": [
+    "Trappers speak of Ashen Titan signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ashen Titan only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "colossal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "cinder_reach": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ashen Titan was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Titan",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Kobold Tracker",
@@ -1847,7 +3725,93 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Kobold Tracker signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Kobold Tracker only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Kobold Tracker was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tracker",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Kobold Knight",
@@ -1921,7 +3885,83 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Kobold Knight signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Kobold Knight only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Kobold Knight was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hobgoblin",
+    "High Orc"
+   ]
   },
   {
    "species": "Scrapyard Kobold",
@@ -2006,7 +4046,81 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Scrapyard Kobold signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Scrapyard Kobold only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "quadruped"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Scrapyard Kobold was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Dragonewt",
@@ -2083,7 +4197,94 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Ascended Vanguard"
+    ],
+    "predators": [
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Dragonewt signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Dragonewt only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "alpine_passes": "uncommon"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Dragonewt was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragonewt",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Storm Wyvern",
@@ -2160,7 +4361,85 @@ window.ASCEND_DATA = {
     "autumn": "Frozen peaks",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Storm Wyvern signs near frost crown — none have brought back proof.",
+    "An old ranger claims the Storm Wyvern only shows itself when the frozen peaks fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "frost_crown": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Snow"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Storm Wyvern was born wherever the wind carried it.",
+   "named_specimens": [
+    {
+     "name": "Old Wyvern",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Fairy Dragon",
@@ -2238,7 +4517,93 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Fairy Dragon signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Fairy Dragon only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Fairy Dragon was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragon",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hallowed Lich"
+   ]
   },
   {
    "species": "Shadow Kobold",
@@ -2315,7 +4680,93 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": [
+     "Half Earth Lord",
+     "Arachne Matriarch",
+     "Shadow Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Shadow Kobold signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Kobold only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Kobold was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Kobold",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Apex Sky Dragon",
@@ -2392,7 +4843,89 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Apex Sky Dragon signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Apex Sky Dragon only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Apex Sky Dragon was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragon",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Trap Weaver",
@@ -2468,7 +5001,93 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Trap Weaver signs near underdark — none have brought back proof.",
+    "An old ranger claims the Trap Weaver only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Trap Weaver was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Weaver",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Cave Spider"
+   ]
   },
   {
    "species": "Shadow Arachnid",
@@ -2544,7 +5163,90 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": [
+     "Half Earth Lord",
+     "Arachne Matriarch",
+     "Shadow Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Shadow Ooze",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Shadow Arachnid signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Arachnid only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Arachnid was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Blighted Mite",
@@ -2622,7 +5324,84 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Blighted Mite signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Blighted Mite only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Blighted Mite was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Foul Sludge"
+   ]
   },
   {
    "species": "Arachne Matriarch",
@@ -2699,7 +5478,91 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Arachne Matriarch signs near underdark — none have brought back proof.",
+    "An old ranger claims the Arachne Matriarch only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Arachne Matriarch was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Matriarch",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Half Earth Lord"
+   ]
   },
   {
    "species": "Ironclad Tarantula",
@@ -2775,7 +5638,96 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ironclad Tarantula signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ironclad Tarantula only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ironclad Tarantula was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tarantula",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Quicksilver Ooze"
+   ]
   },
   {
    "species": "Gossamer Fae",
@@ -2852,7 +5804,90 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Gossamer Fae signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Gossamer Fae only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Gossamer Fae was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Fae",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Rift Weaver",
@@ -2929,7 +5964,98 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Abyssal Slime",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Rift Weaver signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Rift Weaver only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Rift Weaver was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Weaver",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Orc Disaster",
+    "Astral Archlich",
+    "Abyssal Slime"
+   ]
   },
   {
    "species": "Abyssal Silk Empress",
@@ -3006,7 +6132,94 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Blood Lord",
+     "Orc Disaster",
+     "Blood Raid Empress"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Rift Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Abyssal Silk Empress signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Abyssal Silk Empress only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Abyssal Silk Empress was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Empress",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Bone Deadeye",
@@ -3081,7 +6294,94 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Goblin Vampire",
+     "Skeleton Knight",
+     "Dullahan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Bone Deadeye signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Bone Deadeye only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Bone Deadeye was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Deadeye",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Skeleton"
+   ]
   },
   {
    "species": "Skeleton Knight",
@@ -3154,7 +6454,89 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Skeleton Knight signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Skeleton Knight only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Skeleton Knight was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin Vampire"
+   ]
   },
   {
    "species": "Cracked Rattler",
@@ -3231,7 +6613,84 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Cracked Rattler signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Cracked Rattler only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Cracked Rattler was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rotting Goblin"
+   ]
   },
   {
    "species": "Dullahan",
@@ -3305,7 +6764,91 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Dullahan signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Dullahan only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Dullahan was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dullahan",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Elder Lich",
@@ -3378,7 +6921,99 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Skeleton",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Elder Lich signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Elder Lich only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Elder Lich was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lich",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Apostle"
+   ]
   },
   {
    "species": "Astral Archlich",
@@ -3451,7 +7086,92 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Astral Archlich signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Astral Archlich only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Astral Archlich was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Archlich",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Raid Empress",
+    "Rift Weaver"
+   ]
   },
   {
    "species": "Ashen Reaper",
@@ -3528,7 +7248,96 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ashen Reaper signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ashen Reaper only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ashen Reaper was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Reaper",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Quicksilver Ooze"
+   ]
   },
   {
    "species": "Ossuary Seraph",
@@ -3605,7 +7414,89 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Ossuary Seraph signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Ossuary Seraph only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Ossuary Seraph was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Seraph",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Alchemical Slime",
@@ -3677,7 +7568,92 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Alchemical Slime signs near underdark — none have brought back proof.",
+    "An old ranger claims the Alchemical Slime only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Alchemical Slime was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Cave Spider"
+   ]
   },
   {
    "species": "Giant Slime",
@@ -3747,7 +7723,79 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Giant Slime signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Giant Slime only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Giant Slime was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Foul Sludge",
@@ -3824,7 +7872,85 @@ window.ASCEND_DATA = {
     "autumn": "Humid mire",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Foul Sludge signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Foul Sludge only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Foul Sludge was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rotting Goblin",
+    "Blighted Mite"
+   ]
   },
   {
    "species": "Quicksilver Ooze",
@@ -3901,7 +8027,97 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Quicksilver Ooze signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Quicksilver Ooze only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Quicksilver Ooze was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Ironclad Tarantula",
+    "Ashen Reaper"
+   ]
   },
   {
    "species": "Tidal Ooze",
@@ -3975,7 +8191,86 @@ window.ASCEND_DATA = {
     "autumn": "Any climate",
     "winter": "Any climate"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Tidal Ooze signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Tidal Ooze only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Tidal Ooze was born wherever the wind carried it.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Abyssal Slime",
@@ -4052,7 +8347,96 @@ window.ASCEND_DATA = {
     "autumn": "Abyssal cold",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Abyssal Silk Empress",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Abyssal Slime signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Abyssal Slime only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Abyssal Slime was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rift Weaver"
+   ]
   },
   {
    "species": "Sapling Slime",
@@ -4124,7 +8508,96 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Hallowed Lich"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Sapling Slime signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Sapling Slime only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Sapling Slime was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Ascended Vanguard",
@@ -4200,7 +8673,95 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human"
+    ],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Ascended Vanguard signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Ascended Vanguard only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Ascended Vanguard was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Vanguard",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Half Dragon Ascetic",
@@ -4277,7 +8838,95 @@ window.ASCEND_DATA = {
     "autumn": "Alpine passes",
     "winter": "Frozen peaks"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Ascended Vanguard"
+    ],
+    "predators": [
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Dragon Ascetic signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Half Dragon Ascetic only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Half Dragon Ascetic was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ascetic",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Crimson Apostle",
@@ -4355,7 +9004,94 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Crimson Apostle signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Crimson Apostle only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Crimson Apostle was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Apostle",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Elder Lich",
+    "Crimson Valkyrie"
+   ]
   },
   {
    "species": "Half Blood Lord",
@@ -4431,7 +9167,93 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Blood Lord signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Half Blood Lord only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Half Blood Lord was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Valkyrie"
+   ]
   },
   {
    "species": "Crimson Valkyrie",
@@ -4508,7 +9330,94 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Crimson Valkyrie signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Crimson Valkyrie only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Crimson Valkyrie was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Valkyrie",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Apostle",
+    "Half Blood Lord"
+   ]
   },
   {
    "species": "Obsidian Colossus",
@@ -4584,7 +9493,92 @@ window.ASCEND_DATA = {
     "autumn": "Volcanic heat",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar",
+     "Ironclad Tarantula"
+    ],
+    "predators": [
+     "Ashen Titan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Obsidian Colossus signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Obsidian Colossus only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "cinder_reach": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Obsidian Colossus was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Colossus",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Bone Acolyte",
@@ -4660,7 +9654,95 @@ window.ASCEND_DATA = {
     "autumn": "Chill crypt dark",
     "winter": "Underground cool"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Bone Acolyte signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Bone Acolyte only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Bone Acolyte was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Acolyte",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": []
   },
   {
    "species": "Hallowed Lich",
@@ -4733,7 +9815,98 @@ window.ASCEND_DATA = {
     "autumn": "Mild forest",
     "winter": "Humid mire"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Goblin Beast Tamer",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Hallowed Lich signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Hallowed Lich only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Hallowed Lich was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lich",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Fairy Dragon"
+   ]
   },
   {
    "species": "Shadow Ooze",
@@ -4810,7 +9983,96 @@ window.ASCEND_DATA = {
     "autumn": "Underground cool",
     "winter": "Mild forest"
    },
-   "starred": false
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Alchemical Slime",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Shadow Ooze signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Ooze only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Ooze was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Half Earth Lord"
+   ]
   }
  ],
  "evolutions": [
@@ -5358,7 +10620,11 @@ window.ASCEND_DATA = {
      "overworked_to_exhaustion"
     ],
     "environment": "volcanic_cavern",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Hallowed Lich",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -5807,7 +11073,11 @@ window.ASCEND_DATA = {
      "100_days_survived"
     ],
     "environment": "volcanic_cavern",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Orc Disaster",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -5866,7 +11136,11 @@ window.ASCEND_DATA = {
     ],
     "special_conditions": [],
     "environment": "ancient_forest",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Trap Weaver",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -6447,7 +11721,11 @@ window.ASCEND_DATA = {
      "nighttime_only"
     ],
     "environment": "deep_dungeon",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Crimson Boar",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -7457,7 +12735,11 @@ window.ASCEND_DATA = {
      "100_days_survived"
     ],
     "environment": "any",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Hallowed Lich",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -7519,7 +12801,11 @@ window.ASCEND_DATA = {
      "survived_100_losses"
     ],
     "environment": "polluted_swamp",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Quicksilver Ooze",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -9080,7 +14366,8 @@ window.ASCEND_DATA = {
     "Bleed": 18
    },
    "defense_bonuses": {},
-   "notes": "Common early-game slashing blade; weak against heavy Slash DEF."
+   "notes": "Common early-game slashing blade; weak against heavy Slash DEF.",
+   "weight": 2
   },
   {
    "equip_id": "iron_warhammer",
@@ -9093,7 +14380,8 @@ window.ASCEND_DATA = {
    "elemental_damage": {},
    "status_buildup": {},
    "defense_bonuses": {},
-   "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest)."
+   "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest).",
+   "weight": 2
   },
   {
    "equip_id": "dawn_spear",
@@ -9109,7 +14397,8 @@ window.ASCEND_DATA = {
    },
    "status_buildup": {},
    "defense_bonuses": {},
-   "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes."
+   "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes.",
+   "weight": 2
   },
   {
    "equip_id": "obsidian_plate",
@@ -9133,7 +14422,8 @@ window.ASCEND_DATA = {
     "set_name": "Obsidian Bulwark",
     "pieces": 2,
     "effect": "+15% MaxHealth, immune to poison status"
-   }
+   },
+   "weight": 8
   },
   {
    "equip_id": "poisonbite_ring",
@@ -9152,7 +14442,8 @@ window.ASCEND_DATA = {
     "set_name": "Obsidian Bulwark",
     "pieces": 2,
     "effect": "+15% MaxHealth, immune to poison status"
-   }
+   },
+   "weight": 1
   },
   {
    "equip_id": "abyssal_ward_charm",
@@ -9166,7 +14457,8 @@ window.ASCEND_DATA = {
     "Void DEF": 25,
     "Curse Resist": 50
    },
-   "notes": "Protects against Curse instant-death buildup in crypts."
+   "notes": "Protects against Curse instant-death buildup in crypts.",
+   "weight": 1
   }
  ],
  "trainingDefs": {
@@ -9511,7 +14803,58 @@ window.ASCEND_DATA = {
     "stat_mult": 1.15,
     "max_level": 99
    }
-  }
+  },
+  "factions": [
+   "Verdant Ward",
+   "Cinder Pact",
+   "Abyssal Choir",
+   "Frost Tribunal",
+   "Unaligned"
+  ],
+  "faction_matrix": {
+   "Verdant Ward": {
+    "Verdant Ward": "neutral",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Cinder Pact": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "neutral",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Abyssal Choir": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "neutral",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Frost Tribunal": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "neutral",
+    "Unaligned": "neutral"
+   },
+   "Unaligned": {
+    "Verdant Ward": "neutral",
+    "Cinder Pact": "neutral",
+    "Abyssal Choir": "neutral",
+    "Frost Tribunal": "neutral",
+    "Unaligned": "neutral"
+   }
+  },
+  "roles": [
+   "striker",
+   "tank",
+   "support",
+   "bruiser",
+   "disruptor"
+  ]
  },
  "regions": [
   {

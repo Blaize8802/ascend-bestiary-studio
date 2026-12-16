@@ -4047,22 +4047,84 @@ async function ollamaChat(prompt) {
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
 function tinderCardHtml(c) {
   const statKeys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const dup = getCreature(c.species);
+  const skillNames = (c.species_skills || []).map(s => typeof s === "string" ? s : (s.skill_id || s.name || "")).filter(Boolean);
   return `
     <div class="max-w-sm mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
       <div class="flex items-start justify-between gap-2">
         <div><div class="text-base font-bold text-slate-100">${escapeHtml(c.species)}</div>
-        <div class="text-[11px] text-slate-400">Tier ${c.tier} · ${escapeHtml(String(c.rarity))} · Danger ${escapeHtml(c.danger_rank)}</div></div>
+        <div class="text-[11px] text-slate-400">Tier ${c.tier} · ${escapeHtml(String(c.rarity))} · Danger ${escapeHtml(c.danger_rank)} · HP ${Number(c.base_stats?.MaxHealth) || 0} / STA ${Number(c.base_stats?.MaxStamina) || 0} / MP ${Number(c.base_stats?.MaxMana) || 0}</div></div>
         ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate name!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
       </div>
       <div class="flex flex-wrap gap-1">${(c.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-[10px] text-slate-300">${escapeHtml(String(t))}</span>`).join("")}</div>
       ${renderRadarSvg(c) ? `<div class="flex justify-center">${renderRadarSvg(c)}</div>` : ""}
-      <div class="grid grid-cols-4 gap-1 text-[10px] text-slate-300">${statKeys.map(k => `<div class="bg-[#111726] rounded px-1 py-0.5 text-center" title="${k}">${k.slice(0, 3)} <b class="text-amber-200">${Number(c.base_stats?.[k]) || 0}</b></div>`).join("")}</div>
+      <div>
+        <div class="text-[9px] text-slate-500 uppercase tracking-wider mb-1">Base stats</div>
+        <div class="grid grid-cols-4 gap-1 text-[10px] text-slate-300">${statKeys.map(k => `<div class="bg-[#111726] rounded px-1 py-0.5 text-center" title="${k}">${k.slice(0, 3)} <b class="text-amber-200">${Number(c.base_stats?.[k]) || 0}</b></div>`).join("")}</div>
+      </div>
+      ${defKeys.length ? `
+      <div>
+        <div class="text-[9px] text-slate-500 uppercase tracking-wider mb-1">Defenses (all 14)</div>
+        <div class="grid grid-cols-4 gap-1 text-[10px] text-slate-300">${defKeys.map(k => `<div class="bg-[#111726] rounded px-1 py-0.5 text-center" title="${escapeHtml(k)}">${escapeHtml(String(k).slice(0, 8))} <b class="text-sky-200">${Number(c.defense_stats?.[k]) || 0}</b></div>`).join("")}</div>
+      </div>` : ""}
+      ${skillNames.length ? `<div class="flex flex-wrap gap-1">${skillNames.map(n => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-400/30 text-[10px] text-emerald-200" title="species_skills">${escapeHtml(n)}</span>`).join("")}</div>` : `<div class="text-[10px] text-slate-600">no species_skills</div>`}
       <div class="text-[11px] text-slate-400 leading-snug">${escapeHtml(c.flavor_bio || "")}</div>
-      <div class="text-[10px] text-slate-500">Climate: ${escapeHtml(String(c.climate?.zone || "Any climate"))} (${c.climate?.temp_min_c ?? "?"} to ${c.climate?.temp_max_c ?? "?"}&deg;C) · Tool use: ${escapeHtml(String(c.tool_use?.capability || "None"))}</div>
+      <div class="text-[10px] text-slate-500">Climate: ${escapeHtml(String(c.climate?.zone || "Any climate"))} (${c.climate?.temp_min_c ?? "?"} to ${c.climate?.temp_max_c ?? "?"}&deg;C) · Tool use: ${escapeHtml(String(c.tool_use?.capability || "None"))}${c.tool_use?.max_complexity ? ` (${escapeHtml(String(c.tool_use.max_complexity))})` : ""} · Growth: ${escapeHtml(String(c.growth_curve || "balanced"))}</div>
     </div>`;
 }
 function tinderStage(html) { const st = loader.$("tinderStage"); if (st) st.innerHTML = html; }
+function tinderTemplates() { return promptTemplates().filter(t => t.use); }
+function tinderClassify(rec) {
+  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return "unknown";
+  if (typeof rec.species === "string") return "creature";
+  if (typeof rec.skill_id === "string") return "skill";
+  if (typeof rec.equip_id === "string") return "equipment";
+  if (typeof rec.node_id === "string") return "evolution";
+  const keys = Object.keys(rec);
+  if (keys.length === 1 && typeof rec[keys[0]] !== "object") return "trainingdef";
+  return "unknown";
+}
+function tinderNormalizeRecord(raw) {
+  const kind = tinderClassify(raw);
+  if (kind === "creature") return { kind, rec: tinderNormalize(migrateDataset({ creatures: [raw] }).creatures[0]) };
+  if (kind === "skill") { migrateDataset({ skills: [raw] }); return { kind, rec: raw }; }
+  if (kind === "equipment") { migrateDataset({ equipment: [raw] }); return { kind, rec: raw }; }
+  return { kind, rec: raw };
+}
+function tinderDup(item) {
+  if (!item || !item.rec) return null;
+  if (item.kind === "creature") return getCreature(item.rec.species) ? "species name" : null;
+  if (item.kind === "skill") return state.skills.some(s => s.skill_id === item.rec.skill_id) ? "skill_id" : null;
+  if (item.kind === "equipment") return state.equipment.some(e => e.equip_id === item.rec.equip_id) ? "equip_id" : null;
+  if (item.kind === "evolution") return state.evolutions.some(e => e.node_id === item.rec.node_id) ? "node_id" : null;
+  if (item.kind === "trainingdef") { const k = Object.keys(item.rec)[0]; return state.trainingDefs[k] !== undefined ? "training-def key" : null; }
+  return null;
+}
+function tinderLabel(item) {
+  if (!item || !item.rec) return "?";
+  return item.rec.species || item.rec.skill_id || item.rec.equip_id || item.rec.node_id || Object.keys(item.rec)[0] || "?";
+}
+function tinderTargetFile(kind) {
+  return { creature: "data/creatures.json", skill: "data/skills.json", equipment: "data/equipment.json", evolution: "data/evolutions.json", trainingdef: "data/training_definitions.json", unknown: "review only" }[kind] || "review only";
+}
+function tinderCurrent() {
+  const q = state.tinderQueue || [];
+  return q[state.tinderQIdx] || null;
+}
+function tinderOtherCardHtml(item) {
+  const dup = tinderDup(item);
+  const kindName = { skill: "Skill", equipment: "Equipment", evolution: "Evolution path", trainingdef: "Tag / condition", unknown: "Record" }[item.kind] || "Record";
+  return `
+    <div class="max-w-md mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div><div class="text-sm font-bold text-slate-100">${escapeHtml(tinderLabel(item))}</div>
+        <div class="text-[11px] text-slate-400">${kindName} &rarr; ${escapeHtml(tinderTargetFile(item.kind))}</div></div>
+        ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate ${escapeHtml(dup)}!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
+      </div>
+      <pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>
+    </div>`;
+}
 function tinderButtons(disabled) {
   return `<div class="flex justify-center gap-3 mt-3">
     <button id="btnTinderReject" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-sm font-semibold hover:bg-rose-500/25 transition" ${disabled ? "disabled" : ""}>&#10007; Reject <span class="text-[10px] text-slate-400">&larr;</span></button>
@@ -4073,16 +4135,18 @@ function tinderButtons(disabled) {
 async function tinderRoll() {
   const s = tinderSettings();
   if (!s.model) { tinderStage(`<div class="text-center text-xs text-amber-300 py-8">Pick a model first (connect above), then roll.</div>`); return; }
-  tinderStage(`<div class="text-center text-xs text-slate-400 py-10">Consulting <b class="text-slate-200">${escapeHtml(s.model)}</b> on <span class="text-slate-500">${escapeHtml(s.host)}</span> &hellip;</div>`);
+  const tpls = tinderTemplates();
+  const idx = Number.isInteger(s.templateIdx) && s.templateIdx >= 0 && s.templateIdx < tpls.length ? s.templateIdx : -1;
+  const prompt = idx >= 0 ? tpls[idx].filled : tinderPrompt();
+  const tplName = idx >= 0 ? tpls[idx].title : "built-in single-species draft";
+  tinderStage(`<div class="text-center text-xs text-slate-400 py-10">Consulting <b class="text-slate-200">${escapeHtml(s.model)}</b> on <span class="text-slate-500">${escapeHtml(s.host)}</span><br /><span class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)}</span><br /><span class="text-[10px] text-slate-600 mt-1">first roll loads the model — can take 15&ndash;90s on CPU</span></div>`);
   try {
-    const raw = await ollamaChat(tinderPrompt());
-    const c = tinderNormalize(migrateDataset({ creatures: [raw] }).creatures[0]);
-    state.tinderCandidate = c;
-    tinderStage(`${tinderCardHtml(c)}${tinderButtons(false)}`);
-    const ap = loader.$("btnTinderApprove"), rj = loader.$("btnTinderReject"), rr = loader.$("btnTinderReroll");
-    if (ap) ap.addEventListener("click", tinderApprove);
-    if (rj) rj.addEventListener("click", tinderReject);
-    if (rr) rr.addEventListener("click", tinderRoll);
+    const raw = await ollamaChat(prompt);
+    const recs = (Array.isArray(raw) ? raw : [raw]).filter(r => r && typeof r === "object" && !Array.isArray(r));
+    if (!recs.length) throw new Error("Model returned no usable records");
+    state.tinderQueue = recs.map(tinderNormalizeRecord);
+    state.tinderQIdx = 0;
+    tinderShow();
   } catch (err) {
     tinderStage(`<div class="text-center text-xs text-rose-300 py-6 space-y-2"><div><b>Roll failed:</b> ${escapeHtml(String(err.message || err))}</div>
       <div class="text-slate-500 max-w-md mx-auto leading-relaxed">Is Ollama running (<code>ollama serve</code>) with the model pulled (<code>ollama pull ${escapeHtml(s.model || "MODEL")}</code>)? If your browser blocks the request, start Ollama with <code>OLLAMA_ORIGINS=*</code> and reload this page.</div>
@@ -4090,29 +4154,55 @@ async function tinderRoll() {
     const rt = loader.$("btnTinderRetry"); if (rt) rt.addEventListener("click", tinderRoll);
   }
 }
+function tinderShow() {
+  const q = state.tinderQueue || [], item = q[state.tinderQIdx];
+  if (!item) { tinderDecided("skipped"); return; }
+  const queueTag = q.length > 1 ? `<div class="text-center text-[10px] text-slate-500 mb-2">Draft ${state.tinderQIdx + 1} of ${q.length} — swipe through all of them</div>` : "";
+  const card = item.kind === "creature" ? tinderCardHtml(item.rec) : tinderOtherCardHtml(item);
+  tinderStage(`${queueTag}${card}${tinderButtons(false)}`);
+  const ap = loader.$("btnTinderApprove"), rj = loader.$("btnTinderReject"), rr = loader.$("btnTinderReroll");
+  if (ap) ap.addEventListener("click", tinderApprove);
+  if (rj) rj.addEventListener("click", tinderReject);
+  if (rr) rr.addEventListener("click", tinderRoll);
+}
 function tinderDecided(kind) {
-  const c = state.tinderCandidate;
-  if (c) tinderTally()[kind].push(c.species);
-  state.tinderCandidate = null;
+  const item = tinderCurrent();
+  if (item && kind !== "skipped") tinderTally()[kind].push(tinderLabel(item));
+  if (item) (state.tinderQueue || []).splice(state.tinderQIdx, 1);
+  const q = state.tinderQueue || [];
+  if (q.length) {
+    state.tinderQIdx = Math.min(state.tinderQIdx, q.length - 1);
+    tinderShow();
+    return;
+  }
+  state.tinderQIdx = 0;
   const t = tinderTally();
-  tinderStage(`<div class="text-center text-xs text-slate-400 py-6">${kind === "approved" ? `<span class="text-emerald-300">Approved & added to the bestiary.</span>` : `<span class="text-rose-300">Rejected.</span>`}
+  tinderStage(`<div class="text-center text-xs text-slate-400 py-6">${kind === "approved" ? `<span class="text-emerald-300">Approved &amp; merged into the bestiary.</span>` : kind === "rejected" ? `<span class="text-rose-300">Rejected.</span>` : ``}
     <div class="text-slate-500 mt-1">Session: <span class="text-emerald-300">${t.approved.length} approved</span> · <span class="text-rose-300">${t.rejected.length} rejected</span>${t.approved.length ? `<span class="text-slate-500"> — ${escapeHtml(t.approved.join(", "))}</span>` : ""}</div>
     <button id="btnTinderNext" class="mt-3 px-4 py-2 rounded-xl bg-[#161c2c] border border-[#2f3b56] text-slate-200 text-sm hover:border-amber-400/50 transition">&#127922; Roll next suggestion</button></div>`);
   const nx = loader.$("btnTinderNext"); if (nx) nx.addEventListener("click", tinderRoll);
 }
 function tinderApprove() {
-  const c = state.tinderCandidate;
-  if (!c) return;
-  if (getCreature(c.species)) { showToast(`A species named "${c.species}" already exists — reject or reroll.`, "warn"); return; }
-  pushUndoSnapshot("Tinder Approve");
-  state.creatures.push(c);
-  state.nodePositions[c.species] = { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 };
+  const item = tinderCurrent();
+  if (!item) return;
+  const dup = tinderDup(item);
+  if (dup) { showToast(`Duplicate ${dup} — reject or reroll.`, "warn"); return; }
+  const label = tinderLabel(item);
+  pushUndoSnapshot(`Tinder Approve (${item.kind})`);
+  if (item.kind === "creature") {
+    state.creatures.push(item.rec);
+    state.nodePositions[item.rec.species] = { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 };
+  } else if (item.kind === "skill") state.skills.push(item.rec);
+  else if (item.kind === "equipment") state.equipment.push(item.rec);
+  else if (item.kind === "evolution") state.evolutions.push(item.rec);
+  else if (item.kind === "trainingdef") Object.assign(state.trainingDefs, item.rec);
+  else { showToast("Unrecognized record shape — rejected for safety.", "error"); return; }
   saveStateLocal(); renderAll();
-  showToast(`${c.species} added to the bestiary.`, "success");
+  showToast(`${label} added.`, "success");
   tinderDecided("approved");
 }
 function tinderReject() {
-  if (!state.tinderCandidate) return;
+  if (!tinderCurrent()) return;
   tinderDecided("rejected");
 }
 async function tinderConnect() {
@@ -4140,14 +4230,21 @@ async function tinderConnect() {
 }
 function openTinderModal() {
   const s = tinderSettings();
+  if (!Array.isArray(state.tinderQueue)) state.tinderQueue = [];
+  if (!Number.isInteger(state.tinderQIdx)) state.tinderQIdx = 0;
+  const tpls = tinderTemplates();
   openModal("Monster Tinder (Ollama Direct)", `
     <div class="flex flex-wrap items-end gap-2 text-xs mb-3">
       <div class="grow min-w-40"><label class="block text-slate-400 mb-1">Ollama host</label><input id="tinderHost" type="text" value="${escapeHtml(s.host)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div class="grow min-w-40"><label class="block text-slate-400 mb-1">Model</label><select id="tinderModel" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">(connecting…)</option></select></div>
+      <div class="grow min-w-52"><label class="block text-slate-400 mb-1">Prompt template</label><select id="tinderTpl" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">
+        <option value="-1" ${!Number.isInteger(s.templateIdx) || s.templateIdx < 0 ? "selected" : ""}>Auto — single species draft (built-in)</option>
+        ${tpls.map((t, i) => `<option value="${i}" ${s.templateIdx === i ? "selected" : ""}>${escapeHtml(t.title)}</option>`).join("")}
+      </select></div>
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
-    <div class="text-[11px] text-slate-500 mb-2">Runs fully against your local Ollama — no cloud calls. Approve adds the species to the live bestiary (undoable); arrows keys work too.</div>
+    <div class="text-[11px] text-slate-500 mb-2">Runs fully against your local Ollama — no cloud calls. Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
     <div id="tinderStage" class="max-h-[60vh] overflow-y-auto"><div class="text-center text-xs text-slate-500 py-10">Connecting to Ollama &hellip;</div></div>`);
   loader.$("btnTinderConnect").addEventListener("click", () => {
     const ns = tinderSettings();
@@ -4156,6 +4253,7 @@ function openTinderModal() {
     tinderSaveSettings(); tinderConnect();
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); });
+  loader.$("tinderTpl").addEventListener("change", () => { const ns = tinderSettings(); const v = Number(loader.$("tinderTpl").value); ns.templateIdx = Number.isInteger(v) && v >= 0 ? v : -1; tinderSaveSettings(); tinderRoll(); });
   tinderConnect();
 }
 function bindExtensionEvents() {

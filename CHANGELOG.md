@@ -13,6 +13,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   (duplicate drafts are flagged). Approve (✓ / → key) normalizes and adds the species with an
   undo snapshot and `stat_provenance.added_via: "ollama-tinder"`; Reject (✗ / ← key) tallies
   the session. Fully local — no cloud calls.
+- **Tinder: prompt-pack templates + full stat cards** — a template picker runs any AI-Prompts
+  template through Ollama with the full task-header/rules/contract sandwich; replies are
+  classified (creature / skill / equipment / evolution path / tag) and reviewed as cards, and
+  approve merges into the right data file with duplicate-ID blocking. Creature cards now show
+  base stats, all 14 defenses, skills, tool-use complexity, and growth curve.
 - `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
   evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
   subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`

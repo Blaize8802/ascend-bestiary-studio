@@ -58,7 +58,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (55 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (59 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
@@ -117,14 +117,17 @@ prompt strings in `openPromptsModal()`. If you change any of this, keep the sand
 ### Change the Monster Tinder (Ollama direct connect)
 The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks straight to a
 local Ollama server: `GET /api/tags` for the model list, `POST /api/chat` with
-`format: "json"` for drafts. The one-species prompt is built by `tinderPrompt()` (world rules +
-a real roster entry as the shape example + a randomized seed + all existing names); drafts are
-normalized by `tinderNormalize()` and approved into `state.creatures` with an undo snapshot and
-`stat_provenance.added_via: "ollama-tinder"`. Settings live in the `tinderCfg` cache persisted
-to `localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack localStorage). If you
-change world rules or the creature shape, the tinder prompt inherits them automatically; keep
-`tinderNormalize()` in sync with `validateDataset()` requirements. Smoke coverage mocks
-`window.fetch` — see `test/smoke.js`.
+`format: "json"` for drafts. Two prompt sources: the built-in one-species prompt
+(`tinderPrompt()`: world rules + a real roster entry as the shape example + a randomized seed +
+all existing names), or any AI-Prompts-pack template (`tinderTemplates()` reuses
+`promptTemplates()`'s filled task-header/rules/contract sandwich). Replies are classified by
+`tinderClassify()` and queued; `tinderApprove()` merges creature/skill/equipment/evolution/
+trainingdef records into the matching state array with an undo snapshot, duplicate-ID blocking,
+and `stat_provenance.added_via: "ollama-tinder"` on creatures. Settings live in the `tinderCfg`
+cache persisted to `localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack
+localStorage). If you change world rules or the creature shape, the built-in tinder prompt
+inherits them automatically; keep `tinderNormalize()` in sync with `validateDataset()`
+requirements. Smoke coverage mocks `window.fetch` — see `test/smoke.js`.
 
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in

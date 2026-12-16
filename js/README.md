@@ -43,13 +43,17 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
   modals.
 - **Feature modals**: analytics, balance lab, ecosystem lab, interaction matrix, play tools,
   simulator, training data studio, export center, prompts, lint, import/export diff.
-- **Monster Tinder** (`openTinderModal()` + `tinder*` helpers): one-press species drafts from a
-  local Ollama server (`http://localhost:11434/api/chat`, `format: "json"`). Builds a compact
-  one-species prompt (`tinderPrompt()`: world rules + a real roster entry as shape + randomized
-  seed + existing names), renders the draft as a swipeable card (approve/reject/reroll, ←/→
-  keys), and `tinderApprove()` normalizes it (`tinderNormalize()`), pushes it with an undo
-  snapshot, and stamps `stat_provenance.added_via: "ollama-tinder"`. Settings (host/model) live
-  in `tinderCfg` (memory) persisted to `localStorage["ascend_tinder"]` when available.
+- **Monster Tinder** (`openTinderModal()` + `tinder*` helpers): one-press drafts from a local
+  Ollama server (`http://localhost:11434/api/chat`, `format: "json"`). Two prompt sources: the
+  built-in single-species prompt (`tinderPrompt()`: world rules + a real roster entry as shape +
+  randomized seed + existing names), or any template from the AI Prompts pack — `tinderTemplates()`
+  reuses `promptTemplates()`'s filled sandwich verbatim. Replies are classified by
+  `tinderClassify()` (creature/skill/equipment/evolution/trainingdef), queued, and reviewed as
+  swipe cards (approve/reject, ←/→ keys); creature cards show base stats, all 14 defenses, radar
+  and skills. `tinderApprove()` merges into the matching state array with an undo snapshot and
+  duplicate-ID blocking, stamping `stat_provenance.added_via: "ollama-tinder"` on creatures.
+  Settings (host/model/template) live in `tinderCfg` (memory) persisted to
+  `localStorage["ascend_tinder"]` when available.
 - **LLM tooling**: `promptRulesBlock()` (rules + file refs), `outputContract()` (strict
   JSON-or-nothing appended to everything), `promptTemplates()` + `TEMPLATE_USES` (task header →
   rules → body → contract sandwich), `sftRecords()` / `dpoPairs()` / `negativeExamples()` /

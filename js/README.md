@@ -44,13 +44,14 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
 - **Feature modals**: analytics, balance lab, ecosystem lab, interaction matrix, play tools,
   simulator, training data studio, export center, prompts, lint, import/export diff.
 - **Monster Tinder** (`openTinderModal()` + `tinder*` helpers): one-press drafts from a local
-  Ollama server (`http://localhost:11434/api/chat`, `format: "json"`). Two prompt sources: the
-  built-in single-species prompt (`tinderPrompt()`: world rules + a real roster entry as shape +
-  randomized seed + existing names), or any of the 9 single-job templates — `tinderTemplates()`
-  reuses `promptTemplates()`'s filled sandwich and `tinderAutoAttach()` injects live project
-  data (names, example entry, skill registry, example paths, tags) marked as superseding the
-  templates' static lists. Replies are classified by `tinderClassify()`
-  (creature/skill/equipment/evolution/trainingdef), queued, and reviewed: creature previews
+  Ollama server (`http://localhost:11434/api/chat`, `format: "json"`), run as a **deck**:
+  `tinderPump()` keeps `state.tinderBacklog` topped to `TINDER_BACKLOG_TARGET` in the
+  background while you review `backlog[0]`; approve/reject/skip auto-advance. Two prompt
+  sources: the built-in single-species prompt (`tinderPrompt()`), or any of the 9 single-job
+  templates — `tinderPromptFor()` reuses `promptTemplates()`'s filled sandwich and
+  `tinderAutoAttach()` injects live project data (names, example entry, skill registry,
+  example paths, tags) superseding the templates' static lists. Replies are classified by
+  `tinderClassify()` (creature/skill/equipment/evolution/trainingdef); creature previews
   render through the real inspector (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`,
   read-only); other records as JSON cards. `tinderApprove()` merges into the matching state
   array with an undo snapshot and duplicate-ID blocking, stamping `stat_provenance` as

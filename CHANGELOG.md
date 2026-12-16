@@ -22,6 +22,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   (defense drawer expanded, read-only) — and approve merges into the right data file with
   duplicate-ID blocking. Multi-job templates were split (updater vs Fallen-variant creator;
   monster tag vs skill tag vs special condition).
+- **Tinder: background deck** — the reviewer now works like real Tinder: a backlog pump keeps
+  the next 2 drafts generating while you review the current card, so there is no dead wait
+  between decisions. Approve/reject auto-advance to the next card; Skip discards without
+  counting; a deck status line shows ready count, live generation, and the session tally.
+  Changing templates clears the deck and regenerates.
 - `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
   evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
   subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`

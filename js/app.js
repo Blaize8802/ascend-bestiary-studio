@@ -1523,6 +1523,7 @@ function initEvents() {
   window.addEventListener("mousemove", e => { if (!pan) return; state.pan.x = ox + (e.clientX - sx); state.pan.y = oy + (e.clientY - sy); loader.$("webStage").style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`; updateMinimap(); });
   window.addEventListener("mouseup", () => { pan = false; });
   vw.addEventListener("wheel", e => { e.preventDefault(); zoomAroundPoint(state.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX, e.clientY); }, { passive: false });
+  vw.addEventListener("dblclick", e => { if (e.target.closest(".web-node") || e.target.closest(".evo-edge-group") || e.target.closest(".region-blob") || e.target.closest(".minimap")) return; fitToScreen(); showToast("Fit all species to screen.", "info"); });
 
   loader.$("fileImportInput").addEventListener("change", e => {
     const files = [...e.target.files]; if (!files.length) return;
@@ -1719,6 +1720,11 @@ function radarLabelMeta(i, n, cx, cy, r) {
 function radarRingTicks(cx, cy, R) {
   return [0.25, 0.5, 0.75].map(f => `<text x="${(cx + 4).toFixed(1)}" y="${(cy - R * f + 3).toFixed(1)}" font-size="7.5" fill="#52607d">${Math.round(f * 100)}</text>`).join("");
 }
+let radarPrevShapes = null;
+function radarMorphAnim(pts, key) {
+  if (!radarPrevShapes || !radarPrevShapes[key] || radarPrevShapes[key] === pts) return "";
+  return `<animate attributeName="points" dur="0.4s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.22 0.61 0.36 1" from="${radarPrevShapes[key]}" to="${pts}"/>`;
+}
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
   if (Object.keys(stats).length < 3) return "";
@@ -1738,6 +1744,7 @@ function renderRadarSvg(creature) {
   const shapeBase = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
   const shapeTotal = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, (totals[k]?.total) ?? stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
   const dotsFor = (vals, color, r) => keys.map((k, i) => ((Number(vals[k]) || 0) > 0 ? `<circle cx="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[0].toFixed(1)}" cy="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[1].toFixed(1)}" r="${r}" fill="${color}"/>` : "")).join("");
+  radarPrevShapes = { base: shapeBase, total: shapeTotal };
   const labels = keys.map((k, i) => {
     const m = radarLabelMeta(i, n, cx, cy, R + 12);
     const v = Number(stats[k]) || 0, tv = (totals[k]?.total) ?? v;
@@ -1745,7 +1752,7 @@ function renderRadarSvg(creature) {
   }).join("");
   return `<div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 flex flex-wrap items-center gap-4">
     <div><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Stat Profile</div>
-    <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(stats, "#f59e0b", 2)}<polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(Object.fromEntries(keys.map(k => [k, (totals[k]?.total) ?? stats[k]])), "#34d399", 2.2)}${labels}</svg></div>
+    <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round">${radarMorphAnim(shapeBase, "base")}</polygon>${dotsFor(stats, "#f59e0b", 2)}<polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round">${radarMorphAnim(shapeTotal, "total")}</polygon>${dotsFor(Object.fromEntries(keys.map(k => [k, (totals[k]?.total) ?? stats[k]])), "#34d399", 2.2)}${labels}</svg></div>
     <div class="text-[11px] text-slate-400 space-y-1">
       <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
       <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
@@ -4286,7 +4293,7 @@ function tinderShow() {
       if (rt) rt.addEventListener("click", tinderEnsure);
     } else {
       const { tplName } = tinderPromptFor();
-      tinderStage(`<div class="text-center text-xs text-slate-400 py-10 space-y-1"><div class="animate-pulse text-slate-200">Generating your next draft&hellip;</div>
+      tinderStage(`${skeletonBlock(2)}<div class="text-center text-xs text-slate-400 space-y-1"><div class="text-slate-200">Generating your next draft&hellip;</div>
         <div class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)}</div>
         <div class="text-[10px] text-slate-600">first generation loads the model — can take 15&ndash;90s on CPU</div></div>`);
     }
@@ -4440,6 +4447,9 @@ async function tinderConnect() {
     const rc = loader.$("btnTinderReconnect"); if (rc) rc.addEventListener("click", tinderConnect);
   }
 }
+function skeletonBlock(rows = 3) {
+  return `<div class="p-4 space-y-3" aria-busy="true">${Array.from({ length: rows }, (_, i) => `<div class="flex items-center gap-3"><div class="w-11 h-11 rounded-lg bg-[#1a2233] animate-pulse shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 rounded bg-[#1a2233] animate-pulse" style="width:${72 - i * 14}%"></div><div class="h-2.5 rounded bg-[#161c2c] animate-pulse" style="width:${46 + i * 9}%"></div></div></div>`).join("")}<div class="text-center text-[10px] text-slate-600 pt-1">loading&hellip;</div></div>`;
+}
 function openTinderModal() {
   const s = tinderSettings();
   if (!Array.isArray(state.tinderBacklog)) state.tinderBacklog = [];
@@ -4458,7 +4468,7 @@ function openTinderModal() {
     </div>
     <div class="text-[11px] text-slate-500 mb-1">Runs fully against your local Ollama — no cloud calls. Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
     <div id="tinderBacklogLine" class="text-[11px] text-slate-500 mb-2">deck: 0 ready</div>
-    <div id="tinderStage"><div class="text-center text-xs text-slate-500 py-10">Connecting to Ollama &hellip;</div></div>`);
+    <div id="tinderStage">${skeletonBlock(3)}</div></div>`);
   loader.$("btnTinderConnect").addEventListener("click", () => {
     const ns = tinderSettings();
     ns.host = loader.$("tinderHost").value.trim() || ns.host;

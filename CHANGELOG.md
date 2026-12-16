@@ -44,6 +44,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   right behind the creature in the deck, tagged "companion record for <species>", and approve
   merges them into `skills.json` / `equipment.json` with the same duplicate-ID blocking and
   undo snapshots.
+- **Radar morph animation** — switching species now animates the stat radar's base and total
+  polygons from their previous shape to the new one (0.4s eased SVG point morph) instead of
+  snapping.
+- **Double-click empty canvas fits the web to screen** — double-clicking the Evolution Web
+  background (not a node, edge, or region) runs Fit-to-screen; nodes/edges are excluded so
+  double-click interactions on them are unaffected.
+- **Skeleton loaders in the Monster Tinder** — the connecting and generating states now show
+  pulsing skeleton placeholder cards instead of a bare "Connecting to Ollama …" line
+  (`skeletonBlock()`, reusable).
 - **Radar charts redrawn** — the 15-axis stat radar (inspector) and the two-species overlay
   (compare modal) were a cramped 210px blob: missing stats collapsed vertices to the center,
   8px labels collided, and the stacked translucent fills hid the smaller polygon. Now 280px with

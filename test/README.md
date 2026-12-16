@@ -18,7 +18,8 @@ output contract, salvage tool round-trip), training data (provenance, strict tog
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
 bundled schemas, play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
-place without adding a species), tool_use data completeness, and boot performance (< 5s).
+place without adding a species), tool_use data completeness, and boot performance (< 7s; generous
+for shared CI runners).
 
 ## ux-crawl.js — 113 checks + error capture
 

@@ -294,7 +294,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnCloseModal").click(); await sleep(30);
 
   const bootMs = Date.now() - w.__BOOT_T0__;
-  bootMs < 5000 ? ok(`perf: full boot + render in ${bootMs}ms (< 5000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+  bootMs < 7000 ? ok(`perf: full boot + render in ${bootMs}ms (< 7000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();

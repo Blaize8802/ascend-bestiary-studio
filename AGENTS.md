@@ -58,7 +58,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (70 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (72 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
@@ -136,7 +136,13 @@ by `tinderAutoAttach(target)` — species names, a live example entry, the skill
 example paths, tags/conditions (handles object-map vs array shapes in `trainingDefs`). Replies
 are classified by `tinderClassify()`; creature previews render through the **real inspector
 HTML** (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open,
-read-only) and non-creature records as JSON cards. `tinderApprove()` merges records into the
+read-only); non-creature records get **rich preview cards** instead of raw JSON:
+`tinderEvolutionBody()` (source→target chips with roster tiers, quota/priority/level/age chips,
+difficulty stars, variant-flag chips, requirement groups, stat bonuses, evolution_lore quote),
+`tinderSkillBody()` (rank/activation badges, effect, active-action block, Lv.1 stat buffs,
+milestone/effort/prereqs), `tinderEquipmentBody()` (slot, damage, defense bonuses) and a
+key/value card for training definitions; only unclassified records still fall back to a JSON
+`<pre>`. `tinderApprove()` merges records into the
 matching state array with an undo snapshot, duplicate-ID blocking, and `stat_provenance`
 stamped `ollama-tinder (<model>)`. A creature draft whose species name already exists is not
 blocked: approving it opens the **side-by-side merge view** (`tinderMergeView()`) — one row per

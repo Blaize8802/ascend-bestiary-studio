@@ -178,6 +178,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         globalThis.__updSpecies = upd.species;
         return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(upd) } }) };
       }
+      if (tinderLastPrompt.includes("Create ONE new evolution path") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ node_id: "tinder_test_path", source_species: "Goblin", target_species: "Hobgoblin", path_tags: ["Humanoid"], required_quota: 3, priority: 60, dojo_locked: false, requirements: { level: 5, combat_stats: { DEX: ">= 16" }, care_stats: { discipline: ">= 16" }, battles: { battles_won: 8, battles_total: 11, win_rate: 0.5 }, skills: ["archery"], special_conditions: ["survived_100_losses"], environment: "ancient_forest", time_of_day: "any", item_trigger: null, defense_stats: {} }, variant_flags: { is_variant: true, is_class_variant: true, is_bad_evolution: false, is_secret: false, blessing_required: false, blessing_patron: "none", rare_species: false, gender_role: "neutral" }, stat_bonuses: { DEX: 4 }, evolution_lore: "TINDER-TEST-LORE: practiced bowcraft before committing.", alternative_evolutions: ["goblin_to_hobgoblin"] }) } }) };
       if (tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ skill_id: "tinder_test_skill", name: "Tinder Test Skill", activation: "Active", base_power: 40, cost: { stamina: 10 }, damage_types: ["slash"], stat_buffs: {}, status_buildup: {}, prerequisites: [] }) } }) };
       if (tinderCalls === 1) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ creature: draft, new_skills: [companionSkill], new_equipment: [companionEquip] }) } }) };
       return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
@@ -219,6 +220,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("#btnTinderApprove").click(); await sleep(30);
     $("btnViewSkills").click(); await sleep(30);
     d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 22 ? ok("tinder template approve merges skill record (21 → 22)") : fail("template skill merge failed");
+    const evoOpt = [...tplSel.options].find(o => o.textContent.includes("Evolution Path"));
+    tplSel.value = evoOpt.value;
+    tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(250);
+    const evoStage = $("#tinderStage");
+    evoStage.textContent.includes("Evolution path") && evoStage.textContent.includes("Goblin") && evoStage.textContent.includes("Hobgoblin") && evoStage.textContent.includes("Quota: meet") && evoStage.textContent.includes("TINDER-TEST-LORE")
+      ? ok("evolution draft renders rich path card (source → target, quota, lore)") : fail("evolution card still raw JSON");
+    !evoStage.querySelector("pre") ? ok("non-creature tinder cards no longer show raw JSON") : fail("raw JSON pre still rendered");
+    $("#btnTinderReject").click(); await sleep(60);
     const updaterOpt = [...tplSel.options].find(o => o.textContent.includes("Card Updater"));
     tplSel.value = updaterOpt.value;
     tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));

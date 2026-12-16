@@ -44,6 +44,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   right behind the creature in the deck, tagged "companion record for <species>", and approve
   merges them into `skills.json` / `equipment.json` with the same duplicate-ID blocking and
   undo snapshots.
+- **Tinder: rich preview cards for non-creature drafts** — evolution-path suggestions no longer
+  show as raw JSON "script". Paths render as a styled card (source → target chips with roster
+  tiers, quota/priority/level/age, difficulty stars, Fallen/variant/secret flags, combat/care/
+  battle/skill requirement groups, stat-bonus delta, and the evolution lore as a quote);
+  skills render like the Skills page entry (rank, activation, effect, active-action block,
+  Lv.1 stat buffs, milestone/effort/prerequisites); equipment renders slot, damage and defense
+  bonuses; tags/conditions render as definition cards. Only unclassified records still fall
+  back to raw JSON.
 - **Radar morph animation** — switching species now animates the stat radar's base and total
   polygons from their previous shape to the new one (0.4s eased SVG point morph) instead of
   snapping.

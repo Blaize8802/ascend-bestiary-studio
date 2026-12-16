@@ -9,7 +9,7 @@ Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/
 evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 70 checks
+## smoke.js — 72 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
@@ -18,7 +18,8 @@ output contract, salvage tool round-trip), training data (provenance, strict tog
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
 bundled schemas, play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
-place without adding a species), tool_use data completeness, and boot performance (< 7s; generous
+place without adding a species, evolution drafts render rich path cards instead of raw JSON), tool_use data completeness, and boot
+performance (< 7s; generous
 for shared CI runners).
 
 ## ux-crawl.js — 113 checks + error capture

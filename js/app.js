@@ -4260,18 +4260,109 @@ function tinderPump() {
   });
 }
 function tinderEnsure() { state.tinderPaused = false; state.tinderLastError = null; tinderStatus(); tinderShow(); tinderPump(); }
+function tinderStatChip(label, val, cls) {
+  return `<span class="px-1.5 py-0.5 rounded text-[10px] border ${cls}">${escapeHtml(label)}: <b>${escapeHtml(String(val))}</b></span>`;
+}
+function tinderEvolutionBody(rec) {
+  const req = rec.requirements || {}, flags = rec.variant_flags || {};
+  const spChip = (name, fallback) => { const c = getCreature(name); return `<span class="px-2 py-1 rounded-lg text-xs font-semibold ${c ? "bg-[#161e2f] border border-[#2d3a55] text-slate-100" : "bg-[#161e2f] border border-dashed border-[#32405e] text-slate-300"}">${escapeHtml(name)}${c ? ` <span class="text-amber-300 text-[10px]">T${c.tier}</span>` : ` <span class="text-slate-500 text-[10px]" title="Not in the roster yet — the creature card should arrive separately">${fallback}</span>`}</span>`; };
+  const battles = req.battles || {};
+  const skillNames = (req.skills || []).map(s => { const sk = findSkillByNameOrId(s); return sk ? sk.name : s; });
+  const flagChips = [
+    flags.is_bad_evolution ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-200 border border-rose-500/30">Fallen path</span>` : "",
+    flags.is_class_variant ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-violet-500/15 text-violet-200 border border-violet-400/30">Class variant</span>` : flags.is_variant ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-violet-500/15 text-violet-200 border border-violet-400/30">Variant</span>` : "",
+    flags.is_secret ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-200 border border-purple-400/40">Secret</span>` : "",
+    flags.rare_species ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-200 border border-amber-400/30">Rare species</span>` : "",
+    flags.blessing_required ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-violet-500/15 text-violet-200 border border-violet-400/30">Blessing: ${escapeHtml(flags.blessing_patron || "none")}</span>` : "",
+    flags.gender_role && flags.gender_role !== "neutral" ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2436] text-slate-200 border border-[#2d3852]">${escapeHtml(flags.gender_role)}</span>` : ""
+  ].filter(Boolean).join("");
+  const careRows = Object.entries(req.care_stats || {}).map(([k, v]) => tinderStatChip(k, v, "bg-[#182135] border-[#2d3b59] text-violet-200")).join(" ");
+  const combatRows = Object.entries(req.combat_stats || {}).map(([k, v]) => tinderStatChip(k, v, "bg-[#182135] border-[#2d3b59] text-amber-200")).join(" ");
+  const defRows = Object.entries(req.defense_stats || {}).map(([k, v]) => tinderStatChip(k, v, "bg-[#182135] border-[#2d3b59] text-sky-200")).join(" ");
+  return `<div class="space-y-2.5">
+    <div class="flex flex-wrap items-center gap-2">${spChip(rec.source_species, "?")}<span class="text-amber-300">&rarr;</span>${spChip(rec.target_species, "?")}</div>
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-amber-200 text-[10px]">Quota: meet <b>${escapeHtml(String(rec.required_quota ?? "?"))}</b></span>
+      <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-sky-200 text-[10px]">Priority <b>${escapeHtml(String(rec.priority ?? "?"))}</b></span>
+      <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-[10px] text-slate-200">Level &ge; <b>${escapeHtml(String(req.level ?? 1))}</b></span>
+      <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-[10px] text-slate-200">Age &ge; <b>${escapeHtml(String(req.age_days ?? 0))}d</b></span>
+      ${req.time_of_day && req.time_of_day !== "any" ? tinderStatChip("Time", req.time_of_day, "bg-[#182135] border-[#2d3b59] text-slate-200") : ""}
+      ${req.environment && req.environment !== "any" ? tinderStatChip("Env", req.environment, "bg-emerald-500/10 border-emerald-400/30 text-emerald-200") : ""}
+      ${req.item_trigger ? tinderStatChip("Item", req.item_trigger, "bg-violet-500/15 border-violet-400/30 text-violet-200") : ""}
+      ${req.dojo_locked ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/20 border border-rose-400/40 text-rose-200">Dojo locked</span>` : ""}
+      <span class="text-[10px]" title="Quota difficulty (1-5)">${difficultyStars(quotaDifficulty(rec))}</span>
+      ${flagChips}
+    </div>
+    ${combatRows || defRows || careRows ? `<div class="bg-[#0d111a] border border-[#222c42] rounded-lg p-2.5 space-y-1.5 text-[11px]">
+      ${combatRows ? `<div><span class="text-[10px] uppercase tracking-wider text-slate-500">Combat stats</span><div class="flex flex-wrap gap-1 mt-1">${combatRows}</div></div>` : ""}
+      ${defRows ? `<div><span class="text-[10px] uppercase tracking-wider text-slate-500">Defense reqs</span><div class="flex flex-wrap gap-1 mt-1">${defRows}</div></div>` : ""}
+      ${careRows ? `<div><span class="text-[10px] uppercase tracking-wider text-slate-500">Care stats</span><div class="flex flex-wrap gap-1 mt-1">${careRows}</div></div>` : ""}
+    </div>` : ""}
+    ${battles.battles_won != null || battles.win_rate != null || Object.keys(battles).length ? `<div class="bg-[#0d111a] border border-[#222c42] rounded-lg p-2.5 text-[11px]"><span class="text-[10px] uppercase tracking-wider text-slate-500">Battle record</span><div class="flex flex-wrap gap-1 mt-1">${Object.entries(battles).map(([k, v]) => tinderStatChip(k, v, "bg-[#182135] border-[#2d3b59] text-slate-200")).join(" ")}</div></div>` : ""}
+    ${skillNames.length ? `<div class="bg-[#0d111a] border border-[#222c42] rounded-lg p-2.5 text-[11px]"><span class="text-[10px] uppercase tracking-wider text-slate-500">Required skills (count toward quota)</span><div class="flex flex-wrap gap-1 mt-1">${skillNames.map(n => `<span class="px-1.5 py-0.5 rounded bg-[#1c2539] border border-[#2e3d5e] text-sky-200 text-[10px]">${escapeHtml(n)}</span>`).join(" ")}</div></div>` : ""}
+    ${(req.special_conditions || []).length ? `<div class="bg-[#0d111a] border border-[#222c42] rounded-lg p-2.5 text-[11px]"><span class="text-[10px] uppercase tracking-wider text-slate-500">Special conditions</span><div class="flex flex-wrap gap-1 mt-1">${req.special_conditions.map(c2 => `<span class="px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-200 text-[10px]">${escapeHtml(c2)}</span>`).join(" ")}</div></div>` : ""}
+    ${rec.stat_bonuses && Object.keys(rec.stat_bonuses).length ? `<div class="bg-[#0d111a] border border-[#222c42] rounded-lg p-2.5 text-[11px]"><span class="text-[10px] uppercase tracking-wider text-slate-500">Path grants (evolution delta)</span><div class="flex flex-wrap gap-1 mt-1">${Object.entries(rec.stat_bonuses).map(([k, v]) => `<span class="px-1.5 py-0.5 rounded text-[10px] border ${Number(v) >= 0 ? "bg-emerald-500/15 text-emerald-200 border-emerald-500/30" : "bg-rose-500/15 text-rose-200 border-rose-500/30"}">${Number(v) >= 0 ? "+" : ""}${escapeHtml(String(v))} ${escapeHtml(k)}</span>`).join(" ")}</div></div>` : ""}
+    ${rec.evolution_lore ? `<div class="border-l-2 border-amber-400/40 pl-2.5 text-[11px] text-slate-300 italic leading-relaxed">${escapeHtml(rec.evolution_lore)}</div>` : ""}
+    ${(rec.alternative_evolutions || []).length ? `<div class="text-[10px] text-slate-500">Alternatives: ${(rec.alternative_evolutions || []).map(a => escapeHtml(a)).join(", ")}</div>` : ""}
+  </div>`;
+}
+function tinderSkillBody(rec) {
+  const scaled = getScaledBuffs(rec, 1);
+  const buffs = [
+    ...Object.entries(scaled.flat || {}).map(([k, v]) => `${v >= 0 ? "+" : ""}${v} ${k}`),
+    ...Object.entries(scaled.percent || {}).map(([k, v]) => `${v >= 0 ? "+" : ""}${v}% ${k}`)
+  ];
+  const isAct = rec.activation === "Active" || rec.activation === "Active + Passive";
+  const buildup = Object.entries(rec.status_buildup || {});
+  return `<div class="space-y-2.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(rec.learning_rank)}">${escapeHtml(rec.learning_rank || "Common")}</span>
+      <span class="px-2 py-0.5 rounded text-[11px] bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(rec.activation || "?")}</span>
+      <span class="px-2 py-0.5 rounded text-[11px] bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${escapeHtml(String(rec.max_level ?? 5))}</span>
+      ${(rec.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}
+    </div>
+    ${rec.effect ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(rec.effect)}</p>` : ""}
+    ${isAct ? `<div class="bg-[#0d111a] border border-rose-500/30 rounded-lg p-2.5 text-[11px] space-y-1">
+      <div class="text-[10px] uppercase tracking-wider text-rose-200 font-semibold">Active combat action</div>
+      <div class="flex flex-wrap gap-1">${(rec.damage_types || []).length ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-500/30">${escapeHtml((rec.damage_types || []).join(" / "))}${rec.base_power ? ` (${escapeHtml(String(rec.base_power))} power)` : ""}</span>` : ""}${rec.cost ? `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">Cost: ${escapeHtml(rec.cost)}</span>` : ""}${buildup.map(([k, v]) => `<span class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-200 border border-violet-400/30">${escapeHtml(k)} +${escapeHtml(String(v))}</span>`).join(" ")}</div>
+    </div>` : ""}
+    ${buffs.length ? `<div class="bg-[#0d111a] border border-emerald-500/30 rounded-lg p-2.5 text-[11px]"><div class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Stat buffs (Lv.1)</div><div class="flex flex-wrap gap-1 mt-1">${buffs.map(b => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">${escapeHtml(b)}</span>`).join(" ")}</div></div>` : ""}
+    <div class="text-[11px] text-slate-400 space-y-1">
+      ${rec.effort_trigger ? `<div><span class="text-slate-500">Effort trigger:</span> ${escapeHtml(rec.effort_trigger)}</div>` : ""}
+      ${rec.milestone_evolution ? `<div><span class="text-slate-500">Milestone:</span> at Lv.${escapeHtml(String(rec.milestone_evolution.at_level ?? "?"))} evolves into <b class="text-amber-200">${escapeHtml(rec.milestone_evolution.evolves_to || "?")}</b></div>` : ""}
+      ${(rec.prerequisites || []).length ? `<div><span class="text-slate-500">Prerequisites:</span> ${(rec.prerequisites || []).map(p => escapeHtml(p)).join(", ")}</div>` : ""}
+      ${rec.innate_note ? `<div><span class="text-slate-500">Innate note:</span> ${escapeHtml(rec.innate_note)}</div>` : ""}
+    </div>
+  </div>`;
+}
+function tinderEquipmentBody(rec) {
+  const defB = Object.entries(rec.defense_bonuses || {}), ele = Object.entries(rec.elemental_damage || {}), build = Object.entries(rec.status_buildup || {});
+  return `<div class="space-y-2.5">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30">${escapeHtml(rec.slot || "?")}</span>
+      ${(rec.damage_types || []).length ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-200 border border-rose-500/30">${escapeHtml((rec.damage_types || []).join(" / "))}</span>` : ""}
+      ${rec.physical_damage ? tinderStatChip("Physical dmg", rec.physical_damage, "bg-[#182135] border-[#2d3b59] text-rose-200") : ""}
+      ${ele.map(([k, v]) => tinderStatChip(k, v, "bg-violet-500/15 border-violet-400/30 text-violet-200")).join(" ")}
+      ${build.map(([k, v]) => tinderStatChip(k, "+" + v, "bg-violet-500/15 border-violet-400/30 text-violet-200")).join(" ")}
+    </div>
+    ${defB.length ? `<div class="bg-[#0d111a] border border-sky-500/30 rounded-lg p-2.5 text-[11px]"><div class="text-[10px] uppercase tracking-wider text-sky-200 font-semibold">Defense bonuses (combat only — never counts toward evolution)</div><div class="flex flex-wrap gap-1 mt-1">${defB.map(([k, v]) => `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-200 border border-sky-500/30">+${escapeHtml(String(v))} ${escapeHtml(k)}</span>`).join(" ")}</div></div>` : ""}
+    ${rec.notes ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(rec.notes)}</p>` : ""}
+  </div>`;
+}
 function tinderOtherCardHtml(item) {
   const dup = tinderDup(item);
   const kindName = { skill: "Skill", equipment: "Equipment", evolution: "Evolution path", trainingdef: "Tag / condition", unknown: "Record" }[item.kind] || "Record";
   const companion = item.companionOf ? `<div class="text-[10px] text-violet-300">companion record for <b>${escapeHtml(item.companionOf)}</b> — approve it so its references resolve</div>` : "";
+  const rich = item.kind === "evolution" ? tinderEvolutionBody(item.rec) : item.kind === "skill" ? tinderSkillBody(item.rec) : item.kind === "equipment" ? tinderEquipmentBody(item.rec) : item.kind === "trainingdef" ? `<div class="space-y-1"><div class="text-sm font-bold text-amber-100">${escapeHtml(Object.keys(item.rec)[0] || "?")}</div><p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(String(Object.values(item.rec)[0] ?? ""))}</p></div>` : null;
+  const title = item.kind === "evolution" && item.rec.source_species ? `${item.rec.source_species} → ${item.rec.target_species}` : tinderLabel(item);
   return `
-    <div class="max-w-md mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
+    <div class="max-w-2xl mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
       <div class="flex items-start justify-between gap-2">
-        <div><div class="text-sm font-bold text-slate-100">${escapeHtml(tinderLabel(item))}</div>
+        <div><div class="text-sm font-bold text-slate-100">${escapeHtml(title)}</div>
         <div class="text-[11px] text-slate-400">${kindName} &rarr; ${escapeHtml(tinderTargetFile(item.kind))}</div>${companion}</div>
         ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate ${escapeHtml(dup)}!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
       </div>
-      <pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>
+      ${rich ? `<div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${rich}</div>` : `<pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>`}
     </div>`;
 }
 function tinderButtons() {

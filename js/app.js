@@ -1331,8 +1331,9 @@ function openPromptsModal() {
   const curE = getEquip(state.selectedEquipId) || state.equipment[0];
   openModal("LLM Prompt Templates (Live Inspiration-Driven)", `
     <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-xs text-slate-300 space-y-1">
-      <p><b class="text-amber-200">How to use:</b> open a template below to see what it makes, which files to give the LLM, and the prompt itself (world rules already baked in).</p>
+      <p><b class="text-amber-200">How to use:</b> open a template below to see what it makes, which files to give the LLM, and the prompt itself (world rules + a strict output contract already baked in).</p>
       <p><b class="text-emerald-200">Fastest workflow:</b> select a species / skill / item in the app first, then use one of the live buttons — the prompt arrives pre-loaded with it as the inspiration example.</p>
+      <p><b class="text-rose-200">If the model replies with prose/analysis instead of JSON:</b> reply &ldquo;Output only the JSON object, no commentary&rdquo;, or paste the whole reply into the <b>Salvage a chatty reply</b> tool at the bottom — it extracts and validates the JSON for you.</p>
     </div>
     <div class="flex flex-wrap gap-1.5">
       <button id="btnCopyLiveC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curC?.species || "Creature")}</button>
@@ -1359,8 +1360,22 @@ function openPromptsModal() {
         <pre class="mx-3 mb-3 bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 overflow-auto max-h-[30vh] whitespace-pre-wrap font-mono">${escapeHtml(t.filled)}</pre>
       </details>`).join("")}
     </div>
+    <details class="bg-[#0d111a] border border-[#273046] rounded-xl" id="fixReplyBox">
+      <summary class="px-3 py-2 text-xs font-semibold text-sky-200 cursor-pointer select-none">Salvage a chatty reply (extract the JSON)</summary>
+      <div class="px-3 pb-3 space-y-2 text-xs">
+        <p class="text-slate-400">Paste the model's full reply below — analysis, prose, markdown fences and all. This finds the first complete <code>{...}</code> block, parses it, and runs Data Health validation on it before you import.</p>
+        <textarea id="fixReplyInput" rows="6" class="w-full px-2.5 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 font-mono text-[11px]" placeholder="Paste the LLM reply here..."></textarea>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btnFixReplyRun" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">Extract &amp; validate</button>
+          <button id="btnFixReplyCopy" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold" disabled>Copy JSON</button>
+          <button id="btnFixReplyImport" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold" disabled>Open in Import diff</button>
+        </div>
+        <div id="fixReplyOut" class="text-[11px] text-slate-300"></div>
+      </div>
+    </details>
   `);
-  loader.$("btnDlPrompts").addEventListener("click", () => downloadText("expand_prompts.md", EXPAND_PROMPTS_MD));
+  bindSalvageTool();
+  loader.$("btnDlPrompts").addEventListener("click", () => downloadText("expand_prompts.md", `${EXPAND_PROMPTS_MD}\n---\n\n## Output Contract (strict — the studio appends this to every copy it makes)\n\n\`\`\`text\n${outputContract()}\n\`\`\`\n`));
   const copyTxt = (t, label) => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(t).then(() => showToast(`Copied ${label} inspiration prompt!`, "success")).catch(() => { downloadText("live_prompt.txt", t); });
@@ -1369,16 +1384,16 @@ function openPromptsModal() {
     }
   };
   loader.$("btnCopyLiveC").addEventListener("click", () => {
-    const prompt = `${promptRulesBlock("data/creatures.json")}Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:`;
+    const prompt = `${promptRulesBlock("data/creatures.json")}Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
     copyTxt(prompt, curC.species);
   });
   loader.$("btnCopyLiveS").addEventListener("click", () => {
-    const prompt = `${promptRulesBlock("data/skills.json")}Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:`;
+    const prompt = `${promptRulesBlock("data/skills.json")}Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
     copyTxt(prompt, curS.name);
   });
   loader.$("btnCopyLiveE").addEventListener("click", () => {
     const eqName = curE?.name || "Spear of Dawn";
-    const prompt = `${promptRulesBlock("data/equipment.json")}Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:`;
+    const prompt = `${promptRulesBlock("data/equipment.json")}Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:\n\n${outputContract()}`;
     copyTxt(prompt, eqName);
   });
   document.querySelectorAll(".btn-copy-template").forEach(b => b.addEventListener("click", () => {
@@ -2132,6 +2147,74 @@ function renderSimResults() {
 }
 
 // --- Prompt templates ---
+function outputContract() {
+  return [
+    "=== OUTPUT CONTRACT (STRICT) ===",
+    "- Your ENTIRE reply must be exactly ONE valid JSON object for ONE record. The first character of the reply must be { and the last must be }.",
+    "- No markdown fences, no prose, no analysis, no dataset summaries, no tier rankings, no commentary before or after the JSON.",
+    "- Describing patterns, factions, or rankings in the data is a FAILURE. If you feel an analysis coming, output the JSON instead.",
+    "- Exactly one record is being created or updated. If the input contains more than one, update the FIRST and ignore the rest.",
+    "- If you cannot comply, output the input JSON unchanged."
+  ].join("\n");
+}
+function extractJsonBlock(text) {
+  const t = String(text || "");
+  const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const src = fence ? fence[1] : t;
+  const start = src.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < src.length; i++) {
+    const ch = src[i];
+    if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === "\"") inStr = false; continue; }
+    if (ch === "\"") inStr = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}") { depth--; if (depth === 0) return src.slice(start, i + 1); }
+  }
+  return null;
+}
+function validateExtracted(obj) {
+  const issues = [];
+  const kind = obj?.species ? "creature" : obj?.skill_id ? "skill" : obj?.node_id ? "evolution path" : obj?.equip_id ? "equipment" : null;
+  if (!kind) return { kind: null, issues: [{ sev: "error", msg: "Not a bestiary record — no species / skill_id / node_id / equip_id key." }] };
+  if (kind === "creature") {
+    const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
+    const missing = defKeys.filter(k => !(k in (obj.defense_stats || {})));
+    if (missing.length) issues.push({ sev: "warn", msg: `missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
+    if (!(Number(obj.tier) >= 1)) issues.push({ sev: "error", msg: "Tier 0 is banned (tier must be >= 1)" });
+    (obj.species_skills || []).forEach(e => { if (!getSkill(e.skill_id)) issues.push({ sev: "error", msg: `unknown skill_id "${e.skill_id}"` }); });
+    const dup = getCreature(obj.species);
+    if (dup) issues.push({ sev: "warn", msg: `"${obj.species}" already exists — importing will overwrite/merge it` });
+  } else if (kind === "skill") {
+    const hasBuffs = Object.keys(obj.stat_buffs?.flat || {}).length > 0 || Object.keys(obj.stat_buffs?.percent || {}).length > 0;
+    if (obj.activation === "Active" && hasBuffs) issues.push({ sev: "error", msg: "Pure Active skills must have empty stat_buffs (world rule)" });
+    if (obj.activation === "Passive" && (obj.base_power || 0) > 0) issues.push({ sev: "error", msg: "Pure Passive skills must not have base_power (world rule)" });
+  } else if (kind === "evolution path") {
+    if (!obj.evolution_lore) issues.push({ sev: "warn", msg: "missing evolution_lore (world rule: separate Origin Bio)" });
+    [obj.source_species, obj.target_species].forEach(sp => { if (sp && !getCreature(sp)) issues.push({ sev: "error", msg: `species "${sp}" does not exist (dangling path)` }); });
+  }
+  return { kind, issues };
+}
+function bindSalvageTool() {
+  const inp = loader.$("fixReplyInput"), out = loader.$("fixReplyOut");
+  const btnRun = loader.$("btnFixReplyRun"), btnCopy = loader.$("btnFixReplyCopy"), btnImport = loader.$("btnFixReplyImport");
+  let last = null;
+  btnRun.addEventListener("click", () => {
+    const raw = extractJsonBlock(inp.value);
+    if (!raw) { out.innerHTML = `<span class="text-rose-300">No JSON object found in that reply.</span> Make sure the model actually emitted braces — if not, reply to it: &ldquo;Output only the JSON object, no commentary.&rdquo;`; btnCopy.disabled = btnImport.disabled = true; last = null; return; }
+    let obj;
+    try { obj = JSON.parse(raw); } catch (e) { out.innerHTML = `<span class="text-rose-300">Found a {...} block but it is not valid JSON: ${escapeHtml(e.message)}</span>`; btnCopy.disabled = btnImport.disabled = true; last = null; return; }
+    const v = validateExtracted(obj);
+    last = obj;
+    btnCopy.disabled = false;
+    btnImport.disabled = !(v.kind === "creature");
+    const errs = v.issues.filter(i => i.sev === "error"), warns = v.issues.filter(i => i.sev === "warn");
+    out.innerHTML = `<div class="space-y-1"><div>${errs.length ? `<span class="text-rose-300 font-semibold">${errs.length} error(s)</span>` : `<span class="text-emerald-300 font-semibold">Valid ${escapeHtml(v.kind)}</span>`}${warns.length ? ` · <span class="text-amber-300">${warns.length} warning(s)</span>` : ""}</div>${v.issues.map(i => `<div class="${i.sev === "error" ? "text-rose-300" : "text-amber-300"}">&bull; ${escapeHtml(i.msg)}</div>`).join("")}</div>`;
+  });
+  btnCopy.addEventListener("click", () => { if (last) copyToClipboard(JSON.stringify(last, null, 2), "extracted JSON"); });
+  btnImport.addEventListener("click", () => { if (last) { openImportDiffModal([last]); } });
+}
+
 function promptRulesBlock(targetFile) {
   const world = state.trainingDefs.world_lore_rules || {};
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
@@ -2159,7 +2242,7 @@ function promptRulesBlock(targetFile) {
 const TEMPLATE_USES = {
   1: { makes: "new Tier 1 root species (brand-new starting monsters)", files: "data/creatures.json (roster for tone & stat scale) and data/skills.json (valid skill_ids)", how: "Paste the prompt into the LLM, then copy the returned JSON into data/creatures.json (or use Import / Export). Keep the world-rule block at the top — it locks Tier >= 1 and the Wild vs. Raised rule." },
   2: { makes: "new evolution paths between existing species", files: "data/evolutions.json plus the two species entries from data/creatures.json (source & target)", how: "Merge the returned path object into data/evolutions.json. evolution_lore must explain HOW the source becomes the target — it is a separate bio from the species entry." },
-  3: { makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Replace the pasted JSON if you want to revise a different species. The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
+  3: { makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE creature card in the slot — a batch of cards makes the model write an analysis instead. Replace the pasted JSON if you want to revise a different species; batch-updating several species means one prompt per species. If the model replies with prose, reply: 'Output only the JSON object, no commentary.' The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
   4: { makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
   5: { makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
   6: { makes: "new monster/skill tags or special conditions", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." }
@@ -2174,7 +2257,7 @@ function promptTemplates() {
     const fm = m ? m[1].match(/\(`([^`]+)`\)/) : null;
     const target = fm ? `data/${fm[1]}` : "";
     const use = TEMPLATE_USES[pi] || null;
-    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}`, use };
+    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}\n\n${outputContract()}`, use };
   });
 }
 
@@ -2724,7 +2807,7 @@ function estTokens(s) { return Math.ceil(String(s || "").length / 4); }
 function originWeight(c) { return entryOrigin(c) === "human" ? 1 : (entryOrigin(c) === "generated" ? 0.5 : 0.75); }
 function sftRecords(kind, opts = {}) {
   const hash = promptHash();
-  const rules = promptRulesBlock("data/creatures.json");
+  const rules = promptRulesBlock("data/creatures.json") + (opts.strict ? `\n\n${outputContract()}` : "");
   const fmt = opts.format || "messages";
   const wrap = (instruction, output, entry, kindLabel, si) => {
     const meta = { kind: kindLabel, style: si, power_score: powerScore(entry), lore_coherence: +loreCoherence(entry).score.toFixed(2), origin: entryOrigin(entry), weight: originWeight(entry), prompt_hash: hash, split: evalSplit(entry) ? "eval" : "train" };
@@ -2817,6 +2900,7 @@ function openTrainingDataModal() {
           <label class="flex items-center gap-1.5">Format
             <select id="tdFormat" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option value="messages">OpenAI messages</option><option value="anthropic">Anthropic</option><option value="bedrock">Bedrock/SageMaker</option></select>
           </label>
+          <label class="flex items-center gap-1.5" title="Append the strict JSON-or-nothing output contract to the system prompt of every exported record"><input type="checkbox" id="tdStrict" class="accent-emerald-400" checked/> JSON-or-nothing contract</label>
           <span id="tdTokenEst" class="text-slate-500"></span>
         </div>
         <div class="text-slate-500">Golden set: <b id="tdGoldenCount" class="text-amber-200">${state.goldenSet.length}</b> hand-picked records export separately and skip bulk export quality weighting.</div>
@@ -2869,13 +2953,13 @@ function openTrainingDataModal() {
       </div>
     </div>`);
   const dlSft = (kind, fname, opts = {}) => {
-    let recs = sftRecords(kind, { format: loader.$("tdFormat").value, curriculum: loader.$("tdCurriculum").checked, ...opts });
+    let recs = sftRecords(kind, { format: loader.$("tdFormat").value, curriculum: loader.$("tdCurriculum").checked, strict: loader.$("tdStrict").checked, ...opts });
     if (!loader.$("tdDiversity").checked && !opts.keepStyles) recs = recs.filter(r => (r.meta.style ?? 0) === 0);
     const text = recs.map(r => JSON.stringify(r)).join("\n");
     downloadText(fname, text);
     showToast(`${fname}: ${recs.length} records, ~${estTokens(text).toLocaleString()} tokens.`, "success");
   };
-  const updTokenEst = () => { loader.$("tdTokenEst").textContent = `~${estTokens(JSON.stringify(sftRecords("creatures", { format: loader.$("tdFormat").value }))).toLocaleString()} tokens in creatures export`; };
+  const updTokenEst = () => { loader.$("tdTokenEst").textContent = `~${estTokens(JSON.stringify(sftRecords("creatures", { format: loader.$("tdFormat").value, strict: loader.$("tdStrict").checked }))).toLocaleString()} tokens in creatures export`; };
   updTokenEst();
   loader.$("tdFormat").addEventListener("change", updTokenEst);
   loader.$("tdSftC").addEventListener("click", () => dlSft("creatures", "sft_creatures.jsonl"));
@@ -2899,7 +2983,7 @@ function openTrainingDataModal() {
     showToast(`${displayName(c)} added to golden set (${state.goldenSet.length}).`, "success");
   });
   loader.$("tdGolden").addEventListener("click", () => {
-    const recs = sftRecords("creatures", { format: loader.$("tdFormat").value, goldenOnly: true, keepStyles: true });
+    const recs = sftRecords("creatures", { format: loader.$("tdFormat").value, strict: loader.$("tdStrict").checked, goldenOnly: true, keepStyles: true });
     downloadText("golden_set.jsonl", recs.map(r => JSON.stringify(r)).join("\n"));
     showToast(`golden_set.jsonl: ${recs.length} records from ${state.goldenSet.length} species.`, state.goldenSet.length ? "success" : "warn");
   });

@@ -113,7 +113,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   modalText.includes("Give the LLM these files") && modalText.includes("equipment.json") ? ok("prompt usage guide shows makes/files/how per template") : fail("prompt usage guide missing");
   const eqCard = tplDetails.find(dd => dd.textContent.includes("equipment.json") && dd.querySelector(".btn-copy-template"));
   eqCard ? ok("equipment template card shows full title") : fail("equipment template card missing");
+  modalText.includes("OUTPUT CONTRACT") && modalText.includes("Salvage a chatty reply") ? ok("prompts carry strict output contract + salvage tool present") : fail("output contract / salvage tool missing");
+  const frIn = d.querySelector("#fixReplyInput");
+  if (frIn) {
+    frIn.value = "Here is an analysis of your dataset... it is very rich.\n```json\n" + JSON.stringify(w.ASCEND_DATA.creatures[0], null, 1) + "```\nLet me know if you want more patterns!";
+    d.querySelector("#btnFixReplyRun").click(); await sleep(20);
+    const frOut = d.querySelector("#fixReplyOut").textContent;
+    frOut.includes("Valid creature") ? ok("salvage tool extracts + validates JSON from a chatty reply") : fail("salvage tool failed: " + frOut.slice(0, 80));
+  } else fail("salvage tool textarea missing");
+  $("btnCloseModal").click(); await sleep(30);
   if ($("btnCopyLiveE")) ok("live equipment prompt button exists"); else fail("no live equipment prompt button");
+  $("btnCloseModal").click(); await sleep(30);
+  $("btnTrainingData").click(); await sleep(30);
+  $("tdStrict") && $("tdStrict").checked ? ok("JSON-or-nothing strict toggle present (default on)") : fail("tdStrict toggle missing");
+  $("btnCloseModal").click(); await sleep(30);
   w.promptRulesBlockForTest ? (() => {
     const blk = w.promptRulesBlockForTest();
     blk.includes("WORLD-RULE LOCK") && blk.includes("data/creatures.json") && blk.includes("wild vs raised") ? ok("prompt rules block baked (rules + file refs)") : fail("prompt rules block incomplete");

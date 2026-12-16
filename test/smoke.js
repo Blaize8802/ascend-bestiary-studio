@@ -158,6 +158,32 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   } else fail("play tools modal broken");
   $("btnCloseModal").click(); await sleep(30);
 
+  // monster tinder (Ollama direct) with mocked fetch
+  const draft = { species: "Tinder Test Wraith", tier: 2, rarity: "Rare", danger_rank: "C", tags: ["spectral"], climate: { temp_min_c: -5, temp_max_c: 25, zone: "Chill fog" }, base_stats: { STR: 10, DEX: 12, AGI: 11, CON: 9, END: 8, INT: 7, WIS: 6, WIL: 9, PER: 10, CHA: 5, LCK: 4, ARC: 14, MaxHealth: 80, MaxStamina: 60, MaxMana: 40 }, defense_stats: {}, species_skills: [], tool_use: { capability: "None", max_complexity: "" }, flavor_bio: "A smoke-thin draft of a wraith." };
+  w.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes("/api/tags")) return { ok: true, status: 200, json: async () => ({ models: [{ name: "test-model:latest" }] }) };
+    if (u.includes("/api/chat")) {
+      tinderCalls++;
+      return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(tinderCalls === 1 ? draft : Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
+    }
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  let tinderCalls = 0;
+  if (await openTool("btnTinder", () => !!$("#tinderStage") && String($("#tinderDot").textContent).includes("connected"))) {
+    tinderCalls ? ok("tinder connects + auto-rolls first suggestion") : fail("tinder did not roll after connect");
+    await sleep(60);
+    $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("tinder card renders species draft + radar + stats") : fail("tinder card missing draft");
+    $("#btnTinderReject").click(); await sleep(30);
+    $("#modalBody").textContent.includes("Rejected") ? ok("tinder reject shows session tally") : fail("tinder reject broken");
+    $("#btnTinderNext").click(); await sleep(60);
+    $("#btnTinderApprove").click(); await sleep(30);
+    [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Golem")
+      ? ok("tinder approve adds species to web (undoable)") : fail("tinder approve did not add species");
+    w.fetch = undefined;
+  } else fail("tinder modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
   // training data studio
   (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("prompt_hash") && b.textContent.includes("held-out eval"); }))
     ? ok("training data studio shows provenance + eval split") : fail("training data studio incomplete");

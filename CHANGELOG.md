@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Monster Tinder (Ollama direct connect)** — toolbar button opens a swipe-style reviewer:
+  connects to a local Ollama server (`/api/tags` model picker, `/api/chat` with
+  `format: "json"`), drafts one species per press from a prompt that bakes in the world rules,
+  a real roster entry as the shape example, a randomized creative seed, and all existing names
+  (duplicate drafts are flagged). Approve (✓ / → key) normalizes and adds the species with an
+  undo snapshot and `stat_provenance.added_via: "ollama-tinder"`; Reject (✗ / ← key) tallies
+  the session. Fully local — no cloud calls.
 - `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
   evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
   subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`

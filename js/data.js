@@ -159,7 +159,12 @@ window.ASCEND_DATA = {
     "Kobold",
     "Cave Spider",
     "Trap Weaver"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "traps, snares, stolen weapon kits",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Orc",
@@ -311,7 +316,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "clubs and stolen blades",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Kobold",
@@ -465,7 +475,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Goblin",
     "Cave Spider"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "trap lines, snares, pit covers",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Cave Spider",
@@ -625,7 +640,12 @@ window.ASCEND_DATA = {
     "Kobold",
     "Trap Weaver",
     "Alchemical Slime"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "silk rigging and debris bridges",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Skeleton",
@@ -785,7 +805,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Bone Deadeye"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "uses weapons by rote, never maintains them",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Slime",
@@ -938,7 +963,12 @@ window.ASCEND_DATA = {
    "role": "support",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Human",
@@ -1093,7 +1123,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "full craft: mechanisms, alchemy, enchanted apparatus",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+   }
   },
   {
    "species": "Goblin Archer",
@@ -1254,7 +1289,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bows, arrows, fletching kits",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Goblin Beast Tamer",
@@ -1413,7 +1453,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "taming apparatus, pens, prods, cages",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Hobgoblin",
@@ -1562,7 +1607,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "High Orc",
     "Kobold Knight"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "maintained arms, shields, camp fortification",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Goblin Vampire",
@@ -1743,7 +1793,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Skeleton Knight"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "ritual implements, bloodletting tools",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Rotting Goblin",
@@ -1906,7 +1961,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Cracked Rattler",
     "Foul Sludge"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "flings filth and broken debris",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Ogre",
@@ -2051,7 +2111,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "uprooted trees and boulders",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Half Earth Lord",
@@ -2211,7 +2276,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Arachne Matriarch",
     "Shadow Ooze"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "earthworks, shaped stone, water channels",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Blood Lord",
@@ -2379,7 +2449,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Orc Disaster",
     "Blood Raid Empress"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "blood-forged mechanisms, altars, chalices",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Orc Forgeguard",
@@ -2534,7 +2609,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "forges, maintains its own harness",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "High Orc",
@@ -2689,7 +2769,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Hobgoblin",
     "Kobold Knight"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "war gear, banners, signal drums",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Gaunt Orc",
@@ -2849,7 +2934,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "scavenged weapons, bone clubs",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Orc Warlord",
@@ -2995,7 +3085,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "siege craft and command apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Orc Disaster",
@@ -3163,7 +3258,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Blood Lord",
     "Rift Weaver"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "weaponized siege engines, war altars",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Blood Raid Empress",
@@ -3326,7 +3426,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Blood Lord",
     "Astral Archlich"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "war machinery and blood-rite engines",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Crimson Boar",
@@ -3489,7 +3594,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Ashen Titan",
@@ -3653,7 +3763,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "tears up terrain, hurls burning debris",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Kobold Tracker",
@@ -3811,7 +3926,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "snares, tracking kits, marker maps",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Kobold Knight",
@@ -3961,7 +4081,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Hobgoblin",
     "High Orc"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "full harness upkeep, lance and shield",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Scrapyard Kobold",
@@ -4120,7 +4245,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "salvaged mechanisms and scrap traps",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Dragonewt",
@@ -4284,7 +4414,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "spears, rudimentary forging",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Storm Wyvern",
@@ -4439,7 +4574,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Fairy Dragon",
@@ -4603,7 +4743,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Hallowed Lich"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "fey glamours, woven charm-craft",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Shadow Kobold",
@@ -4766,7 +4911,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "shadow snares, tripwires",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Apex Sky Dragon",
@@ -4925,7 +5075,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Trap Weaver",
@@ -5087,7 +5242,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Goblin",
     "Cave Spider"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "elaborate multi-stage trap webs",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Shadow Arachnid",
@@ -5246,7 +5406,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "silk lines and drop-weights",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Blighted Mite",
@@ -5401,7 +5566,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Foul Sludge"
-   ]
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Arachne Matriarch",
@@ -5562,7 +5732,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Half Earth Lord"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "loom-craft, silk mechanisms",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Ironclad Tarantula",
@@ -5727,7 +5902,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Quicksilver Ooze"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "burrow bracing, debris armor",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Gossamer Fae",
@@ -5887,7 +6067,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "thread glamours, snares of light",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Rift Weaver",
@@ -6055,7 +6240,12 @@ window.ASCEND_DATA = {
     "Orc Disaster",
     "Astral Archlich",
     "Abyssal Slime"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "stitched spatial apparatus, anchor looms",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+   }
   },
   {
    "species": "Abyssal Silk Empress",
@@ -6219,7 +6409,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "pressure-woven abyssal looms",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Bone Deadeye",
@@ -6381,7 +6576,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Skeleton"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bone bows, bolts, sight markers",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Skeleton Knight",
@@ -6536,7 +6736,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Goblin Vampire"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "full arms maintenance by rote",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Cracked Rattler",
@@ -6690,7 +6895,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Rotting Goblin"
-   ]
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Dullahan",
@@ -6848,7 +7058,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "blade upkeep and steed tack",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Elder Lich",
@@ -7013,7 +7228,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Crimson Apostle"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "arcane apparatus, phylactery craft",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+   }
   },
   {
    "species": "Astral Archlich",
@@ -7171,7 +7391,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Blood Raid Empress",
     "Rift Weaver"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "planar instruments, star engines",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+   }
   },
   {
    "species": "Ashen Reaper",
@@ -7337,7 +7562,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Quicksilver Ooze"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "scythe upkeep, ash-rite implements",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Ossuary Seraph",
@@ -7496,7 +7726,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "ossuary architecture, relic apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Alchemical Slime",
@@ -7653,7 +7888,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Cave Spider"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "absorbs and reshapes matter crudely",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Giant Slime",
@@ -7795,7 +8035,12 @@ window.ASCEND_DATA = {
    "role": "support",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Foul Sludge",
@@ -7950,7 +8195,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Rotting Goblin",
     "Blighted Mite"
-   ]
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Quicksilver Ooze",
@@ -8117,7 +8367,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Ironclad Tarantula",
     "Ashen Reaper"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "pseudopod handling of loose objects",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Tidal Ooze",
@@ -8270,7 +8525,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   },
   {
    "species": "Abyssal Slime",
@@ -8436,7 +8696,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Rift Weaver"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "deep-pressure shaping of soft material",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Sapling Slime",
@@ -8597,7 +8862,12 @@ window.ASCEND_DATA = {
    "role": "support",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "shapes living wood growth",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Ascended Vanguard",
@@ -8761,7 +9031,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "holy war-gear, reliquary apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Half Dragon Ascetic",
@@ -8926,7 +9201,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "staff, prayer beads",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+   }
   },
   {
    "species": "Crimson Apostle",
@@ -9091,7 +9371,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Elder Lich",
     "Crimson Valkyrie"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "ritual blood apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+   }
   },
   {
    "species": "Half Blood Lord",
@@ -9253,7 +9538,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Crimson Valkyrie"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "inherited mechanism aptitude",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Crimson Valkyrie",
@@ -9417,7 +9707,12 @@ window.ASCEND_DATA = {
    "rivals": [
     "Crimson Apostle",
     "Half Blood Lord"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "weapon maintenance, wing-harness",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Obsidian Colossus",
@@ -9578,7 +9873,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "obsidian limbs as improvised tools",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+   }
   },
   {
    "species": "Bone Acolyte",
@@ -9742,7 +10042,12 @@ window.ASCEND_DATA = {
    "role": "tank",
    "pack_size": 1,
    "pair_bond": null,
-   "feud_memory": []
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bone charms, candle rites",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+   }
   },
   {
    "species": "Hallowed Lich",
@@ -9906,7 +10211,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Fairy Dragon"
-   ]
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "sacred arcana and reliquary engines",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+   }
   },
   {
    "species": "Shadow Ooze",
@@ -10072,7 +10382,12 @@ window.ASCEND_DATA = {
    "feud_memory": [],
    "rivals": [
     "Half Earth Lord"
-   ]
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
   }
  ],
  "evolutions": [

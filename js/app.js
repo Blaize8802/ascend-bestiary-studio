@@ -1330,19 +1330,35 @@ function openPromptsModal() {
   const curS = getSkill(state.selectedSkillId) || state.skills[0];
   const curE = getEquip(state.selectedEquipId) || state.equipment[0];
   openModal("LLM Prompt Templates (Live Inspiration-Driven)", `
-    <div class="flex flex-wrap justify-between items-center gap-2">
-      <p class="text-xs text-slate-300">All prompts use your currently created monsters, skills &amp; gear as live few-shot inspiration.</p>
-      <div class="flex flex-wrap gap-1.5">
-        <button id="btnCopyLiveC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curC?.species || "Creature")}</button>
-        <button id="btnCopyLiveS" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curS?.name || "Skill")}</button>
-        <button id="btnCopyLiveE" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 text-xs font-semibold">Copy Equipment Prompt Using ${escapeHtml(curE?.name || "Equipment")}</button>
-        <button id="btnDlPrompts" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Download expand_prompts.md</button>
-      </div>
+    <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-xs text-slate-300 space-y-1">
+      <p><b class="text-amber-200">How to use:</b> open a template below to see what it makes, which files to give the LLM, and the prompt itself (world rules already baked in).</p>
+      <p><b class="text-emerald-200">Fastest workflow:</b> select a species / skill / item in the app first, then use one of the live buttons — the prompt arrives pre-loaded with it as the inspiration example.</p>
     </div>
     <div class="flex flex-wrap gap-1.5">
-      ${promptTemplates().map((t, i) => `<button class="btn-copy-template px-2 py-1 rounded bg-[#161e2f] border border-[#2f3c59] text-slate-200 text-[11px]" data-tpl-idx="${i}">Copy: ${escapeHtml(t.title)}</button>`).join("")}
+      <button id="btnCopyLiveC" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curC?.species || "Creature")}</button>
+      <button id="btnCopyLiveS" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-semibold">Copy Prompt Using ${escapeHtml(curS?.name || "Skill")}</button>
+      <button id="btnCopyLiveE" class="px-2.5 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 text-xs font-semibold">Copy Equipment Prompt Using ${escapeHtml(curE?.name || "Equipment")}</button>
+      <button id="btnDlPrompts" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-semibold">Download expand_prompts.md</button>
     </div>
-    <pre class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 overflow-x-auto max-h-[55vh] whitespace-pre-wrap font-mono">${escapeHtml(EXPAND_PROMPTS_MD)}</pre>
+    <div class="space-y-1.5">
+      ${promptTemplates().map((t, i) => t.use ? `
+      <details class="bg-[#0d111a] border border-[#273046] rounded-xl">
+        <summary class="px-3 py-2 text-xs font-semibold text-amber-200 cursor-pointer select-none">${escapeHtml(t.title)}</summary>
+        <div class="px-3 pb-3 space-y-2 text-xs">
+          <div class="rounded-lg bg-[#10141f] border border-[#1f2941] p-2.5 space-y-1">
+            <div><span class="text-slate-500">Makes:</span> <span class="text-slate-200">This will help you make ${escapeHtml(t.use.makes)}.</span></div>
+            <div><span class="text-slate-500">Give the LLM these files:</span> <span class="text-sky-200 font-mono text-[11px]">${escapeHtml(t.use.files)}</span></div>
+            <div><span class="text-slate-500">Then:</span> <span class="text-slate-300">${escapeHtml(t.use.how)}</span></div>
+          </div>
+          <pre class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 overflow-auto max-h-[40vh] whitespace-pre-wrap font-mono">${escapeHtml(t.filled)}</pre>
+          <button class="btn-copy-template px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-semibold" data-tpl-idx="${i}">Copy this prompt</button>
+        </div>
+      </details>` : `
+      <details class="bg-[#0d111a] border border-[#273046] rounded-xl">
+        <summary class="px-3 py-2 text-xs font-semibold text-slate-300 cursor-pointer select-none">${escapeHtml(t.title)} <span class="text-slate-500 font-normal">(prepended to every template below — copy a template instead)</span></summary>
+        <pre class="mx-3 mb-3 bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 overflow-auto max-h-[30vh] whitespace-pre-wrap font-mono">${escapeHtml(t.filled)}</pre>
+      </details>`).join("")}
+    </div>
   `);
   loader.$("btnDlPrompts").addEventListener("click", () => downloadText("expand_prompts.md", EXPAND_PROMPTS_MD));
   const copyTxt = (t, label) => {
@@ -1752,6 +1768,10 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
     (c.species_skills || []).forEach(e => { if (!skills.some(s => s.skill_id === e.skill_id)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: unknown skill_id "${e.skill_id}"` }); });
+    if (c.tool_use) {
+      if (!["None", "Crude", "Simple", "Skilled", "Expert", "Master"].includes(c.tool_use.capability)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.capability "${c.tool_use.capability}" is not one of None/Crude/Simple/Skilled/Expert/Master` });
+      if (!c.tool_use.max_complexity) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.max_complexity is empty (describe the most complex tool it can use or fashion)` });
+    }
   });
   const seenIds = new Set();
   evolutions.forEach(p => {
@@ -2116,7 +2136,7 @@ function promptRulesBlock(targetFile) {
   const world = state.trainingDefs.world_lore_rules || {};
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const files = [
-    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
+    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, tool_use (capability: None/Crude/Simple/Skilled/Expert/Master + max_complexity of what it can use or fashion), flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
     "- data/evolutions.json \u2014 evolution paths: node_id, source/target species, requirements (level, combat_stats, care_stats, battles, age_days, time_of_day, skills, defense_stats), required_quota, priority, variant_flags, stat_bonuses, evolution_lore, alternative_evolutions",
     "- data/skills.json \u2014 skills: skill_id, activation (Active / Passive / Active + Passive), stat_buffs, damage_types, base_power, cost, status_buildup, prerequisites",
     "- data/equipment.json \u2014 weapons/armor/accessories: defense_bonuses apply in combat only and NEVER count toward evolution requirements",
@@ -2136,16 +2156,25 @@ function promptRulesBlock(targetFile) {
   ].filter(Boolean).join("\n");
 }
 
+const TEMPLATE_USES = {
+  1: { makes: "new Tier 1 root species (brand-new starting monsters)", files: "data/creatures.json (roster for tone & stat scale) and data/skills.json (valid skill_ids)", how: "Paste the prompt into the LLM, then copy the returned JSON into data/creatures.json (or use Import / Export). Keep the world-rule block at the top — it locks Tier >= 1 and the Wild vs. Raised rule." },
+  2: { makes: "new evolution paths between existing species", files: "data/evolutions.json plus the two species entries from data/creatures.json (source & target)", how: "Merge the returned path object into data/evolutions.json. evolution_lore must explain HOW the source becomes the target — it is a separate bio from the species entry." },
+  3: { makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Replace the pasted JSON if you want to revise a different species. The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
+  4: { makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
+  5: { makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
+  6: { makes: "new monster/skill tags or special conditions", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." }
+};
 function promptTemplates() {
   const parts = EXPAND_PROMPTS_MD.split(/\n---\n\n(?=## )/);
   const curC = getCreature(state.selectedSpecies) || state.creatures[0];
-  return parts.map(p => {
+  return parts.map((p, pi) => {
     const m = p.match(/^## (.+)/);
     let body = p;
     if (m && m[1].includes("Monster Card")) body = p.replace("<PASTE CREATURE JSON HERE>", JSON.stringify(curC, null, 2));
     const fm = m ? m[1].match(/\(`([^`]+)`\)/) : null;
     const target = fm ? `data/${fm[1]}` : "";
-    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}` };
+    const use = TEMPLATE_USES[pi] || null;
+    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}`, use };
   });
 }
 
@@ -3332,6 +3361,7 @@ function speciesIntelHtml(c) {
         ${tile("Anatomy", escapeHtml((c.anatomy || []).join(", ") || "—"))}
         ${tile("Vocalization", `${escapeHtml(voc.language || "—")}${voc.pack_coordination ? " · coordinates" : ""}`)}
         ${tile("Pack size", c.pack_size || 1)}
+        ${tile("Tool use", `${escapeHtml(c.tool_use?.capability || "—")} · <span title="${escapeHtml(c.tool_use?.notes || "")}">${escapeHtml(c.tool_use?.max_complexity || "—")}</span>`)}
       </div>
       <div class="mt-2 space-y-1 text-[11px] text-slate-400">
         <div><b class="text-slate-300">Diet web:</b> ${dietWebHtml(c)}</div>

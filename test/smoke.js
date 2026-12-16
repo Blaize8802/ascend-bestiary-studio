@@ -103,12 +103,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (d.documentElement.classList.contains("light")) ok("light theme toggles"); else fail("theme toggle failed");
   $("btnThemeToggle").click();
 
-  // prompts modal: full titles, equipment button, rules baked into copies
+  // prompts modal: usage guide cards, equipment title, rules baked into copies
   $("btnPrompts").click(); await sleep(30);
   const tplBtns = [...d.querySelectorAll(".btn-copy-template")];
-  tplBtns.length >= 6 ? ok(`prompt template buttons render (${tplBtns.length})`) : fail("prompt template buttons missing");
-  const eqTpl = tplBtns.find(b => b.textContent.includes("equipment.json"));
-  eqTpl ? ok("equipment template button shows full title") : fail("equipment template title truncated: " + (tplBtns[4] || {}).textContent);
+  tplBtns.length >= 6 ? ok(`prompt template copy buttons render (${tplBtns.length})`) : fail("prompt template buttons missing");
+  const tplDetails = [...d.querySelectorAll("#modalBody details")];
+  tplDetails.length >= 7 ? ok(`prompt template cards render (${tplDetails.length})`) : fail("prompt template cards missing: " + tplDetails.length);
+  const modalText = $("modalBody").textContent;
+  modalText.includes("Give the LLM these files") && modalText.includes("equipment.json") ? ok("prompt usage guide shows makes/files/how per template") : fail("prompt usage guide missing");
+  const eqCard = tplDetails.find(dd => dd.textContent.includes("equipment.json") && dd.querySelector(".btn-copy-template"));
+  eqCard ? ok("equipment template card shows full title") : fail("equipment template card missing");
   if ($("btnCopyLiveE")) ok("live equipment prompt button exists"); else fail("no live equipment prompt button");
   w.promptRulesBlockForTest ? (() => {
     const blk = w.promptRulesBlockForTest();
@@ -160,6 +164,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // inspector: power chip, climate, tools row, radar
   const ins = $("#inspectorContent");
   if (ins && ins.textContent.includes("Power ") && ins.textContent.includes("\u00b0C")) ok("inspector shows power score + climate range"); else fail("inspector chips missing");
+  ins && ins.textContent.includes("Tool use") ? ok("inspector shows tool use tile") : fail("tool use tile missing");
+  const tu = (w.ASCEND_DATA?.creatures || []).filter(c => c.tool_use && ["None","Crude","Simple","Skilled","Expert","Master"].includes(c.tool_use.capability) && c.tool_use.max_complexity);
+  tu.length === (w.ASCEND_DATA?.creatures || []).length && tu.length >= 63 ? ok(`tool_use on all ${tu.length} species with valid capability enum`) : fail(`tool_use incomplete: ${tu.length}/${(w.ASCEND_DATA?.creatures || []).length}`);
   if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory") && $("btnVersionSave") && $("btnVersionList")) ok("inspector tools row present (incl. versions)"); else fail("inspector tools row missing");
 
   // balance lab, command palette, export center, training exports

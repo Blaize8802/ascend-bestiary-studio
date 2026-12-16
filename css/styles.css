@@ -168,10 +168,18 @@ html.high-contrast { filter: contrast(1.18) saturate(1.15); }
 html.high-contrast .web-node { border-width: 3px; }
 
 /* --- window-fit: single-row scrollable header, viewport-sized panes, compact mode --- */
+/* app shell: on desktop the whole studio fits the viewport — panes scroll internally, the page never does */
+@media (min-width: 1024px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; }
+  header { max-height: 46vh; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+  main { min-height: 0; }
+}
 .header-btnrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
 .header-btnrow > * { flex: 0 0 auto; }
 .codex-page { max-height: calc(100vh - 13rem) !important; }
-@media (max-height: 820px) { .web-min { min-height: 360px !important; } }
+@media (max-height: 820px) { .web-min { min-height: 260px !important; } }
+@media (max-height: 620px) { .web-min { min-height: 180px !important; } }
 body.compact { font-size: 13px; }
 body.compact header { padding-top: 4px; padding-bottom: 4px; }
 body.compact header button, body.compact header select, body.compact header input { padding-top: 2px !important; padding-bottom: 2px !important; font-size: 11px !important; }

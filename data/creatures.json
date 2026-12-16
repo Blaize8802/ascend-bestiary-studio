@@ -122,7 +122,7 @@
     ],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Goblin signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Goblin signs near underdark — none have brought back proof.",
       "An old ranger claims the Goblin only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -157,7 +157,12 @@
       "Kobold",
       "Cave Spider",
       "Trap Weaver"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "traps, snares, stolen weapon kits",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Orc",
@@ -277,7 +282,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Orc signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Orc signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Orc only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -309,7 +314,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "clubs and stolen blades",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Kobold",
@@ -429,7 +439,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Kobold signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Kobold signs near underdark — none have brought back proof.",
       "An old ranger claims the Kobold only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -463,7 +473,12 @@
     "rivals": [
       "Goblin",
       "Cave Spider"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "trap lines, snares, pit covers",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Cave Spider",
@@ -587,7 +602,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Cave Spider signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Cave Spider signs near underdark — none have brought back proof.",
       "An old ranger claims the Cave Spider only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -623,7 +638,12 @@
       "Kobold",
       "Trap Weaver",
       "Alchemical Slime"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "silk rigging and debris bridges",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Skeleton",
@@ -748,7 +768,7 @@
     ],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Skeleton signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Skeleton signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Skeleton only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -783,7 +803,12 @@
     "feud_memory": [],
     "rivals": [
       "Bone Deadeye"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "uses weapons by rote, never maintains them",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Slime",
@@ -903,7 +928,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Slime signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Slime signs near mist mire — none have brought back proof.",
       "An old ranger claims the Slime only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -936,7 +961,12 @@
     "role": "support",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Human",
@@ -1059,7 +1089,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Human signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Human signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Human only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -1091,7 +1121,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Master",
+      "max_complexity": "full craft: mechanisms, alchemy, enchanted apparatus",
+      "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+    }
   },
   {
     "species": "Goblin Archer",
@@ -1211,7 +1246,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Goblin Archer signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Goblin Archer signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Goblin Archer only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -1252,7 +1287,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "bows, arrows, fletching kits",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Goblin Beast Tamer",
@@ -1369,7 +1409,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Goblin Beast Tamer signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Goblin Beast Tamer signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Goblin Beast Tamer only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -1411,7 +1451,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "taming apparatus, pens, prods, cages",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Hobgoblin",
@@ -1528,7 +1573,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Hobgoblin signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Hobgoblin signs near everywhere — none have brought back proof.",
       "An old ranger claims the Hobgoblin only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -1560,7 +1605,12 @@
     "rivals": [
       "High Orc",
       "Kobold Knight"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "maintained arms, shields, camp fortification",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Goblin Vampire",
@@ -1698,7 +1748,7 @@
     ],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Goblin Vampire signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Goblin Vampire signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Goblin Vampire only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -1741,7 +1791,12 @@
     "feud_memory": [],
     "rivals": [
       "Skeleton Knight"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "ritual implements, bloodletting tools",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Rotting Goblin",
@@ -1867,7 +1922,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Rotting Goblin signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Rotting Goblin signs near mist mire — none have brought back proof.",
       "An old ranger claims the Rotting Goblin only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -1904,7 +1959,12 @@
     "rivals": [
       "Cracked Rattler",
       "Foul Sludge"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "flings filth and broken debris",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Ogre",
@@ -2021,7 +2081,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Ogre signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Ogre signs near everywhere — none have brought back proof.",
       "An old ranger claims the Ogre only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -2049,7 +2109,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "uprooted trees and boulders",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Half Earth Lord",
@@ -2167,7 +2232,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Half Earth Lord signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Half Earth Lord signs near underdark — none have brought back proof.",
       "An old ranger claims the Half Earth Lord only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -2209,7 +2274,12 @@
     "rivals": [
       "Arachne Matriarch",
       "Shadow Ooze"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "earthworks, shaped stone, water channels",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Blood Lord",
@@ -2333,7 +2403,7 @@
     ],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Blood Lord signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Blood Lord signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Blood Lord only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -2377,7 +2447,12 @@
     "rivals": [
       "Orc Disaster",
       "Blood Raid Empress"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "blood-forged mechanisms, altars, chalices",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Orc Forgeguard",
@@ -2492,7 +2567,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Orc Forgeguard signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Orc Forgeguard signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Orc Forgeguard only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -2532,7 +2607,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "forges, maintains its own harness",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "High Orc",
@@ -2655,7 +2735,7 @@
     ],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of High Orc signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of High Orc signs near everywhere — none have brought back proof.",
       "An old ranger claims the High Orc only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -2687,7 +2767,12 @@
     "rivals": [
       "Hobgoblin",
       "Kobold Knight"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "war gear, banners, signal drums",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Gaunt Orc",
@@ -2819,7 +2904,7 @@
     ],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Gaunt Orc signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Gaunt Orc signs near everywhere — none have brought back proof.",
       "An old ranger claims the Gaunt Orc only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -2847,7 +2932,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "scavenged weapons, bone clubs",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Orc Warlord",
@@ -2965,7 +3055,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Orc Warlord signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Orc Warlord signs near everywhere — none have brought back proof.",
       "An old ranger claims the Orc Warlord only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -2993,7 +3083,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "siege craft and command apparatus",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Orc Disaster",
@@ -3116,7 +3211,7 @@
     "symbionts": [],
     "territory_km2": 155,
     "rumors": [
-      "Trappers speak of Orc Disaster signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Orc Disaster signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Orc Disaster only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -3161,7 +3256,12 @@
     "rivals": [
       "Blood Lord",
       "Rift Weaver"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "weaponized siege engines, war altars",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Blood Raid Empress",
@@ -3280,7 +3380,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Blood Raid Empress signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Blood Raid Empress signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Blood Raid Empress only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -3324,7 +3424,12 @@
     "rivals": [
       "Blood Lord",
       "Astral Archlich"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "war machinery and blood-rite engines",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Crimson Boar",
@@ -3447,7 +3552,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Crimson Boar signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Crimson Boar signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Crimson Boar only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -3487,7 +3592,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Ashen Titan",
@@ -3611,7 +3721,7 @@
     ],
     "territory_km2": 180,
     "rumors": [
-      "Trappers speak of Ashen Titan signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Ashen Titan signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Ashen Titan only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 5,
@@ -3651,7 +3761,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "tears up terrain, hurls burning debris",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Kobold Tracker",
@@ -3767,7 +3882,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Kobold Tracker signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Kobold Tracker signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Kobold Tracker only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -3809,7 +3924,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "snares, tracking kits, marker maps",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Kobold Knight",
@@ -3927,7 +4047,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Kobold Knight signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Kobold Knight signs near everywhere — none have brought back proof.",
       "An old ranger claims the Kobold Knight only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -3959,7 +4079,12 @@
     "rivals": [
       "Hobgoblin",
       "High Orc"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "full harness upkeep, lance and shield",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Scrapyard Kobold",
@@ -4085,7 +4210,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Scrapyard Kobold signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Scrapyard Kobold signs near mist mire — none have brought back proof.",
       "An old ranger claims the Scrapyard Kobold only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -4118,7 +4243,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "salvaged mechanisms and scrap traps",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Dragonewt",
@@ -4242,7 +4372,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Dragonewt signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Dragonewt signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Dragonewt only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -4282,7 +4412,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "spears, rudimentary forging",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Storm Wyvern",
@@ -4397,7 +4532,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Storm Wyvern signs near frost crown \u2014 none have brought back proof.",
+      "Trappers speak of Storm Wyvern signs near frost crown — none have brought back proof.",
       "An old ranger claims the Storm Wyvern only shows itself when the frozen peaks fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -4437,7 +4572,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Fairy Dragon",
@@ -4557,7 +4697,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Fairy Dragon signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Fairy Dragon signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Fairy Dragon only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -4601,7 +4741,12 @@
     "feud_memory": [],
     "rivals": [
       "Hallowed Lich"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "fey glamours, woven charm-craft",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Shadow Kobold",
@@ -4726,7 +4871,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Shadow Kobold signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Shadow Kobold signs near underdark — none have brought back proof.",
       "An old ranger claims the Shadow Kobold only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -4764,7 +4909,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "shadow snares, tripwires",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Apex Sky Dragon",
@@ -4883,7 +5033,7 @@
     "symbionts": [],
     "territory_km2": 130,
     "rumors": [
-      "Trappers speak of Apex Sky Dragon signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Apex Sky Dragon signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Apex Sky Dragon only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 5,
@@ -4923,7 +5073,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Trap Weaver",
@@ -5043,7 +5198,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Trap Weaver signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Trap Weaver signs near underdark — none have brought back proof.",
       "An old ranger claims the Trap Weaver only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -5085,7 +5240,12 @@
     "rivals": [
       "Goblin",
       "Cave Spider"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "elaborate multi-stage trap webs",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Shadow Arachnid",
@@ -5214,7 +5374,7 @@
     ],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Shadow Arachnid signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Shadow Arachnid signs near underdark — none have brought back proof.",
       "An old ranger claims the Shadow Arachnid only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -5244,7 +5404,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "silk lines and drop-weights",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Blighted Mite",
@@ -5363,7 +5528,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Blighted Mite signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Blighted Mite signs near mist mire — none have brought back proof.",
       "An old ranger claims the Blighted Mite only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -5399,7 +5564,12 @@
     "feud_memory": [],
     "rivals": [
       "Foul Sludge"
-    ]
+    ],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Arachne Matriarch",
@@ -5519,7 +5689,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Arachne Matriarch signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Arachne Matriarch signs near underdark — none have brought back proof.",
       "An old ranger claims the Arachne Matriarch only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -5560,7 +5730,12 @@
     "feud_memory": [],
     "rivals": [
       "Half Earth Lord"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "loom-craft, silk mechanisms",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Ironclad Tarantula",
@@ -5682,7 +5857,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Ironclad Tarantula signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Ironclad Tarantula signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Ironclad Tarantula only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -5725,7 +5900,12 @@
     "feud_memory": [],
     "rivals": [
       "Quicksilver Ooze"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "burrow bracing, debris armor",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Gossamer Fae",
@@ -5844,7 +6024,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Gossamer Fae signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Gossamer Fae signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Gossamer Fae only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -5885,7 +6065,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "thread glamours, snares of light",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Rift Weaver",
@@ -6008,7 +6193,7 @@
     ],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Rift Weaver signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Rift Weaver signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Rift Weaver only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -6053,7 +6238,12 @@
       "Orc Disaster",
       "Astral Archlich",
       "Abyssal Slime"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Master",
+      "max_complexity": "stitched spatial apparatus, anchor looms",
+      "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+    }
   },
   {
     "species": "Abyssal Silk Empress",
@@ -6177,7 +6367,7 @@
     ],
     "territory_km2": 130,
     "rumors": [
-      "Trappers speak of Abyssal Silk Empress signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Abyssal Silk Empress signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Abyssal Silk Empress only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 5,
@@ -6217,7 +6407,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "pressure-woven abyssal looms",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Bone Deadeye",
@@ -6336,7 +6531,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Bone Deadeye signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Bone Deadeye signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Bone Deadeye only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -6379,7 +6574,12 @@
     "feud_memory": [],
     "rivals": [
       "Skeleton"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "bone bows, bolts, sight markers",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Skeleton Knight",
@@ -6499,7 +6699,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Skeleton Knight signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Skeleton Knight signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Skeleton Knight only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -6534,7 +6734,12 @@
     "feud_memory": [],
     "rivals": [
       "Goblin Vampire"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "full arms maintenance by rote",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Cracked Rattler",
@@ -6652,7 +6857,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Cracked Rattler signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Cracked Rattler signs near mist mire — none have brought back proof.",
       "An old ranger claims the Cracked Rattler only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -6688,7 +6893,12 @@
     "feud_memory": [],
     "rivals": [
       "Rotting Goblin"
-    ]
+    ],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Dullahan",
@@ -6805,7 +7015,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Dullahan signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Dullahan signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Dullahan only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -6846,7 +7056,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "blade upkeep and steed tack",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Elder Lich",
@@ -6967,7 +7182,7 @@
     ],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Elder Lich signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Elder Lich signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Elder Lich only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -7011,7 +7226,12 @@
     "feud_memory": [],
     "rivals": [
       "Crimson Apostle"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Master",
+      "max_complexity": "arcane apparatus, phylactery craft",
+      "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+    }
   },
   {
     "species": "Astral Archlich",
@@ -7125,7 +7345,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Astral Archlich signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Astral Archlich signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Astral Archlich only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -7169,7 +7389,12 @@
     "rivals": [
       "Blood Raid Empress",
       "Rift Weaver"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Master",
+      "max_complexity": "planar instruments, star engines",
+      "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+    }
   },
   {
     "species": "Ashen Reaper",
@@ -7292,7 +7517,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Ashen Reaper signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Ashen Reaper signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Ashen Reaper only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -7335,7 +7560,12 @@
     "feud_memory": [],
     "rivals": [
       "Quicksilver Ooze"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "scythe upkeep, ash-rite implements",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Ossuary Seraph",
@@ -7454,7 +7684,7 @@
     "symbionts": [],
     "territory_km2": 130,
     "rumors": [
-      "Trappers speak of Ossuary Seraph signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Ossuary Seraph signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Ossuary Seraph only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 5,
@@ -7494,7 +7724,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "ossuary architecture, relic apparatus",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Alchemical Slime",
@@ -7610,7 +7845,7 @@
     "symbionts": [],
     "territory_km2": 30,
     "rumors": [
-      "Trappers speak of Alchemical Slime signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Alchemical Slime signs near underdark — none have brought back proof.",
       "An old ranger claims the Alchemical Slime only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 1,
@@ -7651,7 +7886,12 @@
     "feud_memory": [],
     "rivals": [
       "Cave Spider"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "absorbs and reshapes matter crudely",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Giant Slime",
@@ -7765,7 +8005,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Giant Slime signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Giant Slime signs near everywhere — none have brought back proof.",
       "An old ranger claims the Giant Slime only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -7793,7 +8033,12 @@
     "role": "support",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Foul Sludge",
@@ -7911,7 +8156,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Foul Sludge signs near mist mire \u2014 none have brought back proof.",
+      "Trappers speak of Foul Sludge signs near mist mire — none have brought back proof.",
       "An old ranger claims the Foul Sludge only shows itself when the humid mire fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -7948,7 +8193,12 @@
     "rivals": [
       "Rotting Goblin",
       "Blighted Mite"
-    ]
+    ],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Quicksilver Ooze",
@@ -8071,7 +8321,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Quicksilver Ooze signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Quicksilver Ooze signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Quicksilver Ooze only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -8115,7 +8365,12 @@
     "rivals": [
       "Ironclad Tarantula",
       "Ashen Reaper"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "pseudopod handling of loose objects",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Tidal Ooze",
@@ -8232,7 +8487,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Tidal Ooze signs near everywhere \u2014 none have brought back proof.",
+      "Trappers speak of Tidal Ooze signs near everywhere — none have brought back proof.",
       "An old ranger claims the Tidal Ooze only shows itself when the any climate fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -8268,7 +8523,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   },
   {
     "species": "Abyssal Slime",
@@ -8391,7 +8651,7 @@
     ],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Abyssal Slime signs near abyssal trench \u2014 none have brought back proof.",
+      "Trappers speak of Abyssal Slime signs near abyssal trench — none have brought back proof.",
       "An old ranger claims the Abyssal Slime only shows itself when the abyssal cold fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -8434,7 +8694,12 @@
     "feud_memory": [],
     "rivals": [
       "Rift Weaver"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "deep-pressure shaping of soft material",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Sapling Slime",
@@ -8554,7 +8819,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Sapling Slime signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Sapling Slime signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Sapling Slime only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -8595,7 +8860,12 @@
     "role": "support",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "shapes living wood growth",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Ascended Vanguard",
@@ -8718,7 +8988,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Ascended Vanguard signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Ascended Vanguard signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Ascended Vanguard only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -8759,7 +9029,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "holy war-gear, reliquary apparatus",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Half Dragon Ascetic",
@@ -8883,7 +9158,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Half Dragon Ascetic signs near alpine passes \u2014 none have brought back proof.",
+      "Trappers speak of Half Dragon Ascetic signs near alpine passes — none have brought back proof.",
       "An old ranger claims the Half Dragon Ascetic only shows itself when the alpine passes fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -8924,7 +9199,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Simple",
+      "max_complexity": "staff, prayer beads",
+      "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
+    }
   },
   {
     "species": "Crimson Apostle",
@@ -9045,7 +9325,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Crimson Apostle signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Crimson Apostle signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Crimson Apostle only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -9089,7 +9369,12 @@
     "rivals": [
       "Elder Lich",
       "Crimson Valkyrie"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "ritual blood apparatus",
+      "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
+    }
   },
   {
     "species": "Half Blood Lord",
@@ -9208,7 +9493,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Half Blood Lord signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Half Blood Lord signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Half Blood Lord only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -9251,7 +9536,12 @@
     "feud_memory": [],
     "rivals": [
       "Crimson Valkyrie"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "inherited mechanism aptitude",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Crimson Valkyrie",
@@ -9371,7 +9661,7 @@
     "symbionts": [],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Crimson Valkyrie signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Crimson Valkyrie signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Crimson Valkyrie only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -9415,7 +9705,12 @@
     "rivals": [
       "Crimson Apostle",
       "Half Blood Lord"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "weapon maintenance, wing-harness",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Obsidian Colossus",
@@ -9536,7 +9831,7 @@
     "symbionts": [],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Obsidian Colossus signs near cinder reach \u2014 none have brought back proof.",
+      "Trappers speak of Obsidian Colossus signs near cinder reach — none have brought back proof.",
       "An old ranger claims the Obsidian Colossus only shows itself when the volcanic heat fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -9576,7 +9871,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "obsidian limbs as improvised tools",
+      "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
+    }
   },
   {
     "species": "Bone Acolyte",
@@ -9699,7 +9999,7 @@
     "symbionts": [],
     "territory_km2": 55,
     "rumors": [
-      "Trappers speak of Bone Acolyte signs near crypt hollows \u2014 none have brought back proof.",
+      "Trappers speak of Bone Acolyte signs near crypt hollows — none have brought back proof.",
       "An old ranger claims the Bone Acolyte only shows itself when the chill crypt dark fog rolls in."
     ],
     "trainer_difficulty": 2,
@@ -9740,7 +10040,12 @@
     "role": "tank",
     "pack_size": 1,
     "pair_bond": null,
-    "feud_memory": []
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Skilled",
+      "max_complexity": "bone charms, candle rites",
+      "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
+    }
   },
   {
     "species": "Hallowed Lich",
@@ -9860,7 +10165,7 @@
     ],
     "territory_km2": 105,
     "rumors": [
-      "Trappers speak of Hallowed Lich signs near verdant wilds \u2014 none have brought back proof.",
+      "Trappers speak of Hallowed Lich signs near verdant wilds — none have brought back proof.",
       "An old ranger claims the Hallowed Lich only shows itself when the mild forest fog rolls in."
     ],
     "trainer_difficulty": 4,
@@ -9904,7 +10209,12 @@
     "feud_memory": [],
     "rivals": [
       "Fairy Dragon"
-    ]
+    ],
+    "tool_use": {
+      "capability": "Master",
+      "max_complexity": "sacred arcana and reliquary engines",
+      "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
+    }
   },
   {
     "species": "Shadow Ooze",
@@ -10029,7 +10339,7 @@
     ],
     "territory_km2": 80,
     "rumors": [
-      "Trappers speak of Shadow Ooze signs near underdark \u2014 none have brought back proof.",
+      "Trappers speak of Shadow Ooze signs near underdark — none have brought back proof.",
       "An old ranger claims the Shadow Ooze only shows itself when the underground cool fog rolls in."
     ],
     "trainer_difficulty": 3,
@@ -10070,6 +10380,11 @@
     "feud_memory": [],
     "rivals": [
       "Half Earth Lord"
-    ]
+    ],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—",
+      "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
   }
 ]

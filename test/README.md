@@ -9,7 +9,7 @@ Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/
 evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 67 checks
+## smoke.js — 70 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,

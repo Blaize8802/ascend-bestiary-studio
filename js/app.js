@@ -4196,6 +4196,8 @@ function tinderStatus() {
   const t = tinderTally(), n = (state.tinderBacklog || []).length;
   let s = `deck: <b class="text-slate-300">${n}</b> ready${state.tinderBusy ? " · generating next&hellip;" : ""} · <span class="text-emerald-300">${t.approved.length} approved</span> · <span class="text-rose-300">${t.rejected.length} rejected</span>`;
   if (state.tinderPaused && state.tinderLastError) s += ` · <span class="text-amber-300">paused: ${escapeHtml(state.tinderLastError)}</span>`;
+  const la = state.tinderLastApproved;
+  if (la && getCreature(la)) s += ` · <button id="btnTinderLocate" class="underline decoration-sky-400/40 hover:text-sky-200 text-sky-300">show ${escapeHtml(la)} on the map</button>`;
   el.innerHTML = s;
 }
 function tinderPump() {
@@ -4272,7 +4274,7 @@ function tinderShow() {
   const isUpdate = item.kind === "creature" && !!getCreature(item.rec.species);
   const updateBanner = isUpdate ? `<div class="text-center text-[11px] text-amber-200 mb-2"><b>Update draft</b> — "${escapeHtml(item.rec.species)}" already exists. Approve opens a side-by-side merge so you pick what to keep.</div>` : "";
   const card = item.kind === "creature"
-    ? `${updateBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then select it on the map to interact.</div>
+    ? `${updateBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then use "show on the map" in the deck line to jump to it.</div>
        <div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(item.rec, false) + speciesIntelHtml(item.rec); state.defDrawerOpen = prev; return html; })()}</div>`
     : tinderOtherCardHtml(item);
   tinderStage(`${deckTag}${card}${tinderButtons()}`);
@@ -4351,6 +4353,7 @@ function tinderApplyMerge(item, rows) {
   pushUndoSnapshot(`Tinder Update (${item.rec.species})`);
   const idx = state.creatures.indexOf(cur);
   state.creatures[idx] = merged;
+  state.tinderLastApproved = item.rec.species;
   saveStateLocal(); renderAll();
   showToast(`${item.rec.species} updated (${changed} field${changed === 1 ? "" : "s"} changed).`, "success");
   tinderTally().approved.push(`${item.rec.species} (update)`);
@@ -4370,6 +4373,7 @@ function tinderApprove() {
   if (item.kind === "creature") {
     state.creatures.push(item.rec);
     state.nodePositions[item.rec.species] = { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 };
+    state.tinderLastApproved = item.rec.species;
   } else if (item.kind === "skill") state.skills.push(item.rec);
   else if (item.kind === "equipment") state.equipment.push(item.rec);
   else if (item.kind === "evolution") state.evolutions.push(item.rec);
@@ -4440,6 +4444,16 @@ function openTinderModal() {
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); });
   loader.$("tinderTpl").addEventListener("change", () => { const ns = tinderSettings(); const v = Number(loader.$("tinderTpl").value); ns.templateIdx = Number.isInteger(v) && v >= 0 ? v : -1; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
+  loader.$("tinderBacklogLine").addEventListener("click", e => {
+    if (e.target.id !== "btnTinderLocate") return;
+    const sp = state.tinderLastApproved;
+    closeModal();
+    if (!sp || !getCreature(sp)) return;
+    state.viewMode = "web";
+    selectSpecies(sp);
+    zoomBoundsTo(new Set([sp]));
+    showToast(`${sp} highlighted on the Evolution Web.`, "info");
+  });
   tinderConnect();
 }
 function bindExtensionEvents() {

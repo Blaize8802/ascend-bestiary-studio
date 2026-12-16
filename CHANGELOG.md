@@ -29,6 +29,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   updates the species in place — undoable, with the changed-field count in the toast. Also
   fixed: Template 4 (Fallen Variant) now gets the selected creature's JSON pasted into its
   prompt like Template 3 does.
+- **Tinder: "show on the map" for approved creatures** — new species land at a random
+  pathless spot on the Evolution Web, which made them easy to lose. The deck line now keeps a
+  "show <species> on the map" link for the last approved/merged creature; clicking it closes the
+  reviewer, selects the species, and zooms the web to its node.
 - **Tinder: background deck** — the reviewer now works like real Tinder: a backlog pump keeps
   the next 2 drafts generating while you review the current card, so there is no dead wait
   between decisions. Approve/reject auto-advance to the next card; Skip discards without

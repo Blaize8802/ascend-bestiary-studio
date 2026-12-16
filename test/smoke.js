@@ -175,6 +175,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
         const upd = JSON.parse(JSON.stringify(cur));
         upd.flavor_bio = "UPD-MERGED-BIO: deepened by the local model.";
         upd.base_stats.STR = (Number(upd.base_stats?.STR) || 0) + 3;
+        globalThis.__updSpecies = upd.species;
         return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(upd) } }) };
       }
       if (tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ skill_id: "tinder_test_skill", name: "Tinder Test Skill", activation: "Active", base_power: 40, cost: { stamina: 10 }, damage_types: ["slash"], stat_buffs: {}, status_buildup: {}, prerequisites: [] }) } }) };
@@ -230,6 +231,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnViewWeb").click(); await sleep(30);
     d.querySelectorAll("#nodesLayer .web-node").length === webNodesBefore ? ok("merge updated in place (no species added)") : fail("merge changed species count");
     d.getElementById("inspectorContent").textContent.includes("UPD-MERGED-BIO") ? ok("merged fields applied to the existing species") : fail("merge did not apply");
+    const locBtn = d.getElementById("btnTinderLocate");
+    locBtn ? ok("deck line offers show-on-map for the last approved species") : fail("locate link missing");
+    if (locBtn) { locBtn.click(); await sleep(60); }
+    d.getElementById("modalBackdrop").classList.contains("hidden") ? ok("show-on-map closes the tinder modal") : fail("locate did not close modal");
+    d.getElementById("breadcrumbs").textContent.includes(globalThis.__updSpecies) && d.getElementById("webStage").style.transform ? ok("show-on-map selects the species and centers the web") : fail("locate did not select species");
     w.fetch = undefined;
   } else fail("tinder modal broken");
   $("btnCloseModal").click(); await sleep(30);

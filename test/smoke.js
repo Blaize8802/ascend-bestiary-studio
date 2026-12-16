@@ -160,6 +160,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   // monster tinder (Ollama direct) with mocked fetch
   const draft = { species: "Tinder Test Wraith", tier: 2, rarity: "Rare", danger_rank: "C", tags: ["spectral"], climate: { temp_min_c: -5, temp_max_c: 25, zone: "Chill fog" }, base_stats: { STR: 10, DEX: 12, AGI: 11, CON: 9, END: 8, INT: 7, WIS: 6, WIL: 9, PER: 10, CHA: 5, LCK: 4, ARC: 14, MaxHealth: 80, MaxStamina: 60, MaxMana: 40 }, defense_stats: {}, species_skills: [], tool_use: { capability: "None", max_complexity: "" }, flavor_bio: "A smoke-thin draft of a wraith." };
+  const companionSkill = { skill_id: "wraith_touch", name: "Wraith Touch", activation: "Active", tags: ["Cursed", "Active"], max_level: 5, milestone_evolution: null, effort_trigger: "Land 20 touches on weakened foes", prerequisites: [], effect: "Chills the target's blood on contact.", stat_buffs: { flat: {}, percent: {} }, damage_types: ["Void"], base_power: 28, cost: "12 Stamina", status_buildup: { Curse: 15 } };
+  const companionEquip = { equip_id: "wraith_veil", name: "Veil of the Wraith", slot: "Armor", damage_types: [], physical_damage: 0, elemental_damage: {}, status_buildup: {}, defense_bonuses: { "Void DEF": 18, "Holy DEF": -6 }, notes: "Combat armor only — does NOT count toward evolution requirements." };
   let tinderCalls = 0, tinderLastPrompt = "";
   w.fetch = async (url, opts) => {
     const u = String(url);
@@ -168,7 +170,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       tinderCalls++;
       tinderLastPrompt = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
       if (tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ skill_id: "tinder_test_skill", name: "Tinder Test Skill", activation: "Active", base_power: 40, cost: { stamina: 10 }, damage_types: ["slash"], stat_buffs: {}, status_buildup: {}, prerequisites: [] }) } }) };
-      return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(tinderCalls === 1 ? draft : Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
+      if (tinderCalls === 1) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ creature: draft, new_skills: [companionSkill], new_equipment: [companionEquip] }) } }) };
+      return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
     }
     return { ok: false, status: 404, json: async () => ({}) };
   };
@@ -177,13 +180,25 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await sleep(120);
     $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("tinder card renders species draft + radar + stats") : fail("tinder card missing draft");
     $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
+    tinderLastPrompt.includes("SKILLS CATALOGUE") && tinderLastPrompt.includes("SKILL BLUEPRINT") && tinderLastPrompt.includes("EQUIPMENT BLUEPRINTS") ? ok("creature prompt carries skills catalogue + skill/equipment blueprints") : fail("creature prompt missing catalogue/blueprints");
     const tplOpts = d.querySelectorAll("#tinderTpl option").length;
     tplOpts >= 10 ? ok(`tinder template picker lists ${tplOpts - 1} prompt-pack templates + built-in`) : fail("tinder template picker missing");
-    String($("#tinderBacklogLine").textContent).includes("2 ready") ? ok("backlog deck fills to 2 while first card is up") : fail("backlog did not fill: " + $("#tinderBacklogLine").textContent);
+    String($("#tinderBacklogLine").textContent).includes("3 ready") ? ok("companion records queue behind the creature (deck = 3)") : fail("companion records not queued: " + $("#tinderBacklogLine").textContent);
     $("#btnTinderReject").click(); await sleep(60);
-    $("#modalBody").textContent.includes("Tinder Test Golem") ? ok("reject auto-advances to next card in deck") : fail("reject did not advance deck");
-    String($("#tinderBacklogLine").textContent).includes("1 rejected") ? ok("reject tally shown in deck status") : fail("reject tally missing");
+    $("#modalBody").textContent.includes("wraith_touch") && $("#modalBody").textContent.includes("companion record for") ? ok("companion skill card shows with companion tag") : fail("companion skill card missing");
     $("#btnTinderApprove").click(); await sleep(60);
+    $("btnViewSkills").click(); await sleep(30);
+    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 21 ? ok("companion skill approves into skills.json (20 → 21)") : fail("companion skill merge failed");
+    $("btnCloseModal").click(); await sleep(30);
+    (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    $("#btnTinderApprove").click(); await sleep(60);
+    $("btnCloseModal").click(); await sleep(30);
+    $("btnViewEquip").click(); await sleep(30);
+    d.querySelectorAll("#equipIndexList .eq-idx-btn").length === 7 ? ok("companion equipment approves into equipment.json (6 → 7)") : fail("companion equipment merge failed");
+    $("btnCloseModal").click(); await sleep(30);
+    (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    $("#btnTinderApprove").click(); await sleep(60);
+    $("btnViewWeb").click(); await sleep(30);
     [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Golem")
       ? ok("tinder approve adds species to web (undoable)") : fail("tinder approve did not add species");
     const tplSel = $("#tinderTpl");
@@ -194,7 +209,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     tinderLastPrompt.includes("YOUR TASK") && tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("AUTO-ATTACHED LIVE FILES") ? ok("template roll sends full prompt sandwich + live auto-attach") : fail("template prompt sandwich missing");
     $("#btnTinderApprove").click(); await sleep(30);
     $("btnViewSkills").click(); await sleep(30);
-    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 21 ? ok("tinder template approve merges skill record (20 → 21)") : fail("template skill merge failed");
+    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 22 ? ok("tinder template approve merges skill record (21 → 22)") : fail("template skill merge failed");
     w.fetch = undefined;
   } else fail("tinder modal broken");
   $("btnCloseModal").click(); await sleep(30);

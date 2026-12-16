@@ -58,7 +58,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (61 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (63 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
@@ -128,15 +128,19 @@ review `backlog[0]` — approve/reject/skip advance to the next card automatical
 line shows deck depth + session tally. Two prompt sources: the built-in one-species prompt
 (`tinderPrompt()`), or any AI-Prompts-pack template (`tinderPromptFor()` reuses
 `promptTemplates()`'s filled sandwich; changing the template clears the deck and regenerates).
-Template prompts get **live data auto-attached** by `tinderAutoAttach(target)` — species names,
-a live example entry, the skill registry, live example paths, tags/conditions (handles
-object-map vs array shapes in `trainingDefs`). Replies are classified by `tinderClassify()`;
-creature previews render through the **real inspector HTML** (`buildBestiaryEntryHtml()` +
-`speciesIntelHtml()`, defense drawer forced open, read-only) and non-creature records as JSON
-cards. `tinderApprove()` merges records into the matching state array with an undo snapshot,
-duplicate-ID blocking, and `stat_provenance` stamped `ollama-tinder (<model>)`. Settings live
-in the `tinderCfg` cache persisted to `localStorage["ascend_tinder"]` (guarded — jsdom/file://
-may lack localStorage). Smoke coverage mocks `window.fetch` — see `test/smoke.js`.
+Creature prompts carry the **skills catalogue + skill/equipment blueprints**
+(`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
+`tinderSplitCompanions()` splits the reply so companion records queue behind the creature,
+tagged `companionOf` (shown on their cards). Template prompts get **live data auto-attached**
+by `tinderAutoAttach(target)` — species names, a live example entry, the skill registry, live
+example paths, tags/conditions (handles object-map vs array shapes in `trainingDefs`). Replies
+are classified by `tinderClassify()`; creature previews render through the **real inspector
+HTML** (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open,
+read-only) and non-creature records as JSON cards. `tinderApprove()` merges records into the
+matching state array with an undo snapshot, duplicate-ID blocking, and `stat_provenance`
+stamped `ollama-tinder (<model>)`. Settings live in the `tinderCfg` cache persisted to
+`localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack localStorage). Smoke
+coverage mocks `window.fetch` — see `test/smoke.js`.
 
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in

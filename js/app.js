@@ -4026,6 +4026,11 @@ function tinderPrompt() {
     "=== SHAPE (same structure as this real entry; fill every key) ===",
     JSON.stringify(example),
     "",
+    "=== SKILLS CATALOGUE (existing registry: skill_id | name | activation | tags — species_skills must prefer these ids) ===",
+    state.skills.map(s => `${s.skill_id} | ${s.name} | ${s.activation} | ${(s.tags || []).join("/")}`).join("\n"),
+    "",
+    tinderCompanionRules(),
+    "",
     "=== CREATIVE SEED (incorporate) ===",
     JSON.stringify(seed),
     "",
@@ -4048,6 +4053,37 @@ async function ollamaChat(prompt) {
   return out;
 }
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
+function tinderSkillBlueprints() {
+  const active = state.skills.find(s => s.activation === "Active") || state.skills[0];
+  const passive = state.skills.find(s => s.activation === "Passive") || state.skills[1] || active;
+  const equip = state.equipment || [];
+  const weapon = equip.find(e => e.slot === "Weapon") || equip[0];
+  const armor = equip.find(e => e.slot === "Armor") || equip[1] || weapon;
+  return { active, passive, weapon, armor };
+}
+function tinderCompanionRules() {
+  const bp = tinderSkillBlueprints();
+  return [
+    "=== COMPANION RECORDS (new skills / equipment for this creature) ===",
+    "- `species_skills` must PREFER existing `skill_id`s from the catalogue above (1-2 starter skills, matching the creature's concept).",
+    "- Only invent a NEW skill when the concept truly needs one that does not exist: put full `skills.json`-shaped records in a top-level `new_skills` array (blueprints below: Pure Active has NO stat_buffs; Pure Passive has NO base_power/damage_types).",
+    "- Optionally attach ONE fitting new item in a top-level `new_equipment` array (full `equipment.json`-shaped record; armor buffs apply in combat only, never toward evolution requirements).",
+    "- New ids must be snake_case and must not duplicate the catalogue.",
+    "",
+    "=== SKILL BLUEPRINT (existing real skill, Active — copy this structure) ===",
+    JSON.stringify(bp.active),
+    "",
+    "=== SKILL BLUEPRINT (existing real skill, Passive) ===",
+    JSON.stringify(bp.passive),
+    "",
+    "=== EQUIPMENT BLUEPRINTS (existing real items — copy this structure) ===",
+    JSON.stringify(bp.weapon),
+    JSON.stringify(bp.armor),
+    "",
+    "=== REPLY SHAPE ===",
+    "One JSON object: { \"creature\": <the full creature record>, \"new_skills\": <array, may be []>, \"new_equipment\": <array, may be []> }"
+  ].join("\n");
+}
 function tinderAutoAttach(targetFile) {
   const t = targetFile || "";
   const sections = [];
@@ -4062,7 +4098,8 @@ function tinderAutoAttach(targetFile) {
   if (!t || t.includes("creatures")) {
     sections.push(["data/creatures.json — ALL existing species names (do not duplicate any)", names.join(", ")]);
     sections.push(["data/creatures.json — LIVE example entry (current selection; copy this structure and stat scale)", JSON.stringify(creatureExample)]);
-    sections.push(["data/skills.json — LIVE skill registry (skill_id | name | activation | tags) — species_skills may only use these ids", skillRegistry]);
+    sections.push(["data/skills.json — LIVE skill registry (skill_id | name | activation | tags) — species_skills must prefer these ids", skillRegistry]);
+    sections.push(["COMPANION RECORDS — the creature may attach new skills/equipment via top-level new_skills / new_equipment arrays (blueprints + reply shape below)", tinderCompanionRules()]);
     sections.push(["data/training_definitions.json — LIVE monster tags", monsterTags.join(", ")]);
     sections.push(["data/regions.json — LIVE regions", (state.regions || []).map(r => r.name || r.region_id).join(", ")]);
   }
@@ -4104,12 +4141,30 @@ function tinderClassify(rec) {
   if (keys.length === 1 && typeof rec[keys[0]] !== "object") return "trainingdef";
   return "unknown";
 }
-function tinderNormalizeRecord(raw) {
+function tinderNormalizeRecord(raw, companionOf) {
   const kind = tinderClassify(raw);
-  if (kind === "creature") return { kind, rec: tinderNormalize(migrateDataset({ creatures: [raw] }).creatures[0]) };
-  if (kind === "skill") { migrateDataset({ skills: [raw] }); return { kind, rec: raw }; }
-  if (kind === "equipment") { migrateDataset({ equipment: [raw] }); return { kind, rec: raw }; }
-  return { kind, rec: raw };
+  let item;
+  if (kind === "creature") item = { kind, rec: tinderNormalize(migrateDataset({ creatures: [raw] }).creatures[0]) };
+  else if (kind === "skill") { migrateDataset({ skills: [raw] }); item = { kind, rec: raw }; }
+  else if (kind === "equipment") { migrateDataset({ equipment: [raw] }); item = { kind, rec: raw }; }
+  else item = { kind, rec: raw };
+  if (companionOf) item.companionOf = companionOf;
+  return item;
+}
+function tinderSplitCompanions(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [{ raw }];
+  if (!Array.isArray(raw.new_skills) && !Array.isArray(raw.new_equipment)) return [{ raw }];
+  const out = [];
+  const creature = raw.creature && typeof raw.creature === "object" && !Array.isArray(raw.creature) ? raw.creature
+    : raw.species ? Object.assign({}, raw) : null;
+  if (creature) {
+    delete creature.new_skills; delete creature.new_equipment;
+    const cname = creature.species || "the creature";
+    out.push({ raw: creature });
+    (raw.new_skills || []).forEach(s => { if (s && typeof s === "object" && !Array.isArray(s)) out.push({ raw: s, companionOf: cname }); });
+    (raw.new_equipment || []).forEach(e => { if (e && typeof e === "object" && !Array.isArray(e)) out.push({ raw: e, companionOf: cname }); });
+  }
+  return out.length ? out : [{ raw }];
 }
 function tinderDup(item) {
   if (!item || !item.rec) return null;
@@ -4153,12 +4208,13 @@ function tinderPump() {
   const { prompt } = tinderPromptFor();
   ollamaChat(prompt).then(raw => {
     state.tinderBusy = false;
-    const recs = (Array.isArray(raw) ? raw : [raw]).filter(r => r && typeof r === "object" && !Array.isArray(r));
-    if (!recs.length) { state.tinderPaused = true; state.tinderLastError = "model returned no usable records"; }
+    const parts = (Array.isArray(raw) ? raw.map(r => ({ raw: r })) : tinderSplitCompanions(raw))
+      .filter(p => p.raw && typeof p.raw === "object" && !Array.isArray(p.raw));
+    if (!parts.length) { state.tinderPaused = true; state.tinderLastError = "model returned no usable records"; }
     else {
       state.tinderLastError = null;
       state.tinderBacklog = state.tinderBacklog || [];
-      recs.forEach(r => state.tinderBacklog.push(tinderNormalizeRecord(r)));
+      parts.forEach(p => state.tinderBacklog.push(tinderNormalizeRecord(p.raw, p.companionOf)));
     }
     tinderStatus();
     tinderShow();
@@ -4171,15 +4227,16 @@ function tinderPump() {
     tinderShow();
   });
 }
-function tinderEnsure() { state.tinderPaused = false; state.tinderLastError = null; tinderStatus(); tinderPump(); }
+function tinderEnsure() { state.tinderPaused = false; state.tinderLastError = null; tinderStatus(); tinderShow(); tinderPump(); }
 function tinderOtherCardHtml(item) {
   const dup = tinderDup(item);
   const kindName = { skill: "Skill", equipment: "Equipment", evolution: "Evolution path", trainingdef: "Tag / condition", unknown: "Record" }[item.kind] || "Record";
+  const companion = item.companionOf ? `<div class="text-[10px] text-violet-300">companion record for <b>${escapeHtml(item.companionOf)}</b> — approve it so its references resolve</div>` : "";
   return `
     <div class="max-w-md mx-auto bg-[#0d111a] border ${dup ? "border-amber-400/60" : "border-[#2d3852]"} rounded-2xl p-3 space-y-2">
       <div class="flex items-start justify-between gap-2">
         <div><div class="text-sm font-bold text-slate-100">${escapeHtml(tinderLabel(item))}</div>
-        <div class="text-[11px] text-slate-400">${kindName} &rarr; ${escapeHtml(tinderTargetFile(item.kind))}</div></div>
+        <div class="text-[11px] text-slate-400">${kindName} &rarr; ${escapeHtml(tinderTargetFile(item.kind))}</div>${companion}</div>
         ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate ${escapeHtml(dup)}!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
       </div>
       <pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>

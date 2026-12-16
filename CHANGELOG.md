@@ -27,6 +27,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   between decisions. Approve/reject auto-advance to the next card; Skip discards without
   counting; a deck status line shows ready count, live generation, and the session tally.
   Changing templates clears the deck and regenerates.
+- **Tinder: companion skills & equipment** — creature prompts now carry the full skills
+  catalogue plus real skill/equipment blueprints, and the model may attach new skills
+  (`new_skills`) and one item (`new_equipment`) alongside the creature. Companion records queue
+  right behind the creature in the deck, tagged "companion record for <species>", and approve
+  merges them into `skills.json` / `equipment.json` with the same duplicate-ID blocking and
+  undo snapshots.
 - `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
   evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
   subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`

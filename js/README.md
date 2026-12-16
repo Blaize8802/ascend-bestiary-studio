@@ -1,0 +1,52 @@
+# js/ — Application Code
+
+Three files, loaded in order by `index.html`: `data.js` → `prompts.js` → `app.js`.
+
+## data.js — GENERATED, never hand-edit
+
+`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions }`,
+written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run build:data`.
+
+## prompts.js — the prompt pack
+
+One constant, `EXPAND_PROMPTS_MD`: a Markdown string whose `## Template N: ...` sections are
+split on `\n---\n\n` by `promptTemplates()` in `app.js`. Each template contains an inspiration
+example and a `RULES:` tail. Template 3 contains the literal marker
+`<PASTE CREATURE JSON HERE>` which the app replaces with the selected species.
+
+Do not put world rules here that are already dynamic — `promptRulesBlock()` (app.js) generates
+the rules + file-reference block from `trainingDefs.world_lore_rules` at copy time so prompts
+always match the data.
+
+## app.js — all logic (one IIFE)
+
+Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
+
+- **State & persistence**: top of the IIFE (`state`), `saveStateLocal()`, `migrateDataset()`,
+  `bootIdbRestore()`, IndexedDB fallback, undo/redo (`pushUndoSnapshot()`, `btnUndoShift`).
+- **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
+  `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),
+  context menu (`openNodeContextMenu()`).
+- **Inspector**: `buildBestiaryEntryHtml()` (the Bestiary entry), `speciesIntelHtml()` +
+  `bindSpeciesIntel()` (ecology tiles, tool-use tile, intel buttons), allocator/bond/deep-duel
+  modals.
+- **Feature modals**: analytics, balance lab, ecosystem lab, interaction matrix, play tools,
+  simulator, training data studio, export center, prompts, lint, import/export diff.
+- **LLM tooling**: `promptRulesBlock()` (rules + file refs), `outputContract()` (strict
+  JSON-or-nothing appended to everything), `promptTemplates()` + `TEMPLATE_USES` (task header →
+  rules → body → contract sandwich), `sftRecords()` / `dpoPairs()` / `negativeExamples()` /
+  `critiquePrompt()` (exports), `extractJsonBlock()` + `validateExtracted()` +
+  `bindSalvageTool()` (salvage chatty replies), `promptHash()`.
+- **Validation**: `validateDataset()` — the authority on world-rule compliance; backs the Data
+  Health modal and import diff.
+- **Chrome/UX**: command palette (`openCommandPalette()`), tour (`startTour()`), themes, compact
+  mode, keyboard shortcuts — bound in `bindExtensionEvents()` near the bottom.
+
+Conventions: DOM lookups via the cached `loader.$()`; templates are template-literal HTML strings
+with `escapeHtml()` on all interpolated data; re-renders go through `renderAll()` / targeted
+`render*()` functions.
+
+---
+
+*Maintaining this doc: update the area list and conventions when architecture changes; keep
+function names accurate (grep to verify). Changelog: 2025 — created.*

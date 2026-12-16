@@ -114,6 +114,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const eqCard = tplDetails.find(dd => dd.textContent.includes("equipment.json") && dd.querySelector(".btn-copy-template"));
   eqCard ? ok("equipment template card shows full title") : fail("equipment template card missing");
   modalText.includes("OUTPUT CONTRACT") && modalText.includes("Salvage a chatty reply") ? ok("prompts carry strict output contract + salvage tool present") : fail("output contract / salvage tool missing");
+  modalText.includes("YOUR TASK") && modalText.includes("DO NOT ASK QUESTIONS") && modalText.includes("Do NOT ask clarifying questions") ? ok("every template copy leads with a one-shot task header (no-questions sandwich)") : fail("task header / no-questions clause missing");
   const frIn = d.querySelector("#fixReplyInput");
   if (frIn) {
     frIn.value = "Here is an analysis of your dataset... it is very rich.\n```json\n" + JSON.stringify(w.ASCEND_DATA.creatures[0], null, 1) + "```\nLet me know if you want more patterns!";

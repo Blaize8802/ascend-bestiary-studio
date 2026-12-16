@@ -7,6 +7,14 @@ and live LLM prompt templates — all driven by plain JSON data files.
 The original version of this app was one 1,299-line HTML file with everything inline.
 It has been refactored into a proper project and extended with ~50 improvements.
 
+## For AI coding assistants
+
+Start with **[AGENTS.md](AGENTS.md)** — the world-rule lock, repo map, commands, task checklists,
+and the documentation maintenance protocol (docs must be updated in the same commit as the
+behavior they describe). Per-area docs: [data/README.md](data/README.md) (schema + field
+dictionary), [js/README.md](js/README.md) (code tour), [test/README.md](test/README.md)
+(testing), [tools/README.md](tools/README.md) (build tooling).
+
 ## Run it
 
 No build step needed to use the app:
@@ -35,8 +43,10 @@ data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data.js from data/
-test/smoke.js               jsdom smoke test
+test/smoke.js               jsdom smoke test (44 checks)
+test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
+AGENTS.md                   guide for LLM coding assistants (read first)
 ```
 
 ## Development

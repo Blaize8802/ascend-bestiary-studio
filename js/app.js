@@ -1331,7 +1331,7 @@ function openPromptsModal() {
   const curE = getEquip(state.selectedEquipId) || state.equipment[0];
   openModal("LLM Prompt Templates (Live Inspiration-Driven)", `
     <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-xs text-slate-300 space-y-1">
-      <p><b class="text-amber-200">How to use:</b> open a template below to see what it makes, which files to give the LLM, and the prompt itself (world rules + a strict output contract already baked in).</p>
+      <p><b class="text-amber-200">How to use:</b> open a template below to see what it makes, which files to give the LLM, and the prompt itself. Every prompt is one-shot: a YOUR TASK header up top (no clarifying questions), the locked world rules + file references in the middle, and the strict JSON-or-nothing contract at the end.</p>
       <p><b class="text-emerald-200">Fastest workflow:</b> select a species / skill / item in the app first, then use one of the live buttons — the prompt arrives pre-loaded with it as the inspiration example.</p>
       <p><b class="text-rose-200">If the model replies with prose/analysis instead of JSON:</b> reply &ldquo;Output only the JSON object, no commentary&rdquo;, or paste the whole reply into the <b>Salvage a chatty reply</b> tool at the bottom — it extracts and validates the JSON for you.</p>
     </div>
@@ -1384,16 +1384,16 @@ function openPromptsModal() {
     }
   };
   loader.$("btnCopyLiveC").addEventListener("click", () => {
-    const prompt = `${promptRulesBlock("data/creatures.json")}Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
+    const prompt = `${taskHeader("Design ONE new ASCEND Bestiary creature (or variant/evolution) inspired by the CURRENT INSPIRATION entry below. Keep the Wild vs. Raised rule intact, include all 14 defense_stats, and use only valid ASCEND stats. Reply with the new creature's JSON object only.")}${promptRulesBlock("data/creatures.json")}Create a new ASCEND Bestiary creature (or variant/evolution) inspired by our current entry below. Keep the Wild vs. Raised rule intact (do not change without asking), include all 14 defense_stats, and use only valid ASCEND stats.\n\nCURRENT INSPIRATION (${curC.species}):\n${JSON.stringify(curC, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
     copyTxt(prompt, curC.species);
   });
   loader.$("btnCopyLiveS").addEventListener("click", () => {
-    const prompt = `${promptRulesBlock("data/skills.json")}Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
+    const prompt = `${taskHeader("Design ONE new ASCEND skill inspired by the CURRENT INSPIRATION skill below. Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both. Reply with the new skill's JSON object only.")}${promptRulesBlock("data/skills.json")}Create a new ASCEND skill inspired by '${curS.name}'. Remember: Pure Active skills have damage_types/base_power/cost and NO stat_buffs; Passive skills have stat_buffs; Active + Passive has both.\n\nCURRENT INSPIRATION (${curS.name}):\n${JSON.stringify(curS, null, 2)}\n\nOutput ONLY valid JSON:\n\n${outputContract()}`;
     copyTxt(prompt, curS.name);
   });
   loader.$("btnCopyLiveE").addEventListener("click", () => {
     const eqName = curE?.name || "Spear of Dawn";
-    const prompt = `${promptRulesBlock("data/equipment.json")}Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:\n\n${outputContract()}`;
+    const prompt = `${taskHeader("Design ONE new ASCEND weapon, armor, or accessory for equipment.json inspired by the CURRENT INSPIRATION entry below. Keep the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment buffs apply in combat only and never count toward evolution requirements. Reply with the new item's JSON object only.")}${promptRulesBlock("data/equipment.json")}Create a new ASCEND weapon, armor, or accessory for equipment.json, inspired by the entry below. Keep the style and balance of our existing gear. Remember the armor shape: highest VS Slash, roughly equal Physical DEF and VS Thrust, lowest VS Strike. Equipment/armor buffs apply in combat only and do NOT count toward evolution requirements (skills do).\n\nCURRENT INSPIRATION (${eqName}):\n${JSON.stringify(curE, null, 2)}\n\nOutput ONLY valid JSON for one object in equipment.json:\n\n${outputContract()}`;
     copyTxt(prompt, eqName);
   });
   document.querySelectorAll(".btn-copy-template").forEach(b => b.addEventListener("click", () => {
@@ -2152,10 +2152,14 @@ function outputContract() {
     "=== OUTPUT CONTRACT (STRICT) ===",
     "- Your ENTIRE reply must be exactly ONE valid JSON object for ONE record. The first character of the reply must be { and the last must be }.",
     "- No markdown fences, no prose, no analysis, no dataset summaries, no tier rankings, no commentary before or after the JSON.",
+    "- Do NOT ask clarifying questions and do NOT offer menus of options (\"I can do A, B, or C — let me know!\"). The task is fully specified; make the best lore-consistent choice and proceed. Asking instead of doing is a FAILURE.",
     "- Describing patterns, factions, or rankings in the data is a FAILURE. If you feel an analysis coming, output the JSON instead.",
     "- Exactly one record is being created or updated. If the input contains more than one, update the FIRST and ignore the rest.",
     "- If you cannot comply, output the input JSON unchanged."
   ].join("\n");
+}
+function taskHeader(task) {
+  return `### YOUR TASK — DO THIS NOW, DO NOT ASK QUESTIONS\n${task}\n\nThis is a fully specified, one-shot task: your complete reply is the JSON object only. Do not ask what to do with the data, do not summarize it, do not offer options — execute the task.\n`;
 }
 function extractJsonBlock(text) {
   const t = String(text || "");
@@ -2240,12 +2244,12 @@ function promptRulesBlock(targetFile) {
 }
 
 const TEMPLATE_USES = {
-  1: { makes: "new Tier 1 root species (brand-new starting monsters)", files: "data/creatures.json (roster for tone & stat scale) and data/skills.json (valid skill_ids)", how: "Paste the prompt into the LLM, then copy the returned JSON into data/creatures.json (or use Import / Export). Keep the world-rule block at the top — it locks Tier >= 1 and the Wild vs. Raised rule." },
-  2: { makes: "new evolution paths between existing species", files: "data/evolutions.json plus the two species entries from data/creatures.json (source & target)", how: "Merge the returned path object into data/evolutions.json. evolution_lore must explain HOW the source becomes the target — it is a separate bio from the species entry." },
-  3: { makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE creature card in the slot — a batch of cards makes the model write an analysis instead. Replace the pasted JSON if you want to revise a different species; batch-updating several species means one prompt per species. If the model replies with prose, reply: 'Output only the JSON object, no commentary.' The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
-  4: { makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
-  5: { makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
-  6: { makes: "new monster/skill tags or special conditions", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." }
+  1: { task: "Design ONE brand-new Tier 1 root creature for data/creatures.json, using the inspiration entry inside as your reference for stat scale, defense balance, bio tone, and JSON shape. Do not duplicate any existing species name. Reply with the new creature's JSON object only.", makes: "new Tier 1 root species (brand-new starting monsters)", files: "data/creatures.json (roster for tone & stat scale) and data/skills.json (valid skill_ids)", how: "Paste the prompt into the LLM, then copy the returned JSON into data/creatures.json (or use Import / Export). Keep the world-rule block at the top — it locks Tier >= 1 and the Wild vs. Raised rule." },
+  2: { task: "Create ONE new evolution path object for data/evolutions.json between two existing species, matching the style, quotas, and split-bio tone of the two example paths (one good path, one Fallen path). Reply with the new path's JSON object only.", makes: "new evolution paths between existing species", files: "data/evolutions.json plus the two species entries from data/creatures.json (source & target)", how: "Merge the returned path object into data/evolutions.json. evolution_lore must explain HOW the source becomes the target — it is a separate bio from the species entry." },
+  3: { task: "Rewrite and enrich the ONE creature JSON at the bottom of this prompt so it matches the depth and balance of our roster. Keep its tier and species name unchanged. Fill defense_stats, ecology fields, tool_use, and the Species Bio. Reply with the updated creature JSON only.", makes: "one enriched/revised creature card, or its Fallen variant", files: "data/creatures.json; the currently selected species' JSON is already pasted at the bottom of the prompt", how: "Paste exactly ONE creature card in the slot — a batch of cards makes the model write an analysis instead. Replace the pasted JSON if you want to revise a different species; batch-updating several species means one prompt per species. If the model replies with prose, reply: 'Output only the JSON object, no commentary.' The LLM keeps tier unchanged and fills defense_stats, ecology fields and the Species Bio." },
+  4: { task: "Design ONE new skill for data/skills.json following the four blueprint examples inside (Pure Active / Pure Passive / Hybrid / Innate Only — their activation rules are hard constraints). Reply with the new skill's JSON object only.", makes: "new skills (Pure Active, Pure Passive, Hybrid, or Innate Only)", files: "data/skills.json and data/training_definitions.json (for valid tags)", how: "Merge the returned skill into data/skills.json. The four examples inside are the exact blueprints — match the activation rules or Data Health will flag it." },
+  5: { task: "Design ONE new weapon, armor, or accessory for data/equipment.json in the style and balance of the example items inside. Reply with the new item's JSON object only.", makes: "new weapons, armor, or accessories", files: "data/equipment.json", how: "Merge the returned item into data/equipment.json. Remember: armor buffs apply in combat only and never count toward evolution requirements." },
+  6: { task: "Propose ONE new monster tag, skill tag, or special condition for data/training_definitions.json, consistent with the existing tag lists inside. Reply with the single key/value JSON object only.", makes: "new monster/skill tags or special conditions", files: "data/training_definitions.json", how: "Merge the returned key/value pair into data/training_definitions.json so lint, filters and prompts recognize the new tag." }
 };
 function promptTemplates() {
   const parts = EXPAND_PROMPTS_MD.split(/\n---\n\n(?=## )/);
@@ -2257,7 +2261,8 @@ function promptTemplates() {
     const fm = m ? m[1].match(/\(`([^`]+)`\)/) : null;
     const target = fm ? `data/${fm[1]}` : "";
     const use = TEMPLATE_USES[pi] || null;
-    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled: `${promptRulesBlock(target)}\n${body}\n\n${outputContract()}`, use };
+    const filled = use ? `${taskHeader(use.task)}${promptRulesBlock(target)}\n${body}\n\n${outputContract()}` : `${promptRulesBlock(target)}\n${body}\n\n${outputContract()}`;
+    return { title: m ? m[1].replace(/^Template \d+: /, "") : "World rules & lock", filled, use };
   });
 }
 

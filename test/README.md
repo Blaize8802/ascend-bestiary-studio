@@ -1,15 +1,22 @@
 # test/ — Verification
 
-Two self-contained Node scripts (no test framework; plain jsdom). Both must pass before any
-commit: `npm test` (smoke) and `node test/ux-crawl.js` (crawl).
+Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
+`npm test` (smoke + rules unit tests) and `node test/ux-crawl.js` (crawl).
 
-## smoke.js — 45 checks
+## rules.test.js — 37 checks (pure logic)
+
+Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
+evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
+report math, and storage pruning. Run alone with `npm run test:rules`.
+
+## smoke.js — 51 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
-web render counts, node selection + inspector, radar, breadcrumbs, all five views, keyboard
-shortcuts, themes, the prompts modal (usage guide, template cards, output contract, salvage tool
-round-trip), training data (provenance, strict toggle), balance lab, simulator, analytics,
-play tools, tool_use data completeness, and boot performance (< 5s).
+web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
+all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
+output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
+lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
+bundled schemas, play tools, tool_use data completeness, and boot performance (< 5s).
 
 ## ux-crawl.js — 113 checks + error capture
 

@@ -46,6 +46,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
 | `js/app.js` | ALL application logic (one IIFE, ~4000 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
+| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, storage pruning — no DOM access; also CommonJS for tests | Yes |
 | `js/data.js` | **GENERATED** from `data/*.json` — never hand-edit | No |
 | `data/creatures.json` | 63 species (source of truth) | Yes |
 | `data/evolutions.json` | 56 evolution paths | Yes |
@@ -53,11 +54,15 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `data/equipment.json` | 6 items | Yes |
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
+| `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
-| `tools/build-data.js` | Regenerates `js/data.js` | Yes |
-| `test/smoke.js` | jsdom smoke test (41 checks) | Yes |
+| `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
+| `test/smoke.js` | jsdom smoke test (51 checks) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
+| `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
+| `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
 
 Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (code tour),
@@ -69,10 +74,16 @@ Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (cod
 npm install
 npm run build:data   # data/*.json -> js/data.js  (REQUIRED after any data/*.json edit)
 npm run build:css    # rebuild css/tailwind.css   (REQUIRED after index.html / class-list changes)
-npm test             # smoke test; must stay green
+npm test             # smoke test + rules unit tests; must stay green
+npm run test:rules   # unit tests for js/rules.js only
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
 ```
+
+CI (`.github/workflows/ci.yml`) runs the build, the drift check
+(`git diff --exit-code -- js/data.js css/tailwind.css` — commit generated files or CI fails),
+all tests, and the UX crawl on every push. If CI fails on the drift check, run
+`npm run build:data` and/or `npm run build:css` and commit the regenerated files.
 
 ## 5. Common tasks
 
@@ -106,6 +117,16 @@ prompt strings in `openPromptsModal()`. If you change any of this, keep the sand
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in
 exports. Test with an old-format import if you touch this.
+
+### Change data shape validation
+`data/schemas/*.schema.json` is the shared contract: `tools/build-data.js` validates every file
+against its schema before bundling, `validateDataset()` runs the same schemas at boot/Data Health
+(via `ASCEND_RULES.validateAgainstSchema`), and `.vscode/settings.json` wires them into editor
+autocomplete. If you add a required creature field, update both the schema and `validateDataset()`
+(see the checklist above). Structural graph rules (cycles, reachability, balance) live in
+`js/rules.js` (`findEvolutionCycles`, `findUnreachableSpecies`, `balanceReport`) and are surfaced
+in the Data Health panel and the Stat Analytics modal. Keep pure logic in `js/rules.js` with unit
+tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 
 ## 6. Where things live in `js/app.js`
 

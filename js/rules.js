@@ -1,0 +1,193 @@
+// ASCEND rules — pure, DOM-free logic shared by the app, the build, and the unit tests.
+// Everything here must stay free of `document`, `window` (except the export below), `state`,
+// and `loader`. See AGENTS.md §5 and test/rules.test.js before changing any behavior here.
+(function (root) {
+  "use strict";
+
+  function djb2(s) { let h = 5381; for (let i = 0; i < String(s).length; i++) h = ((h << 5) + h + String(s).charCodeAt(i)) >>> 0; return h; }
+  function evalSplit(c) { return djb2(c.species) % 10 === 0; }
+
+  function condMet(expr, value) {
+    if (expr === null || expr === undefined) return null;
+    if (typeof expr === "number") return value >= expr;
+    const s = String(expr).trim();
+    const range = s.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$/);
+    if (range) return value >= Number(range[1]) && value <= Number(range[2]);
+    const cmp = s.match(/^(>=|<=|>|<)\s*(\d+(?:\.\d+)?)$/);
+    if (cmp) { const t = Number(cmp[2]); switch (cmp[1]) { case ">=": return value >= t; case "<=": return value <= t; case ">": return value > t; case "<": return value < t; } }
+    return String(value) === s;
+  }
+
+  // Evaluate one evolution path against a live specimen. `lookups` = { findSkill(nameOrId), creatureExists(species) }.
+  function evaluatePath(path, sp, lookups) {
+    const findSkill = lookups.findSkill, creatureExists = lookups.creatureExists;
+    const hasMember = (coll, key) => coll instanceof Set ? coll.has(key) : Array.isArray(coll) ? coll.includes(key) : !!(coll && typeof coll === "object" && (key in coll || coll[key] === true));
+    const req = path.requirements || {}, conds = [];
+    if (req.level != null) conds.push({ label: `Level >= ${req.level}`, met: sp.level >= Number(req.level) });
+    Object.entries(req.combat_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.combat[k] || 0) }));
+    Object.entries(req.defense_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.defense[k] || 0) }));
+    Object.entries(req.care_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.care[k] ?? 0) }));
+    if (req.battles && (req.battles.battles_won != null || req.battles.win_rate != null)) {
+      const wr = sp.battles.total > 0 ? sp.battles.won / sp.battles.total : 0;
+      let met = true;
+      if (req.battles.battles_won != null) met = met && sp.battles.won >= req.battles.battles_won;
+      if (req.battles.battles_total != null) met = met && sp.battles.total >= req.battles.battles_total;
+      if (req.battles.win_rate != null) met = met && wr >= req.battles.win_rate - 0.0001;
+      conds.push({ label: `Battles ${req.battles.battles_won ?? 0}W/${req.battles.battles_total ?? 0}T (WR >= ${Math.round((req.battles.win_rate ?? 0) * 100)}%)`, met });
+    }
+    if (req.age_days != null) conds.push({ label: `Age >= ${req.age_days}d`, met: sp.age_days >= Number(req.age_days) });
+    if (req.time_of_day && req.time_of_day !== "any") conds.push({ label: `Time: ${req.time_of_day}`, met: sp.time_of_day === req.time_of_day });
+    if (req.environment && req.environment !== "any") conds.push({ label: `Env: ${req.environment}`, met: sp.environment === req.environment });
+    if (req.item_trigger) conds.push({ label: `Item: ${req.item_trigger.item || req.item_trigger}`, met: !!sp.item && sp.item === (req.item_trigger.item || req.item_trigger) });
+    if (req.co_evo) conds.push({ label: `Co-evolution: train with ${req.co_evo.with} (${req.co_evo.shared_battles} shared battles)`, met: creatureExists(req.co_evo.with) });
+    (req.skills || []).forEach(s => {
+      const m = findSkill(s);
+      const id = m ? m.skill_id : String(s).toLowerCase();
+      conds.push({ label: `Skill: ${m ? m.name : s}`, met: hasMember(sp.skillIds, id) || hasMember(sp.skillNames, String(m ? m.name : s).toLowerCase()) });
+    });
+    (req.special_conditions || []).forEach(sc => conds.push({ label: `Feat: ${sc}`, met: hasMember(sp.conditions, sc) }));
+    const metCount = conds.filter(c => c.met).length;
+    return { conds, metCount, qualified: metCount >= (path.required_quota || conds.length) };
+  }
+
+  // Graph integrity: cycles in the evolution DAG.
+  function findEvolutionCycles(evolutions) {
+    const adj = new Map();
+    evolutions.forEach(p => { if (!adj.has(p.source_species)) adj.set(p.source_species, []); adj.get(p.source_species).push(p.target_species); });
+    const color = new Map(), stack = [], cycles = [];
+    function dfs(n) {
+      color.set(n, 1); stack.push(n);
+      (adj.get(n) || []).forEach(m => {
+        const c = color.get(m) || 0;
+        if (c === 1) { const i = stack.indexOf(m); if (i >= 0 && cycles.length < 20) cycles.push(stack.slice(i).concat(m)); }
+        else if (c === 0) dfs(m);
+      });
+      stack.pop(); color.set(n, 2);
+    }
+    [...adj.keys()].forEach(n => { if (!color.get(n)) dfs(n); });
+    return cycles;
+  }
+
+  // Species that can never be reached by evolving: not Tier 1 and no path chain back to one.
+  function findUnreachableSpecies(creatures, evolutions) {
+    const out = new Map(), tier1 = new Set();
+    creatures.forEach(c => { out.set(c.species, []); if ((Number(c.tier) || 1) <= 1) tier1.add(c.species); });
+    evolutions.forEach(p => { if (out.has(p.source_species)) out.get(p.source_species).push(p.target_species); });
+    const reach = new Set(tier1), queue = [...tier1];
+    while (queue.length) {
+      (out.get(queue.shift()) || []).forEach(t => { if (out.has(t) && !reach.has(t)) { reach.add(t); queue.push(t); } });
+    }
+    return creatures.map(c => c.species).filter(sp => !reach.has(sp)).sort();
+  }
+
+  // Infer a loose JSON Schema from sample objects (used when no committed schema exists).
+  function inferSchema(samples) {
+    const t = v => Array.isArray(v) ? "array" : v === null ? "null" : typeof v === "number" ? "number" : typeof v === "boolean" ? "boolean" : typeof v === "object" ? "object" : "string";
+    function build(arr) {
+      const props = {};
+      arr.filter(s => s && typeof s === "object" && !Array.isArray(s)).forEach(s => Object.entries(s).forEach(([k, v]) => {
+        props[k] = props[k] || { types: new Set(), children: [] };
+        props[k].types.add(t(v));
+        if (v && typeof v === "object") props[k].children.push(v);
+      }));
+      const out = { type: "object", properties: {} };
+      Object.entries(props).forEach(([k, p]) => {
+        const types = [...p.types];
+        const def = types.length === 1 ? { type: types[0] } : { type: types };
+        if (def.type === "object" || (Array.isArray(def.type) && def.type.includes("object"))) {
+          const sub = build(p.children);
+          if (Object.keys(sub.properties).length) def.properties = sub.properties;
+        }
+        out.properties[k] = def;
+      });
+      return out;
+    }
+    return build(samples || []);
+  }
+
+  // Minimal JSON Schema (draft-07 subset) validator: type, required, properties, items,
+  // enum, minimum/maximum, minLength. Returns a list of "path: message" strings.
+  function validateAgainstSchema(value, schema, path = "$") {
+    const errs = [];
+    if (!schema || typeof schema !== "object") return errs;
+    const actual = Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+    const want = schema.type;
+    if (want) {
+      const ok = Array.isArray(want) ? want.some(w => typeMatches(value, w, actual)) : typeMatches(value, want, actual);
+      if (!ok) { errs.push(`${path}: expected type ${Array.isArray(want) ? want.join("|") : want}, got ${actual}`); return errs; }
+    }
+    if (schema.enum && !schema.enum.includes(value)) errs.push(`${path}: must be one of ${schema.enum.join(", ")} (got ${JSON.stringify(value)})`);
+    if (actual === "number") {
+      if (schema.minimum != null && value < schema.minimum) errs.push(`${path}: ${value} is below minimum ${schema.minimum}`);
+      if (schema.maximum != null && value > schema.maximum) errs.push(`${path}: ${value} is above maximum ${schema.maximum}`);
+    }
+    if (actual === "string" && schema.minLength && value.length < schema.minLength) errs.push(`${path}: shorter than minLength ${schema.minLength}`);
+    if (actual === "object" && schema.properties) {
+      (schema.required || []).forEach(k => { if (!(k in value)) errs.push(`${path}: missing required property "${k}"`); });
+      Object.entries(schema.properties).forEach(([k, sub]) => {
+        if (k in value && value[k] !== null && value[k] !== undefined) errs.push(...validateAgainstSchema(value[k], sub, `${path}.${k}`));
+      });
+    }
+    if (actual === "array" && schema.items) value.forEach((v, i) => errs.push(...validateAgainstSchema(v, schema.items, `${path}[${i}]`)));
+    return errs;
+  }
+  function typeMatches(value, want, actual) {
+    if (want === actual) return true;
+    if (want === "number" && actual === "number") return true;
+    if (want === "integer" && actual === "number" && Number.isInteger(value)) return true;
+    return false;
+  }
+
+  // Balance report: per-tier stat distribution + in/out degrees per species.
+  function balanceReport(creatures, evolutions, powerOf) {
+    const tiers = {}, indeg = {}, outdeg = {};
+    creatures.forEach(c => {
+      const t = Number(c.tier) || 1;
+      const e = tiers[t] || (tiers[t] = { tier: t, count: 0, powers: [] });
+      e.count++; e.powers.push(powerOf(c));
+      indeg[c.species] = 0; outdeg[c.species] = 0;
+    });
+    evolutions.forEach(p => {
+      if (indeg[p.target_species] != null) indeg[p.target_species]++;
+      if (outdeg[p.source_species] != null) outdeg[p.source_species]++;
+    });
+    const tierRows = Object.values(tiers).sort((a, b) => a.tier - b.tier).map(e => ({
+      tier: e.tier, count: e.count,
+      avg: Math.round(e.powers.reduce((a, b) => a + b, 0) / e.powers.length),
+      min: Math.min(...e.powers), max: Math.max(...e.powers)
+    }));
+    const inDegrees = creatures.map(c => ({ species: c.species, indeg: indeg[c.species], outdeg: outdeg[c.species], tier: Number(c.tier) || 1 }));
+    return {
+      tiers: tierRows,
+      inDegrees,
+      mostTargeted: inDegrees.filter(x => x.indeg > 0).sort((a, b) => b.indeg - a.indeg).slice(0, 10),
+      noIncoming: inDegrees.filter(x => x.indeg === 0 && x.tier > 1).map(x => x.species),
+      leaves: inDegrees.filter(x => x.outdeg === 0).map(x => x.species)
+    };
+  }
+
+  // Copy of a save payload safe for localStorage: no base64 images, no history ring
+  // (both live in IndexedDB, which has no ~5MB quota).
+  function stripForLocal(payload) {
+    const out = {};
+    Object.keys(payload || {}).forEach(k => { if (k !== "historyRing") out[k] = payload[k]; });
+    out.creatures = (payload.creatures || []).map(c => {
+      if (!c.images || !c.images.length) return c;
+      if (!c.images.some(src => typeof src === "string" && src.startsWith("data:"))) return c;
+      return Object.assign({}, c, { images: c.images.filter(src => !(typeof src === "string" && src.startsWith("data:"))) });
+    });
+    return out;
+  }
+  function payloadHasBase64(payload) {
+    return (payload.creatures || []).some(c => (c.images || []).some(src => typeof src === "string" && src.startsWith("data:")));
+  }
+
+  const ASCEND_RULES = {
+    djb2, evalSplit, condMet, evaluatePath,
+    findEvolutionCycles, findUnreachableSpecies,
+    inferSchema, validateAgainstSchema,
+    balanceReport, stripForLocal, payloadHasBase64
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;
+  root.ASCEND_RULES = ASCEND_RULES;
+})(typeof window !== "undefined" ? window : globalThis);

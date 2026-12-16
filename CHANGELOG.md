@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to the ASCEND Bestiary Studio.
+Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round-based (see README for feature lists).
+
+## [Unreleased]
+
+### Added
+- `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
+  evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
+  subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`
+  (`npm run test:rules`).
+- JSON Schemas for `creatures/evolutions/skills/equipment` in `data/schemas/`, shared by the data
+  build (build fails on violations), the Data Health panel, and the "Copy JSON Schema" export.
+  `.vscode/settings.json` wires them into editor autocomplete/validation.
+- GitHub Actions CI (`.github/workflows/ci.yml`): build + drift check on generated files +
+  unit/smoke/crawl tests on every push and PR. GitHub Pages deploy workflow
+  (`.github/workflows/deploy-pages.yml`) on pushes to `main`.
+- Printable creature card export (SVG) — "Card SVG" button in the inspector tools row.
+- Balance Report section in Stat Analytics: per-tier power distribution and evolution flow
+  (most-targeted species, flow gaps, dead-ends).
+- Data Health graph checks: evolution cycles (error) and species unreachable from any Tier 1
+  root (warning).
+- MIT `LICENSE`.
+
+### Changed
+- Storage: base64 portraits and the autosave history ring no longer go into `localStorage`
+  (~5MB quota). Full data is mirrored to IndexedDB (`ascend_studio`), portraits are downscaled
+  to 256px JPEG on upload, and `localStorage` receives a pruned copy via
+  `ASCEND_RULES.stripForLocal()`. If `localStorage` still rejects the write, the app falls back
+  to an IndexedDB-only save and shows "Saved (IDB)".
+- `npm test` runs the smoke test; `npm run test:rules` runs the pure unit tests; CI runs both
+  plus the UX crawl.
+
+## [Round 6] — tool use, window fit, prompt hardening
+
+### Added
+- `tool_use` field on all 63 species (capability / max_complexity / Wild-vs-Raised notes) with
+  Species Intel tile, lint validation, prompt coverage.
+- Strict one-shot prompt sandwich: YOUR TASK header (no clarifying questions) → world rules →
+  template body → strict JSON-or-nothing output contract; "Salvage a chatty reply" extractor;
+  JSON-or-nothing toggle on training-data exports.
+- LLM-assistant documentation: `AGENTS.md` (world rules, task checklists, doc maintenance
+  protocol) plus per-area `README.md` files.
+
+### Fixed
+- Command palette launcher (`COMMANDS().indexOf` identity bug) — every palette command now runs.
+- Modal top-clipping on windows shorter than the dialog; app shell now fits the viewport on
+  desktop (panes scroll internally, header capped at 46vh).
+
+## [Round 5] — species intel, map tools, ecosystem
+
+- Species Intel panel (ecology tiles, diet web, symbionts, rumors, named specimens, deep duel,
+  stat allocator, specimen IVs, pair bonds).
+- Map tools: layout select (relax / tier shelves / region clusters / radial), edge labels,
+  power-scaled nodes, density heat, layout lock, bookmarks, poster SVG export.
+- Ecosystem Lab (keystones, pressure, migration collisions, champions, invasion sandbox) and
+  per-species Interaction Matrix.
+- Window-fit shell, compact mode, onboarding tour, command palette, themes.
+
+## [Round 4] — schema 3 + 50-feature expansion
+
+- `data/regions.json` (9 regions, adjacency for migration); creature fields: names (EN/JP),
+  region_ids, growth_curve, migration, notes, starred.
+- Skills `requires[]`; equipment `set_bonus`; trainingDefs affinity matrix, rarity weights,
+  age stages; schema-2 auto-migration.
+- Balance Lab (auto-balance, Monte Carlo, food chain, what-if, routes, teams, biome heatmaps),
+  creature versioning, echo lint, camera presets, diff view, Alt-drag path creation.
+
+## [Initial refactor]
+
+- Original 1,299-line single HTML file split into `index.html` + `css/` + `js/` + `data/`;
+  Tailwind prebuilt; import diff preview; bundle export; Data Health lint; undo/redo; keyboard
+  navigation; radar charts; Fallen Gallery; print stylesheet.

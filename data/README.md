@@ -11,6 +11,9 @@ General rules for all files:
   by the Data Health panel (`validateDataset()` in `js/app.js`).
 - The 14 `defense_stats` keys come from `data/training_definitions.json → defense_stats` — copy
   them exactly (see `AGENTS.md` §2).
+- Every file here has a JSON Schema in `data/schemas/` (draft-07). The build fails if a file
+  violates its schema, editors autocomplete against it (`.vscode/settings.json`), and the app's
+  boot lint reuses it. Update the schema in the same commit as any shape change.
 
 ## creatures.json — field dictionary
 

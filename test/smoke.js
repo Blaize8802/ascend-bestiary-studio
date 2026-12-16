@@ -145,7 +145,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   // stat analytics modal (coverage matrix, clusters, chains)
   const t0 = Date.now();
-  (await openTool("btnAnalytics", () => d.querySelectorAll("#modalBody table tbody tr").length === 10 && ($("#modalBody") && $("#modalBody").textContent.includes("Near-Duplicate"))))
+  (await openTool("btnAnalytics", () => d.querySelectorAll("#modalBody table tbody tr").length >= 10 && ($("#modalBody") && $("#modalBody").textContent.includes("Near-Duplicate") && $("#modalBody").textContent.includes("Balance Report"))))
     ? ok("stat analytics: coverage matrix + clusters + near-dup render") : fail("stat analytics modal broken");
 
   // play tools: encounter roll + team analysis
@@ -182,6 +182,19 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const tu = (w.ASCEND_DATA?.creatures || []).filter(c => c.tool_use && ["None","Crude","Simple","Skilled","Expert","Master"].includes(c.tool_use.capability) && c.tool_use.max_complexity);
   tu.length === (w.ASCEND_DATA?.creatures || []).length && tu.length >= 63 ? ok(`tool_use on all ${tu.length} species with valid capability enum`) : fail(`tool_use incomplete: ${tu.length}/${(w.ASCEND_DATA?.creatures || []).length}`);
   if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory") && $("btnVersionSave") && $("btnVersionList")) ok("inspector tools row present (incl. versions)"); else fail("inspector tools row missing");
+  $("btnExportCard") ? ok("printable card export button present") : fail("card export button missing");
+  if (w.ASCEND_RULES) {
+    const cyc = w.ASCEND_RULES.findEvolutionCycles(w.ASCEND_DATA.evolutions);
+    const unreach = w.ASCEND_RULES.findUnreachableSpecies(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions);
+    cyc.length === 0 ? ok("no evolution cycles in live data") : fail("cycles in live data: " + cyc.map(c => c.join("->")).join("; "));
+    unreach.length === 0 ? ok("all species reachable from Tier 1") : fail("unreachable species: " + unreach.join(", "));
+    const rep = w.ASCEND_RULES.balanceReport(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions, () => 0);
+    rep.tiers.length >= 1 ? ok(`balance report computes (${rep.tiers.length} tiers, in-degree tracked)`) : fail("balance report empty");
+    const pruned = w.ASCEND_RULES.stripForLocal({ historyRing: [1], creatures: w.ASCEND_DATA.creatures });
+    !pruned.historyRing && !w.ASCEND_RULES.payloadHasBase64(pruned) ? ok("localStorage save payload pruned (no ring, no base64)") : fail("storage pruning broken");
+  } else fail("ASCEND_RULES module not exposed");
+  const schemas = w.ASCEND_DATA?.schemas || {};
+  schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
 
   // balance lab, command palette, export center, training exports
   (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))

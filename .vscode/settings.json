@@ -1,0 +1,8 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["creatures.json"], "url": "./data/schemas/creatures.schema.json" },
+    { "fileMatch": ["evolutions.json"], "url": "./data/schemas/evolutions.schema.json" },
+    { "fileMatch": ["skills.json"], "url": "./data/schemas/skills.schema.json" },
+    { "fileMatch": ["equipment.json"], "url": "./data/schemas/equipment.schema.json" }
+  ]
+}

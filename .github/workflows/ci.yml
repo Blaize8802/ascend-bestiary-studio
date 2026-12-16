@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Build (data + css)
+        run: npm run build
+      - name: Fail if generated files drifted from data/*.json / index.html
+        run: |
+          git diff --exit-code -- js/data.js css/tailwind.css || {
+            echo "::error::js/data.js or css/tailwind.css does not match the current sources."
+            echo "Run 'npm run build' locally and commit the regenerated files."
+            git diff --stat -- js/data.js css/tailwind.css
+            exit 1
+          }
+      - name: Syntax check
+        run: node --check js/app.js && node --check js/rules.js
+      - name: Unit tests (rules)
+        run: npm run test:rules
+      - name: Smoke test
+        run: npm test
+      - name: UX crawl
+        run: node test/ux-crawl.js

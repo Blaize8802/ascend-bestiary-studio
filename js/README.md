@@ -1,11 +1,22 @@
 # js/ — Application Code
 
-Three files, loaded in order by `index.html`: `data.js` → `prompts.js` → `app.js`.
+Four files, loaded in order by `index.html`: `data.js` → `prompts.js` → `rules.js` → `app.js`.
 
 ## data.js — GENERATED, never hand-edit
 
-`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions }`,
+`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions, schemas }`,
 written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run build:data`.
+`schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint + Data Health).
+
+## rules.js — pure logic (`window.ASCEND_RULES`)
+
+No DOM access, shared with tests via CommonJS export. Contains: path evaluation
+(`evaluatePath`, `condMet`, `evalSplit`), graph checks (`findEvolutionCycles`,
+`findUnreachableSpecies`), the balance report (`balanceReport`), schema validation
+(`validateAgainstSchema`, `inferSchema`), and localStorage-safe payload pruning
+(`stripForLocal`, `payloadHasBase64`). `app.js` wraps/delegates to these — put any new
+pure logic here with unit tests in `test/rules.test.js`, and keep `app.js` for DOM wiring
+only.
 
 ## prompts.js — the prompt pack
 

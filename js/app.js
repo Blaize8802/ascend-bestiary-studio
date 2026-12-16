@@ -95,6 +95,7 @@ try {
     if (Array.isArray(p.savedTeams)) state.savedTeams = p.savedTeams;
     if (p.creatureVersions) state.creatureVersions = p.creatureVersions;
     if (p.specimens) state.specimens = p.specimens;
+    if (Array.isArray(p.historyRing)) state.historyRing = p.historyRing;
     if (typeof p.edgeLabels === "boolean") state.edgeLabels = p.edgeLabels;
     if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
     if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
@@ -127,9 +128,11 @@ function saveStateLocal() {
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
           equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
     };
-    localStorage.setItem("ascend_bestiary_v4", JSON.stringify(payload));
     pushHistoryRing();
+    payload.historyRing = state.historyRing;
+    idbSaveImages(state.creatures);
     idbSave(payload);
+    try { localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal(payload))); } catch (e) { idbQuotaFallback(); }
     state.dirty = false; state.lastSavedAt = new Date();
     const ind = loader.$("savedIndicator");
     if (ind) { ind.textContent = "Saved \u2713"; ind.className = "text-[10px] text-emerald-300"; }
@@ -683,6 +686,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <button id="btnFutureTree" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Future Tree</button>
           <button id="btnWikiCurrent" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Wiki</button>
           <button id="btnExportRadar" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50">Radar SVG</button>
+          <button id="btnExportCard" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Download a printable card for this species (SVG — opens in any browser or print dialog)">Card SVG</button>
           <button id="btnQuestLine" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Quest</button>
           <button id="btnTrainingPlan" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Plan</button>
           <button id="btnStatHistory" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-violet-400/50">History</button>
@@ -790,6 +794,10 @@ function bindEntryButtons(container, creature, incoming, activePath) {
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     downloadText(`radar_${creature.species.replace(/\s+/g, "_")}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n` + clone.outerHTML);
     showToast("Radar SVG downloaded.", "success");
+  });
+  const ecard = container.querySelector("#btnExportCard"); if (ecard) ecard.addEventListener("click", () => {
+    downloadText(`card_${creature.species.replace(/\s+/g, "_")}.svg`, printableCardSvg(creature));
+    showToast("Printable card SVG downloaded.", "success");
   });
   const ql = container.querySelector("#btnQuestLine"); if (ql) ql.addEventListener("click", () => exportQuestLine(creature.species));
   const tp = container.querySelector("#btnTrainingPlan"); if (tp) tp.addEventListener("click", () => openTrainingPlanModal(creature.species));
@@ -1541,7 +1549,7 @@ function initEvents() {
 
   loader.$("portraitUploadInput").addEventListener("change", e => {
     const f = e.target.files[0], sp = e.target.dataset.targetSpecies; if (!f || !sp) return;
-    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { c.images = c.images || []; c.images.push(r.result); pushUndoSnapshot("Add Image"); saveStateLocal(); renderAll(); showToast("Image added to gallery.", "success"); } }; r.readAsDataURL(f); e.target.value = "";
+    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { downscaleImage(r.result, small => { c.images = c.images || []; c.images.push(small); pushUndoSnapshot("Add Image"); saveStateLocal(); renderAll(); showToast("Image added (downscaled to 256px).", "success"); }); } }; r.readAsDataURL(f); e.target.value = "";
   });
 }
 
@@ -1859,6 +1867,13 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const mentioned = creatures.filter(o => o.species !== c.species && bio.includes(o.species));
     mentioned.forEach(o => { const p = duelEstimate(c, o); if (p <= 40) issues.push({ sev: "warn", area: "Lore", msg: `${c.species}'s bio mentions ${o.species} as prey/foe, but ${c.species} only wins ${p}% of duels against it` }); });
   });
+  window.ASCEND_RULES.findEvolutionCycles(evolutions).forEach(cy => issues.push({ sev: "error", area: "Graph", msg: `Evolution cycle detected: ${cy.join(" -> ")}` }));
+  window.ASCEND_RULES.findUnreachableSpecies(creatures, evolutions).forEach(sp => issues.push({ sev: "warn", area: "Graph", msg: `${sp}: unreachable from any Tier 1 root — nothing evolves into it` }));
+  const schemas = (window.ASCEND_DATA || {}).schemas || {};
+  [["creatures", creatures], ["evolutions", evolutions], ["skills", skills], ["equipment", equipment]].forEach(([k, arr]) => {
+    const sch = schemas[k];
+    if (sch) arr.forEach((entry, i) => window.ASCEND_RULES.validateAgainstSchema(entry, sch.items, `${k}[${i}]`).forEach(m => issues.push({ sev: "error", area: "Schema", msg: m })));
+  });
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
@@ -1984,16 +1999,7 @@ function openBulkEditModal() {
 
 // --- Evolution Simulator ---
 const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
-function condMet(expr, value) {
-  if (expr === null || expr === undefined) return null;
-  if (typeof expr === "number") return value >= expr;
-  const s = String(expr).trim();
-  const range = s.match(/^(\\d+(?:\\.\\d+)?)\\s*-\\s*(\\d+(?:\\.\\d+)?)$/);
-  if (range) return value >= Number(range[1]) && value <= Number(range[2]);
-  const cmp = s.match(/^(>=|<=|>|<)\\s*(\\d+(?:\\.\\d+)?)$/);
-  if (cmp) { const t = Number(cmp[2]); switch (cmp[1]) { case ">=": return value >= t; case "<=": return value <= t; case ">": return value > t; case "<": return value < t; } }
-  return String(value) === s;
-}
+function condMet(expr, value) { return window.ASCEND_RULES.condMet(expr, value); }
 function readSimSpecimen() {
   const num = id => { const el = document.getElementById(id); return el ? Number(el.value) || 0 : 0; };
   const combat = {}, defense = {}, care = {};
@@ -2008,35 +2014,7 @@ function readSimSpecimen() {
     time_of_day: loader.$("simTime").value, environment: loader.$("simEnv").value, item: loader.$("simItem").value.trim(),
     skillIds, skillNames, conditions };
 }
-function evaluatePath(path, sp) {
-  const hasMember = (coll, key) => coll instanceof Set ? coll.has(key) : Array.isArray(coll) ? coll.includes(key) : !!(coll && typeof coll === "object" && (key in coll || coll[key] === true));
-  const req = path.requirements || {}, conds = [];
-  if (req.level != null) conds.push({ label: `Level >= ${req.level}`, met: sp.level >= Number(req.level) });
-  Object.entries(req.combat_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.combat[k] || 0) }));
-  Object.entries(req.defense_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.defense[k] || 0) }));
-  Object.entries(req.care_stats || {}).forEach(([k, v]) => conds.push({ label: `${k} ${v}`, met: condMet(v, sp.care[k] ?? 0) }));
-  if (req.battles && (req.battles.battles_won != null || req.battles.win_rate != null)) {
-    const wr = sp.battles.total > 0 ? sp.battles.won / sp.battles.total : 0;
-    let met = true;
-    if (req.battles.battles_won != null) met = met && sp.battles.won >= req.battles.battles_won;
-    if (req.battles.battles_total != null) met = met && sp.battles.total >= req.battles.battles_total;
-    if (req.battles.win_rate != null) met = met && wr >= req.battles.win_rate - 0.0001;
-    conds.push({ label: `Battles ${req.battles.battles_won ?? 0}W/${req.battles.battles_total ?? 0}T (WR >= ${Math.round((req.battles.win_rate ?? 0) * 100)}%)`, met });
-  }
-  if (req.age_days != null) conds.push({ label: `Age >= ${req.age_days}d`, met: sp.age_days >= Number(req.age_days) });
-  if (req.time_of_day && req.time_of_day !== "any") conds.push({ label: `Time: ${req.time_of_day}`, met: sp.time_of_day === req.time_of_day });
-  if (req.environment && req.environment !== "any") conds.push({ label: `Env: ${req.environment}`, met: sp.environment === req.environment });
-  if (req.item_trigger) conds.push({ label: `Item: ${req.item_trigger.item || req.item_trigger}`, met: !!sp.item && sp.item === (req.item_trigger.item || req.item_trigger) });
-  if (req.co_evo) conds.push({ label: `Co-evolution: train with ${req.co_evo.with} (${req.co_evo.shared_battles} shared battles)`, met: !!getCreature(req.co_evo.with) });
-  (req.skills || []).forEach(s => {
-    const m = findSkillByNameOrId(s);
-    const id = m ? m.skill_id : String(s).toLowerCase();
-    conds.push({ label: `Skill: ${m ? m.name : s}`, met: hasMember(sp.skillIds, id) || hasMember(sp.skillNames, String(m ? m.name : s).toLowerCase()) });
-  });
-  (req.special_conditions || []).forEach(sc => conds.push({ label: `Feat: ${sc}`, met: hasMember(sp.conditions, sc) }));
-  const metCount = conds.filter(c => c.met).length;
-  return { conds, metCount, qualified: metCount >= (path.required_quota || conds.length) };
-}
+function evaluatePath(path, sp) { return window.ASCEND_RULES.evaluatePath(path, sp, { findSkill: findSkillByNameOrId, creatureExists: name => !!getCreature(name) }); }
 function openSimulatorModal() {
   const cur = getCreature(state.selectedSpecies) || state.creatures[0];
   const base = computeCombinedStats(cur.base_stats, cur.species_skills);
@@ -2377,7 +2355,7 @@ function initExtraEvents() {
 // EXTENSIONS: stat analytics, play tools, LLM training data, optimizations
 // =========================================================================
 function cloneDeep(x) { try { return structuredClone(x); } catch (e) { return JSON.parse(JSON.stringify(x)); } }
-function djb2(s) { let h = 5381; for (let i = 0; i < String(s).length; i++) h = ((h << 5) + h + String(s).charCodeAt(i)) >>> 0; return h; }
+function djb2(s) { return window.ASCEND_RULES.djb2(s); }
 function copyToClipboard(text, label) {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}.`, "success")).catch(() => downloadText("clipboard.txt", text));
   else downloadText("clipboard.txt", text);
@@ -2385,6 +2363,47 @@ function copyToClipboard(text, label) {
 
 // --- Roster-wide stat math ---
 function coreStatSum(c) { return COMBAT_STAT_KEYS.reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0); }
+function printableCardSvg(c) {
+  const esc = escapeHtml;
+  const W = 440, H = 620;
+  const stats = Object.entries(c.base_stats || {}).filter(([k]) => COMBAT_STAT_KEYS.includes(k));
+  const maxStat = Math.max(60, ...stats.map(([, v]) => Number(v) || 0));
+  const statBars = stats.map(([k, v], i) => {
+    const y = 268 + i * 20, w = Math.round(180 * ((Number(v) || 0) / maxStat));
+    return `<text x="26" y="${y + 11}" font-size="11" fill="#94a3b8" font-family="sans-serif">${esc(k)}</text>` +
+      `<rect x="62" y="${y}" width="180" height="12" rx="6" fill="#1a2233"/>` +
+      `<rect x="62" y="${y}" width="${Math.max(2, w)}" height="12" rx="6" fill="#f59e0b"/>` +
+      `<text x="250" y="${y + 11}" font-size="11" fill="#e2e8f0" font-family="sans-serif">${Number(v) || 0}</text>`;
+  }).join("");
+  const defs = Object.entries(c.defense_stats || {}).map(Number).filter(x => !isNaN(x));
+  const defMean = defs.length ? Math.round(defs.reduce((a, b) => a + b, 0) / defs.length) : 0;
+  const defRows = Object.entries(c.defense_stats || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0)).slice(0, 4)
+    .map(([k, v], i) => { const y = 268 + i * 20; return `<text x="266" y="${y + 11}" font-size="10" fill="#94a3b8" font-family="sans-serif">${esc(k)}</text><text x="404" y="${y + 11}" font-size="11" fill="#7dd3fc" font-family="sans-serif" text-anchor="end">${Number(v) || 0}</text>`; }).join("");
+  const bio = String(c.flavor_bio || "");
+  const bioLines = [];
+  { let line = ""; bio.split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > 52) { bioLines.push(line.trim()); line = w; } else line = (line + " " + w); }); if (line.trim()) bioLines.push(line.trim()); }
+  const bioSvg = bioLines.slice(0, 4).map((l, i) => `<text x="26" y="${510 + i * 15}" font-size="10.5" fill="#94a3b8" font-family="sans-serif">${esc(l)}${i === 3 && bioLines.length > 4 ? "…" : ""}</text>`).join("");
+  const portrait = (c.images && c.images[0])
+    ? `<clipPath id="cardClip"><rect x="286" y="40" width="128" height="128" rx="12"/></clipPath><image x="286" y="40" width="128" height="128" href="${esc(c.images[0])}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardClip)"/><rect x="286" y="40" width="128" height="128" rx="12" fill="none" stroke="#2e3a54"/>`
+    : `<rect x="286" y="40" width="128" height="128" rx="12" fill="#1a2233" stroke="#2e3a54"/><text x="350" y="108" text-anchor="middle" font-size="12" fill="#64748b" font-family="sans-serif">No portrait</text>`;
+  const chips = [
+    `Tier ${c.tier}`, c.rarity || "", `Danger ${c.danger_rank || "?"}`, `Power P${powerScore(c)}`, `${c.tool_use?.capability || "—"} tool use`
+  ].filter(Boolean);
+  const chipSvg = (() => { let x = 26; return chips.map(t => { const w = 12 + t.length * 6.2; const s = `<rect x="${x}" y="178" width="${Math.round(w)}" height="20" rx="10" fill="#182135" stroke="#2d3b59"/><text x="${x + Math.round(w) / 2}" y="192" text-anchor="middle" font-size="10.5" fill="#fbbf24" font-family="sans-serif">${esc(t)}</text>`; x += Math.round(w) + 6; return s; }).join(""); })();
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<rect width="${W}" height="${H}" rx="18" fill="#0d111a" stroke="#2e3a54" stroke-width="2"/>` +
+    `<text x="26" y="52" font-size="20" font-weight="bold" fill="#fbbf24" font-family="Georgia, serif">${esc(displayName(c))}</text>` +
+    `<text x="26" y="72" font-size="11" fill="#94a3b8" font-family="sans-serif">${esc(c.habitat || "")} · ${esc(c.diet || "")} · ${esc(c.size_height || "")}</text>` +
+    portrait + chipSvg +
+    `<text x="26" y="228" font-size="11" fill="#64748b" font-family="sans-serif">COMBAT STATS</text>` +
+    `<text x="266" y="228" font-size="11" fill="#64748b" font-family="sans-serif">TOP DEFENSES</text>` +
+    statBars + defRows +
+    `<text x="26" y="480" font-size="11" fill="#64748b" font-family="sans-serif">Defense mean ${defMean} · ${esc(c.combat_style || "")}</text>` +
+    `<text x="26" y="498" font-size="11" fill="#64748b" font-family="sans-serif">SPECIES BIO</text>` +
+    bioSvg +
+    `<text x="26" y="${H - 18}" font-size="9" fill="#475569" font-family="sans-serif">ASCEND Bestiary — wild specimens rarely meet full evolution quotas; strong forms are raised.</text>` +
+    `</svg>`;
+}
 function powerScore(c) {
   const pools = ["MaxHealth", "MaxStamina", "MaxMana"].reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0) / 10;
   const defs = Object.values(c.defense_stats || {}).map(Number).filter(x => !isNaN(x));
@@ -2512,6 +2531,60 @@ const lineageCache = new Map();
 function computeLineageSetCached(sp) { if (!sp) return new Set(); if (!lineageCache.has(sp)) lineageCache.set(sp, computeLineageSet(sp)); return lineageCache.get(sp); }
 let mmRaf = false;
 function scheduleMinimap() { if (mmRaf) return; mmRaf = true; requestAnimationFrame(() => { mmRaf = false; updateMinimap(); }); }
+function idbSaveImages(creatures) {
+  try {
+    if (!window.indexedDB) return;
+    const map = {};
+    (creatures || []).forEach(c => { if (c.images && c.images.length) map[c.species] = c.images; });
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => { try { req.result.transaction("kv", "readwrite").objectStore("kv").put(map, "images"); } catch (e) {} };
+  } catch (e) {}
+}
+function idbLoadImages(cb) {
+  try {
+    if (!window.indexedDB) return cb(null);
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      const g = req.result.transaction("kv", "readonly").objectStore("kv").get("images");
+      g.onsuccess = () => cb(g.result || null);
+      g.onerror = () => cb(null);
+    };
+    req.onerror = () => cb(null);
+  } catch (e) { cb(null); }
+}
+function mergeImagesFromIdb() {
+  idbLoadImages(map => {
+    if (!map) return;
+    let n = 0;
+    state.creatures.forEach(c => { const imgs = map[c.species]; if (imgs && imgs.length && !(c.images || []).length) { c.images = imgs; n++; } });
+    if (n) { try { renderAll(); } catch (e) {} }
+  });
+}
+function idbQuotaFallback() {
+  try {
+    localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal({ creatures: (state.creatures || []).map(c => Object.assign({}, c, { images: [] })), evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies, ui: { viewMode: state.viewMode } })));
+  } catch (e) {}
+  const ind = loader.$("savedIndicator");
+  if (ind) { ind.textContent = "Saved (IDB)"; ind.className = "text-[10px] text-sky-300"; }
+}
+function downscaleImage(dataUrl, cb) {
+  try {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const max = 256, scale = Math.min(1, max / Math.max(img.width, img.height));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round(img.width * scale)); cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL("image/jpeg", 0.85));
+      } catch (e) { cb(dataUrl); }
+    };
+    img.onerror = () => cb(dataUrl);
+    img.src = dataUrl;
+  } catch (e) { cb(dataUrl); }
+}
 function idbSave(payload) {
   try {
     if (!window.indexedDB) return;
@@ -2567,6 +2640,18 @@ function openAnalyticsModal() {
         ${chains.length ? `<div class="flex flex-wrap gap-1.5">${chains.map(s => `<button class="ana-chain px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-emerald-200" data-skill="${escapeHtml(s.skill_id)}">${escapeHtml(s.name)} &rarr; ${escapeHtml(s.milestone_evolution.evolves_to)} (Lv ${s.milestone_evolution.at_level})</button>`).join("")}</div>` : `<div class="text-slate-500">No milestone chains defined.</div>`}</div>
       <div><div class="font-semibold text-rose-200 uppercase mb-1.5">Near-Duplicate Species (cosine &gt; 0.995, same tier)</div>
         ${dupes.length ? `<div class="text-slate-300">${dupes.map(([a, b]) => `${escapeHtml(a)} &harr; ${escapeHtml(b)}`).join(" · ")}</div>` : `<div class="text-slate-500">None — roster is diverse.</div>`}</div>
+      ${(() => { const rep = window.ASCEND_RULES.balanceReport(state.creatures, state.evolutions, powerScore); return `
+      <div><div class="font-semibold text-emerald-200 uppercase mb-1.5">Balance Report (stat distribution by tier + evolution flow)</div>
+        <div class="overflow-x-auto"><table class="w-full text-[11px]"><thead><tr class="text-slate-400 border-b border-[#273046]"><th class="text-left py-1">Tier</th><th>Species</th><th>Avg Power</th><th>Min</th><th>Max</th><th>Spread</th></tr></thead><tbody>
+        ${rep.tiers.map(t => `<tr class="border-b border-[#1a2233]"><td class="py-1 text-amber-200 font-semibold">T${t.tier}</td><td class="text-center text-slate-300">${t.count}</td><td class="text-center text-amber-200">P${t.avg}</td><td class="text-center text-slate-400">P${t.min}</td><td class="text-center text-emerald-300">P${t.max}</td><td class="text-center ${t.max - t.min > t.avg * 0.6 ? "text-rose-300" : "text-slate-400"}">+${t.max - t.min}</td></tr>`).join("")}
+        </tbody></table></div>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-slate-400 mb-1">Most targeted (paths in)</div>${rep.mostTargeted.map(x => `<div class="flex justify-between text-[11px]"><span class="text-slate-200">${escapeHtml(x.species)}</span><span class="text-emerald-300">&larr; ${x.indeg}</span></div>`).join("") || `<div class="text-slate-500">No incoming paths.</div>`}</div>
+          <div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-slate-400 mb-1">Flow gaps</div>
+            <div class="text-[11px] text-amber-300">${rep.noIncoming.length ? `${rep.noIncoming.length} non-root species with no way in: ${escapeHtml(rep.noIncoming.join(", "))}` : "Every non-root species is reachable."}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${rep.leaves.length} dead-ends (no paths out): ${escapeHtml(rep.leaves.slice(0, 8).join(", "))}${rep.leaves.length > 8 ? "…" : ""}</div>
+          </div>
+        </div></div>`; })()}
     </div>`);
   const upd = () => { loader.$("anaHistWrap").innerHTML = histSvg(loader.$("anaStat").value, 0); };
   loader.$("anaStat").addEventListener("change", upd);
@@ -2778,35 +2863,9 @@ const INSTRUCTION_STYLES = [
   (kind, hint) => `Generate a ${kind}${hint} fitting the ASCEND dark-fantasy world. Match existing schema keys exactly. JSON only, no commentary.`,
 ];
 function promptHash() { return djb2(promptRulesBlock("") + EXPAND_PROMPTS_MD).toString(16); }
-function evalSplit(c) { return djb2(c.species) % 10 === 0; }
+function evalSplit(c) { return window.ASCEND_RULES.evalSplit(c); }
 function entryOrigin(c) { return c.origin?.source || "human"; }
-function inferSchema(samples) {
-  const t = v => Array.isArray(v) ? "array" : v === null ? "null" : typeof v === "number" ? "number" : typeof v === "boolean" ? "boolean" : typeof v === "object" ? "object" : "string";
-  function build(arr) {
-    const props = {};
-    arr.filter(s => s && typeof s === "object" && !Array.isArray(s)).forEach(s => Object.entries(s).forEach(([k, v]) => {
-      props[k] = props[k] || { types: new Set(), children: [] };
-      props[k].types.add(t(v));
-      if (v && typeof v === "object") props[k].children.push(v);
-    }));
-    const out = { type: "object", properties: {} };
-    Object.entries(props).forEach(([k, p]) => {
-      const types = [...p.types];
-      const def = types.length === 1 ? { type: types[0] } : { type: types };
-      if (def.type === "object" || (Array.isArray(def.type) && def.type.includes("object"))) {
-        const sub = build(p.children);
-        if (Object.keys(sub.properties).length) def.properties = sub.properties;
-      }
-      if (def.type === "array") {
-        const item = p.children[0]?.[0];
-        if (item && typeof item === "object") { const sub = build([item]); if (Object.keys(sub.properties).length) def.items = { type: "object", properties: sub.properties }; }
-      }
-      out.properties[k] = def;
-    });
-    return out;
-  }
-  return build(samples);
-}
+function inferSchema(samples) { return window.ASCEND_RULES.inferSchema(samples); }
 function stripInternal(c) { const x = cloneDeep(c); delete x._critique; return x; }
 function estTokens(s) { return Math.ceil(String(s || "").length / 4); }
 function originWeight(c) { return entryOrigin(c) === "human" ? 1 : (entryOrigin(c) === "generated" ? 0.5 : 0.75); }
@@ -3005,7 +3064,8 @@ function openTrainingDataModal() {
   loader.$("tdSchema").addEventListener("click", () => {
     const f = loader.$("tdSchemaFile").value;
     const src = f === "creatures" ? state.creatures : f === "evolutions" ? state.evolutions : f === "skills" ? state.skills : state.equipment;
-    copyToClipboard(JSON.stringify(inferSchema(src), null, 2), `schema for data/${f}.json`);
+    const committed = (window.ASCEND_DATA?.schemas || {})[f];
+    copyToClipboard(JSON.stringify(committed || inferSchema(src), null, 2), `schema for data/${f}.json`);
   });
   loader.$("tdCritique").addEventListener("click", () => { const c = getCreature(state.selectedSpecies) || state.creatures[0]; copyToClipboard(critiquePrompt(c), "critique prompt"); });
   loader.$("tdTraj").addEventListener("click", () => {
@@ -3795,15 +3855,13 @@ function openColumnViewModal(startSp) {
 }
 function pushHistoryRing() {
   try {
-    const ring = JSON.parse(localStorage.getItem("ascend_history_ring") || "[]");
-    ring.push({ at: new Date().toISOString(), creatures: JSON.parse(JSON.stringify(state.creatures)), evolutions: JSON.parse(JSON.stringify(state.evolutions)) });
-    while (ring.length > 15) ring.shift();
-    localStorage.setItem("ascend_history_ring", JSON.stringify(ring));
+    state.historyRing = state.historyRing || [];
+    state.historyRing.push({ at: new Date().toISOString(), creatures: JSON.parse(JSON.stringify(state.creatures)), evolutions: JSON.parse(JSON.stringify(state.evolutions)) });
+    while (state.historyRing.length > 15) state.historyRing.shift();
   } catch (e) {}
 }
 function openAutosaveHistoryModal() {
-  let ring = [];
-  try { ring = JSON.parse(localStorage.getItem("ascend_history_ring") || "[]"); } catch (e) {}
+  let ring = state.historyRing || [];
   openModal("Autosave History", `
     <div class="text-xs text-slate-400 mb-2">Rolling snapshots of the last ${15} saves (creatures + evolutions). Restore any point — undoable.</div>
     <div class="space-y-1.5 max-h-[55vh] overflow-y-auto">
@@ -3967,7 +4025,8 @@ function bootIdbRestore() {
   try { hadLocal = !!localStorage.getItem("ascend_bestiary_v4"); } catch (e) {}
   if (hadLocal) return;
   idbLoad(payload => {
-    if (!payload || !Array.isArray(payload.creatures) || !payload.creatures.length) return;
+    if (payload && Array.isArray(payload.historyRing)) state.historyRing = payload.historyRing;
+    if (!payload || !Array.isArray(payload.creatures) || !payload.creatures.length) { mergeImagesFromIdb(); return; }
     state.creatures = payload.creatures;
     if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
     if (Array.isArray(payload.skills)) state.skills = payload.skills;
@@ -3975,7 +4034,9 @@ function bootIdbRestore() {
     if (payload.nodePositions) state.nodePositions = payload.nodePositions;
     if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
     renderAll(); setImportBaseline(); showToast("Restored autosave from IndexedDB.", "success");
+    mergeImagesFromIdb();
   });
+  mergeImagesFromIdb();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
 

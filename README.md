@@ -91,6 +91,21 @@ The embedded prompt pack enforces the project's locked world rules (Wild vs. Rai
 skills-vs-armor evolution rule, active/passive skill shape, separate bios). Do not weaken these
 checks without asking the data owner.
 
+## Round 5: species intel, map tools, deep duel, ecosystem (98 features)
+
+- **Species Intel panel** on every inspector: ecology/life-history tiles, diet web, symbionts,
+  rivals, fear triggers, combos, origin myth, rumors, named specimens, auto strengths/weaknesses,
+  confusable-with links, derived stats, z-score radar, growth preview, stat-history replay,
+  power decomposition, completeness/trade-value/efficiency/exposure chips
+- **Map tools**: layout select (physics relax, tier shelves, region clusters, radial), edge
+  labels + requirement glyphs, power-scaled nodes, density heat, layout lock, bookmarks drawer,
+  poster SVG export
+- **Deep Duel**: turn-based sim with stamina/mana economy, initiative, statuses, soft-capped
+  stats and pack/rival/faction/bond/herd/cross-tier modifiers
+- **Ecosystem Lab**: keystone species, ecosystem pressure, winter migration collisions,
+  regional champions, invasion sandbox; Interaction Matrix per species
+- **Window fit**: scrollable single-row header, viewport-sized panes, Compact mode toggle
+
 ## Round 4: schema 3, 50-feature expansion
 
 **Data model (schema 3, auto-migrating)**

@@ -1245,13 +1245,21 @@ function radarOverlaySvg(a, b) {
   const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
   const axisMax = {};
   keys.forEach(k => { axisMax[k] = Math.max(1, ...state.creatures.map(c => Number((c.base_stats || {})[k]) || 0)); });
-  const size = 230, cx = size / 2, cy = size / 2, R = size / 2 - 30;
+  const size = 280, cx = size / 2, cy = size / 2, R = size / 2 - 44;
   const n = keys.length;
   const pt = (i, r) => { const ang = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
-  const poly = c => keys.map((k, i) => pt(i, R * Math.min(1, (Number((c.base_stats || {})[k]) || 0) / axisMax[k])).map(v => v.toFixed(1)).join(",")).join(" ");
-  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#28324a" stroke-width="1"/>`).join("");
-  const labels = keys.map((k, i) => { const [x, y] = pt(i, R + 14); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#94a3b8">${escapeHtml(k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k)}</text>`; }).join("");
-  return `<svg width="${size}" height="${size}">${rings}<polygon points="${poly(a)}" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/><polygon points="${poly(b)}" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.5"/>${labels}</svg>`;
+  const norm = (c, k) => Math.max(0.02, Math.min(1, (Number((c.base_stats || {})[k]) || 0) / axisMax[k]));
+  const poly = c => keys.map((k, i) => pt(i, R * norm(c, k)).map(v => v.toFixed(1)).join(",")).join(" ");
+  const dotsFor = (c, color, r) => keys.map((k, i) => ((Number((c.base_stats || {})[k]) || 0) > 0 ? `<circle cx="${pt(i, R * norm(c, k))[0].toFixed(1)}" cy="${pt(i, R * norm(c, k))[1].toFixed(1)}" r="${r}" fill="${color}"/>` : "")).join("");
+  const short = k => k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${f === 1 ? "#2d3852" : "#232c42"}" stroke-width="1"/>`).join("");
+  const axes = keys.map((k, i) => { const [x, y] = pt(i, R); const has = (Number((a.base_stats || {})[k]) || 0) > 0 || (Number((b.base_stats || {})[k]) || 0) > 0; return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${has ? "#2d3852" : "#222b41"}" stroke-width="1"${has ? "" : ' stroke-dasharray="2 3"'}/>`; }).join("");
+  const labels = keys.map((k, i) => {
+    const m = radarLabelMeta(i, n, cx, cy, R + 12);
+    const va = Number((a.base_stats || {})[k]) || 0, vb = Number((b.base_stats || {})[k]) || 0;
+    return `<text x="${m.x.toFixed(1)}" y="${(m.y + 3).toFixed(1)}" text-anchor="${m.anchor}" font-size="9.5" font-weight="${va > 0 || vb > 0 ? 600 : 400}" fill="${va > 0 || vb > 0 ? "#cbd5e1" : "#5b6b8c"}"><title>${escapeHtml(k)}: ${escapeHtml(a.species)} ${va} vs ${escapeHtml(b.species)} ${vb} (roster max ${axisMax[k]})</title>${escapeHtml(short(k))}</text>`;
+  }).join("");
+  return `<svg width="${size}" height="${size}">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${poly(a)}" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(a, "#f59e0b", 2)}<polygon points="${poly(b)}" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(b, "#38bdf8", 2.2)}${labels}</svg>`;
 }
 const ARENA_ARCHETYPES = [
   { name: "Raid Boss", mix: { "Physical - Strike": 60, "Fire": 40 } },
@@ -1702,31 +1710,46 @@ function confirmModal(title, msg, onOk) {
 }
 
 // --- Stat radar chart ---
+function radarLabelMeta(i, n, cx, cy, r) {
+  const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+  const c = Math.cos(a);
+  const pad = c > 0.35 ? 5 : c < -0.35 ? -5 : 0;
+  return { x: cx + c * r + pad, y: cy + Math.sin(a) * r, anchor: c > 0.35 ? "start" : c < -0.35 ? "end" : "middle" };
+}
+function radarRingTicks(cx, cy, R) {
+  return [0.25, 0.5, 0.75].map(f => `<text x="${(cx + 4).toFixed(1)}" y="${(cy - R * f + 3).toFixed(1)}" font-size="7.5" fill="#52607d">${Math.round(f * 100)}</text>`).join("");
+}
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
   if (Object.keys(stats).length < 3) return "";
   const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
-  const size = 210, cx = size / 2, cy = size / 2, R = size / 2 - 30;
   const axisMax = {};
   for (const k of keys) {
     axisMax[k] = Math.max(1, (Number(stats[k]) || 0), ...state.creatures.map(c => Number(c.base_stats?.[k]) || 0));
   }
   const norm = (k, v) => Math.min(1, (Number(v) || 0) / axisMax[k]);
   const n = keys.length;
+  const size = 280, cx = size / 2, cy = size / 2, R = size / 2 - 44;
   const pt = (i, r) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
   const totals = computeCombinedStats(stats, creature.species_skills);
-  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#28324a" stroke-width="1"/>`).join("");
-  const axes = keys.map((_, i) => { const [x, y] = pt(i, R); return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#28324a" stroke-width="1"/>`; }).join("");
-  const shapeBase = keys.map((k, i) => pt(i, R * norm(k, stats[k])).map(v => v.toFixed(1)).join(",")).join(" ");
-  const shapeTotal = keys.map((k, i) => pt(i, R * norm(k, (totals[k]?.total) ?? stats[k])).map(v => v.toFixed(1)).join(",")).join(" ");
-  const labels = keys.map((k, i) => { const [x, y] = pt(i, R + 14); return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#94a3b8">${escapeHtml(k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k)}</text>`; }).join("");
+  const short = k => k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${f === 1 ? "#2d3852" : "#232c42"}" stroke-width="1"/>`).join("");
+  const axes = keys.map((k, i) => { const [x, y] = pt(i, R); const has = (Number(stats[k]) || 0) > 0; return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${has ? "#2d3852" : "#222b41"}" stroke-width="1"${has ? "" : ' stroke-dasharray="2 3"'}/>`; }).join("");
+  const shapeBase = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
+  const shapeTotal = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, (totals[k]?.total) ?? stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
+  const dotsFor = (vals, color, r) => keys.map((k, i) => ((Number(vals[k]) || 0) > 0 ? `<circle cx="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[0].toFixed(1)}" cy="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[1].toFixed(1)}" r="${r}" fill="${color}"/>` : "")).join("");
+  const labels = keys.map((k, i) => {
+    const m = radarLabelMeta(i, n, cx, cy, R + 12);
+    const v = Number(stats[k]) || 0, tv = (totals[k]?.total) ?? v;
+    return `<text x="${m.x.toFixed(1)}" y="${(m.y + 3).toFixed(1)}" text-anchor="${m.anchor}" font-size="9.5" font-weight="${v > 0 ? 600 : 400}" fill="${v > 0 ? "#cbd5e1" : "#5b6b8c"}"><title>${escapeHtml(k)}: base ${v} \u00b7 with skills ${tv} \u00b7 roster max ${axisMax[k]}</title>${escapeHtml(short(k))}</text>`;
+  }).join("");
   return `<div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 flex flex-wrap items-center gap-4">
     <div><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Stat Profile</div>
-    <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/><polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>${labels}</svg></div>
+    <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(stats, "#f59e0b", 2)}<polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(Object.fromEntries(keys.map(k => [k, (totals[k]?.total) ?? stats[k]])), "#34d399", 2.2)}${labels}</svg></div>
     <div class="text-[11px] text-slate-400 space-y-1">
       <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
       <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
-      <div class="text-slate-500 pt-1">All 15 stats on every chart. No fixed cap: each axis scales to the highest value known for that stat across all species, so shapes show relative standing. Missing stats plot at center.</div>
+      <div class="text-slate-500 pt-1">All 15 stats on every chart; ticks are % of the roster max for that stat. Faded labels = stat not set (plots near center). Hover a label for exact values.</div>
     </div></div>`;
 }
 

@@ -44,6 +44,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   right behind the creature in the deck, tagged "companion record for <species>", and approve
   merges them into `skills.json` / `equipment.json` with the same duplicate-ID blocking and
   undo snapshots.
+- **Radar charts redrawn** — the 15-axis stat radar (inspector) and the two-species overlay
+  (compare modal) were a cramped 210px blob: missing stats collapsed vertices to the center,
+  8px labels collided, and the stacked translucent fills hid the smaller polygon. Now 280px with
+  angle-aware label anchoring, bold labels for set stats vs faded for unset, dashed spokes and
+  dimmed labels on empty axes, data-point dots per polygon, ring % ticks, rounded joins, and
+  hover tooltips with exact values and the roster max per axis.
 - `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
   evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
   subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`

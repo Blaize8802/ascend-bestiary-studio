@@ -2238,7 +2238,7 @@ function promptTemplates() {
   return parts.map((p, pi) => {
     const m = p.match(/^## (.+)/);
     let body = p;
-    if (m && m[1].includes("Monster Card")) body = p.replace("<PASTE CREATURE JSON HERE>", JSON.stringify(curC, null, 2));
+    if (m && (m[1].includes("Monster Card") || m[1].includes("Fallen Variant"))) body = p.replace("<PASTE CREATURE JSON HERE>", JSON.stringify(curC, null, 2));
     const fm = m ? m[1].match(/\(`([^`]+)`\)/) : null;
     const target = fm ? `data/${fm[1]}` : "";
     const use = TEMPLATE_USES[pi] || null;
@@ -4269,8 +4269,10 @@ function tinderShow() {
   }
   const more = (state.tinderBacklog || []).length - 1;
   const deckTag = `<div class="text-center text-[10px] text-slate-500 mb-2">${more > 0 ? `${more} more in the deck — it keeps generating while you review` : "generating a backup card while you review&hellip;"}</div>`;
+  const isUpdate = item.kind === "creature" && !!getCreature(item.rec.species);
+  const updateBanner = isUpdate ? `<div class="text-center text-[11px] text-amber-200 mb-2"><b>Update draft</b> — "${escapeHtml(item.rec.species)}" already exists. Approve opens a side-by-side merge so you pick what to keep.</div>` : "";
   const card = item.kind === "creature"
-    ? `<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then select it on the map to interact.</div>
+    ? `${updateBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then select it on the map to interact.</div>
        <div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(item.rec, false) + speciesIntelHtml(item.rec); state.defDrawerOpen = prev; return html; })()}</div>`
     : tinderOtherCardHtml(item);
   tinderStage(`${deckTag}${card}${tinderButtons()}`);
@@ -4285,11 +4287,84 @@ function tinderAdvance() {
   tinderShow();
   tinderPump();
 }
+const TINDER_MERGE_KEEP = ["species", "images", "variants", "starred", "origin", "stat_provenance", "names"];
+function tinderMergeDefault(key, cur, draft) {
+  if (TINDER_MERGE_KEEP.includes(key)) return "keep";
+  return JSON.stringify(cur) === JSON.stringify(draft) ? "keep" : "new";
+}
+function tinderValPreview(v) {
+  if (v === undefined) return "(not in this draft)";
+  if (v === null) return "null";
+  if (typeof v === "string") return v.length > 90 ? v.slice(0, 90) + "…" : v;
+  if (Array.isArray(v)) return v.length ? v.map(x => typeof x === "object" ? JSON.stringify(x) : String(x)).join(", ").slice(0, 100) : "[]";
+  if (typeof v === "object") return Object.entries(v).map(([k, v2]) => `${k}: ${typeof v2 === "object" ? JSON.stringify(v2) : v2}`).join(" · ").slice(0, 130) || "{}";
+  return String(v);
+}
+function tinderMergeRows(item) {
+  const cur = getCreature(item.rec.species);
+  const keys = [...new Set([...Object.keys(cur), ...Object.keys(item.rec)])].filter(k => k !== "new_skills" && k !== "new_equipment");
+  return keys.map((k, i) => {
+    const c = cur[k], n = item.rec[k];
+    const same = JSON.stringify(c) === JSON.stringify(n);
+    const def = tinderMergeDefault(k, c, n);
+    return { i, key: k, cur: c, draft: n, same, def, hasNew: n !== undefined, hasCur: c !== undefined };
+  });
+}
+function tinderMergeView(item) {
+  const rows = tinderMergeRows(item);
+  const rowHtml = rows.map(r => `
+    <div class="bg-[#111726] border border-[#252f47] rounded-lg p-2 space-y-1">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold text-slate-200">${escapeHtml(r.key)}</span>
+        <span class="flex gap-1 text-[10px]">
+          ${r.hasCur ? `<label class="px-2 py-0.5 rounded cursor-pointer ${r.def === "keep" ? "bg-sky-500/25 border border-sky-400/60 text-sky-100" : "bg-[#161c2c] border border-[#2f3b56] text-slate-400"}"><input type="radio" name="tmf${r.i}" value="keep" ${r.def === "keep" ? "checked" : ""} class="hidden" />Keep current</label>` : ""}
+          ${r.hasNew ? `<label class="px-2 py-0.5 rounded cursor-pointer ${r.def === "new" ? "bg-emerald-500/25 border border-emerald-400/60 text-emerald-100" : "bg-[#161c2c] border border-[#2f3b56] text-slate-400"}"><input type="radio" name="tmf${r.i}" value="new" ${r.def === "new" ? "checked" : ""} class="hidden" />Use new</label>` : ""}
+        </span>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-[10px]">
+        <div class="bg-[#0b0d12] rounded p-1.5 text-slate-400" title="${escapeHtml(String(JSON.stringify(r.cur) || ""))}"><span class="text-sky-300">current:</span> ${escapeHtml(tinderValPreview(r.cur))}</div>
+        <div class="bg-[#0b0d12] rounded p-1.5 ${r.same ? "text-slate-600" : "text-slate-200"}" title="${escapeHtml(String(JSON.stringify(r.draft) || ""))}"><span class="text-emerald-300">${r.same ? "same:" : "new:"}</span> ${escapeHtml(tinderValPreview(r.draft))}</div>
+      </div>
+    </div>`).join("");
+  tinderStage(`
+    <div class="text-center text-[11px] text-amber-200 mb-2"><b>Merge draft into existing species</b> — pick a side per field, then apply. Undoable.</div>
+    <div class="max-h-[58vh] overflow-y-auto space-y-1.5">${rowHtml}</div>
+    <div class="flex justify-center gap-3 mt-3">
+      <button id="btnTinderMergeBack" class="px-4 py-2 rounded-xl bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-sm hover:border-amber-400/50 transition">&larr; Back to card</button>
+      <button id="btnTinderMergeApply" class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/25 transition">&#10003; Apply merge</button>
+    </div>`);
+  loader.$("btnTinderMergeBack").addEventListener("click", tinderShow);
+  loader.$("btnTinderMergeApply").addEventListener("click", () => tinderApplyMerge(item, rows));
+}
+function tinderApplyMerge(item, rows) {
+  const cur = getCreature(item.rec.species);
+  if (!cur) { showToast("Original species no longer exists — cannot merge.", "error"); return; }
+  const merged = JSON.parse(JSON.stringify(cur));
+  let changed = 0;
+  rows.forEach(r => {
+    const sel = document.querySelector(`input[name="tmf${r.i}"]:checked`);
+    if (!sel) return;
+    if (sel.value === "new" && r.hasNew) { merged[r.key] = JSON.parse(JSON.stringify(r.draft)); changed++; }
+    else if (sel.value === "keep" && !r.hasCur) delete merged[r.key];
+  });
+  if (!changed) { showToast("No fields changed — nothing to merge.", "info"); return; }
+  pushUndoSnapshot(`Tinder Update (${item.rec.species})`);
+  const idx = state.creatures.indexOf(cur);
+  state.creatures[idx] = merged;
+  saveStateLocal(); renderAll();
+  showToast(`${item.rec.species} updated (${changed} field${changed === 1 ? "" : "s"} changed).`, "success");
+  tinderTally().approved.push(`${item.rec.species} (update)`);
+  tinderAdvance();
+}
 function tinderApprove() {
   const item = tinderCurrent();
   if (!item) return;
   const dup = tinderDup(item);
-  if (dup) { showToast(`Duplicate ${dup} — reject or skip.`, "warn"); return; }
+  if (dup) {
+    if (item.kind === "creature") { tinderMergeView(item); return; }
+    showToast(`Duplicate ${dup} — reject or skip.`, "warn");
+    return;
+  }
   const label = tinderLabel(item);
   pushUndoSnapshot(`Tinder Approve (${item.kind})`);
   if (item.kind === "creature") {

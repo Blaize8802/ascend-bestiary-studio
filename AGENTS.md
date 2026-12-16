@@ -58,7 +58,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (63 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (67 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
@@ -138,7 +138,13 @@ are classified by `tinderClassify()`; creature previews render through the **rea
 HTML** (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open,
 read-only) and non-creature records as JSON cards. `tinderApprove()` merges records into the
 matching state array with an undo snapshot, duplicate-ID blocking, and `stat_provenance`
-stamped `ollama-tinder (<model>)`. Settings live in the `tinderCfg` cache persisted to
+stamped `ollama-tinder (<model>)`. A creature draft whose species name already exists is not
+blocked: approving it opens the **side-by-side merge view** (`tinderMergeView()`) — one row per
+field with "Keep current" / "Use new" radios (`tinderMergeRows()` builds the union of keys;
+`TINDER_MERGE_KEEP` fields like images/origin/stat_provenance default to Keep), Apply
+(`tinderApplyMerge()`) replaces the entry in place with an undo snapshot; `new_skills` /
+`new_equipment` companions are excluded from the rows and handled separately. Settings live in
+the `tinderCfg` cache persisted to
 `localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack localStorage). Smoke
 coverage mocks `window.fetch` — see `test/smoke.js`.
 

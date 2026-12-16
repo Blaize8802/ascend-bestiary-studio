@@ -169,6 +169,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (u.includes("/api/chat")) {
       tinderCalls++;
       tinderLastPrompt = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+      if (tinderLastPrompt.includes("Enrich or revise")) {
+        const pasted = tinderLastPrompt.match(/Input creature JSON to update:\n(\{[\s\S]*?\n\})/);
+        const cur = pasted ? JSON.parse(pasted[1]) : draft;
+        const upd = JSON.parse(JSON.stringify(cur));
+        upd.flavor_bio = "UPD-MERGED-BIO: deepened by the local model.";
+        upd.base_stats.STR = (Number(upd.base_stats?.STR) || 0) + 3;
+        return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(upd) } }) };
+      }
       if (tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ skill_id: "tinder_test_skill", name: "Tinder Test Skill", activation: "Active", base_power: 40, cost: { stamina: 10 }, damage_types: ["slash"], stat_buffs: {}, status_buildup: {}, prerequisites: [] }) } }) };
       if (tinderCalls === 1) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ creature: draft, new_skills: [companionSkill], new_equipment: [companionEquip] }) } }) };
       return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
@@ -202,14 +210,26 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Golem")
       ? ok("tinder approve adds species to web (undoable)") : fail("tinder approve did not add species");
     const tplSel = $("#tinderTpl");
-    const skillTplIdx = [...tplSel.options].findIndex(o => o.textContent.toLowerCase().includes("skill"));
-    tplSel.value = String(skillTplIdx);
+    const skillTplOpt = [...tplSel.options].find(o => o.textContent.toLowerCase().includes("skill"));
+    tplSel.value = skillTplOpt.value;
     tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
     await sleep(120);
     tinderLastPrompt.includes("YOUR TASK") && tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("AUTO-ATTACHED LIVE FILES") ? ok("template roll sends full prompt sandwich + live auto-attach") : fail("template prompt sandwich missing");
     $("#btnTinderApprove").click(); await sleep(30);
     $("btnViewSkills").click(); await sleep(30);
     d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 22 ? ok("tinder template approve merges skill record (21 → 22)") : fail("template skill merge failed");
+    const updaterOpt = [...tplSel.options].find(o => o.textContent.includes("Card Updater"));
+    tplSel.value = updaterOpt.value;
+    tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(150);
+    $("#modalBody").textContent.includes("Update draft") ? ok("duplicate-name draft shows update banner") : fail("update banner missing");
+    $("#btnTinderApprove").click(); await sleep(30);
+    $("#modalBody").textContent.includes("Merge draft into existing species") && $("#modalBody").textContent.includes("Keep current") && $("#modalBody").textContent.includes("Use new") ? ok("approve opens side-by-side merge menu") : fail("merge menu missing");
+    const webNodesBefore = d.querySelectorAll("#nodesLayer .web-node").length;
+    $("#btnTinderMergeApply").click(); await sleep(60);
+    $("btnViewWeb").click(); await sleep(30);
+    d.querySelectorAll("#nodesLayer .web-node").length === webNodesBefore ? ok("merge updated in place (no species added)") : fail("merge changed species count");
+    d.getElementById("inspectorContent").textContent.includes("UPD-MERGED-BIO") ? ok("merged fields applied to the existing species") : fail("merge did not apply");
     w.fetch = undefined;
   } else fail("tinder modal broken");
   $("btnCloseModal").click(); await sleep(30);

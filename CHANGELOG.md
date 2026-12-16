@@ -22,6 +22,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   (defense drawer expanded, read-only) — and approve merges into the right data file with
   duplicate-ID blocking. Multi-job templates were split (updater vs Fallen-variant creator;
   monster tag vs skill tag vs special condition).
+- **Tinder: side-by-side merge for existing species** — a Card Updater draft that returns an
+  existing species name is no longer blocked as a duplicate. Approving it opens a comparison
+  view with the original and the draft side by side, one "Keep current / Use new" choice per
+  field (portraits, origin, and stat provenance default to keeping the original), and Apply
+  updates the species in place — undoable, with the changed-field count in the toast. Also
+  fixed: Template 4 (Fallen Variant) now gets the selected creature's JSON pasted into its
+  prompt like Template 3 does.
 - **Tinder: background deck** — the reviewer now works like real Tinder: a backlog pump keeps
   the next 2 drafts generating while you review the current card, so there is no dead wait
   between decisions. Approve/reject auto-advance to the next card; Skip discards without

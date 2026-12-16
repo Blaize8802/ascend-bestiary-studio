@@ -3646,16 +3646,17 @@ function openCommandPalette() {
   pal.innerHTML = `<div class="cmd-box"><input id="cmdInput" placeholder="Type a command..." /><div id="cmdList"></div></div>`;
   document.body.appendChild(pal);
   const renderList = q => {
-    const items = COMMANDS().filter(c => c.label.toLowerCase().includes((q || "").toLowerCase()));
-    pal.querySelector("#cmdList").innerHTML = items.map((c, i) => `<button class="cmd-item ${i === 0 ? "cmd-active" : ""}" data-i="${COMMANDS().indexOf(c)}">${escapeHtml(c.label)}</button>`).join("") || `<div class="cmd-item text-slate-500">No matching command</div>`;
-    pal.querySelectorAll(".cmd-item[data-i]").forEach(b => b.addEventListener("click", () => { pal.remove(); COMMANDS()[Number(b.dataset.i)].fn(); }));
+    const all = COMMANDS();
+    const items = all.filter(c => c.label.toLowerCase().includes((q || "").toLowerCase()));
+    pal.querySelector("#cmdList").innerHTML = items.map((c, i) => `<button class="cmd-item ${i === 0 ? "cmd-active" : ""}" data-i="${all.indexOf(c)}">${escapeHtml(c.label)}</button>`).join("") || `<div class="cmd-item text-slate-500">No matching command</div>`;
+    pal.querySelectorAll(".cmd-item[data-i]").forEach(b => b.addEventListener("click", () => { pal.remove(); const c = COMMANDS()[Number(b.dataset.i)]; if (c) c.fn(); }));
   };
   renderList("");
   const inp = pal.querySelector("#cmdInput");
   inp.addEventListener("input", () => renderList(inp.value));
   inp.addEventListener("keydown", e => {
     if (e.key === "Escape") pal.remove();
-    if (e.key === "Enter") { const first = pal.querySelector(".cmd-item[data-i]"); if (first) { pal.remove(); COMMANDS()[Number(first.dataset.i)].fn(); } }
+    if (e.key === "Enter") { const first = pal.querySelector(".cmd-item[data-i]"); if (first) { pal.remove(); const c = COMMANDS()[Number(first.dataset.i)]; if (c) c.fn(); } }
   });
   inp.focus();
 }

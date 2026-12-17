@@ -68,6 +68,7 @@ function migrateDataset(p) {
     if (!c.growth_curve) c.growth_curve = "balanced";
     if (!c.migration) c.migration = { spring: c.climate?.zone || "Any climate", summer: c.climate?.zone || "Any climate", autumn: c.climate?.zone || "Any climate", winter: c.climate?.zone || "Any climate" };
     if (typeof c.starred !== "boolean") c.starred = false;
+    if (typeof c.prime_example !== "boolean") c.prime_example = false;
     if (typeof c.id !== "string" || !c.id) c.id = creatureSlug(c && c.species);
     });
     const idSeen = new Map();
@@ -619,7 +620,7 @@ function renderWeb() {
         ${c.notes ? `<span class="node-note" title="Has notes">&#9998;</span>` : ""}
         ${renderPortraitHtml(c, "w-11 h-11")}
         <div class="min-w-0 flex-1">
-          <div class="text-xs font-semibold text-slate-100 truncate">${hidden ? "???" : escapeHtml(displayName(c))}</div>
+          <div class="text-xs font-semibold text-slate-100 truncate">${hidden ? "???" : escapeHtml(displayName(c))} ${!hidden ? primeExampleBadgeHtml(c) : ""}</div>
           <div class="mt-1 flex items-center gap-1">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#0b0e17] text-amber-300 border border-[#2d3852]">T${c.tier}</span>
             ${!state.playerPreview && isCreatureSecret(c) ? `<span class="px-1 py-0.5 rounded text-[9px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">SECRET</span>` : ""}
@@ -873,7 +874,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <h2 class="font-display text-lg sm:text-xl font-bold text-amber-100">${escapeHtml(creature.species)}</h2>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-amber-100">${escapeHtml(creature.species)}</h2>${primeExampleBadgeHtml(creature)}
               <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Tier ${creature.tier}</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold badge-${creature.rarity}">${creature.rarity}</span>
               ${dangerRankBadgeHtml(creature.danger_rank, "Rank ")}
@@ -907,6 +908,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <button id="btnVersionList" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50" title="Browse saved versions and restore">Versions</button>
           ${!editDisabled ? `<button id="btnCloneCreature" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Clone</button>
           <button id="btnPinCreature" class="px-2.5 py-1 rounded-lg text-xs border border-amber-400/30 ${state.pinned.includes(creature.species) ? "bg-amber-500/25 text-amber-200" : "bg-[#161c2c] text-slate-300 hover:border-amber-400/50"}">${state.pinned.includes(creature.species) ? "\u2605 Pinned" : "\u2606 Pin"}</button>
+          <button id="btnTogglePrimeExample" class="prime-example-toggle" title="Curate this species as a Tinder shape reference. Unlimited Prime Examples are supported.">${isPrimeExample(creature) ? "✦ Unmark Prime" : "✦ Mark Prime"}</button>
           <button id="btnEditCreature" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30">Edit Entry</button>` : ""}
         </div>
       </div>
@@ -1022,6 +1024,13 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
   const es = container.querySelector("#btnEditSpSkills"); if (es) es.addEventListener("click", () => openSpeciesSkillsModal(creature.species));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
+  const prime = container.querySelector("#btnTogglePrimeExample"); if (prime) prime.addEventListener("click", () => {
+    const current = getCreature(creature.species); if (!current) return;
+    pushUndoSnapshot(current.prime_example ? "Unmark Prime Example" : "Mark Prime Example");
+    current.prime_example = !current.prime_example;
+    saveStateLocal(); renderAll();
+    showToast(current.prime_example ? current.species + " marked as a Prime Example." : current.species + " removed from Prime Examples.", "success");
+  });
   container.querySelectorAll(".gallery-thumb").forEach(t => t.addEventListener("click", () => {
     const c = getCreature(t.dataset.gallerySpecies); if (!c) return;
     const idx = Number(t.dataset.galleryIdx), imgs = c.images || [];
@@ -1054,7 +1063,7 @@ function renderCodex() {
   const filtered = (facet === "all" ? getFilteredCreatures() : getFilteredCreatures().filter(c => facet === "secret" ? isCreatureSecret(c) : c.rarity === facet));
   loader.$("codexCountBadge").textContent = `${filtered.length} entries`;
   const listEl = loader.$("codexIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(displayName(c))}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span>${c.starred?' <span class="text-amber-300">★</span>':""}</div></div></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(displayName(c))} ${!shouldHideSecret(c) ? primeExampleBadgeHtml(c) : ""}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span>${c.starred?' <span class="text-amber-300">★</span>':""}</div></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllCodex", filtered.length));
   const pane = loader.$("codexDetailPane"), cur = getCreature(state.selectedSpecies) || filtered[0];
   pane.innerHTML = buildBestiaryEntryHtml(cur, true);
@@ -1783,7 +1792,7 @@ function openInsertBetweenModal(evo) {
     let newTier = safeMid;
     if (doShift) { newTier = Number(tgt.tier); const q = [tgt.species], seen = new Set(); while (q.length) { const s = q.shift(); if (seen.has(s)) continue; seen.add(s); const c = getCreature(s); if (c) c.tier = Number((Number(c.tier)+1).toFixed(1)); getOutgoingPaths(s).forEach(p=>q.push(p.target_species)); } }
     const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"_");
-    state.creatures.push({ ...JSON.parse(JSON.stringify(src)), species: newName, names: { en: newName, jp: "" }, tier: newTier, rarity: loader.$("insRarity").value, flavor_bio: `Intermediate Tier ${newTier} species bridging ${src.species} and ${tgt.species}.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(src)), species: newName, names: { en: newName, jp: "" }, prime_example: false, tier: newTier, rarity: loader.$("insRarity").value, flavor_bio: `Intermediate Tier ${newTier} species bridging ${src.species} and ${tgt.species}.`, images: [], variants: [] });
     const oldTgt = evo.target_species; evo.target_species = newName; evo.node_id = `${slug(src.species)}_to_${slug(newName)}`;
     state.evolutions.push({ ...JSON.parse(JSON.stringify(evo)), node_id: `${slug(newName)}_to_${slug(oldTgt)}`, source_species: newName, target_species: oldTgt, evolution_lore: `${newName} evolves into ${oldTgt}.`, alternative_evolutions: [] });
     const p1 = state.nodePositions[src.species]||{x:100,y:100}, p2 = state.nodePositions[oldTgt]||{x:350,y:100};
@@ -2034,7 +2043,7 @@ function openAddRootModal() {
     if (getCreature(name)) { showToast(`A species named "${name}" already exists.`, "error"); return; }
     pushUndoSnapshot("New Root");
     const base = state.creatures[0];
-    state.creatures.push({ ...JSON.parse(JSON.stringify(base)), species: name, names: { en: name, jp: "" }, tier: 1, flavor_bio: `Foundational Tier 1 ${name}.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(base)), species: name, names: { en: name, jp: "" }, prime_example: false, tier: 1, flavor_bio: `Foundational Tier 1 ${name}.`, images: [], variants: [] });
     if (existing) {
       if (loader.$("rootShiftToggle").checked) { const q = [existing], seen = new Set(); while (q.length) { const s = q.shift(); if (seen.has(s)) continue; seen.add(s); const c = getCreature(s); if (c) c.tier = Number((Number(c.tier)+1).toFixed(1)); getOutgoingPaths(s).forEach(p=>q.push(p.target_species)); } }
       state.evolutions.push({ ...JSON.parse(JSON.stringify(state.evolutions[0])), node_id: `${name.toLowerCase()}_to_${existing.toLowerCase()}`, source_species: name, target_species: existing, evolution_lore: `${name} matures into ${existing}.` });
@@ -2066,7 +2075,7 @@ function openNewCreatureModal() {
     if (!name) { showToast("Enter a species name.", "warn"); return; }
     if (getCreature(name)) { showToast(`A species named "${name}" already exists.`, "error"); return; }
     pushUndoSnapshot("New Creature");
-    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, names: { en: name, jp: "" }, tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, names: { en: name, jp: "" }, prime_example: false, tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [] });
     state.nodePositions[name] = { x: 100, y: 100 }; closeModal(); selectSpecies(name);
   });
 }
@@ -3059,7 +3068,7 @@ function cloneCreature(c) {
   while (getCreature(name)) { name = base + " " + i++; }
   pushUndoSnapshot("Clone");
   const copy = JSON.parse(JSON.stringify(c));
-  copy.species = name; copy.names = { en: name, jp: "" }; copy.images = []; copy.discovery_status = "discovered";
+  copy.species = name; copy.names = { en: name, jp: "" }; copy.images = []; copy.discovery_status = "discovered"; copy.prime_example = false;
   state.creatures.push(copy);
   state.nodePositions[name] = freeNodePosition();
   saveStateLocal(); selectSpecies(name);
@@ -3722,12 +3731,12 @@ function updateChrome() {
   const ps = loader.$("pinnedStrip");
   if (ps) {
     ps.innerHTML = state.pinned.length
-      ? state.pinned.map(s => `<button class="pin-btn px-2 py-0.5 rounded text-[11px] bg-amber-500/10 border border-amber-400/30 text-amber-200 hover:bg-amber-500/25" data-species="${escapeHtml(s)}">&#9733; ${escapeHtml(s)}</button>`).join("")
+      ? state.pinned.map(s => `<button class="pin-btn px-2 py-0.5 rounded text-[11px] bg-amber-500/10 border border-amber-400/30 text-amber-200 hover:bg-amber-500/25" data-species="${escapeHtml(s)}">&#9733; ${escapeHtml(s)} ${primeExampleBadgeHtml(getCreature(s))}</button>`).join("")
       : `<span class="text-[10px] text-slate-500">Pin species with the &#9733; button to keep them here.</span>`;
     ps.querySelectorAll(".pin-btn").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
   }
   const rs = loader.$("recentSelect");
-  if (rs) rs.innerHTML = `<option value="">Recent&#8230;</option>` + state.recent.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+  if (rs) rs.innerHTML = `<option value="">Recent&#8230;</option>` + state.recent.map(s => `<option value="${escapeHtml(s)}">${primeExampleMark(getCreature(s))}${escapeHtml(s)}</option>`).join("");
   const tl = loader.$("themeLabel");
   if (tl) tl.textContent = state.theme === "dark" ? "Dark" : "Light";
   const fl = loader.$("btnFocusLineage");
@@ -4286,7 +4295,7 @@ function openPlayToolsModal() {
     v.origin = { source: "variant-forge", base: base.species, at: new Date().toISOString() };
     Object.keys(v.base_stats || {}).forEach(k => { const x = Number(v.base_stats[k]) || 0; v.base_stats[k] = Math.max(1, Math.round(x * (1 + (Math.random() * 2 - 1) * dev))); });
     Object.keys(v.defense_stats || {}).forEach(k => { const x = Number(v.defense_stats[k]) || 0; v.defense_stats[k] = Math.max(0, Math.round(x * (1 + (Math.random() * 2 - 1) * dev))); });
-    v.flavor_bio = `A variant of ${base.species}: ${base.flavor_bio || ""}`;
+    v.flavor_bio = `A variant of ${base.species}: ${base.flavor_bio || ""}`; v.prime_example = false;
     state.creatures.push(v);
     saveStateLocal(); closeModal(); renderAll(); selectSpecies(name);
     showToast(`Forged variant "${name}".`, "success");
@@ -5708,6 +5717,7 @@ function tinderNormalize(c) {
   if (!Array.isArray(c.species_skills)) c.species_skills = [];
   if (!c.tool_use || typeof c.tool_use !== "object") c.tool_use = { capability: "None", max_complexity: "" };
   if (typeof c.flavor_bio !== "string" || !c.flavor_bio) c.flavor_bio = "An AI-drafted species awaiting lore.";
+  c.prime_example = false;
   c.images = []; c.variants = [];
   const _tprov = tinderSettings();
   c.stat_provenance = `${_tprov.provider === "web" ? "webai-tinder" : "ollama-tinder"} (${(_tprov.provider === "web" ? _tprov.webModel : _tprov.model) || "unknown"})`;

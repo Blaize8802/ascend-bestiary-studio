@@ -68,6 +68,18 @@ function migrateDataset(p) {
     if (!c.growth_curve) c.growth_curve = "balanced";
     if (!c.migration) c.migration = { spring: c.climate?.zone || "Any climate", summer: c.climate?.zone || "Any climate", autumn: c.climate?.zone || "Any climate", winter: c.climate?.zone || "Any climate" };
     if (typeof c.starred !== "boolean") c.starred = false;
+    if (typeof c.id !== "string" || !c.id) c.id = creatureSlug(c && c.species);
+    });
+    const idSeen = new Map();
+    p.creatures.forEach(c => {
+      if (!c || typeof c.id !== "string" || !c.id) return;
+      const first = idSeen.get(c.id);
+      if (first && first !== c) {
+        let n = 2, cand = `${c.id}-${n}`;
+        while (p.creatures.some(x => x && x.id === cand)) cand = `${c.id}-${++n}`;
+        c.id = cand;
+      }
+      idSeen.set(c.id, c);
     });
     const speciesKeys = new Set(p.creatures.map(c => String(c && c.species || "").toLowerCase()).filter(Boolean));
     p.creatures.forEach(c => {
@@ -159,6 +171,7 @@ function buildSavePayload() {
   return payload;
 }
 function saveStateLocal() {
+  if (state.demoMode) return;
   try {
     const payload = buildSavePayload();
     idbSaveImages(state.creatures);
@@ -166,14 +179,50 @@ function saveStateLocal() {
     try { localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal(payload))); } catch (e) { idbQuotaFallback(); }
     state.dirty = false; state.lastSavedAt = new Date();
     const ind = loader.$("savedIndicator");
-    if (ind) { ind.textContent = "Saved \u2713"; ind.className = "text-[10px] text-emerald-300"; }
+    if (ind) { ind.textContent = window.ASCEND_I18N.t("m_saved"); ind.className = "text-[10px] text-emerald-300"; }
   } catch (e) {}
 }
 
 function markDirty() {
   state.dirty = true;
   const ind = loader.$("savedIndicator");
-  if (ind) { ind.textContent = "Unsaved changes"; ind.className = "text-[10px] text-amber-300"; }
+  if (ind) { ind.textContent = window.ASCEND_I18N.t("m_unsaved"); ind.className = "text-[10px] text-amber-300"; }
+}
+
+// Demo mode: explore the factory dataset without touching the saved workspace.
+// Autosave is suspended (saveStateLocal no-ops) and the real dataset is stashed
+// in memory — exiting puts it back untouched. A reload also drops demo mode.
+function enterDemoMode() {
+  if (state.demoMode) return;
+  state._demoStash = {
+    creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment,
+    trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions,
+    selectedSpecies: state.selectedSpecies, selectedSkillId: state.selectedSkillId, selectedEquipId: state.selectedEquipId,
+    undoStack: state.undoStack, redoStack: state.redoStack
+  };
+  state.demoMode = true;
+  state.creatures = JSON.parse(JSON.stringify(window.ASCEND_DATA.creatures));
+  state.evolutions = JSON.parse(JSON.stringify(window.ASCEND_DATA.evolutions));
+  state.skills = JSON.parse(JSON.stringify(window.ASCEND_DATA.skills));
+  state.equipment = JSON.parse(JSON.stringify(window.ASCEND_DATA.equipment));
+  state.trainingDefs = JSON.parse(JSON.stringify(window.ASCEND_DATA.trainingDefs || state.trainingDefs));
+  if (window.ASCEND_DATA.regions) state.regions = JSON.parse(JSON.stringify(window.ASCEND_DATA.regions));
+  state.nodePositions = {}; state.selectedSpecies = null; state.selectedSkillId = null; state.selectedEquipId = null;
+  state.undoStack = []; state.redoStack = []; state.selectedSet = []; state.codexFacet = "all";
+  computeAutoLayout();
+  renderAll();
+  showToast(window.ASCEND_I18N.t("toast_demo_enter"), "info");
+}
+function exitDemoMode() {
+  if (!state.demoMode || !state._demoStash) { state.demoMode = false; renderAll(); return; }
+  const s = state._demoStash;
+  state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
+  state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions;
+  state.selectedSpecies = s.selectedSpecies; state.selectedSkillId = s.selectedSkillId; state.selectedEquipId = s.selectedEquipId;
+  state.undoStack = s.undoStack; state.redoStack = s.redoStack;
+  state._demoStash = null; state.demoMode = false;
+  saveStateLocal(); renderAll();
+  showToast(window.ASCEND_I18N.t("toast_demo_exit"), "success");
 }
 
 function pushUndoSnapshot(label) {
@@ -269,7 +318,13 @@ function jumpNearestNode(cur, dir) {
   return true;
 }
 
-function getCreature(sp) { return state.creatures.find(c => c.species === sp); }
+// Stable species id (H94 groundwork): slug of the species name, assigned by
+// migrateDataset and unique within a dataset. Lookups accept id or name.
+function creatureSlug(name) {
+  return String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "species";
+}
+function creatureId(c) { return (c && c.id) || creatureSlug(c && c.species); }
+function getCreature(sp) { return state.creatures.find(c => c.species === sp || c.id === sp); }
 function getSkill(id) { return state.skills.find(s => s.skill_id === id); }
 function getEquip(id) { return state.equipment.find(e => e.equip_id === id); }
 function getIncomingPaths(sp) { return state.evolutions.filter(e => e.target_species === sp); }
@@ -968,7 +1023,6 @@ function renderCodex() {
   const listEl = loader.$("codexIndexList");
   listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(displayName(c))}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span>${c.starred?' <span class="text-amber-300">★</span>':""}</div></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllCodex", filtered.length));
-  listEl.querySelectorAll(".codex-idx-btn").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
   const pane = loader.$("codexDetailPane"), cur = getCreature(state.selectedSpecies) || filtered[0];
   pane.innerHTML = buildBestiaryEntryHtml(cur, true);
   if (cur) { const inc = getIncomingPaths(cur.species); bindEntryButtons(pane, cur, inc, inc[Math.min(state.selectedPathIndex, Math.max(0, inc.length-1))]||null); }
@@ -983,7 +1037,6 @@ function renderSkillsPage() {
   const listEl = loader.$("skillsIndexList");
   listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No skills match your filters.", "Try a different rank, tag, or activation type.") : capSlice(filtered, state, "showAllSkills").map(s => `<button class="skill-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${s.skill_id===state.selectedSkillId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-skill-id="${escapeHtml(s.skill_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.activation)} · Max Lv.${s.max_level}</div></div><span class="px-1.5 py-0.5 rounded text-[10px] shrink-0 ${getRankBadgeClass(s.learning_rank)}">${escapeHtml(s.learning_rank)}</span></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllSkills", filtered.length));
-  listEl.querySelectorAll(".skill-idx-btn").forEach(b => b.addEventListener("click", () => { state.selectedSkillId = b.dataset.skillId; state.skillPreviewLevel = 1; saveStateLocal(); renderSkillsPage(); }));
 
   const pane = loader.$("skillDetailPane"), sk = getSkill(state.selectedSkillId) || filtered[0];
   if (!sk) { pane.innerHTML = `<div class="text-slate-400 text-sm">No skill selected.</div>`; return; }
@@ -1052,7 +1105,6 @@ function renderEquipmentPage() {
   const listEl = loader.$("equipIndexList");
   listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No equipment matches your filters.", "Try a different slot or search term.") : capSlice(filtered, state, "showAllEquip").map(eq => `<button class="eq-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${eq.equip_id===state.selectedEquipId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-eq-id="${escapeHtml(eq.equip_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(eq.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(eq.slot)}</div></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllEquip", filtered.length));
-  listEl.querySelectorAll(".eq-idx-btn").forEach(b => b.addEventListener("click", () => { state.selectedEquipId = b.dataset.eqId; renderEquipmentPage(); }));
 
   const pane = loader.$("equipDetailPane"), eq = getEquip(state.selectedEquipId) || filtered[0];
   if (!eq) { pane.innerHTML = `<div class="text-slate-400 text-sm">No equipment selected.</div>`; return; }
@@ -1130,8 +1182,11 @@ function renderAll() {
   loader.$("btnViewEquip").className = v==="equip"?actCls:idlCls;
   loader.$("btnViewFallen").className = v==="fallen"?actCls:idlCls;
 
-  loader.$("modeLabel").textContent = state.playerPreview ? "Player Preview" : "Editor";
-  loader.$("modeLabel").className = state.playerPreview ? "text-sky-300 font-semibold" : "text-emerald-300 font-semibold";
+  const I18N = window.ASCEND_I18N;
+  loader.$("modeLabel").textContent = state.demoMode ? I18N.t("mode_demo") : state.playerPreview ? I18N.t("mode_player") : I18N.t("mode_editor");
+  loader.$("modeLabel").className = state.demoMode ? "text-amber-300 font-semibold" : state.playerPreview ? "text-sky-300 font-semibold" : "text-emerald-300 font-semibold";
+  const demoBtn = loader.$("btnDemoMode");
+  if (demoBtn) demoBtn.innerHTML = `Demo Mode: <span class="${state.demoMode ? "text-amber-300" : "text-violet-300"}">${I18N.t(state.demoMode ? "demo_on" : "demo_off")}</span>`;
   loader.$("editorActionButtons").classList.toggle("hidden", state.playerPreview);
   loader.$("imgToggleLabel").textContent = state.showPortraits ? "ON" : "OFF";
 
@@ -2185,7 +2240,22 @@ function zoomAroundPoint(newZoom, cx, cy) {
   updateMinimap();
 }
 
+// One delegated listener per index list (codex / skills / equipment) instead of
+// re-binding every card on each render.
+function bindIndexDelegation() {
+  const bindList = (id, sel, fn) => {
+    const el = loader.$(id);
+    if (!el || el._delegated) return;
+    el._delegated = true;
+    el.addEventListener("click", e => { const b = e.target.closest(sel); if (b && el.contains(b)) fn(b); });
+  };
+  bindList("codexIndexList", ".codex-idx-btn", b => selectSpecies(b.dataset.species));
+  bindList("skillsIndexList", ".skill-idx-btn", b => { state.selectedSkillId = b.dataset.skillId; state.skillPreviewLevel = 1; saveStateLocal(); renderSkillsPage(); });
+  bindList("equipIndexList", ".eq-idx-btn", b => { state.selectedEquipId = b.dataset.eqId; renderEquipmentPage(); });
+}
+
 function initEvents() {
+  bindIndexDelegation();
   loader.$("btnViewWeb").addEventListener("click", () => { state.viewMode = "web"; syncHash(); renderAll(); });
   loader.$("btnViewCodex").addEventListener("click", () => { state.viewMode = "codex"; syncHash(); renderAll(); });
   loader.$("btnViewSkills").addEventListener("click", () => { state.viewMode = "skills"; syncHash(); renderAll(); });
@@ -2347,6 +2417,7 @@ function initEvents() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  if (window.ASCEND_I18N) { window.ASCEND_I18N.setLang(state.lang || "en"); window.ASCEND_I18N.applyChrome(id => loader.$(id)); }
   if (!Object.keys(state.nodePositions).length) { computeAutoLayout(); state.edgeAnimate = true; }
   initEvents();
   initExtraEvents();
@@ -3290,7 +3361,7 @@ function initExtraEvents() {
   loader.$("btnRedoShift").addEventListener("click", redoAction);
   loader.$("btnViewFallen").addEventListener("click", () => { state.viewMode = "fallen"; syncHash(); renderAll(); });
   loader.$("recentSelect").addEventListener("change", e => { if (e.target.value) selectSpecies(e.target.value); });
-  const langSel = loader.$("langSelect"); if (langSel) langSel.addEventListener("change", e => { state.lang = e.target.value; renderAll(); });
+  const langSel = loader.$("langSelect"); if (langSel) langSel.addEventListener("change", e => { state.lang = e.target.value; if (window.ASCEND_I18N) { window.ASCEND_I18N.setLang(state.lang); window.ASCEND_I18N.applyChrome(id => loader.$(id)); } renderAll(); });
   const seasonSel = loader.$("seasonSelect"); if (seasonSel) seasonSel.addEventListener("change", e => { state.season = e.target.value; renderAll(); showToast(`Season set to ${e.target.value} — migration zones updated.`, "info"); });
   bindExtensionEvents();
 
@@ -5832,6 +5903,7 @@ function tinderApprove() {
   const label = tinderLabel(item);
   pushUndoSnapshot(`Tinder Approve (${item.kind})`);
   if (item.kind === "creature") {
+    if (typeof item.rec.id !== "string" || !item.rec.id) item.rec.id = creatureSlug(item.rec.species);
     state.creatures.push(item.rec);
     state.nodePositions[item.rec.species] = freeNodePosition();
     state.tinderLastApproved = item.rec.species;
@@ -6088,6 +6160,7 @@ function bindExtensionEvents() {
   const ll = loader.$("btnLayoutLock"); if (ll) ll.addEventListener("click", () => { state.layoutLock = !state.layoutLock; ll.textContent = `Lock: ${state.layoutLock ? "ON" : "OFF"}`; ll.classList.toggle("bg-rose-500/20", state.layoutLock); showToast(state.layoutLock ? "Layout locked — node dragging disabled." : "Layout unlocked.", "info"); });
   const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
   const ss = loader.$("btnSaveSlots"); if (ss) ss.addEventListener("click", openSaveSlotsModal);
+  const dm = loader.$("btnDemoMode"); if (dm) dm.addEventListener("click", () => state.demoMode ? exitDemoMode() : enterDemoMode());
   const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
   const bcp = loader.$("btnCompact"); if (bcp) bcp.addEventListener("click", () => {
     const on = !document.body.classList.contains("compact");

@@ -1,6 +1,15 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `rules.js` → `battle.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `app.js`.
+
+## i18n.js — UI chrome strings
+
+`window.ASCEND_I18N` holds en/jp tables for the main chrome (view tabs, header menus,
+mode labels, common toasts), a `t(key, fallback)` helper, and `applyChrome($)` which
+re-labels the static header by element id. The app calls `setLang(state.lang)` +
+`applyChrome()` at boot and whenever the language select changes. Extend the tables to
+cover more UI; missing keys fall back to English. Species names localize separately
+via each creature's `names` field.
 
 ## data/ — GENERATED, never hand-edit
 

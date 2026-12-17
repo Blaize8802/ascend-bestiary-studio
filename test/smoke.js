@@ -330,6 +330,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnExportCard") ? ok("printable card export button present") : fail("card export button missing");
   $("btnSaveSlots") ? ok("Save Slots menu entry present") : fail("Save Slots menu entry missing");
   $("dropOverlay") ? ok("drag-and-drop import overlay present") : fail("drop overlay missing");
+  $("btnDemoMode") ? ok("Demo Mode menu entry present") : fail("Demo Mode menu entry missing");
+  if ($("btnDemoMode")) {
+    $("btnDemoMode").click(); await sleep(30);
+    const demoOn = $("modeLabel") && $("modeLabel").textContent.includes("Demo");
+    demoOn ? ok("demo mode enters (modeLabel shows Demo)") : fail("demo mode did not enter");
+    const demoLoaded = $("codexCountBadge") && /entries/.test($("codexCountBadge").textContent);
+    demoLoaded ? ok("demo mode loads factory dataset") : fail("demo mode dataset mismatch");
+    $("btnDemoMode").click(); await sleep(30);
+    (!$("modeLabel").textContent.includes("Demo")) ? ok("demo mode exits cleanly") : fail("demo mode did not exit");
+  }
+  if (w.ASCEND_I18N) {
+    const i = w.ASCEND_I18N;
+    i.t("view_skills") === "Skills" ? ok("i18n: en table active by default") : fail("i18n: en default wrong: " + i.t("view_skills"));
+    i.setLang("jp"); i.applyChrome($);
+    $("btnViewSkills").textContent === "スキル" ? ok("i18n: chrome relabels on language switch (jp)") : fail("i18n: chrome relabel failed");
+    i.setLang("en"); i.applyChrome($);
+    $("btnViewSkills").textContent === "Skills" ? ok("i18n: relabels back to en") : fail("i18n: en restore failed");
+  } else fail("i18n module missing");
   const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
   appFile.includes("ascend_save_slot_") && appFile.includes('const SAVE_KEY = "ascend_bestiary_v4"') ? ok("save slots + drag-drop import wired in app bundle") : fail("save slots / drag-drop import missing from bundle");
   appFile.includes("openFieldDiffModal") && appFile.includes("btnFieldDiff") ? ok("import field-diff drill-down wired") : fail("field-diff drill-down missing");

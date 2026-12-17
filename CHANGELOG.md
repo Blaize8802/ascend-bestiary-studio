@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Final backlog round** — **Demo Mode** (Studio ▸ Demo Mode): browse and edit the factory
+  dataset with autosave suspended and the saved workspace stashed untouched in memory
+  until you exit or reload; **stable creature ids** (H94 groundwork): every species gets a
+  unique slug `id` on load/import/approve, and `getCreature()` now accepts id or name —
+  groundwork for a future full id-based reference migration; **UI i18n framework**
+  (`js/i18n.js`): en/jp tables + `t()` for the chrome (view tabs, header menus, mode
+  labels, saved indicator), wired to the existing language select; **event delegation**
+  for the codex/skills/equipment index lists (one listener per list instead of re-binding
+  every card on each render).
 - **CI/CD polish** — the UX crawl is now its own CI job that is skipped automatically when a
   push or PR touches only docs (prose cannot break it), so doc edits finish in seconds
   instead of running the full 122-check crawl; README gains CI / Data-integrity / Pages-deploy

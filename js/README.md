@@ -1,0 +1,80 @@
+# js/ — Application Code
+
+Four files, loaded in order by `index.html`: `data.js` → `prompts.js` → `rules.js` → `app.js`.
+
+## data.js — GENERATED, never hand-edit
+
+`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions, schemas }`,
+written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run build:data`.
+`schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint + Data Health).
+
+## rules.js — pure logic (`window.ASCEND_RULES`)
+
+No DOM access, shared with tests via CommonJS export. Contains: path evaluation
+(`evaluatePath`, `condMet`, `evalSplit`), graph checks (`findEvolutionCycles`,
+`findUnreachableSpecies`), the balance report (`balanceReport`, including rarity pyramid and
+per-tier rarity coverage), schema validation
+(`validateAgainstSchema`, `inferSchema`), localStorage-safe payload pruning
+(`stripForLocal`, `payloadHasBase64`), and deterministic placeholder sigils
+(`placeholderSigil` — seeded by species name, used wherever a species has no image).
+`app.js` wraps/delegates to these — put any new
+pure logic here with unit tests in `test/rules.test.js`, and keep `app.js` for DOM wiring
+only.
+
+## prompts.js — the prompt pack
+
+One constant, `EXPAND_PROMPTS_MD`: a Markdown string whose `## Template N: ...` sections are
+split on `\n---\n\n` by `promptTemplates()` in `app.js`. Each template contains an inspiration
+example and a `RULES:` tail. Template 3 contains the literal marker
+`<PASTE CREATURE JSON HERE>` which the app replaces with the selected species.
+
+Do not put world rules here that are already dynamic — `promptRulesBlock()` (app.js) generates
+the rules + file-reference block from `trainingDefs.world_lore_rules` at copy time so prompts
+always match the data.
+
+## app.js — all logic (one IIFE)
+
+Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
+
+- **State & persistence**: top of the IIFE (`state`), `saveStateLocal()`, `migrateDataset()`,
+  `bootIdbRestore()`, IndexedDB fallback, undo/redo (`pushUndoSnapshot()`, `btnUndoShift`).
+- **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
+  `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),
+  context menu (`openNodeContextMenu()`).
+- **Inspector**: `buildBestiaryEntryHtml()` (the Bestiary entry), `speciesIntelHtml()` +
+  `bindSpeciesIntel()` (ecology tiles, tool-use tile, intel buttons), allocator/bond/deep-duel
+  modals.
+- **Feature modals**: analytics, balance lab, ecosystem lab, interaction matrix, play tools,
+  simulator, training data studio, export center, prompts, lint, import/export diff.
+- **Monster Tinder** (`openTinderModal()` + `tinder*` helpers): one-press drafts from a local
+  Ollama server (`http://localhost:11434/api/chat`, `format: "json"`), run as a **deck**:
+  `tinderPump()` keeps `state.tinderBacklog` topped to `TINDER_BACKLOG_TARGET` in the
+  background while you review `backlog[0]`; approve/reject/skip auto-advance. Two prompt
+  sources: the built-in single-species prompt (`tinderPrompt()`), or any of the 9 single-job
+  templates — `tinderPromptFor()` reuses `promptTemplates()`'s filled sandwich and
+  `tinderAutoAttach()` injects live project data (names, example entry, skill registry,
+  example paths, tags) superseding the templates' static lists. Replies are classified by
+  `tinderClassify()` (creature/skill/equipment/evolution/trainingdef); creature previews
+  render through the real inspector (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`,
+  read-only); other records as JSON cards. `tinderApprove()` merges into the matching state
+  array with an undo snapshot and duplicate-ID blocking, stamping `stat_provenance` as
+  `"ollama-tinder (<model>)"`. Settings (host/model/template) live in `tinderCfg` (memory)
+  persisted to `localStorage["ascend_tinder"]` when available.
+- **LLM tooling**: `promptRulesBlock()` (rules + file refs), `outputContract()` (strict
+  JSON-or-nothing appended to everything), `promptTemplates()` + `TEMPLATE_USES` (task header →
+  rules → body → contract sandwich), `sftRecords()` / `dpoPairs()` / `negativeExamples()` /
+  `critiquePrompt()` (exports), `extractJsonBlock()` + `validateExtracted()` +
+  `bindSalvageTool()` (salvage chatty replies), `promptHash()`.
+- **Validation**: `validateDataset()` — the authority on world-rule compliance; backs the Data
+  Health modal and import diff.
+- **Chrome/UX**: command palette (`openCommandPalette()`), tour (`startTour()`), themes, compact
+  mode, keyboard shortcuts — bound in `bindExtensionEvents()` near the bottom.
+
+Conventions: DOM lookups via the cached `loader.$()`; templates are template-literal HTML strings
+with `escapeHtml()` on all interpolated data; re-renders go through `renderAll()` / targeted
+`render*()` functions.
+
+---
+
+*Maintaining this doc: update the area list and conventions when architecture changes; keep
+function names accurate (grep to verify). Changelog: 2025 — created.*

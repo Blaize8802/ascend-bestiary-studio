@@ -1,0 +1,37 @@
+name: integrity
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  world-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Data coverage snapshot
+        run: |
+          node -e "
+          const c = require('./docs/coverage.json');
+          console.log('creatures:', c.creatures.total, '| images:', c.creatures.with_images, '| origin_myth:', c.creatures.with_origin_myth, '| training:', c.creatures.with_training, '| region:', c.creatures.with_region);
+          console.log('skills:', c.skills.total, '(active missing damage_types:', c.skills.active_missing_damage_types + ')');
+          console.log('equipment:', c.equipment.total, '(with effect:', c.equipment.with_effect + ')');
+          console.log('tiers:', JSON.stringify(c.tiers));
+          "
+      - name: Full test suite
+        run: |
+          node test/rules.test.js
+          node test/smoke.js
+          node test/ux-crawl.js
+      - name: Generated-file drift check
+        run: git diff --exit-code -- js/data.js css/tailwind.css

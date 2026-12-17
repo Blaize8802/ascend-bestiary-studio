@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND skills.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "skill_id",
+      "name",
+      "activation",
+      "stat_buffs"
+    ],
+    "properties": {
+      "skill_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "activation": {
+        "enum": [
+          "Active",
+          "Passive",
+          "Active + Passive"
+        ]
+      },
+      "learning_rank": {
+        "type": "string"
+      },
+      "innate_note": {
+        "type": "string"
+      },
+      "max_level": {
+        "type": "number",
+        "minimum": 1
+      },
+      "milestone_evolution": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "effort_trigger": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "prerequisites": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "requires": {
+        "type": "array",
+        "items": {
+          "type": [
+            "string",
+            "object"
+          ]
+        }
+      },
+      "effect": {
+        "type": "string"
+      },
+      "stat_buffs": {
+        "type": "object",
+        "properties": {
+          "flat": {
+            "type": "object"
+          },
+          "percent": {
+            "type": "object"
+          }
+        }
+      },
+      "damage_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "base_power": {
+        "type": "number",
+        "minimum": 0
+      },
+      "cost": {
+        "type": "string"
+      },
+      "status_buildup": {
+        "type": "object"
+      }
+    }
+  }
+}

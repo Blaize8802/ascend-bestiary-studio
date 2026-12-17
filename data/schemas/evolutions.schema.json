@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND evolutions.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["node_id", "source_species", "target_species", "required_quota"],
+    "properties": {
+      "node_id": { "type": "string", "minLength": 1 },
+      "source_species": { "type": "string", "minLength": 1 },
+      "target_species": { "type": "string", "minLength": 1 },
+      "path_tags": { "type": "array", "items": { "type": "string" } },
+      "required_quota": { "type": "number", "minimum": 1 },
+      "priority": { "type": "number", "minimum": 1, "maximum": 100 },
+      "dojo_locked": { "type": "boolean" },
+      "requirements": { "type": "object" },
+      "variant_flags": { "type": "object" },
+      "stat_bonuses": { "type": "object" },
+      "evolution_lore": { "type": "string" },
+      "alternative_evolutions": { "type": "array", "items": { "type": "string" } },
+      "co_evo": { "type": ["object", "null"] }
+    }
+  }
+}

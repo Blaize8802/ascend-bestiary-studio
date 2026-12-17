@@ -1,0 +1,144 @@
+// UX crawl: boots the app, clicks through every control, captures errors.
+const fs = require("fs"), path = require("path");
+const { JSDOM } = require(path.join(process.cwd(), "node_modules", "jsdom"));
+const html = fs.readFileSync("index.html", "utf8");
+const errors = [];
+const vc = new (require(path.join(process.cwd(), "node_modules", "jsdom")).VirtualConsole)();
+vc.on("jsdomError", e => { if (!/Could not load img|css|Not implemented: navigation/.test(String(e))) errors.push("jsdomError: " + e.message); });
+vc.on("error", (...a) => errors.push("console.error: " + a.join(" ")));
+const dom = new JSDOM(html, { runScripts: "dangerously", resources: "usable", url: "file://" + process.cwd() + "/index.html", pretendToBeVisual: true, virtualConsole: vc });
+const w = dom.window, d = w.document;
+w.addEventListener("error", e => errors.push("window: " + e.message + (e.error && e.error.stack ? " :: " + String(e.error.stack).split("\n").slice(0, 8).join(" | ") : "")));
+// shims for downloads in jsdom
+w.URL.createObjectURL = () => "blob:fake"; w.URL.revokeObjectURL = () => {};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = id => d.querySelector("#" + id);
+let pass = 0; const fails = [];
+const ok = m => { pass++; };
+const fail = m => { fails.push(m); };
+async function clickBtn(id, label, opts = {}) {
+  const el = d.querySelector("#" + id);
+  if (!el) { fail(`missing: ${label || id} (#${id})`); return false; }
+  try { el.click(); await sleep(opts.wait ?? 40); ok(label); return true; }
+  catch (e) { fail(`${label || id} threw: ${e.message}`); return false; }
+}
+function modalOpen() { return !d.querySelector("#modalBackdrop").classList.contains("hidden"); }
+function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.click(); }
+(async () => {
+  for (let i = 0; i < 80; i++) { await sleep(100); if (d.querySelector("#viewWeb")) break; }
+  if (!d.querySelector("#viewWeb")) { console.error("app never booted"); console.log(JSON.stringify({ pass, fails, errors }, null, 1)); process.exit(1); }
+  // tour overlay may be up on first run — skip it
+  await sleep(1000);
+  const skip = d.querySelector("#tourSkip"); if (skip) { skip.click(); await sleep(30); }
+  if (d.querySelector("#tourOverlay")) { fail("tour did not dismiss"); const o = d.querySelector("#tourOverlay"); if (o) o.remove(); }
+
+  // 1. every header toolbar control toggles
+  for (const id of ["btnEnvOverlay", "btnDiffView", "btnEdgeLabels", "btnNodePower", "btnDensity", "btnLayoutLock", "btnCompact"]) await clickBtn(id, id, { wait: 30 });
+  await clickBtn("btnEnvOverlay"); await clickBtn("btnDiffView"); await clickBtn("btnEdgeLabels"); await clickBtn("btnNodePower"); await clickBtn("btnDensity"); // back off
+  for (const v of ["relax", "shelves", "regions", "radial"]) { const l = d.querySelector("#layoutSelect"); l.value = v; l.dispatchEvent(new w.Event("change")); await sleep(30); }
+  ok("layouts applied");
+
+  // 2. every modal-opening button: open, verify modal, close, reopen (stale-cache check)
+  const modalBtns = ["btnAnalytics", "btnPlayTools", "btnTrainingData", "btnBalanceLab", "btnEcoLab", "btnInterMatrix", "btnBookmarks", "btnSimulator", "btnLint", "btnExportCenter", "btnPrompts", "btnNextOrderGuide", "btnImportExport", "btnCameras", "btnQuickCompare", "btnBulkEdit"];
+  for (const id of modalBtns) {
+    await clickBtn(id, id, { wait: 60 });
+    if (!modalOpen()) fail(`modal did not open: ${id}`);
+    closeModal2(); await sleep(30);
+    await clickBtn(id, id + " (reopen)", { wait: 60 });
+    if (!modalOpen()) fail(`modal did not REOPEN: ${id}`);
+    closeModal2(); await sleep(30);
+  }
+
+  // 3. inside-modal interactions
+  // balance lab
+  $("btnBalanceLab").click(); await sleep(60);
+  for (const [id, val] of [["btnAutoBalOne", 40], ["btnMcRun", 60], ["btnFcRun", 40], ["btnTbBuild", 40], ["btnRoRun", 40], ["btnTlAdd", 40]]) {
+    const el = d.querySelector("#" + id); if (!el) { fail("balance lab missing " + id); continue; }
+    try { el.click(); await sleep(val); ok("balance lab " + id); } catch (e) { fail(`balance lab ${id} threw: ${e.message}`); }
+  }
+  const wi = d.querySelector("#wiHp"); if (wi) { wi.value = 130; wi.dispatchEvent(new w.Event("input")); }
+  closeModal2(); await sleep(30);
+  // ecosystem lab invasion
+  $("btnEcoLab").click(); await sleep(60);
+  const inv = d.querySelector("#btnInvRun"); if (inv) { try { inv.click(); await sleep(40); ok("invasion run"); } catch (e) { fail("invasion threw: " + e.message); } } else fail("ecosystem lab missing invasion button");
+  closeModal2(); await sleep(30);
+  // training data: exports + sub-modals
+  $("btnTrainingData").click(); await sleep(60);
+  for (const id of ["tdSftC", "tdSftE", "tdSftS", "tdSftQ", "tdSftA", "tdDpo", "tdNeg", "tdHarness", "tdGoldenAdd", "tdGolden", "tdDpoEdit"]) {
+    if (id === "tdDpoEdit" || !d.querySelector("#btnTrainingData") || !modalOpen()) { $("btnTrainingData").click(); await sleep(60); }
+    const el = d.querySelector("#" + id); if (!el) { fail("training data missing " + id); continue; }
+    try { el.click(); await sleep(40); ok("training " + id); if (modalOpen() && id !== "tdDpoEdit" && id !== "tdJournal" && id !== "tdInterp") closeModal2(); if (modalOpen()) closeModal2(); await sleep(20); }
+    catch (e) { fail(`training ${id} threw: ${e.message}`); }
+  }
+  $("btnTrainingData").click(); await sleep(60);
+  for (const id of ["tdJournal", "tdModelCard", "tdCritique", "tdTraj", "tdSchema", "tdInterp"]) {
+    if (!d.querySelector("#" + id)) { $("btnTrainingData").click(); await sleep(60); }
+    const el = d.querySelector("#" + id); if (!el) { fail("training data missing " + id); continue; }
+    try { el.click(); await sleep(40); ok("training " + id); if (modalOpen()) closeModal2(); if (modalOpen()) closeModal2(); await sleep(20); $("btnTrainingData").click(); await sleep(60); }
+    catch (e) { fail(`training ${id} threw: ${e.message}`); }
+  }
+  closeModal2(); await sleep(30);
+  // play tools
+  $("btnPlayTools").click(); await sleep(60);
+  for (const id of ["btnRollEnc", "btnForgeVariant", "btnTeamCheck"]) { const el = d.querySelector("#" + id); if (el) { try { el.click(); await sleep(40); ok("play " + id); } catch (e) { fail(`play ${id} threw: ${e.message}`); } } }
+  closeModal2(); await sleep(30);
+  // simulator extras
+  $("btnSimulator").click(); await sleep(60);
+  for (const id of ["btnSimLifecycle", "btnSimChallenge"]) { const el = d.querySelector("#" + id); if (el) { try { el.click(); await sleep(50); ok("sim " + id); } catch (e) { fail(`sim ${id} threw: ${e.message}`); } } }
+  closeModal2(); await sleep(30);
+  // export center downloads
+  $("btnExportCenter").click(); await sleep(60);
+  for (const id of ["ecBundle", "ecChangelog", "ecGuide", "ecSnapshot", "ecWiki", "ecPoster"]) { const el = d.querySelector("#" + id); if (el) { try { el.click(); await sleep(40); ok("export " + id); } catch (e) { fail(`export ${id} threw: ${e.message}`); } } }
+  closeModal2(); await sleep(30);
+
+  // 4. species intel interactions
+  const intel = d.querySelector("#speciesIntel");
+  if (!intel) fail("species intel panel missing");
+  else {
+    intel.querySelectorAll("details").forEach(dt => { try { dt.open = true; } catch (e) {} });
+    for (const id of ["btnAllocate", "btnRollIv", "btnBondWith", "btnDeepDuel"]) {
+      const el = d.querySelector("#" + id); if (!el) { fail("intel missing " + id); continue; }
+      try { el.click(); await sleep(50); if (!modalOpen() && id !== "btnRollIv") fail(`intel modal did not open: ${id}`);
+        if (id === "btnAllocate") { const s = d.querySelector('input[id^="al_"]'); if (s) { s.value = 20; s.dispatchEvent(new w.Event("input")); } const ap = $("btnAlApply"); if (ap) ap.click(); await sleep(30); }
+        if (id === "btnBondWith") { const bc = $("btnBondConfirm"); if (bc) bc.click(); await sleep(30); }
+        if (id === "btnDeepDuel") { const run = $("btnDdRun"); if (run) run.click(); await sleep(40); }
+        if (modalOpen()) closeModal2(); await sleep(30); ok("intel " + id);
+      } catch (e) { fail(`intel ${id} threw: ${e.message}`); }
+    }
+  }
+
+  // 5. header cycles: theme x4, lang, season, time preview
+  for (let i = 0; i < 4; i++) await clickBtn("btnThemeToggle", "theme" + i, { wait: 20 });
+  for (const [id, vals] of [["langSelect", ["jp", "en"]], ["seasonSelect", ["winter", "summer"]], ["timePreviewSelect", ["Morning", "all"]]]) {
+    for (const v of vals) { const s = $(id); if (!s) { fail("missing " + id); continue; } s.value = v; try { s.dispatchEvent(new w.Event("change")); await sleep(30); ok(id + "=" + v); } catch (e) { fail(`${id}=${v} threw: ${e.message}`); } }
+  }
+
+  // 6. view switching + species navigation
+  for (const id of ["btnViewWeb", "btnViewCodex", "btnViewSkills", "btnViewEquip", "btnViewFallen", "btnViewWeb"]) await clickBtn(id, id, { wait: 40 });
+  const node0 = [...d.querySelectorAll(".web-node")][0];
+  if (node0) { node0.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 })); node0.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true })); await sleep(60); }
+  const node = d.querySelector(".web-node");
+  if (node) {
+    try { node.dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true })); await sleep(40); ok("context menu opened: " + !!d.querySelector("#nodeCtxMenu")); const items = d.querySelectorAll(".ctx-item"); if (items.length) items[0].click(); await sleep(30); } catch (e) { fail("context menu threw: " + e.message); }
+  } else fail("no web node found");
+  // cross-link + search
+  const si = d.querySelector("#searchInput"); si.value = "gobln"; si.dispatchEvent(new w.Event("input")); await sleep(300); si.value = ""; si.dispatchEvent(new w.Event("input")); await sleep(200);
+  ok("search cycled");
+
+  // 7. undo/redo integrity after all this
+  for (let i = 0; i < 5; i++) { await clickBtn("btnUndoShift", "undo", { wait: 20 }); }
+  for (let i = 0; i < 5; i++) { await clickBtn("btnRedoShift", "redo", { wait: 20 }); }
+
+  // 8. command palette
+  try { d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })); await sleep(40); const pal = d.querySelector("#cmdPalette"); pal ? ok("palette") : fail("palette did not open"); const inp = d.querySelector("#cmdInput"); if (inp) { inp.value = "fit"; inp.dispatchEvent(new w.Event("input")); await sleep(20); const first = d.querySelector(".cmd-item[data-i]"); if (first) first.click(); } await sleep(30); } catch (e) { fail("palette threw: " + e.message); }
+
+  // 9. localStorage save state sanity
+  try { if (!w.localStorage) { pass++; console.log("(skip: jsdom opaque origin has no localStorage — browser-only check)"); } else { const saved = JSON.parse(w.localStorage.getItem("ascend_bestiary_v4")); saved && saved.creatures.length ? ok("autosave json valid") : fail("autosave missing/empty"); } } catch (e) { fail("autosave unparsable: " + e.message); }
+
+  console.log("\n=== UX CRAWL RESULTS ===");
+  console.log(`checks passed: ${pass}`);
+  fails.length ? (console.log(`FAILURES (${fails.length}):`), fails.forEach(f => console.log("  ✗ " + f))) : console.log("no failures");
+  errors.length ? (console.log(`RUNTIME ERRORS (${errors.length}):`), [...new Set(errors)].slice(0, 20).forEach(e => console.log("  ⚠ " + e.slice(0, 600)))) : console.log("no runtime errors");
+  w.close();
+  process.exit(fails.length || errors.length ? 1 : 0);
+})().catch(e => { console.error("crawl crashed:", e && e.stack); process.exit(1); });

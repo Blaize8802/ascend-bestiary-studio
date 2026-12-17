@@ -60,7 +60,13 @@
     "cost": "24 Stamina",
     "status_buildup": {
       "Bleed": 35
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "swordsmanship",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "quickdraw_bowcraft",
@@ -121,7 +127,13 @@
     "cost": "26 Stamina",
     "status_buildup": {
       "Bleed": 15
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "quickdraw_bowcraft",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "pack_ambush",
@@ -184,7 +196,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 2
+      }
+    ]
   },
   {
     "skill_id": "warlord_command",
@@ -219,7 +237,13 @@
     ],
     "base_power": 25,
     "cost": "20 Stamina",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "pack_ambush",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "iron_hide",
@@ -287,7 +311,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "iron_hide",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "crimson_bloodlust",
@@ -316,7 +346,13 @@
     "cost": "22 Mana",
     "status_buildup": {
       "Bleed": 40
-    }
+    },
+    "requires": [
+      {
+        "skill_id": "starvation_frenzy",
+        "level": 2
+      }
+    ]
   },
   {
     "skill_id": "starvation_frenzy",
@@ -429,7 +465,13 @@
     ],
     "base_power": 95,
     "cost": "45 Mana",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "crimson_bloodlust",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "mana_circulation",
@@ -496,7 +538,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 4
+      }
+    ]
   },
   {
     "skill_id": "regeneration",
@@ -559,7 +607,13 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "regeneration",
+        "level": 3
+      }
+    ]
   },
   {
     "skill_id": "unbreakable_will",
@@ -619,6 +673,300 @@
     ],
     "base_power": 30,
     "cost": "20 Mana",
+    "status_buildup": {},
+    "requires": [
+      {
+        "skill_id": "mana_circulation",
+        "level": 2
+      }
+    ]
+  },
+  {
+    "skill_id": "ember_sprint",
+    "name": "Ember Sprint",
+    "tags": [
+      "Survival",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Common",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Win a battle after taking the first hit",
+    "prerequisites": [],
+    "effect": "Kicks off with a burst of searing speed; the next Physical strike this battle gains +10 power.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Regular"
+    ],
+    "base_power": 22,
+    "cost": "10 Stamina",
+    "status_buildup": {
+      "Bleed": 10
+    }
+  },
+  {
+    "skill_id": "storm_call",
+    "name": "Storm Call",
+    "tags": [
+      "Magic",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Battle during a Clear-sky storm front",
+    "prerequisites": [
+      "Mana Circulation"
+    ],
+    "effect": "Pulls a localized gale-front down onto the field; strikes with charged wind pressure.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Magic"
+    ],
+    "base_power": 42,
+    "cost": "26 Mana",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "worldsight",
+    "name": "Worldsight",
+    "tags": [
+      "Magic",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Track a quarry across two regions without losing it",
+    "prerequisites": [],
+    "effect": "Reads terrain and intent at a glance; the holder acts first in the opening exchange of any battle.",
+    "stat_buffs": {
+      "flat": {
+        "PER": 2
+      },
+      "percent": {}
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "titan_quake",
+    "name": "Titan Quake",
+    "tags": [
+      "Combat",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Shatter a fortified position in a single battle",
+    "prerequisites": [
+      "Adamant Carapace"
+    ],
+    "effect": "Slams the ground with mass-only force; the shockwave ignores VS Slash and VS Thrust entirely.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Physical - Regular"
+    ],
+    "base_power": 78,
+    "cost": "40 Stamina",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "heavenrend_roar",
+    "name": "Heavenrend Roar",
+    "tags": [
+      "Dragon",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Hold the Mountain Gate against three challengers",
+    "prerequisites": [
+      "Dragon Breath"
+    ],
+    "effect": "A roar that tears the sky open; flame rides the pressure wave and scorches formations.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Fire"
+    ],
+    "base_power": 82,
+    "cost": "45 Mana",
+    "status_buildup": {
+      "Bleed": 15
+    }
+  },
+  {
+    "skill_id": "void_lace_weaving",
+    "name": "Voidlace Weaving",
+    "tags": [
+      "Voidborn",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Weave a snare that holds a Tier 4 or higher foe",
+    "prerequisites": [
+      "Spider Silk Weaving"
+    ],
+    "effect": "Spins silk threaded with void-stuff; bound foes lose stamina as the weave tightens.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Void"
+    ],
+    "base_power": 66,
+    "cost": "38 Mana",
+    "status_buildup": {
+      "Curse": 25
+    }
+  },
+  {
+    "skill_id": "requiem_bell",
+    "name": "Requiem Bell",
+    "tags": [
+      "Spirit",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Guide a lost soul to rest",
+    "prerequisites": [
+      "Necrotic Aura"
+    ],
+    "effect": "Rings a dirge only the dying hear clearly; saps the foe's will to fight on.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Magic"
+    ],
+    "base_power": 70,
+    "cost": "42 Mana",
+    "status_buildup": {
+      "Curse": 30
+    }
+  },
+  {
+    "skill_id": "apocalypse_edict",
+    "name": "Apocalypse Edict",
+    "tags": [
+      "Magic",
+      "Cursed",
+      "Active"
+    ],
+    "activation": "Active",
+    "learning_rank": "Mythic",
+    "innate_note": "Granted only through a god's blessing — never learned by choice.",
+    "max_level": 10,
+    "milestone_evolution": null,
+    "effort_trigger": "Receive and survive a god's blessing",
+    "prerequisites": [
+      "Astral Resonance"
+    ],
+    "effect": "Speaks a single word of ending; the battlefield itself erodes while the edict stands.",
+    "stat_buffs": {
+      "flat": {},
+      "percent": {}
+    },
+    "damage_types": [
+      "Magic",
+      "Void"
+    ],
+    "base_power": 95,
+    "cost": "60 Mana",
+    "status_buildup": {
+      "Curse": 40
+    }
+  },
+  {
+    "skill_id": "magma_plating",
+    "name": "Magma Plating",
+    "tags": [
+      "Racial",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Rare",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Forge while the plating is white-hot",
+    "prerequisites": [],
+    "effect": "Living plate-rock flows and reseals; Flame DEF bonuses apply double against fire damage.",
+    "stat_buffs": {
+      "flat": {
+        "Flame DEF": 4
+      },
+      "percent": {}
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "",
+    "status_buildup": {}
+  },
+  {
+    "skill_id": "sovereign_aura",
+    "name": "Sovereign Aura",
+    "tags": [
+      "Tamer",
+      "Passive"
+    ],
+    "activation": "Passive",
+    "learning_rank": "Mythic",
+    "innate_note": "",
+    "max_level": 5,
+    "milestone_evolution": null,
+    "effort_trigger": "Lead an allied pack to victory without striking yourself",
+    "prerequisites": [
+      "Unbreakable Will"
+    ],
+    "effect": "Projects command presence; allied creatures fighting alongside gain +5% STR and never flee.",
+    "stat_buffs": {
+      "flat": {
+        "MaxHealth": 6
+      },
+      "percent": {
+        "STR": 5
+      }
+    },
+    "damage_types": [],
+    "base_power": 0,
+    "cost": "",
     "status_buildup": {}
   }
 ]

@@ -272,7 +272,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 100,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -543,7 +543,11 @@
         "overworked_to_exhaustion"
       ],
       "environment": "volcanic_cavern",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Hallowed Lich",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -653,7 +657,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 20,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -992,7 +996,11 @@
         "100_days_survived"
       ],
       "environment": "volcanic_cavern",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Orc Disaster",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -1051,7 +1059,11 @@
       ],
       "special_conditions": [],
       "environment": "ancient_forest",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Trap Weaver",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": true,
@@ -1163,7 +1175,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 100,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -1632,7 +1644,11 @@
         "nighttime_only"
       ],
       "environment": "deep_dungeon",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Crimson Boar",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,
@@ -1681,7 +1697,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 100,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -2181,7 +2197,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 100,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -2642,7 +2658,11 @@
         "100_days_survived"
       ],
       "environment": "any",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Hallowed Lich",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,
@@ -2690,7 +2710,7 @@
       "battles": {
         "battles_won": 16,
         "battles_total": 100,
-        "win_rate": 0.0
+        "win_rate": 0
       },
       "age_days": 6,
       "time_of_day": "any",
@@ -2704,7 +2724,11 @@
         "survived_100_losses"
       ],
       "environment": "polluted_swamp",
-      "defense_stats": {}
+      "defense_stats": {},
+      "co_evo": {
+        "with": "Quicksilver Ooze",
+        "shared_battles": 3
+      }
     },
     "variant_flags": {
       "is_variant": false,
@@ -3565,5 +3589,283 @@
     "alternative_evolutions": [
       "giant_slime_to_mirror_ooze"
     ]
+  },
+  {
+    "node_id": "ashen_titan_to_worldshaker_titan",
+    "source_species": "Ashen Titan",
+    "target_species": "Worldshaker Titan",
+    "path_tags": [
+      "Giant",
+      "Titan",
+      "Elemental"
+    ],
+    "required_quota": 5,
+    "priority": 90,
+    "dojo_locked": false,
+    "requirements": {
+      "level": 48,
+      "combat_stats": {
+        "STR": ">= 95",
+        "CON": ">= 90"
+      },
+      "care_stats": {
+        "discipline": ">= 40"
+      },
+      "battles": {
+        "battles_won": 60,
+        "battles_total": 80,
+        "win_rate": 0.7
+      },
+      "age_days": 120,
+      "time_of_day": "any",
+      "item_trigger": null,
+      "skills": [
+        "Magma Plating",
+        "Adamant Carapace"
+      ],
+      "special_conditions": [],
+      "environment": "cinder_reach",
+      "defense_stats": {}
+    },
+    "variant_flags": {
+      "is_variant": false,
+      "is_class_variant": false,
+      "is_bad_evolution": false,
+      "is_secret": false,
+      "blessing_required": false,
+      "blessing_patron": "none",
+      "rare_species": false,
+      "gender_role": "neutral"
+    },
+    "stat_bonuses": {
+      "STR": 8,
+      "CON": 7,
+      "END": 5
+    },
+    "evolution_lore": "When an Ashen Titan's kiln-heart has absorbed a century of forge-fire, it ceases shaping metal and begins shaping the land itself.",
+    "alternative_evolutions": []
+  },
+  {
+    "node_id": "apex_sky_dragon_to_empyrean_dragon_sovereign",
+    "source_species": "Apex Sky Dragon",
+    "target_species": "Empyrean Dragon Sovereign",
+    "path_tags": [
+      "Dragon",
+      "Celestial",
+      "Elemental"
+    ],
+    "required_quota": 5,
+    "priority": 90,
+    "dojo_locked": false,
+    "requirements": {
+      "level": 52,
+      "combat_stats": {
+        "STR": ">= 100",
+        "INT": ">= 100"
+      },
+      "care_stats": {
+        "discipline": ">= 45"
+      },
+      "battles": {
+        "battles_won": 70,
+        "battles_total": 85,
+        "win_rate": 0.75
+      },
+      "age_days": 150,
+      "time_of_day": "any",
+      "item_trigger": null,
+      "skills": [
+        "Dragon Breath",
+        "Adamant Carapace"
+      ],
+      "special_conditions": [
+        "witnessed by another apex species"
+      ],
+      "environment": "alpine_passes",
+      "defense_stats": {}
+    },
+    "variant_flags": {
+      "is_variant": false,
+      "is_class_variant": false,
+      "is_bad_evolution": false,
+      "is_secret": false,
+      "blessing_required": false,
+      "blessing_patron": "none",
+      "rare_species": false,
+      "gender_role": "neutral"
+    },
+    "stat_bonuses": {
+      "STR": 7,
+      "INT": 8,
+      "CON": 5
+    },
+    "evolution_lore": "The Mountain Gate accepts many, but the sky above it is a second gate with no door — only the Sovereign has ever flown back down through it.",
+    "alternative_evolutions": []
+  },
+  {
+    "node_id": "abyssal_silk_empress_to_voidlace_matriarch",
+    "source_species": "Abyssal Silk Empress",
+    "target_species": "Voidlace Matriarch",
+    "path_tags": [
+      "Insectoid",
+      "Voidborn",
+      "DemiDemon"
+    ],
+    "required_quota": 5,
+    "priority": 90,
+    "dojo_locked": false,
+    "requirements": {
+      "level": 50,
+      "combat_stats": {
+        "ARC": ">= 95",
+        "AGI": ">= 90"
+      },
+      "care_stats": {
+        "care_mistakes": "<= 2"
+      },
+      "battles": {
+        "battles_won": 60,
+        "battles_total": 78,
+        "win_rate": 0.72
+      },
+      "age_days": 130,
+      "time_of_day": "Midnight",
+      "item_trigger": null,
+      "skills": [
+        "Spider Silk Weaving",
+        "Venom Glands"
+      ],
+      "special_conditions": [],
+      "environment": "abyssal_trench",
+      "defense_stats": {}
+    },
+    "variant_flags": {
+      "is_variant": false,
+      "is_class_variant": false,
+      "is_bad_evolution": false,
+      "is_secret": false,
+      "blessing_required": false,
+      "blessing_patron": "none",
+      "rare_species": false,
+      "gender_role": "neutral"
+    },
+    "stat_bonuses": {
+      "ARC": 7,
+      "INT": 6,
+      "AGI": 6
+    },
+    "evolution_lore": "Sailors say the trench learned to weave where the Empress taught it, and that her oldest snare has been closing for three generations.",
+    "alternative_evolutions": []
+  },
+  {
+    "node_id": "ossuary_seraph_to_sepulcher_archon",
+    "source_species": "Ossuary Seraph",
+    "target_species": "Sepulcher Archon",
+    "path_tags": [
+      "Undead",
+      "Celestial",
+      "Spirit"
+    ],
+    "required_quota": 5,
+    "priority": 90,
+    "dojo_locked": false,
+    "requirements": {
+      "level": 50,
+      "combat_stats": {
+        "WIS": ">= 95",
+        "WIL": ">= 90"
+      },
+      "care_stats": {
+        "discipline": ">= 40"
+      },
+      "battles": {
+        "battles_won": 55,
+        "battles_total": 75,
+        "win_rate": 0.7
+      },
+      "age_days": 140,
+      "time_of_day": "Midnight",
+      "item_trigger": null,
+      "skills": [
+        "Necrotic Aura",
+        "Astral Resonance"
+      ],
+      "special_conditions": [],
+      "environment": "crypt_hollows",
+      "defense_stats": {}
+    },
+    "variant_flags": {
+      "is_variant": false,
+      "is_class_variant": false,
+      "is_bad_evolution": false,
+      "is_secret": false,
+      "blessing_required": false,
+      "blessing_patron": "none",
+      "rare_species": false,
+      "gender_role": "neutral"
+    },
+    "stat_bonuses": {
+      "WIS": 8,
+      "CHA": 6,
+      "WIL": 6
+    },
+    "evolution_lore": "Every reliquary bell in the Crypt Hollows is tuned to one note; the Archon is what answers when they are all rung at once.",
+    "alternative_evolutions": []
+  },
+  {
+    "node_id": "empyrean_dragon_sovereign_to_cataclysm_sovereign",
+    "source_species": "Empyrean Dragon Sovereign",
+    "target_species": "Cataclysm Sovereign",
+    "path_tags": [
+      "Dragon",
+      "Celestial",
+      "Cursed"
+    ],
+    "required_quota": 5,
+    "priority": 90,
+    "dojo_locked": false,
+    "requirements": {
+      "level": 65,
+      "combat_stats": {
+        "STR": ">= 130",
+        "INT": ">= 130"
+      },
+      "care_stats": {
+        "discipline": ">= 60"
+      },
+      "battles": {
+        "battles_won": 100,
+        "battles_total": 115,
+        "win_rate": 0.85
+      },
+      "age_days": 365,
+      "time_of_day": "any",
+      "item_trigger": {
+        "item": "holy_relic",
+        "mode": "gradual"
+      },
+      "skills": [
+        "Heavenrend Roar",
+        "Sovereign Aura"
+      ],
+      "special_conditions": [
+        "survived a god's blessing"
+      ],
+      "environment": "any",
+      "defense_stats": {}
+    },
+    "variant_flags": {
+      "is_secret": true,
+      "blessing_required": true,
+      "blessing_patron": "god",
+      "rare_species": true
+    },
+    "stat_bonuses": {
+      "STR": 10,
+      "INT": 10,
+      "WIL": 8
+    },
+    "evolution_lore": "The old hymns end mid-verse when they reach this name. Whatever the first Sovereign asked of its god, the answer is still being delivered.",
+    "alternative_evolutions": []
   }
 ]

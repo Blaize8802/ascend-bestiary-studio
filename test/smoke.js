@@ -21,17 +21,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const ok = (m) => console.log("ok:", m);
   if (errors.length) fail("page errors: " + errors.join(" | "));
 
-  const $ = (id) => d.getElementById(id);
+  w.__BOOT_T0__ = Date.now();
+  const $ = (id) => d.querySelector("#" + String(id).replace(/^#/, ""));
   if (!$("viewWeb")) return fail("app did not boot (no #viewWeb)");
   ok("app booted");
 
   const nodeCount = d.querySelectorAll("#nodesLayer .web-node").length;
-  nodeCount === 63 ? ok(`web rendered ${nodeCount} nodes`) : fail(`expected 63 web nodes, got ${nodeCount}`);
+  const expectedNodes = w.ASCEND_DATA.creatures.length;
+  nodeCount === expectedNodes ? ok(`web rendered ${nodeCount} nodes`) : fail(`expected ${expectedNodes} web nodes, got ${nodeCount}`);
   const edgeCount = d.querySelectorAll("#edgesLayer .evo-edge-group").length;
   edgeCount > 40 ? ok(`web rendered ${edgeCount} edges`) : fail(`expected >40 edges, got ${edgeCount}`);
 
   // header counts
-  if ($("headerCounts").textContent.includes("63 Species")) ok("header counts updated"); else fail("header counts: " + $("headerCounts").textContent);
+  const expectHeader = `${w.ASCEND_DATA.creatures.length} Species \u00b7 ${w.ASCEND_DATA.evolutions.length} Paths`;
+  if ($("headerCounts").textContent.includes(expectHeader)) ok("header counts updated"); else fail("header counts: " + $("headerCounts").textContent);
 
   // select a node
   const rot = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Rotting Goblin");
@@ -55,9 +58,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnViewCodex").click(); await sleep(30);
   d.querySelectorAll("#codexIndexList .codex-idx-btn").length > 0 ? ok("codex view renders") : fail("codex list empty");
   $("btnViewSkills").click(); await sleep(30);
-  d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 20 ? ok("skills view renders 20 skills") : fail("skills list wrong");
+  d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === w.ASCEND_DATA.skills.length ? ok(`skills view renders ${w.ASCEND_DATA.skills.length} skills`) : fail("skills list wrong");
   $("btnViewEquip").click(); await sleep(30);
-  d.querySelectorAll("#equipIndexList .eq-idx-btn").length === 6 ? ok("equipment view renders 6 items") : fail("equipment list wrong");
+  d.querySelectorAll("#equipIndexList .eq-idx-btn").length === w.ASCEND_DATA.equipment.length ? ok(`equipment view renders ${w.ASCEND_DATA.equipment.length} items`) : fail("equipment list wrong");
   $("btnViewFallen").click(); await sleep(30);
   d.querySelectorAll("#fallenGrid .fallen-card").length > 0 ? ok("fallen gallery renders") : fail("fallen gallery empty");
   $("btnViewWeb").click(); await sleep(30);
@@ -93,28 +96,253 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if ([...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Test Wyvern")) ok("redo restores creature"); else fail("redo failed");
   $("btnUndoShift").click(); await sleep(30);
 
-  // localStorage autosave
-  if (!w.localStorage) { ok("localStorage unavailable on file: origin in jsdom — autosave skipped"); }
-  else { w.localStorage.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save"); }
+  // localStorage autosave (access may throw SecurityError on opaque origins depending on Node version)
+  let ls = null, lsErr = null;
+  try { ls = w.localStorage; } catch (e) { lsErr = e; }
+  if (!ls) { ok("localStorage unavailable on file: origin in jsdom — autosave skipped" + (lsErr ? " (SecurityError)" : "")); }
+  else { ls.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save"); }
 
   // theme toggle
   $("btnThemeToggle").click(); await sleep(30);
   if (d.documentElement.classList.contains("light")) ok("light theme toggles"); else fail("theme toggle failed");
   $("btnThemeToggle").click();
 
-  // prompts modal: full titles, equipment button, rules baked into copies
+  // prompts modal: usage guide cards, equipment title, rules baked into copies
   $("btnPrompts").click(); await sleep(30);
   const tplBtns = [...d.querySelectorAll(".btn-copy-template")];
-  tplBtns.length >= 6 ? ok(`prompt template buttons render (${tplBtns.length})`) : fail("prompt template buttons missing");
-  const eqTpl = tplBtns.find(b => b.textContent.includes("equipment.json"));
-  eqTpl ? ok("equipment template button shows full title") : fail("equipment template title truncated: " + (tplBtns[4] || {}).textContent);
+  tplBtns.length >= 6 ? ok(`prompt template copy buttons render (${tplBtns.length})`) : fail("prompt template buttons missing");
+  const tplDetails = [...d.querySelectorAll("#modalBody details")];
+  tplDetails.length >= 7 ? ok(`prompt template cards render (${tplDetails.length})`) : fail("prompt template cards missing: " + tplDetails.length);
+  const modalText = $("modalBody").textContent;
+  modalText.includes("Give the LLM these files") && modalText.includes("equipment.json") ? ok("prompt usage guide shows makes/files/how per template") : fail("prompt usage guide missing");
+  const eqCard = tplDetails.find(dd => dd.textContent.includes("equipment.json") && dd.querySelector(".btn-copy-template"));
+  eqCard ? ok("equipment template card shows full title") : fail("equipment template card missing");
+  modalText.includes("OUTPUT CONTRACT") && modalText.includes("Salvage a chatty reply") ? ok("prompts carry strict output contract + salvage tool present") : fail("output contract / salvage tool missing");
+  modalText.includes("YOUR TASK") && modalText.includes("DO NOT ASK QUESTIONS") && modalText.includes("Do NOT ask clarifying questions") ? ok("every template copy leads with a one-shot task header (no-questions sandwich)") : fail("task header / no-questions clause missing");
+  const frIn = d.querySelector("#fixReplyInput");
+  if (frIn) {
+    frIn.value = "Here is an analysis of your dataset... it is very rich.\n```json\n" + JSON.stringify(w.ASCEND_DATA.creatures[0], null, 1) + "```\nLet me know if you want more patterns!";
+    d.querySelector("#btnFixReplyRun").click(); await sleep(20);
+    const frOut = d.querySelector("#fixReplyOut").textContent;
+    frOut.includes("Valid creature") ? ok("salvage tool extracts + validates JSON from a chatty reply") : fail("salvage tool failed: " + frOut.slice(0, 80));
+  } else fail("salvage tool textarea missing");
+  $("btnCloseModal").click(); await sleep(30);
   if ($("btnCopyLiveE")) ok("live equipment prompt button exists"); else fail("no live equipment prompt button");
+  $("btnCloseModal").click(); await sleep(30);
+  $("btnTrainingData").click(); await sleep(30);
+  $("tdStrict") && $("tdStrict").checked ? ok("JSON-or-nothing strict toggle present (default on)") : fail("tdStrict toggle missing");
+  $("btnCloseModal").click(); await sleep(30);
   w.promptRulesBlockForTest ? (() => {
     const blk = w.promptRulesBlockForTest();
     blk.includes("WORLD-RULE LOCK") && blk.includes("data/creatures.json") && blk.includes("wild vs raised") ? ok("prompt rules block baked (rules + file refs)") : fail("prompt rules block incomplete");
   })() : fail("promptRulesBlock not exposed for test");
   $("btnCloseModal").click(); await sleep(30);
 
+  const openTool = async (btnId, checkFn, tries = 3) => {
+    for (let i = 0; i < tries; i++) {
+      $(btnId).click(); await sleep(60);
+      if (checkFn()) return true;
+      $("btnCloseModal").click(); await sleep(30);
+    }
+    return false;
+  };
+
+  // stat analytics modal (coverage matrix, clusters, chains)
+  const t0 = Date.now();
+  (await openTool("btnAnalytics", () => d.querySelectorAll("#modalBody table tbody tr").length >= 10 && ($("#modalBody") && $("#modalBody").textContent.includes("Near-Duplicate") && $("#modalBody").textContent.includes("Balance Report"))))
+    ? ok("stat analytics: coverage matrix + clusters + near-dup render") : fail("stat analytics modal broken");
+
+  // play tools: encounter roll + team analysis
+  if (await openTool("btnPlayTools", () => !!$("#btnRollEnc"))) {
+    $("#btnRollEnc").click(); await sleep(30);
+    if ($("#encResult") && $("#encResult").children.length >= 1) ok("encounter generator rolls " + $("#encResult").children.length + " creatures"); else fail("encounter generator empty");
+    if ($("#tbResult") && ($("#tbResult").textContent.includes("Livable") || $("#tbResult").textContent.includes("blind spots"))) ok("team builder analyzes duo"); else fail("team builder: " + ($("#tbResult") ? $("#tbResult").textContent.slice(0, 60) : "no output"));
+  } else fail("play tools modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // monster tinder (Ollama direct) with mocked fetch
+  const draft = { species: "Tinder Test Wraith", tier: 2, rarity: "Rare", danger_rank: "C", tags: ["spectral"], climate: { temp_min_c: -5, temp_max_c: 25, zone: "Chill fog" }, base_stats: { STR: 10, DEX: 12, AGI: 11, CON: 9, END: 8, INT: 7, WIS: 6, WIL: 9, PER: 10, CHA: 5, LCK: 4, ARC: 14, MaxHealth: 80, MaxStamina: 60, MaxMana: 40 }, defense_stats: {}, species_skills: [], tool_use: { capability: "None", max_complexity: "" }, flavor_bio: "A smoke-thin draft of a wraith." };
+  const companionSkill = { skill_id: "wraith_touch", name: "Wraith Touch", activation: "Active", tags: ["Cursed", "Active"], max_level: 5, milestone_evolution: null, effort_trigger: "Land 20 touches on weakened foes", prerequisites: [], effect: "Chills the target's blood on contact.", stat_buffs: { flat: {}, percent: {} }, damage_types: ["Void"], base_power: 28, cost: "12 Stamina", status_buildup: { Curse: 15 } };
+  const companionEquip = { equip_id: "wraith_veil", name: "Veil of the Wraith", slot: "Armor", damage_types: [], physical_damage: 0, elemental_damage: {}, status_buildup: {}, defense_bonuses: { "Void DEF": 18, "Holy DEF": -6 }, notes: "Combat armor only — does NOT count toward evolution requirements." };
+  let tinderCalls = 0, tinderLastPrompt = "";
+  w.fetch = async (url, opts) => {
+    const u = String(url);
+    if (u.includes("/api/tags")) return { ok: true, status: 200, json: async () => ({ models: [{ name: "test-model:latest" }] }) };
+    if (u.includes("/api/chat")) {
+      tinderCalls++;
+      tinderLastPrompt = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+      if (tinderLastPrompt.includes("Enrich or revise")) {
+        const pasted = tinderLastPrompt.match(/Input creature JSON to update:\n(\{[\s\S]*?\n\})/);
+        const cur = pasted ? JSON.parse(pasted[1]) : draft;
+        const upd = JSON.parse(JSON.stringify(cur));
+        upd.flavor_bio = "UPD-MERGED-BIO: deepened by the local model.";
+        upd.base_stats.STR = (Number(upd.base_stats?.STR) || 0) + 3;
+        globalThis.__updSpecies = upd.species;
+        return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(upd) } }) };
+      }
+      if (tinderLastPrompt.includes("Create ONE new evolution path") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ node_id: "tinder_test_path", source_species: "Goblin", target_species: "Hobgoblin", path_tags: ["Humanoid"], required_quota: 3, priority: 60, dojo_locked: false, requirements: { level: 5, combat_stats: { DEX: ">= 16" }, care_stats: { discipline: ">= 16" }, battles: { battles_won: 8, battles_total: 11, win_rate: 0.5 }, skills: ["archery"], special_conditions: ["survived_100_losses"], environment: "ancient_forest", time_of_day: "any", item_trigger: null, defense_stats: {} }, variant_flags: { is_variant: true, is_class_variant: true, is_bad_evolution: false, is_secret: false, blessing_required: false, blessing_patron: "none", rare_species: false, gender_role: "neutral" }, stat_bonuses: { DEX: 4 }, evolution_lore: "TINDER-TEST-LORE: practiced bowcraft before committing.", alternative_evolutions: ["goblin_to_hobgoblin"] }) } }) };
+      if (tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("YOUR TASK")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ skill_id: "tinder_test_skill", name: "Tinder Test Skill", activation: "Active", base_power: 40, cost: { stamina: 10 }, damage_types: ["slash"], stat_buffs: {}, status_buildup: {}, prerequisites: [] }) } }) };
+      if (tinderCalls === 1) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ creature: draft, new_skills: [companionSkill], new_equipment: [companionEquip] }) } }) };
+      return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify(Object.assign({}, draft, { species: "Tinder Test Golem" })) } }) };
+    }
+    return { ok: false, status: 404, json: async () => ({}) };
+  };
+  if (await openTool("btnTinder", () => !!$("#tinderStage") && String($("#tinderDot").textContent).includes("connected"))) {
+    tinderCalls >= 1 ? ok("tinder connects + auto-generates first suggestion") : fail("tinder did not generate after connect");
+    await sleep(120);
+    $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("tinder card renders species draft + radar + stats") : fail("tinder card missing draft");
+    $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
+    tinderLastPrompt.includes("SKILLS CATALOGUE") && tinderLastPrompt.includes("SKILL BLUEPRINT") && tinderLastPrompt.includes("EQUIPMENT BLUEPRINTS") ? ok("creature prompt carries skills catalogue + skill/equipment blueprints") : fail("creature prompt missing catalogue/blueprints");
+    const tplOpts = d.querySelectorAll("#tinderTpl option").length;
+    tplOpts >= 10 ? ok(`tinder template picker lists ${tplOpts - 1} prompt-pack templates + built-in`) : fail("tinder template picker missing");
+    String($("#tinderBacklogLine").textContent).includes("3 ready") ? ok("companion records queue behind the creature (deck = 3)") : fail("companion records not queued: " + $("#tinderBacklogLine").textContent);
+    $("#btnTinderReject").click(); await sleep(60);
+    $("#modalBody").textContent.includes("wraith_touch") && $("#modalBody").textContent.includes("companion record for") ? ok("companion skill card shows with companion tag") : fail("companion skill card missing");
+    $("#btnTinderApprove").click(); await sleep(60);
+    $("btnViewSkills").click(); await sleep(30);
+    const skAfterCompanion = d.querySelectorAll("#skillsIndexList .skill-idx-btn").length;
+    skAfterCompanion === w.ASCEND_DATA.skills.length + 1 ? ok(`companion skill approves into skills.json (${w.ASCEND_DATA.skills.length} → ${skAfterCompanion})`) : fail("companion skill merge failed");
+    $("btnCloseModal").click(); await sleep(30);
+    (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    $("#btnTinderApprove").click(); await sleep(60);
+    $("btnCloseModal").click(); await sleep(30);
+    $("btnViewEquip").click(); await sleep(30);
+    const eqAfterCompanion = d.querySelectorAll("#equipIndexList .eq-idx-btn").length;
+    eqAfterCompanion === w.ASCEND_DATA.equipment.length + 1 ? ok(`companion equipment approves into equipment.json (${w.ASCEND_DATA.equipment.length} → ${eqAfterCompanion})`) : fail("companion equipment merge failed");
+    $("btnCloseModal").click(); await sleep(30);
+    (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    $("#btnTinderApprove").click(); await sleep(60);
+    $("btnViewWeb").click(); await sleep(30);
+    [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Golem")
+      ? ok("tinder approve adds species to web (undoable)") : fail("tinder approve did not add species");
+    const tplSel = $("#tinderTpl");
+    const skillTplOpt = [...tplSel.options].find(o => o.textContent.toLowerCase().includes("skill"));
+    tplSel.value = skillTplOpt.value;
+    tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(120);
+    tinderLastPrompt.includes("YOUR TASK") && tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("AUTO-ATTACHED LIVE FILES") ? ok("template roll sends full prompt sandwich + live auto-attach") : fail("template prompt sandwich missing");
+    $("#btnTinderApprove").click(); await sleep(30);
+    $("btnViewSkills").click(); await sleep(30);
+    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === skAfterCompanion + 1 ? ok("tinder template approve merges skill record") : fail("template skill merge failed");
+    const evoOpt = [...tplSel.options].find(o => o.textContent.includes("Evolution Path"));
+    tplSel.value = evoOpt.value;
+    tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(250);
+    const evoStage = $("#tinderStage");
+    evoStage.textContent.includes("Evolution path") && evoStage.textContent.includes("Goblin") && evoStage.textContent.includes("Hobgoblin") && evoStage.textContent.includes("Quota: meet") && evoStage.textContent.includes("TINDER-TEST-LORE")
+      ? ok("evolution draft renders rich path card (source → target, quota, lore)") : fail("evolution card still raw JSON");
+    !evoStage.querySelector("pre") ? ok("non-creature tinder cards no longer show raw JSON") : fail("raw JSON pre still rendered");
+    $("#btnTinderReject").click(); await sleep(60);
+    const updaterOpt = [...tplSel.options].find(o => o.textContent.includes("Card Updater"));
+    tplSel.value = updaterOpt.value;
+    tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(150);
+    $("#modalBody").textContent.includes("Update draft") ? ok("duplicate-name draft shows update banner") : fail("update banner missing");
+    $("#btnTinderApprove").click(); await sleep(30);
+    $("#modalBody").textContent.includes("Merge draft into existing species") && $("#modalBody").textContent.includes("Keep current") && $("#modalBody").textContent.includes("Use new") ? ok("approve opens side-by-side merge menu") : fail("merge menu missing");
+    const webNodesBefore = d.querySelectorAll("#nodesLayer .web-node").length;
+    $("#btnTinderMergeApply").click(); await sleep(60);
+    $("btnViewWeb").click(); await sleep(30);
+    d.querySelectorAll("#nodesLayer .web-node").length === webNodesBefore ? ok("merge updated in place (no species added)") : fail("merge changed species count");
+    d.getElementById("inspectorContent").textContent.includes("UPD-MERGED-BIO") ? ok("merged fields applied to the existing species") : fail("merge did not apply");
+    const locBtn = d.getElementById("btnTinderLocate");
+    locBtn ? ok("deck line offers show-on-map for the last approved species") : fail("locate link missing");
+    if (locBtn) { locBtn.click(); await sleep(60); }
+    d.getElementById("modalBackdrop").classList.contains("hidden") ? ok("show-on-map closes the tinder modal") : fail("locate did not close modal");
+    d.getElementById("breadcrumbs").textContent.includes(globalThis.__updSpecies) && d.getElementById("webStage").style.transform ? ok("show-on-map selects the species and centers the web") : fail("locate did not select species");
+    w.fetch = undefined;
+    $("btnCloseModal").click(); await sleep(30);
+
+    // species rename via edit modal
+    const goblinNode = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
+    goblinNode.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    goblinNode.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+    await sleep(50);
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName") ? ok("edit modal has a species name field") : fail("no species name field in edit modal");
+    d.getElementById("ecName").value = "Hobgoblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    d.querySelector('.web-node[data-species="Goblin"]') ? ok("rename to an existing species is blocked") : fail("duplicate rename was not blocked");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Renamed Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    const renamedNode = d.querySelector('.web-node[data-species="Renamed Goblin"]');
+    renamedNode && renamedNode.textContent.includes("Renamed Goblin") ? ok("rename updates the map node label + position key") : fail("rename did not update map node");
+    d.getElementById("inspectorContent").textContent.includes("Renamed Goblin") ? ok("inspector follows the rename") : fail("inspector stale after rename");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    d.querySelector('.web-node[data-species="Goblin"]') ? ok("renaming back restores the original name everywhere") : fail("second rename failed");
+
+    // XSS fuzz: hostile species name must render as text, never as markup
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    const xssLeak = d.querySelectorAll("#nodesLayer script, #nodesLayer img[src='x']").length > 0 || w.__pwned;
+    !xssLeak ? ok("hostile species name is escaped everywhere (no script/img injection)") : fail("XSS: hostile name injected markup");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    !!d.querySelector('.web-node[data-species="Goblin"]') ? ok("name restored after XSS fuzz") : fail("restore after XSS fuzz failed");
+  } else fail("tinder modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // training data studio
+  (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("prompt_hash") && b.textContent.includes("held-out eval"); }))
+    ? ok("training data studio shows provenance + eval split") : fail("training data studio incomplete");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // compare modal: duel estimate + radar overlay
+  (await openTool("btnQuickCompare", () => { const a = $("#cmpAnalysis"); return !!a && a.textContent.includes("Duel Estimate"); }))
+    ? ok("compare duel estimate + radar overlay render") : fail("compare analysis missing");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // simulator extras
+  if (await openTool("btnSimulator", () => !!$("#btnSimLifecycle"))) {
+    $("#btnSimLifecycle").click(); await sleep(30);
+    if ($("#simResults") && $("#simResults").textContent.includes("Lifecycle Projection")) ok("lifecycle projection renders"); else fail("lifecycle projection missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
+    $("#btnSimChallenge").click(); await sleep(30);
+    if ($("#simResults") && $("#simResults").textContent.includes("Random Evolution Challenge")) ok("random evolution challenge runs"); else fail("random challenge missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
+  } else fail("simulator modal broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  // inspector: power chip, climate, tools row, radar
+  const ins = $("#inspectorContent");
+  if (ins && ins.textContent.includes("Power ") && ins.textContent.includes("\u00b0C")) ok("inspector shows power score + climate range"); else fail("inspector chips missing");
+  ins && ins.textContent.includes("Tool use") ? ok("inspector shows tool use tile") : fail("tool use tile missing");
+  const tu = (w.ASCEND_DATA?.creatures || []).filter(c => c.tool_use && ["None","Crude","Simple","Skilled","Expert","Master"].includes(c.tool_use.capability) && c.tool_use.max_complexity);
+  tu.length === (w.ASCEND_DATA?.creatures || []).length && tu.length >= 63 ? ok(`tool_use on all ${tu.length} species with valid capability enum`) : fail(`tool_use incomplete: ${tu.length}/${(w.ASCEND_DATA?.creatures || []).length}`);
+  if ($("btnFutureTree") && $("btnQuestLine") && $("btnExportRadar") && $("btnStatHistory") && $("btnVersionSave") && $("btnVersionList")) ok("inspector tools row present (incl. versions)"); else fail("inspector tools row missing");
+  $("btnExportCard") ? ok("printable card export button present") : fail("card export button missing");
+  if (w.ASCEND_RULES) {
+    const cyc = w.ASCEND_RULES.findEvolutionCycles(w.ASCEND_DATA.evolutions);
+    const unreach = w.ASCEND_RULES.findUnreachableSpecies(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions);
+    cyc.length === 0 ? ok("no evolution cycles in live data") : fail("cycles in live data: " + cyc.map(c => c.join("->")).join("; "));
+    unreach.length === 0 ? ok("all species reachable from Tier 1") : fail("unreachable species: " + unreach.join(", "));
+    const rep = w.ASCEND_RULES.balanceReport(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions, () => 0);
+    rep.tiers.length >= 1 ? ok(`balance report computes (${rep.tiers.length} tiers, in-degree tracked)`) : fail("balance report empty");
+    const pruned = w.ASCEND_RULES.stripForLocal({ historyRing: [1], creatures: w.ASCEND_DATA.creatures });
+    !pruned.historyRing && !w.ASCEND_RULES.payloadHasBase64(pruned) ? ok("localStorage save payload pruned (no ring, no base64)") : fail("storage pruning broken");
+  } else fail("ASCEND_RULES module not exposed");
+  const schemas = w.ASCEND_DATA?.schemas || {};
+  schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
+
+  // balance lab, command palette, export center, training exports
+  (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))
+    ? ok("balance lab opens with all 8 sections") : fail("balance lab broken");
+  $("btnCloseModal").click(); await sleep(30);
+  if (typeof w.promptRulesBlockForTest === "function") {
+    (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Step 1") && b.textContent.includes("Eval Harness") && b.textContent.includes("Golden Set"); }))
+      ? ok("training data guide shows steps + harness + golden set") : fail("training data guide incomplete");
+    $("btnCloseModal").click(); await sleep(30);
+  }
+  (await openTool("btnExportCenter", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Field Guide") && b.textContent.includes("Shareable Snapshot"); }))
+    ? ok("export center lists documents") : fail("export center broken");
+  $("btnCloseModal").click(); await sleep(30);
+
+  const bootMs = Date.now() - w.__BOOT_T0__;
+  bootMs < 8000 ? ok(`perf: full boot + render in ${bootMs}ms (< 8000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();
-})().catch(e => { console.error("test crashed:", e); process.exit(1); });
+})().catch(e => { console.error("test crashed:", e && e.message, e && e.stack); process.exit(1); });

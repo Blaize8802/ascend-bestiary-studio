@@ -1,0 +1,180 @@
+# Changelog
+
+All notable changes to the ASCEND Bestiary Studio.
+Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round-based (see README for feature lists).
+
+## [Unreleased]
+
+### Added
+- **World expansion: apex band + backfilled gaps** — the coverage audit found 8 species with no
+  region, equipment without effects, and nothing above Tier 5. All species now sit in a region,
+  every item has an `effect`, and a new Tier 6-7 apex band completes each Tier 5 line
+  (Worldshaker Titan, Empyrean Dragon Sovereign, Voidlace Matriarch, Sepulcher Archon, and the
+  secret, god-blessed Cataclysm Sovereign), each with a full path, requirements and lore. 10 new
+  skills (several attached to species) and 9 new items across all slots fill the thin catalogue
+  (now 68 species / 61 paths / 30 skills / 15 items). All new records carry `stat_provenance`.
+- **Deterministic placeholder sigils** — imageless species no longer share one generic pentagon:
+  each renders a stable seeded emblem derived from its name (`placeholderSigil` in rules.js).
+- **Build: cross-file integrity + coverage snapshot** — the build now fails on unknown species /
+  skill / region / catalyst references, duplicate display names, and region-less species, and
+  writes `docs/coverage.json` (surfaced in the README table and a nightly integrity workflow).
+- **Data Health: sharper lints** — Active skills must declare damage types; duplicate display
+  names, unknown regions and region-less species are flagged.
+- **Balance Lab: rarity shape** — the balance report adds the rarity pyramid (inverted-curve
+  warning), per-tier rarity coverage (missing on-ramps/ceilings), rendered in the analytics and
+  balance modals.
+- **Tinder: batch mode, lite prompt, JSON repair, session export, neighbor preview** —
+  "Batch: 10" auto-approves non-duplicates and skips duplicates; a "lite prompt" checkbox
+  shrinks the prompt for small-context models; near-JSON replies get one automatic repair call;
+  the session tally exports as markdown; creature cards show the 3 closest existing species by
+  shared tags; the offline panel now gives macOS- and Windows-specific setup commands.
+- **Species keyboard + palette navigation** — the Ctrl+K palette now lists every species, skill
+  and evolution path; arrows already walk the web (up = evolved from, down = evolves into).
+- **Region editor** — shift+drag a rectangle on the web to assign those species to a region
+  (undoable).
+- **Accessibility + mobile** — modals carry dialog ARIA attributes with focus management;
+  under 760px the inspector stacks under the web and modals widen.
+- **Save hardening** — save payloads stamp `schema: 3`; boot validates loaded creature records
+  and warns (or falls back to seed data if the whole set is broken); the top undo snapshot is
+  persisted so one undo step survives a refresh; filter dropdowns rebuild only when their
+  datasets actually change.
+
+### Fixed
+- **New map nodes no longer stack on existing ones** — Tinder-approved species and clones were
+  placed at a random spot in a small box that could land on top of an existing node, hiding it
+  (the top node showed one name while clicks selected the species underneath). New nodes now use
+  `freeNodePosition()`, which rejects positions overlapping any taken node and widens the search
+  area until it finds a free spot.
+- **Species names are now editable** — the Edit Entry modal has a Species Name field.
+  Renaming updates the map node, evolution path endpoints, pins/recents, and the current
+  selection in one atomic, undoable step; duplicate names are blocked. The modal also resolves
+  the live creature entry, so edits always apply to the species actually in the dataset.
+
+### Added
+- **Monster Tinder (Ollama direct connect)** — toolbar button opens a swipe-style reviewer:
+  connects to a local Ollama server (`/api/tags` model picker, `/api/chat` with
+  `format: "json"`), drafts one species per press from a prompt that bakes in the world rules,
+  a real roster entry as the shape example, a randomized creative seed, and all existing names
+  (duplicate drafts are flagged). Approve (✓ / → key) normalizes and adds the species with an
+  undo snapshot and `stat_provenance.added_via: "ollama-tinder"`; Reject (✗ / ← key) tallies
+  the session. Fully local — no cloud calls.
+- **Tinder: prompt-pack templates, auto-attached live data, inspector-parity cards** — a
+  template picker runs any of the 9 single-job AI-Prompts templates through Ollama with the
+  full task-header/rules/contract sandwich; `tinderAutoAttach()` injects live project data
+  (species names, example entry, skill registry, example paths, tags/conditions) superseding
+  the templates' static lists. Replies are classified (creature / skill / equipment / evolution
+  path / tag) and reviewed — creature previews render through the real inspector HTML
+  (defense drawer expanded, read-only) — and approve merges into the right data file with
+  duplicate-ID blocking. Multi-job templates were split (updater vs Fallen-variant creator;
+  monster tag vs skill tag vs special condition).
+- **Tinder: side-by-side merge for existing species** — a Card Updater draft that returns an
+  existing species name is no longer blocked as a duplicate. Approving it opens a comparison
+  view with the original and the draft side by side, one "Keep current / Use new" choice per
+  field (portraits, origin, and stat provenance default to keeping the original), and Apply
+  updates the species in place — undoable, with the changed-field count in the toast. Also
+  fixed: Template 4 (Fallen Variant) now gets the selected creature's JSON pasted into its
+  prompt like Template 3 does.
+- **Tinder: "show on the map" for approved creatures** — new species land at a random
+  pathless spot on the Evolution Web, which made them easy to lose. The deck line now keeps a
+  "show <species> on the map" link for the last approved/merged creature; clicking it closes the
+  reviewer, selects the species, and zooms the web to its node.
+- **Tinder: background deck** — the reviewer now works like real Tinder: a backlog pump keeps
+  the next 2 drafts generating while you review the current card, so there is no dead wait
+  between decisions. Approve/reject auto-advance to the next card; Skip discards without
+  counting; a deck status line shows ready count, live generation, and the session tally.
+  Changing templates clears the deck and regenerates.
+- **Tinder: companion skills & equipment** — creature prompts now carry the full skills
+  catalogue plus real skill/equipment blueprints, and the model may attach new skills
+  (`new_skills`) and one item (`new_equipment`) alongside the creature. Companion records queue
+  right behind the creature in the deck, tagged "companion record for <species>", and approve
+  merges them into `skills.json` / `equipment.json` with the same duplicate-ID blocking and
+  undo snapshots.
+- **Tinder: rich preview cards for non-creature drafts** — evolution-path suggestions no longer
+  show as raw JSON "script". Paths render as a styled card (source → target chips with roster
+  tiers, quota/priority/level/age, difficulty stars, Fallen/variant/secret flags, combat/care/
+  battle/skill requirement groups, stat-bonus delta, and the evolution lore as a quote);
+  skills render like the Skills page entry (rank, activation, effect, active-action block,
+  Lv.1 stat buffs, milestone/effort/prerequisites); equipment renders slot, damage and defense
+  bonuses; tags/conditions render as definition cards. Only unclassified records still fall
+  back to raw JSON.
+- **Radar morph animation** — switching species now animates the stat radar's base and total
+  polygons from their previous shape to the new one (0.4s eased SVG point morph) instead of
+  snapping.
+- **Double-click empty canvas fits the web to screen** — double-clicking the Evolution Web
+  background (not a node, edge, or region) runs Fit-to-screen; nodes/edges are excluded so
+  double-click interactions on them are unaffected.
+- **Skeleton loaders in the Monster Tinder** — the connecting and generating states now show
+  pulsing skeleton placeholder cards instead of a bare "Connecting to Ollama …" line
+  (`skeletonBlock()`, reusable).
+- **Radar charts redrawn** — the 15-axis stat radar (inspector) and the two-species overlay
+  (compare modal) were a cramped 210px blob: missing stats collapsed vertices to the center,
+  8px labels collided, and the stacked translucent fills hid the smaller polygon. Now 280px with
+  angle-aware label anchoring, bold labels for set stats vs faded for unset, dashed spokes and
+  dimmed labels on empty axes, data-point dots per polygon, ring % ticks, rounded joins, and
+  hover tooltips with exact values and the roster max per axis.
+- `js/rules.js` — pure, DOM-free rules module (`ASCEND_RULES`): quota condition evaluation,
+  evolution-path evaluation, evolution-cycle detection, unreachable-species detection, JSON Schema
+  subset validator, balance report, localStorage pruning. Unit-tested in `test/rules.test.js`
+  (`npm run test:rules`).
+- JSON Schemas for `creatures/evolutions/skills/equipment` in `data/schemas/`, shared by the data
+  build (build fails on violations), the Data Health panel, and the "Copy JSON Schema" export.
+  `.vscode/settings.json` wires them into editor autocomplete/validation.
+- GitHub Actions CI (`.github/workflows/ci.yml`): build + drift check on generated files +
+  unit/smoke/crawl tests on every push and PR. GitHub Pages deploy workflow
+  (`.github/workflows/deploy-pages.yml`) on pushes to `main`.
+- Printable creature card export (SVG) — "Card SVG" button in the inspector tools row.
+- Balance Report section in Stat Analytics: per-tier power distribution and evolution flow
+  (most-targeted species, flow gaps, dead-ends).
+- Data Health graph checks: evolution cycles (error) and species unreachable from any Tier 1
+  root (warning).
+- MIT `LICENSE`.
+
+### Changed
+- Storage: base64 portraits and the autosave history ring no longer go into `localStorage`
+  (~5MB quota). Full data is mirrored to IndexedDB (`ascend_studio`), portraits are downscaled
+  to 256px JPEG on upload, and `localStorage` receives a pruned copy via
+  `ASCEND_RULES.stripForLocal()`. If `localStorage` still rejects the write, the app falls back
+  to an IndexedDB-only save and shows "Saved (IDB)".
+- `npm test` runs the smoke test; `npm run test:rules` runs the pure unit tests; CI runs both
+  plus the UX crawl.
+
+## [Round 6] — tool use, window fit, prompt hardening
+
+### Added
+- `tool_use` field on all 63 species (capability / max_complexity / Wild-vs-Raised notes) with
+  Species Intel tile, lint validation, prompt coverage.
+- Strict one-shot prompt sandwich: YOUR TASK header (no clarifying questions) → world rules →
+  template body → strict JSON-or-nothing output contract; "Salvage a chatty reply" extractor;
+  JSON-or-nothing toggle on training-data exports.
+- LLM-assistant documentation: `AGENTS.md` (world rules, task checklists, doc maintenance
+  protocol) plus per-area `README.md` files.
+
+### Fixed
+- Command palette launcher (`COMMANDS().indexOf` identity bug) — every palette command now runs.
+- Modal top-clipping on windows shorter than the dialog; app shell now fits the viewport on
+  desktop (panes scroll internally, header capped at 46vh).
+
+## [Round 5] — species intel, map tools, ecosystem
+
+- Species Intel panel (ecology tiles, diet web, symbionts, rumors, named specimens, deep duel,
+  stat allocator, specimen IVs, pair bonds).
+- Map tools: layout select (relax / tier shelves / region clusters / radial), edge labels,
+  power-scaled nodes, density heat, layout lock, bookmarks, poster SVG export.
+- Ecosystem Lab (keystones, pressure, migration collisions, champions, invasion sandbox) and
+  per-species Interaction Matrix.
+- Window-fit shell, compact mode, onboarding tour, command palette, themes.
+
+## [Round 4] — schema 3 + 50-feature expansion
+
+- `data/regions.json` (9 regions, adjacency for migration); creature fields: names (EN/JP),
+  region_ids, growth_curve, migration, notes, starred.
+- Skills `requires[]`; equipment `set_bonus`; trainingDefs affinity matrix, rarity weights,
+  age stages; schema-2 auto-migration.
+- Balance Lab (auto-balance, Monte Carlo, food chain, what-if, routes, teams, biome heatmaps),
+  creature versioning, echo lint, camera presets, diff view, Alt-drag path creation.
+
+## [Initial refactor]
+
+- Original 1,299-line single HTML file split into `index.html` + `css/` + `js/` + `data/`;
+  Tailwind prebuilt; import diff preview; bundle export; Data Health lint; undo/redo; keyboard
+  navigation; radar charts; Fallen Gallery; print stylesheet.

@@ -54,6 +54,116 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Goblin",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": true
+   },
+   "symbionts": [
+    {
+     "species": "Trap Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin signs near underdark — none have brought back proof.",
+    "An old ranger claims the Goblin only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Goblin was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Kobold",
+    "Cave Spider",
+    "Trap Weaver"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "traps, snares, stolen weapon kits",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -109,6 +219,108 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Orc",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Orc signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Orc only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "alpine_passes": "common"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Orc was forged in the alpine passes during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "clubs and stolen blades",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -164,6 +376,110 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Kobold",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Kobold signs near underdark — none have brought back proof.",
+    "An old ranger claims the Kobold only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "raw meat",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Kobold was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Cave Spider"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "trap lines, snares, pit covers",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -223,6 +539,112 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Cave Spider",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Cave Spider signs near underdark — none have brought back proof.",
+    "An old ranger claims the Cave Spider only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "raw meat",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Cave Spider was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Kobold",
+    "Trap Weaver",
+    "Alchemical Slime"
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "silk rigging and debris bridges",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -278,6 +700,116 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 50,
     "Curse Resist": 88
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Skeleton",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Goblin Vampire",
+     "Skeleton Knight",
+     "Dullahan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Bone Acolyte",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Skeleton signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Skeleton only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "crypt_hollows": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Skeleton was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Bone Deadeye"
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "uses weapons by rote, never maintains them",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -333,6 +865,109 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 85,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Slime",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Rotting Goblin",
+     "Scrapyard Kobold",
+     "Blighted Mite"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Slime signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Slime only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "mist_mire": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Slime was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -391,6 +1026,108 @@ window.ASCEND_DATA = {
     "Bleed Resist": 50,
     "Poison Resist": 50,
     "Curse Resist": 43
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Human",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Human signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Human only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "alpine_passes": "common"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Human was forged in the alpine passes during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "full craft: mechanisms, alchemy, enchanted apparatus",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
    }
   },
   {
@@ -446,6 +1183,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 52,
     "Poison Resist": 52,
     "Curse Resist": 45
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Goblin Archer",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin Archer signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Goblin Archer only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Goblin Archer was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Archer",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bows, arrows, fletching kits",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -480,6 +1328,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "pack_ambush",
      "level": 2
+    },
+    {
+     "skill_id": "ember_sprint",
+     "level": 1
     }
    ],
    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -498,6 +1350,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Goblin Beast Tamer",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Goblin Beast Tamer signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Goblin Beast Tamer only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Goblin Beast Tamer was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tamer",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "taming apparatus, pens, prods, cages",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -552,6 +1516,108 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Hobgoblin",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Hobgoblin signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Hobgoblin only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Hobgoblin was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "High Orc",
+    "Kobold Knight"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "maintained arms, shields, camp fortification",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -617,6 +1683,127 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Goblin Vampire",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Crimson Apostle",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Goblin Vampire signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Goblin Vampire only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Goblin Vampire was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Vampire",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Skeleton Knight"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "ritual implements, bloodletting tools",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -681,6 +1868,110 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Rotting Goblin",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Rotting Goblin signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Rotting Goblin only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Rotting Goblin was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Cracked Rattler",
+    "Foul Sludge"
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "flings filth and broken debris",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -736,6 +2027,103 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Ogre",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ogre signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Ogre only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Ogre was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "uprooted trees and boulders",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -790,6 +2178,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Half Earth Lord",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Earth Lord signs near underdark — none have brought back proof.",
+    "An old ranger claims the Half Earth Lord only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Half Earth Lord was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Arachne Matriarch",
+    "Shadow Ooze"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "earthworks, shaped stone, water channels",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -847,6 +2346,122 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Blood Lord",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Rift Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Blood Lord signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Blood Lord only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Blood Lord was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Orc Disaster",
+    "Blood Raid Empress"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "blood-forged mechanisms, altars, chalices",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -897,6 +2512,116 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 95,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Orc Forgeguard",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Crimson Boar",
+     "Ashen Titan",
+     "Ironclad Tarantula"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Orc Forgeguard signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Orc Forgeguard only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Orc Forgeguard was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Forgeguard",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "forges, maintains its own harness",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -952,6 +2677,113 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "High Orc",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Hobgoblin",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of High Orc signs near everywhere — none have brought back proof.",
+    "An old ranger claims the High Orc only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first High Orc was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hobgoblin",
+    "Kobold Knight"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "war gear, banners, signal drums",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -1016,6 +2848,109 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Gaunt Orc",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "High Orc",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Gaunt Orc signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Gaunt Orc only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Gaunt Orc was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "scavenged weapons, bone clubs",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -1072,6 +3007,103 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Orc Warlord",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Orc Warlord signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Orc Warlord only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Orc Warlord was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "siege craft and command apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1133,6 +3165,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Orc Disaster",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 155,
+   "rumors": [
+    "Trappers speak of Orc Disaster signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Orc Disaster only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal",
+    "colossal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Orc Disaster was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Disaster",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Lord",
+    "Rift Weaver"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "weaponized siege engines, war altars",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1190,6 +3334,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -8,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Blood Raid Empress",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Blood Raid Empress signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Blood Raid Empress only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Blood Raid Empress was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Empress",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Lord",
+    "Astral Archlich"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "war machinery and blood-rite engines",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1228,6 +3483,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "iron_hide",
      "level": 1
+    },
+    {
+     "skill_id": "ember_sprint",
+     "level": 1
     }
    ],
    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -1246,6 +3505,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 80,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Crimson Boar",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Ironclad Tarantula",
+     "Ashen Reaper"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Crimson Boar signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Crimson Boar only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "quadruped"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Crimson Boar was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Boar",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -1284,6 +3655,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "iron_hide",
      "level": 4
+    },
+    {
+     "skill_id": "magma_plating",
+     "level": 3
     }
    ],
    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
@@ -1302,6 +3677,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Ashen Titan",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar",
+     "Ironclad Tarantula"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Obsidian Colossus",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 180,
+   "rumors": [
+    "Trappers speak of Ashen Titan signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ashen Titan only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "colossal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "cinder_reach": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ashen Titan was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Titan",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "tears up terrain, hurls burning debris",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -1335,6 +3823,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "pack_ambush",
      "level": 2
+    },
+    {
+     "skill_id": "worldsight",
+     "level": 1
     }
    ],
    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -1353,6 +3845,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Kobold Tracker",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Sapling Slime"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Kobold Tracker signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Kobold Tracker only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Kobold Tracker was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tracker",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "snares, tracking kits, marker maps",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -1408,6 +4012,108 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Kobold Knight",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Kobold Knight signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Kobold Knight only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Kobold Knight was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hobgoblin",
+    "High Orc"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "full harness upkeep, lance and shield",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -1472,6 +4178,106 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Scrapyard Kobold",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Scrapyard Kobold signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Scrapyard Kobold only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "quadruped"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Scrapyard Kobold was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "salvaged mechanisms and scrap traps",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1528,6 +4334,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Dragonewt",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Ascended Vanguard"
+    ],
+    "predators": [
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Dragonewt signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Dragonewt only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "alpine_passes": "uncommon"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Dragonewt was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragonewt",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "spears, rudimentary forging",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -1566,6 +4485,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "adamant_carapace",
      "level": 2
+    },
+    {
+     "skill_id": "storm_call",
+     "level": 2
     }
    ],
    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
@@ -1584,6 +4507,110 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -30,
+    "temp_max_c": 5,
+    "zone": "Frozen peaks"
+   },
+   "names": {
+    "en": "Storm Wyvern",
+    "jp": ""
+   },
+   "region_ids": [
+    "frost_crown"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Frozen peaks",
+    "summer": "Frozen peaks",
+    "autumn": "Frozen peaks",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Storm Wyvern signs near frost crown — none have brought back proof.",
+    "An old ranger claims the Storm Wyvern only shows itself when the frozen peaks fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "frost_crown": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Snow"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Storm Wyvern was born wherever the wind carried it.",
+   "named_specimens": [
+    {
+     "name": "Old Wyvern",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -1641,6 +4668,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Fairy Dragon",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Fairy Dragon signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Fairy Dragon only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Fairy Dragon was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragon",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Hallowed Lich"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "fey glamours, woven charm-craft",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1697,6 +4836,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 80,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Shadow Kobold",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": [
+     "Half Earth Lord",
+     "Arachne Matriarch",
+     "Shadow Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Shadow Kobold signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Kobold only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Kobold was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Kobold",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "shadow snares, tripwires",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -1753,6 +5004,114 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Apex Sky Dragon",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Apex Sky Dragon signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Apex Sky Dragon only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Apex Sky Dragon was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dragon",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -1808,6 +5167,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 60,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Trap Weaver",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Trap Weaver signs near underdark — none have brought back proof.",
+    "An old ranger claims the Trap Weaver only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Trap Weaver was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Weaver",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin",
+    "Cave Spider"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "elaborate multi-stage trap webs",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -1863,6 +5334,115 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Shadow Arachnid",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": [
+     "Half Earth Lord",
+     "Arachne Matriarch",
+     "Shadow Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Shadow Ooze",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Shadow Arachnid signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Arachnid only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "underdark": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Arachnid was forged in the underground cool during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "silk lines and drop-weights",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -1920,6 +5500,109 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 38,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Blighted Mite",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Blighted Mite signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Blighted Mite only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Blighted Mite was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Foul Sludge"
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -1976,6 +5659,116 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Arachne Matriarch",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Arachne Matriarch signs near underdark — none have brought back proof.",
+    "An old ranger claims the Arachne Matriarch only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Arachne Matriarch was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Matriarch",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Half Earth Lord"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "loom-craft, silk mechanisms",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -2031,6 +5824,121 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 95,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Ironclad Tarantula",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ironclad Tarantula signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ironclad Tarantula only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ironclad Tarantula was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Tarantula",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Quicksilver Ooze"
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "burrow bracing, debris armor",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -2087,6 +5995,115 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Gossamer Fae",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Gossamer Fae signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Gossamer Fae only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Gossamer Fae was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Fae",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "thread glamours, snares of light",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -2143,6 +6160,123 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Rift Weaver",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Abyssal Slime",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Rift Weaver signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Rift Weaver only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Rift Weaver was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Weaver",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Orc Disaster",
+    "Astral Archlich",
+    "Abyssal Slime"
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "stitched spatial apparatus, anchor looms",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
    }
   },
   {
@@ -2199,6 +6333,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 130,
     "Curse Resist": 115
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Abyssal Silk Empress",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Blood Lord",
+     "Orc Disaster",
+     "Blood Raid Empress"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Rift Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Abyssal Silk Empress signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Abyssal Silk Empress only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Abyssal Silk Empress was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Empress",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "pressure-woven abyssal looms",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -2253,6 +6500,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 100,
     "Poison Resist": 60,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Bone Deadeye",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Goblin Vampire",
+     "Skeleton Knight",
+     "Dullahan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Bone Deadeye signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Bone Deadeye only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Bone Deadeye was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Deadeye",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Skeleton"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bone bows, bolts, sight markers",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -2287,6 +6647,10 @@ window.ASCEND_DATA = {
     {
      "skill_id": "necrotic_aura",
      "level": 1
+    },
+    {
+     "skill_id": "sovereign_aura",
+     "level": 1
     }
    ],
    "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -2305,6 +6669,114 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Skeleton Knight",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Skeleton Knight signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Skeleton Knight only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "common"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Skeleton Knight was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Goblin Vampire"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "full arms maintenance by rote",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -2361,6 +6833,109 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 10,
+    "temp_max_c": 32,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Cracked Rattler",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Cracked Rattler signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Cracked Rattler only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Cracked Rattler was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rotting Goblin"
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -2414,6 +6989,116 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 90,
     "Curse Resist": 124
+   },
+   "climate": {
+    "temp_min_c": -10,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Dullahan",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Dullahan signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Dullahan only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "quadruped",
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Dullahan was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Dullahan",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "blade upkeep and steed tack",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -2466,6 +7151,124 @@ window.ASCEND_DATA = {
     "Bleed Resist": 130,
     "Poison Resist": 90,
     "Curse Resist": 124
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Elder Lich",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Skeleton",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Elder Lich signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Elder Lich only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Elder Lich was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lich",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Apostle"
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "arcane apparatus, phylactery craft",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
    }
   },
   {
@@ -2518,6 +7321,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": -18,
+    "temp_max_c": 10,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Astral Archlich",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Astral Archlich signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Astral Archlich only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Astral Archlich was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Archlich",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Blood Raid Empress",
+    "Rift Weaver"
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "planar instruments, star engines",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
    }
   },
   {
@@ -2574,6 +7488,121 @@ window.ASCEND_DATA = {
     "Bleed Resist": 140,
     "Poison Resist": 100,
     "Curse Resist": 133
+   },
+   "climate": {
+    "temp_min_c": 21,
+    "temp_max_c": 113,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Ashen Reaper",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Ashen Reaper signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Ashen Reaper only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Ashen Reaper was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Reaper",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Quicksilver Ooze"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "scythe upkeep, ash-rite implements",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -2630,6 +7659,114 @@ window.ASCEND_DATA = {
     "Bleed Resist": 170,
     "Poison Resist": 130,
     "Curse Resist": 160
+   },
+   "climate": {
+    "temp_min_c": -10,
+    "temp_max_c": 16,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Ossuary Seraph",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 70,
+   "maturity_days": 45,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 130,
+   "rumors": [
+    "Trappers speak of Ossuary Seraph signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Ossuary Seraph only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Ossuary Seraph was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Seraph",
+     "note": "A 50-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "ossuary architecture, relic apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -2681,6 +7818,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 60,
     "Poison Resist": 95,
     "Curse Resist": 52
+   },
+   "climate": {
+    "temp_min_c": 6,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Alchemical Slime",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Half Earth Lord",
+     "Shadow Kobold",
+     "Shadow Arachnid"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 22,
+   "maturity_days": 13,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 5,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 30,
+   "rumors": [
+    "Trappers speak of Alchemical Slime signs near underdark — none have brought back proof.",
+    "An old ranger claims the Alchemical Slime only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 1,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -5
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 8,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Alchemical Slime was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 10-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Cave Spider"
+   ],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "absorbs and reshapes matter crudely",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -2732,6 +7980,104 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 105,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Giant Slime",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Ogre",
+     "Orc Warlord",
+     "Tidal Ooze"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Giant Slime signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Giant Slime only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "everywhere": "common"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Giant Slime was born wherever the wind carried it.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -2788,6 +8134,110 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 91
+   },
+   "climate": {
+    "temp_min_c": 14,
+    "temp_max_c": 34,
+    "zone": "Humid mire"
+   },
+   "names": {
+    "en": "Foul Sludge",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Humid mire",
+    "summer": "Humid mire",
+    "autumn": "Humid mire",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Slime"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Foul Sludge signs near mist mire — none have brought back proof.",
+    "An old ranger claims the Foul Sludge only shows itself when the humid mire fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "mist_mire": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Fog",
+     "Rain"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Foul Sludge was forged in the humid mire during the Sundering.",
+   "named_specimens": [],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rotting Goblin",
+    "Blighted Mite"
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -2844,6 +8294,122 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Quicksilver Ooze",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar"
+    ],
+    "predators": [
+     "Ashen Titan",
+     "Obsidian Colossus"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Quicksilver Ooze signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Quicksilver Ooze only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "cinder_reach": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Quicksilver Ooze was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Ironclad Tarantula",
+    "Ashen Reaper"
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "pseudopod handling of loose objects",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -2899,6 +8465,111 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -12,
+    "temp_max_c": 36,
+    "zone": "Any climate"
+   },
+   "names": {
+    "en": "Tidal Ooze",
+    "jp": ""
+   },
+   "region_ids": [
+    "mist_mire"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Any climate",
+    "summer": "Any climate",
+    "autumn": "Any climate",
+    "winter": "Any climate"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Hobgoblin",
+     "High Orc",
+     "Gaunt Orc"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Tidal Ooze signs near everywhere — none have brought back proof.",
+    "An old ranger claims the Tidal Ooze only shows itself when the any climate fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "everywhere": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [],
+    "weakened": []
+   },
+   "faction": "Unaligned",
+   "origin_myth": "The Unaligned tells that the first Tidal Ooze was born wherever the wind carried it.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
    }
   },
   {
@@ -2955,6 +8626,121 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 145,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Abyssal Slime",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [],
+    "predators": [
+     "Abyssal Silk Empress"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Abyssal Silk Empress",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Abyssal Slime signs near abyssal trench — none have brought back proof.",
+    "An old ranger claims the Abyssal Slime only shows itself when the abyssal cold fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "abyssal_trench": "endangered"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Abyssal Slime was forged in the abyssal cold during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Rift Weaver"
+   ],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "deep-pressure shaping of soft material",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -3006,6 +8792,121 @@ window.ASCEND_DATA = {
     "Bleed Resist": 80,
     "Poison Resist": 115,
     "Curse Resist": 70
+   },
+   "climate": {
+    "temp_min_c": 8,
+    "temp_max_c": 29,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Sapling Slime",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": [
+     "Fairy Dragon",
+     "Gossamer Fae",
+     "Hallowed Lich"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Growls and clicks",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Sapling Slime signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Sapling Slime only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "verdant_wilds": "uncommon"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Sapling Slime was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Slime",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "support",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "shapes living wood growth",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -3061,6 +8962,120 @@ window.ASCEND_DATA = {
     "Bleed Resist": 70,
     "Poison Resist": 70,
     "Curse Resist": 61
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Ascended Vanguard",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human"
+    ],
+    "predators": [
+     "Dragonewt",
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Ascended Vanguard signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Ascended Vanguard only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Ascended Vanguard was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Vanguard",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "holy war-gear, reliquary apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -3117,6 +9132,120 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Half Dragon Ascetic",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Ascended Vanguard"
+    ],
+    "predators": [
+     "Apex Sky Dragon",
+     "Ossuary Seraph"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Dragon Ascetic signs near alpine passes — none have brought back proof.",
+    "An old ranger claims the Half Dragon Ascetic only shows itself when the alpine passes fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "alpine_passes": "endangered"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Frost Tribunal tells that the first Half Dragon Ascetic was forged in the alpine passes during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ascetic",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Simple",
+    "max_complexity": "staff, prayer beads",
+    "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
    }
   },
   {
@@ -3174,6 +9303,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Crimson Apostle",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Crimson Apostle signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Crimson Apostle only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "endangered"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Crimson Apostle was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Apostle",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Elder Lich",
+    "Crimson Valkyrie"
+   ],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "ritual blood apparatus",
+    "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
    }
   },
   {
@@ -3229,6 +9471,118 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Half Blood Lord",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Half Blood Lord signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Half Blood Lord only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Half Blood Lord was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lord",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Valkyrie"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "inherited mechanism aptitude",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -3285,6 +9639,119 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 16,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Crimson Valkyrie",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Goblin Vampire",
+     "Bone Deadeye"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Crimson Valkyrie signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Crimson Valkyrie only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Crimson Valkyrie was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Valkyrie",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Crimson Apostle",
+    "Half Blood Lord"
+   ],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "weapon maintenance, wing-harness",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -3340,6 +9807,117 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 110,
     "Curse Resist": 97
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Obsidian Colossus",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar",
+     "Ironclad Tarantula"
+    ],
+    "predators": [
+     "Ashen Titan"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Obsidian Colossus signs near cinder reach — none have brought back proof.",
+    "An old ranger claims the Obsidian Colossus only shows itself when the volcanic heat fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "cinder_reach": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Obsidian Colossus was forged in the volcanic heat during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Colossus",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "obsidian limbs as improvised tools",
+    "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
    }
   },
   {
@@ -3395,6 +9973,120 @@ window.ASCEND_DATA = {
     "Bleed Resist": 110,
     "Poison Resist": 70,
     "Curse Resist": 106
+   },
+   "climate": {
+    "temp_min_c": -4,
+    "temp_max_c": 14,
+    "zone": "Chill crypt dark"
+   },
+   "names": {
+    "en": "Bone Acolyte",
+    "jp": ""
+   },
+   "region_ids": [
+    "crypt_hollows"
+   ],
+   "notes": "",
+   "growth_curve": "early",
+   "migration": {
+    "spring": "Chill crypt dark",
+    "summer": "Chill crypt dark",
+    "autumn": "Chill crypt dark",
+    "winter": "Underground cool"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Skeleton",
+     "Bone Deadeye"
+    ],
+    "predators": [
+     "Dullahan",
+     "Elder Lich",
+     "Crimson Apostle"
+    ]
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 34,
+   "maturity_days": 21,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 4,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise",
+    "its own predators' scent"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 55,
+   "rumors": [
+    "Trappers speak of Bone Acolyte signs near crypt hollows — none have brought back proof.",
+    "An old ranger claims the Bone Acolyte only shows itself when the chill crypt dark fog rolls in."
+   ],
+   "trainer_difficulty": 2,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -10
+   },
+   "anatomy": [
+    "bipedal",
+    "floating"
+   ],
+   "stealth_footprint": 6,
+   "population": {
+    "crypt_hollows": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "The Abyssal Choir tells that the first Bone Acolyte was forged in the chill crypt dark during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Acolyte",
+     "note": "A 20-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Skilled",
+    "max_complexity": "bone charms, candle rites",
+    "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
    }
   },
   {
@@ -3447,6 +10139,123 @@ window.ASCEND_DATA = {
     "Bleed Resist": 150,
     "Poison Resist": 110,
     "Curse Resist": 142
+   },
+   "climate": {
+    "temp_min_c": 4,
+    "temp_max_c": 27,
+    "zone": "Mild forest"
+   },
+   "names": {
+    "en": "Hallowed Lich",
+    "jp": ""
+   },
+   "region_ids": [
+    "verdant_wilds"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Mild forest",
+    "summer": "Mild forest",
+    "autumn": "Mild forest",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin Archer",
+     "Goblin Beast Tamer",
+     "Kobold Tracker"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 58,
+   "maturity_days": 37,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 2,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "packs of higher-tier predators"
+   ],
+   "vocalization": {
+    "language": "Drumming pulses",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Goblin Beast Tamer",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 105,
+   "rumors": [
+    "Trappers speak of Hallowed Lich signs near verdant wilds — none have brought back proof.",
+    "An old ranger claims the Hallowed Lich only shows itself when the mild forest fog rolls in."
+   ],
+   "trainer_difficulty": 4,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -20
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 2,
+   "population": {
+    "verdant_wilds": "endangered"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Clear",
+     "Rain"
+    ],
+    "weakened": [
+     "Heatwave"
+    ]
+   },
+   "faction": "Verdant Ward",
+   "origin_myth": "The Verdant Ward tells that the first Hallowed Lich was forged in the mild forest during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Lich",
+     "note": "A 40-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "estimated",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Fairy Dragon"
+   ],
+   "tool_use": {
+    "capability": "Master",
+    "max_complexity": "sacred arcana and reliquary engines",
+    "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
    }
   },
   {
@@ -3503,6 +10312,926 @@ window.ASCEND_DATA = {
     "Bleed Resist": 90,
     "Poison Resist": 90,
     "Curse Resist": 79
+   },
+   "climate": {
+    "temp_min_c": 0,
+    "temp_max_c": 22,
+    "zone": "Underground cool"
+   },
+   "names": {
+    "en": "Shadow Ooze",
+    "jp": ""
+   },
+   "region_ids": [
+    "underdark"
+   ],
+   "notes": "",
+   "growth_curve": "balanced",
+   "migration": {
+    "spring": "Underground cool",
+    "summer": "Underground cool",
+    "autumn": "Underground cool",
+    "winter": "Mild forest"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Goblin",
+     "Kobold",
+     "Cave Spider"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 40,
+    "rest": 45,
+    "patrol": 15,
+    "active_hours": "Midnight"
+   },
+   "life_expectancy_years": 46,
+   "maturity_days": 29,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 3,
+    "parental_care": true
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "fire",
+    "loud noise"
+   ],
+   "vocalization": {
+    "language": "Hissing chorus",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Alchemical Slime",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 80,
+   "rumors": [
+    "Trappers speak of Shadow Ooze signs near underdark — none have brought back proof.",
+    "An old ranger claims the Shadow Ooze only shows itself when the underground cool fog rolls in."
+   ],
+   "trainer_difficulty": 3,
+   "taming": {
+    "method": "Patience feeding",
+    "item": "foraged greens",
+    "modifier": -15
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 4,
+   "population": {
+    "underdark": "uncommon"
+   },
+   "altitude_band": "underground",
+   "weather_affinity": {
+    "thrives": [
+     "Clear"
+    ],
+    "weakened": []
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "The Cinder Pact tells that the first Shadow Ooze was forged in the underground cool during the Sundering.",
+   "named_specimens": [
+    {
+     "name": "Old Ooze",
+     "note": "A 30-year veteran, scarred but cunning.",
+     "stat_tweak": {
+      "MaxHealth": 10
+     }
+    }
+   ],
+   "stat_provenance": "wild-measured",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "rivals": [
+    "Half Earth Lord"
+   ],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—",
+    "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+   }
+  },
+  {
+   "species": "Worldshaker Titan",
+   "tier": 6,
+   "tags": [
+    "Giant",
+    "Titan",
+    "Elemental"
+   ],
+   "habitat": "Cinder Reach kilns",
+   "diet": "Lithovore",
+   "behavior": "Slow & territorial",
+   "size_height": "12m",
+   "combat_style": "seismic strikes, forge-fire body",
+   "danger_rank": "SS",
+   "rarity": "Mythic",
+   "discovery_status": "discovered",
+   "flavor_bio": "The Ashen Titan's final forge-form: a walking mountain whose heartbeat is a kiln, said to have shaped the Cinder Reach itself.",
+   "base_stats": {
+    "STR": 57,
+    "CON": 52,
+    "END": 39
+   },
+   "recommended_training": [
+    "Train Combat Mastery",
+    "Train Blacksmithing"
+   ],
+   "images": [],
+   "variants": [],
+   "species_skills": [
+    {
+     "skill_id": "titan_quake",
+     "level": 4
+    },
+    {
+     "skill_id": "magma_plating",
+     "level": 5
+    },
+    {
+     "skill_id": "adamant_carapace",
+     "level": 5
+    }
+   ],
+   "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+   "defense_stats": {
+    "Physical DEF": 91,
+    "VS Strike": 73,
+    "VS Slash": 114,
+    "VS Thrust": 91,
+    "Magic DEF": 75,
+    "Flame DEF": 75,
+    "Lightning DEF": 75,
+    "Holy DEF": 75,
+    "Void DEF": 75,
+    "Water DEF": 75,
+    "Poise": 107,
+    "Bleed Resist": 169,
+    "Poison Resist": 169,
+    "Curse Resist": 150
+   },
+   "climate": {
+    "temp_min_c": 25,
+    "temp_max_c": 115,
+    "zone": "Volcanic heat"
+   },
+   "names": {
+    "en": "Worldshaker Titan",
+    "jp": ""
+   },
+   "region_ids": [
+    "cinder_reach"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Volcanic heat",
+    "summer": "Volcanic heat",
+    "autumn": "Volcanic heat",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc Forgeguard",
+     "Crimson Boar",
+     "Ironclad Tarantula"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 105,
+   "maturity_days": 63,
+   "reproduction": {
+    "season": "autumn",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "nothing recorded"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Obsidian Colossus",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 540,
+   "rumors": [
+    "Trappers speak of Worldshaker Titan signs near cinder reach kilns — none have brought back proof.",
+    "An old ranger claims the Worldshaker Titan only shows itself when the Volcanic heat turn."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "colossal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "cinder_reach": "mythic"
+   },
+   "altitude_band": "lowlands",
+   "weather_affinity": {
+    "thrives": [
+     "Heatwave"
+    ],
+    "weakened": [
+     "Rain"
+    ]
+   },
+   "faction": "Cinder Pact",
+   "origin_myth": "When an Ashen Titan's kiln-heart has absorbed a century of forge-fire, it ceases shaping metal and begins shaping the land itself.",
+   "named_specimens": [],
+   "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Crude",
+    "max_complexity": "tears up terrain, hurls burning debris"
+   }
+  },
+  {
+   "species": "Empyrean Dragon Sovereign",
+   "tier": 6,
+   "tags": [
+    "Dragon",
+    "Celestial",
+    "Elemental"
+   ],
+   "habitat": "Above the Mountain Gate",
+   "diet": "Carnivore",
+   "behavior": "Regal & far-seeing",
+   "size_height": "9m",
+   "combat_style": "sky dominion, heavenrend flame",
+   "danger_rank": "SS",
+   "rarity": "Mythic",
+   "discovery_status": "discovered",
+   "flavor_bio": "An Apex Sky Dragon that has outflown every challenger and every horizon; the sky under its wings is considered claimed territory.",
+   "base_stats": {
+    "STR": 52,
+    "INT": 52,
+    "CON": 47
+   },
+   "recommended_training": [
+    "Train Wind Magic",
+    "Train Lightning Magic"
+   ],
+   "images": [],
+   "variants": [],
+   "species_skills": [
+    {
+     "skill_id": "heavenrend_roar",
+     "level": 4
+    },
+    {
+     "skill_id": "dragon_breath",
+     "level": 5
+    },
+    {
+     "skill_id": "storm_call",
+     "level": 4
+    }
+   ],
+   "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+   "defense_stats": {
+    "Physical DEF": 91,
+    "VS Strike": 73,
+    "VS Slash": 140,
+    "VS Thrust": 91,
+    "Magic DEF": 75,
+    "Flame DEF": 108,
+    "Lightning DEF": 75,
+    "Holy DEF": 114,
+    "Void DEF": 95,
+    "Water DEF": 75,
+    "Poise": 150,
+    "Bleed Resist": 169,
+    "Poison Resist": 169,
+    "Curse Resist": 150
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Empyrean Dragon Sovereign",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 105,
+   "maturity_days": 63,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "nothing recorded"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 390,
+   "rumors": [
+    "Trappers speak of Empyrean Dragon Sovereign signs near above the mountain gate — none have brought back proof.",
+    "An old ranger claims the Empyrean Dragon Sovereign only shows itself when the Alpine passes turn."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "mythic"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The Mountain Gate accepts many, but the sky above it is a second gate with no door — only the Sovereign has ever flown back down through it.",
+   "named_specimens": [],
+   "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—"
+   }
+  },
+  {
+   "species": "Voidlace Matriarch",
+   "tier": 6,
+   "tags": [
+    "Insectoid",
+    "Voidborn",
+    "DemiDemon"
+   ],
+   "habitat": "Abyssal trench shelves",
+   "diet": "Carnivore",
+   "behavior": "Patient & calculating",
+   "size_height": "6m",
+   "combat_style": "void snares, layered ambush",
+   "danger_rank": "SS",
+   "rarity": "Mythic",
+   "discovery_status": "discovered",
+   "flavor_bio": "The Empress's web has grown past the trench walls and into the spaces between; her larder of lost travelers is the stuff of sailor's hymns.",
+   "base_stats": {
+    "ARC": 57,
+    "INT": 47,
+    "AGI": 42
+   },
+   "recommended_training": [
+    "Train Stealth",
+    "Train Ambush"
+   ],
+   "images": [],
+   "variants": [],
+   "species_skills": [
+    {
+     "skill_id": "void_lace_weaving",
+     "level": 4
+    },
+    {
+     "skill_id": "venom_glands",
+     "level": 5
+    },
+    {
+     "skill_id": "spider_silk_weaving",
+     "level": 5
+    }
+   ],
+   "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+   "defense_stats": {
+    "Physical DEF": 91,
+    "VS Strike": 73,
+    "VS Slash": 114,
+    "VS Thrust": 91,
+    "Magic DEF": 75,
+    "Flame DEF": 75,
+    "Lightning DEF": 75,
+    "Holy DEF": 75,
+    "Void DEF": 75,
+    "Water DEF": 75,
+    "Poise": 107,
+    "Bleed Resist": 169,
+    "Poison Resist": 169,
+    "Curse Resist": 150
+   },
+   "climate": {
+    "temp_min_c": -14,
+    "temp_max_c": 12,
+    "zone": "Abyssal cold"
+   },
+   "names": {
+    "en": "Voidlace Matriarch",
+    "jp": ""
+   },
+   "region_ids": [
+    "abyssal_trench"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Abyssal cold",
+    "summer": "Abyssal cold",
+    "autumn": "Abyssal cold",
+    "winter": "Humid mire"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Blood Lord",
+     "Orc Disaster",
+     "Blood Raid Empress"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 105,
+   "maturity_days": 63,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "nothing recorded"
+   ],
+   "vocalization": {
+    "language": "Silent signs",
+    "pack_coordination": false
+   },
+   "symbionts": [
+    {
+     "species": "Rift Weaver",
+     "effect": "shares territory; +5% defense while allied"
+    }
+   ],
+   "territory_km2": 390,
+   "rumors": [
+    "Trappers speak of Voidlace Matriarch signs near abyssal trench shelves — none have brought back proof.",
+    "An old ranger claims the Voidlace Matriarch only shows itself when the Abyssal cold turn."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "abyssal_trench": "mythic"
+   },
+   "altitude_band": "abyssal",
+   "weather_affinity": {
+    "thrives": [
+     "Fog"
+    ],
+    "weakened": [
+     "Clear"
+    ]
+   },
+   "faction": "Abyssal Choir",
+   "origin_myth": "Sailors say the trench learned to weave where the Empress taught it, and that her oldest snare has been closing for three generations.",
+   "named_specimens": [],
+   "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "pressure-woven abyssal looms"
+   }
+  },
+  {
+   "species": "Sepulcher Archon",
+   "tier": 6,
+   "tags": [
+    "Undead",
+    "Celestial",
+    "Spirit"
+   ],
+   "habitat": "Crypt Hollows reliquaries",
+   "diet": "None (undead)",
+   "behavior": "Ceremonial & inexorable",
+   "size_height": "4m",
+   "combat_style": "requiem magic, wardentomb",
+   "danger_rank": "SS",
+   "rarity": "Mythic",
+   "discovery_status": "discovered",
+   "flavor_bio": "A Seraph that has heard every confession the crypts could hold; it does not hunt the living so much as administer them.",
+   "base_stats": {
+    "WIS": 57,
+    "CHA": 47,
+    "WIL": 47
+   },
+   "recommended_training": [
+    "Train Necrotic Aura",
+    "Train Astral Resonance"
+   ],
+   "images": [],
+   "variants": [],
+   "species_skills": [
+    {
+     "skill_id": "requiem_bell",
+     "level": 4
+    },
+    {
+     "skill_id": "necrotic_aura",
+     "level": 5
+    },
+    {
+     "skill_id": "astral_resonance",
+     "level": 5
+    }
+   ],
+   "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+   "defense_stats": {
+    "Physical DEF": 91,
+    "VS Strike": 73,
+    "VS Slash": 114,
+    "VS Thrust": 91,
+    "Magic DEF": 75,
+    "Flame DEF": 75,
+    "Lightning DEF": 75,
+    "Holy DEF": 99,
+    "Void DEF": 121,
+    "Water DEF": 75,
+    "Poise": 126,
+    "Bleed Resist": 221,
+    "Poison Resist": 169,
+    "Curse Resist": 208
+   },
+   "climate": {
+    "temp_min_c": -10,
+    "temp_max_c": 16,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Sepulcher Archon",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 105,
+   "maturity_days": 63,
+   "reproduction": {
+    "season": "spring",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "nothing recorded"
+   ],
+   "vocalization": {
+    "language": "Mimicry speech",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 390,
+   "rumors": [
+    "Trappers speak of Sepulcher Archon signs near crypt hollows reliquaries — none have brought back proof.",
+    "An old ranger claims the Sepulcher Archon only shows itself when the Alpine passes turn."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "floating"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "mythic"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "Every reliquary bell in the Crypt Hollows is tuned to one note; the Archon is what answers when they are all rung at once.",
+   "named_specimens": [],
+   "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "Expert",
+    "max_complexity": "ossuary architecture, relic apparatus"
+   }
+  },
+  {
+   "species": "Cataclysm Sovereign",
+   "tier": 7,
+   "tags": [
+    "Dragon",
+    "Celestial",
+    "Cursed"
+   ],
+   "habitat": "Wherever the edict lands",
+   "diet": "None (blessed)",
+   "behavior": "Inevitable",
+   "size_height": "14m",
+   "combat_style": "apocalypse edict, world-shaping flame",
+   "danger_rank": "SS",
+   "rarity": "Mythic",
+   "discovery_status": "secret",
+   "flavor_bio": "The god-touched terminus of dragon lineage: a sovereign that has spoken the Edict and must now carry it until the world agrees.",
+   "base_stats": {
+    "STR": 68,
+    "INT": 68,
+    "CON": 61
+   },
+   "recommended_training": [
+    "Train Astral Resonance",
+    "Train Combat Mastery"
+   ],
+   "images": [],
+   "variants": [],
+   "species_skills": [
+    {
+     "skill_id": "apocalypse_edict",
+     "level": 5
+    },
+    {
+     "skill_id": "heavenrend_roar",
+     "level": 5
+    },
+    {
+     "skill_id": "sovereign_aura",
+     "level": 5
+    }
+   ],
+   "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+   "defense_stats": {
+    "Physical DEF": 118,
+    "VS Strike": 95,
+    "VS Slash": 182,
+    "VS Thrust": 118,
+    "Magic DEF": 98,
+    "Flame DEF": 140,
+    "Lightning DEF": 98,
+    "Holy DEF": 148,
+    "Void DEF": 124,
+    "Water DEF": 98,
+    "Poise": 195,
+    "Bleed Resist": 220,
+    "Poison Resist": 220,
+    "Curse Resist": 195
+   },
+   "climate": {
+    "temp_min_c": -6,
+    "temp_max_c": 18,
+    "zone": "Alpine passes"
+   },
+   "names": {
+    "en": "Cataclysm Sovereign",
+    "jp": ""
+   },
+   "region_ids": [
+    "alpine_passes"
+   ],
+   "notes": "",
+   "growth_curve": "late",
+   "migration": {
+    "spring": "Alpine passes",
+    "summer": "Alpine passes",
+    "autumn": "Alpine passes",
+    "winter": "Frozen peaks"
+   },
+   "starred": false,
+   "diet_web": {
+    "prey": [
+     "Orc",
+     "Human",
+     "Dragonewt"
+    ],
+    "predators": []
+   },
+   "activity_budget": {
+    "hunt": 30,
+    "rest": 35,
+    "patrol": 15,
+    "active_hours": "Daytime"
+   },
+   "life_expectancy_years": 158,
+   "maturity_days": 88,
+   "reproduction": {
+    "season": "summer",
+    "clutch_size": 1,
+    "parental_care": false
+   },
+   "dimorphism": {
+    "male_stat_mods": {
+     "STR": 1,
+     "MaxHealth": 3
+    },
+    "female_stat_mods": {
+     "AGI": 1,
+     "MaxMana": 3
+    }
+   },
+   "fear_triggers": [
+    "nothing recorded"
+   ],
+   "vocalization": {
+    "language": "Crystal-song",
+    "pack_coordination": false
+   },
+   "symbionts": [],
+   "territory_km2": 1170,
+   "rumors": [
+    "Trappers speak of Cataclysm Sovereign signs near wherever the edict lands — none have brought back proof.",
+    "An old ranger claims the Cataclysm Sovereign only shows itself when the Alpine passes turn."
+   ],
+   "trainer_difficulty": 5,
+   "taming": {
+    "method": "Combat dominance then bonding",
+    "item": "foraged greens",
+    "modifier": -25
+   },
+   "anatomy": [
+    "bipedal"
+   ],
+   "stealth_footprint": 1,
+   "population": {
+    "alpine_passes": "mythic"
+   },
+   "altitude_band": "montane",
+   "weather_affinity": {
+    "thrives": [
+     "Wind"
+    ],
+    "weakened": [
+     "Fog"
+    ]
+   },
+   "faction": "Frost Tribunal",
+   "origin_myth": "The old hymns end mid-verse when they reach this name. Whatever the first Sovereign asked of its god, the answer is still being delivered.",
+   "named_specimens": [],
+   "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+   "role": "tank",
+   "pack_size": 1,
+   "pair_bond": null,
+   "feud_memory": [],
+   "tool_use": {
+    "capability": "None",
+    "max_complexity": "—"
    }
   }
  ],
@@ -4051,7 +11780,11 @@ window.ASCEND_DATA = {
      "overworked_to_exhaustion"
     ],
     "environment": "volcanic_cavern",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Hallowed Lich",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -4500,7 +12233,11 @@ window.ASCEND_DATA = {
      "100_days_survived"
     ],
     "environment": "volcanic_cavern",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Orc Disaster",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -4559,7 +12296,11 @@ window.ASCEND_DATA = {
     ],
     "special_conditions": [],
     "environment": "ancient_forest",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Trap Weaver",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": true,
@@ -5140,7 +12881,11 @@ window.ASCEND_DATA = {
      "nighttime_only"
     ],
     "environment": "deep_dungeon",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Crimson Boar",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -6150,7 +13895,11 @@ window.ASCEND_DATA = {
      "100_days_survived"
     ],
     "environment": "any",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Hallowed Lich",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -6212,7 +13961,11 @@ window.ASCEND_DATA = {
      "survived_100_losses"
     ],
     "environment": "polluted_swamp",
-    "defense_stats": {}
+    "defense_stats": {},
+    "co_evo": {
+     "with": "Quicksilver Ooze",
+     "shared_battles": 3
+    }
    },
    "variant_flags": {
     "is_variant": false,
@@ -7073,6 +14826,284 @@ window.ASCEND_DATA = {
    "alternative_evolutions": [
     "giant_slime_to_mirror_ooze"
    ]
+  },
+  {
+   "node_id": "ashen_titan_to_worldshaker_titan",
+   "source_species": "Ashen Titan",
+   "target_species": "Worldshaker Titan",
+   "path_tags": [
+    "Giant",
+    "Titan",
+    "Elemental"
+   ],
+   "required_quota": 5,
+   "priority": 90,
+   "dojo_locked": false,
+   "requirements": {
+    "level": 48,
+    "combat_stats": {
+     "STR": ">= 95",
+     "CON": ">= 90"
+    },
+    "care_stats": {
+     "discipline": ">= 40"
+    },
+    "battles": {
+     "battles_won": 60,
+     "battles_total": 80,
+     "win_rate": 0.7
+    },
+    "age_days": 120,
+    "time_of_day": "any",
+    "item_trigger": null,
+    "skills": [
+     "Magma Plating",
+     "Adamant Carapace"
+    ],
+    "special_conditions": [],
+    "environment": "cinder_reach",
+    "defense_stats": {}
+   },
+   "variant_flags": {
+    "is_variant": false,
+    "is_class_variant": false,
+    "is_bad_evolution": false,
+    "is_secret": false,
+    "blessing_required": false,
+    "blessing_patron": "none",
+    "rare_species": false,
+    "gender_role": "neutral"
+   },
+   "stat_bonuses": {
+    "STR": 8,
+    "CON": 7,
+    "END": 5
+   },
+   "evolution_lore": "When an Ashen Titan's kiln-heart has absorbed a century of forge-fire, it ceases shaping metal and begins shaping the land itself.",
+   "alternative_evolutions": []
+  },
+  {
+   "node_id": "apex_sky_dragon_to_empyrean_dragon_sovereign",
+   "source_species": "Apex Sky Dragon",
+   "target_species": "Empyrean Dragon Sovereign",
+   "path_tags": [
+    "Dragon",
+    "Celestial",
+    "Elemental"
+   ],
+   "required_quota": 5,
+   "priority": 90,
+   "dojo_locked": false,
+   "requirements": {
+    "level": 52,
+    "combat_stats": {
+     "STR": ">= 100",
+     "INT": ">= 100"
+    },
+    "care_stats": {
+     "discipline": ">= 45"
+    },
+    "battles": {
+     "battles_won": 70,
+     "battles_total": 85,
+     "win_rate": 0.75
+    },
+    "age_days": 150,
+    "time_of_day": "any",
+    "item_trigger": null,
+    "skills": [
+     "Dragon Breath",
+     "Adamant Carapace"
+    ],
+    "special_conditions": [
+     "witnessed by another apex species"
+    ],
+    "environment": "alpine_passes",
+    "defense_stats": {}
+   },
+   "variant_flags": {
+    "is_variant": false,
+    "is_class_variant": false,
+    "is_bad_evolution": false,
+    "is_secret": false,
+    "blessing_required": false,
+    "blessing_patron": "none",
+    "rare_species": false,
+    "gender_role": "neutral"
+   },
+   "stat_bonuses": {
+    "STR": 7,
+    "INT": 8,
+    "CON": 5
+   },
+   "evolution_lore": "The Mountain Gate accepts many, but the sky above it is a second gate with no door — only the Sovereign has ever flown back down through it.",
+   "alternative_evolutions": []
+  },
+  {
+   "node_id": "abyssal_silk_empress_to_voidlace_matriarch",
+   "source_species": "Abyssal Silk Empress",
+   "target_species": "Voidlace Matriarch",
+   "path_tags": [
+    "Insectoid",
+    "Voidborn",
+    "DemiDemon"
+   ],
+   "required_quota": 5,
+   "priority": 90,
+   "dojo_locked": false,
+   "requirements": {
+    "level": 50,
+    "combat_stats": {
+     "ARC": ">= 95",
+     "AGI": ">= 90"
+    },
+    "care_stats": {
+     "care_mistakes": "<= 2"
+    },
+    "battles": {
+     "battles_won": 60,
+     "battles_total": 78,
+     "win_rate": 0.72
+    },
+    "age_days": 130,
+    "time_of_day": "Midnight",
+    "item_trigger": null,
+    "skills": [
+     "Spider Silk Weaving",
+     "Venom Glands"
+    ],
+    "special_conditions": [],
+    "environment": "abyssal_trench",
+    "defense_stats": {}
+   },
+   "variant_flags": {
+    "is_variant": false,
+    "is_class_variant": false,
+    "is_bad_evolution": false,
+    "is_secret": false,
+    "blessing_required": false,
+    "blessing_patron": "none",
+    "rare_species": false,
+    "gender_role": "neutral"
+   },
+   "stat_bonuses": {
+    "ARC": 7,
+    "INT": 6,
+    "AGI": 6
+   },
+   "evolution_lore": "Sailors say the trench learned to weave where the Empress taught it, and that her oldest snare has been closing for three generations.",
+   "alternative_evolutions": []
+  },
+  {
+   "node_id": "ossuary_seraph_to_sepulcher_archon",
+   "source_species": "Ossuary Seraph",
+   "target_species": "Sepulcher Archon",
+   "path_tags": [
+    "Undead",
+    "Celestial",
+    "Spirit"
+   ],
+   "required_quota": 5,
+   "priority": 90,
+   "dojo_locked": false,
+   "requirements": {
+    "level": 50,
+    "combat_stats": {
+     "WIS": ">= 95",
+     "WIL": ">= 90"
+    },
+    "care_stats": {
+     "discipline": ">= 40"
+    },
+    "battles": {
+     "battles_won": 55,
+     "battles_total": 75,
+     "win_rate": 0.7
+    },
+    "age_days": 140,
+    "time_of_day": "Midnight",
+    "item_trigger": null,
+    "skills": [
+     "Necrotic Aura",
+     "Astral Resonance"
+    ],
+    "special_conditions": [],
+    "environment": "crypt_hollows",
+    "defense_stats": {}
+   },
+   "variant_flags": {
+    "is_variant": false,
+    "is_class_variant": false,
+    "is_bad_evolution": false,
+    "is_secret": false,
+    "blessing_required": false,
+    "blessing_patron": "none",
+    "rare_species": false,
+    "gender_role": "neutral"
+   },
+   "stat_bonuses": {
+    "WIS": 8,
+    "CHA": 6,
+    "WIL": 6
+   },
+   "evolution_lore": "Every reliquary bell in the Crypt Hollows is tuned to one note; the Archon is what answers when they are all rung at once.",
+   "alternative_evolutions": []
+  },
+  {
+   "node_id": "empyrean_dragon_sovereign_to_cataclysm_sovereign",
+   "source_species": "Empyrean Dragon Sovereign",
+   "target_species": "Cataclysm Sovereign",
+   "path_tags": [
+    "Dragon",
+    "Celestial",
+    "Cursed"
+   ],
+   "required_quota": 5,
+   "priority": 90,
+   "dojo_locked": false,
+   "requirements": {
+    "level": 65,
+    "combat_stats": {
+     "STR": ">= 130",
+     "INT": ">= 130"
+    },
+    "care_stats": {
+     "discipline": ">= 60"
+    },
+    "battles": {
+     "battles_won": 100,
+     "battles_total": 115,
+     "win_rate": 0.85
+    },
+    "age_days": 365,
+    "time_of_day": "any",
+    "item_trigger": {
+     "item": "holy_relic",
+     "mode": "gradual"
+    },
+    "skills": [
+     "Heavenrend Roar",
+     "Sovereign Aura"
+    ],
+    "special_conditions": [
+     "survived a god's blessing"
+    ],
+    "environment": "any",
+    "defense_stats": {}
+   },
+   "variant_flags": {
+    "is_secret": true,
+    "blessing_required": true,
+    "blessing_patron": "god",
+    "rare_species": true
+   },
+   "stat_bonuses": {
+    "STR": 10,
+    "INT": 10,
+    "WIL": 8
+   },
+   "evolution_lore": "The old hymns end mid-verse when they reach this name. Whatever the first Sovereign asked of its god, the answer is still being delivered.",
+   "alternative_evolutions": []
   }
  ],
  "skills": [
@@ -7137,7 +15168,13 @@ window.ASCEND_DATA = {
    "cost": "24 Stamina",
    "status_buildup": {
     "Bleed": 35
-   }
+   },
+   "requires": [
+    {
+     "skill_id": "swordsmanship",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "quickdraw_bowcraft",
@@ -7198,7 +15235,13 @@ window.ASCEND_DATA = {
    "cost": "26 Stamina",
    "status_buildup": {
     "Bleed": 15
-   }
+   },
+   "requires": [
+    {
+     "skill_id": "quickdraw_bowcraft",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "pack_ambush",
@@ -7261,7 +15304,13 @@ window.ASCEND_DATA = {
    "damage_types": [],
    "base_power": 0,
    "cost": "None (Passive)",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "pack_ambush",
+     "level": 2
+    }
+   ]
   },
   {
    "skill_id": "warlord_command",
@@ -7296,7 +15345,13 @@ window.ASCEND_DATA = {
    ],
    "base_power": 25,
    "cost": "20 Stamina",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "pack_ambush",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "iron_hide",
@@ -7364,7 +15419,13 @@ window.ASCEND_DATA = {
    "damage_types": [],
    "base_power": 0,
    "cost": "None (Passive)",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "iron_hide",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "crimson_bloodlust",
@@ -7393,7 +15454,13 @@ window.ASCEND_DATA = {
    "cost": "22 Mana",
    "status_buildup": {
     "Bleed": 40
-   }
+   },
+   "requires": [
+    {
+     "skill_id": "starvation_frenzy",
+     "level": 2
+    }
+   ]
   },
   {
    "skill_id": "starvation_frenzy",
@@ -7506,7 +15573,13 @@ window.ASCEND_DATA = {
    ],
    "base_power": 95,
    "cost": "45 Mana",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "crimson_bloodlust",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "mana_circulation",
@@ -7573,7 +15646,13 @@ window.ASCEND_DATA = {
    "damage_types": [],
    "base_power": 0,
    "cost": "None (Passive)",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "mana_circulation",
+     "level": 4
+    }
+   ]
   },
   {
    "skill_id": "regeneration",
@@ -7636,7 +15715,13 @@ window.ASCEND_DATA = {
    "damage_types": [],
    "base_power": 0,
    "cost": "None (Passive)",
-   "status_buildup": {}
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "regeneration",
+     "level": 3
+    }
+   ]
   },
   {
    "skill_id": "unbreakable_will",
@@ -7696,6 +15781,300 @@ window.ASCEND_DATA = {
    ],
    "base_power": 30,
    "cost": "20 Mana",
+   "status_buildup": {},
+   "requires": [
+    {
+     "skill_id": "mana_circulation",
+     "level": 2
+    }
+   ]
+  },
+  {
+   "skill_id": "ember_sprint",
+   "name": "Ember Sprint",
+   "tags": [
+    "Survival",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Common",
+   "innate_note": "",
+   "max_level": 5,
+   "milestone_evolution": null,
+   "effort_trigger": "Win a battle after taking the first hit",
+   "prerequisites": [],
+   "effect": "Kicks off with a burst of searing speed; the next Physical strike this battle gains +10 power.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Physical - Regular"
+   ],
+   "base_power": 22,
+   "cost": "10 Stamina",
+   "status_buildup": {
+    "Bleed": 10
+   }
+  },
+  {
+   "skill_id": "storm_call",
+   "name": "Storm Call",
+   "tags": [
+    "Magic",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Rare",
+   "innate_note": "",
+   "max_level": 5,
+   "milestone_evolution": null,
+   "effort_trigger": "Battle during a Clear-sky storm front",
+   "prerequisites": [
+    "Mana Circulation"
+   ],
+   "effect": "Pulls a localized gale-front down onto the field; strikes with charged wind pressure.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Magic"
+   ],
+   "base_power": 42,
+   "cost": "26 Mana",
+   "status_buildup": {}
+  },
+  {
+   "skill_id": "worldsight",
+   "name": "Worldsight",
+   "tags": [
+    "Magic",
+    "Passive"
+   ],
+   "activation": "Passive",
+   "learning_rank": "Rare",
+   "innate_note": "",
+   "max_level": 5,
+   "milestone_evolution": null,
+   "effort_trigger": "Track a quarry across two regions without losing it",
+   "prerequisites": [],
+   "effect": "Reads terrain and intent at a glance; the holder acts first in the opening exchange of any battle.",
+   "stat_buffs": {
+    "flat": {
+     "PER": 2
+    },
+    "percent": {}
+   },
+   "damage_types": [],
+   "base_power": 0,
+   "cost": "",
+   "status_buildup": {}
+  },
+  {
+   "skill_id": "titan_quake",
+   "name": "Titan Quake",
+   "tags": [
+    "Combat",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Mythic",
+   "innate_note": "",
+   "max_level": 10,
+   "milestone_evolution": null,
+   "effort_trigger": "Shatter a fortified position in a single battle",
+   "prerequisites": [
+    "Adamant Carapace"
+   ],
+   "effect": "Slams the ground with mass-only force; the shockwave ignores VS Slash and VS Thrust entirely.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Physical - Regular"
+   ],
+   "base_power": 78,
+   "cost": "40 Stamina",
+   "status_buildup": {}
+  },
+  {
+   "skill_id": "heavenrend_roar",
+   "name": "Heavenrend Roar",
+   "tags": [
+    "Dragon",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Mythic",
+   "innate_note": "",
+   "max_level": 10,
+   "milestone_evolution": null,
+   "effort_trigger": "Hold the Mountain Gate against three challengers",
+   "prerequisites": [
+    "Dragon Breath"
+   ],
+   "effect": "A roar that tears the sky open; flame rides the pressure wave and scorches formations.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Fire"
+   ],
+   "base_power": 82,
+   "cost": "45 Mana",
+   "status_buildup": {
+    "Bleed": 15
+   }
+  },
+  {
+   "skill_id": "void_lace_weaving",
+   "name": "Voidlace Weaving",
+   "tags": [
+    "Voidborn",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Mythic",
+   "innate_note": "",
+   "max_level": 10,
+   "milestone_evolution": null,
+   "effort_trigger": "Weave a snare that holds a Tier 4 or higher foe",
+   "prerequisites": [
+    "Spider Silk Weaving"
+   ],
+   "effect": "Spins silk threaded with void-stuff; bound foes lose stamina as the weave tightens.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Void"
+   ],
+   "base_power": 66,
+   "cost": "38 Mana",
+   "status_buildup": {
+    "Curse": 25
+   }
+  },
+  {
+   "skill_id": "requiem_bell",
+   "name": "Requiem Bell",
+   "tags": [
+    "Spirit",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Mythic",
+   "innate_note": "",
+   "max_level": 10,
+   "milestone_evolution": null,
+   "effort_trigger": "Guide a lost soul to rest",
+   "prerequisites": [
+    "Necrotic Aura"
+   ],
+   "effect": "Rings a dirge only the dying hear clearly; saps the foe's will to fight on.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Magic"
+   ],
+   "base_power": 70,
+   "cost": "42 Mana",
+   "status_buildup": {
+    "Curse": 30
+   }
+  },
+  {
+   "skill_id": "apocalypse_edict",
+   "name": "Apocalypse Edict",
+   "tags": [
+    "Magic",
+    "Cursed",
+    "Active"
+   ],
+   "activation": "Active",
+   "learning_rank": "Mythic",
+   "innate_note": "Granted only through a god's blessing — never learned by choice.",
+   "max_level": 10,
+   "milestone_evolution": null,
+   "effort_trigger": "Receive and survive a god's blessing",
+   "prerequisites": [
+    "Astral Resonance"
+   ],
+   "effect": "Speaks a single word of ending; the battlefield itself erodes while the edict stands.",
+   "stat_buffs": {
+    "flat": {},
+    "percent": {}
+   },
+   "damage_types": [
+    "Magic",
+    "Void"
+   ],
+   "base_power": 95,
+   "cost": "60 Mana",
+   "status_buildup": {
+    "Curse": 40
+   }
+  },
+  {
+   "skill_id": "magma_plating",
+   "name": "Magma Plating",
+   "tags": [
+    "Racial",
+    "Passive"
+   ],
+   "activation": "Passive",
+   "learning_rank": "Rare",
+   "innate_note": "",
+   "max_level": 5,
+   "milestone_evolution": null,
+   "effort_trigger": "Forge while the plating is white-hot",
+   "prerequisites": [],
+   "effect": "Living plate-rock flows and reseals; Flame DEF bonuses apply double against fire damage.",
+   "stat_buffs": {
+    "flat": {
+     "Flame DEF": 4
+    },
+    "percent": {}
+   },
+   "damage_types": [],
+   "base_power": 0,
+   "cost": "",
+   "status_buildup": {}
+  },
+  {
+   "skill_id": "sovereign_aura",
+   "name": "Sovereign Aura",
+   "tags": [
+    "Tamer",
+    "Passive"
+   ],
+   "activation": "Passive",
+   "learning_rank": "Mythic",
+   "innate_note": "",
+   "max_level": 5,
+   "milestone_evolution": null,
+   "effort_trigger": "Lead an allied pack to victory without striking yourself",
+   "prerequisites": [
+    "Unbreakable Will"
+   ],
+   "effect": "Projects command presence; allied creatures fighting alongside gain +5% STR and never flee.",
+   "stat_buffs": {
+    "flat": {
+     "MaxHealth": 6
+    },
+    "percent": {
+     "STR": 5
+    }
+   },
+   "damage_types": [],
+   "base_power": 0,
+   "cost": "",
    "status_buildup": {}
   }
  ],
@@ -7713,7 +16092,9 @@ window.ASCEND_DATA = {
     "Bleed": 18
    },
    "defense_bonuses": {},
-   "notes": "Common early-game slashing blade; weak against heavy Slash DEF."
+   "notes": "Common early-game slashing blade; weak against heavy Slash DEF.",
+   "weight": 2,
+   "effect": "Passive: fast draw — the wielder's first attack each battle ignores 5 VS Slash on the defender."
   },
   {
    "equip_id": "iron_warhammer",
@@ -7726,7 +16107,9 @@ window.ASCEND_DATA = {
    "elemental_damage": {},
    "status_buildup": {},
    "defense_bonuses": {},
-   "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest)."
+   "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest).",
+   "weight": 2,
+   "effect": "Passive: cleaving weight — strikes build +10 extra Poise damage against shielded foes."
   },
   {
    "equip_id": "dawn_spear",
@@ -7742,7 +16125,9 @@ window.ASCEND_DATA = {
    },
    "status_buildup": {},
    "defense_bonuses": {},
-   "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes."
+   "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes.",
+   "weight": 2,
+   "effect": "Passive: first light — at Dawn the spear's thrusts treat target Holy DEF as 10 lower."
   },
   {
    "equip_id": "obsidian_plate",
@@ -7760,7 +16145,15 @@ window.ASCEND_DATA = {
     "Flame DEF": 24,
     "Poise": 38
    },
-   "notes": "Combat armor only — does NOT count toward evolution stat requirements."
+   "notes": "Combat armor only — does NOT count toward evolution stat requirements.",
+   "set_bonus": {
+    "set_id": "obsidian_bulwark",
+    "set_name": "Obsidian Bulwark",
+    "pieces": 2,
+    "effect": "+15% MaxHealth, immune to poison status"
+   },
+   "weight": 8,
+   "effect": "Passive: void-tempered plates absorb the first Void strike in a battle entirely."
   },
   {
    "equip_id": "poisonbite_ring",
@@ -7773,7 +16166,15 @@ window.ASCEND_DATA = {
    "defense_bonuses": {
     "Poison Resist": 65
    },
-   "notes": "Raises Poison Resist only (does not raise Toxic resist). Does not count toward evolution."
+   "notes": "Raises Poison Resist only (does not raise Toxic resist). Does not count toward evolution.",
+   "set_bonus": {
+    "set_id": "obsidian_bulwark",
+    "set_name": "Obsidian Bulwark",
+    "pieces": 2,
+    "effect": "+15% MaxHealth, immune to poison status"
+   },
+   "weight": 1,
+   "effect": "Passive: envenomed grip — the wearer's bites and claws add +6 Poison buildup."
   },
   {
    "equip_id": "abyssal_ward_charm",
@@ -7787,7 +16188,232 @@ window.ASCEND_DATA = {
     "Void DEF": 25,
     "Curse Resist": 50
    },
-   "notes": "Protects against Curse instant-death buildup in crypts."
+   "notes": "Protects against Curse instant-death buildup in crypts.",
+   "weight": 1,
+   "effect": "Passive: trench ward — Void and Water DEF apply a 5-point floor in the wearer's home region."
+  },
+  {
+   "equip_id": "ember_fang_dagger",
+   "name": "Ember Fang Dagger",
+   "slot": "Weapon",
+   "damage_types": [
+    "Physical - Slash",
+    "Fire"
+   ],
+   "physical_damage": 24,
+   "elemental_damage": {
+    "Fire": 12
+   },
+   "status_buildup": {
+    "Bleed": 14
+   },
+   "defense_bonuses": {},
+   "effect": "Passive: smoldering edge — bleed caused by this dagger cannot be staunchened while it stays hot.",
+   "notes": "A cheap fang re-forged with a cinder core; common among Cinder Reach outriders.",
+   "weight": 1
+  },
+  {
+   "equip_id": "rift_shard_caster",
+   "name": "Rift Shard Caster",
+   "slot": "Weapon",
+   "damage_types": [
+    "Void",
+    "Magic"
+   ],
+   "physical_damage": 8,
+   "elemental_damage": {
+    "Void": 30
+   },
+   "status_buildup": {
+    "Curse": 12
+   },
+   "defense_bonuses": {},
+   "effect": "Passive: thread-puller — each Void hit steals 4 of the target's stamina into the wielder.",
+   "notes": "Focus weapon grown around a stabilized rift shard; hums near the Abyssal Trench.",
+   "weight": 2
+  },
+  {
+   "equip_id": "magma_weave_mail",
+   "name": "Magma Weave Mail",
+   "slot": "Armor",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 34,
+    "VS Strike": 30,
+    "VS Slash": 36,
+    "VS Thrust": 30,
+    "Magic DEF": 22,
+    "Flame DEF": 58,
+    "Lightning DEF": 18,
+    "Holy DEF": 16,
+    "Void DEF": 16,
+    "Water DEF": 10,
+    "Poise": 40,
+    "Bleed Resist": 45,
+    "Poison Resist": 35,
+    "Curse Resist": 20
+   },
+   "effect": "Passive: heat sink — the first Fire strike against the wearer each battle heals 8 health instead.",
+   "notes": "Interlocking basalt scales over a magma-silk weave; heavy but kind to fire-blooded wearers.",
+   "weight": 9
+  },
+  {
+   "equip_id": "empyrean_scale_harness",
+   "name": "Empyrean Scale Harness",
+   "slot": "Armor",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 46,
+    "VS Strike": 38,
+    "VS Slash": 50,
+    "VS Thrust": 38,
+    "Magic DEF": 34,
+    "Flame DEF": 30,
+    "Lightning DEF": 30,
+    "Holy DEF": 44,
+    "Void DEF": 28,
+    "Water DEF": 24,
+    "Poise": 52,
+    "Bleed Resist": 55,
+    "Poison Resist": 45,
+    "Curse Resist": 45
+   },
+   "effect": "Passive: sky-girt — while airborne or on high ground, all DEF bonuses count +5 higher.",
+   "notes": "Harness cut from shed apex-dragon scale; only obeys a wearer it deems worthy.",
+   "weight": 8
+  },
+  {
+   "equip_id": "abyssal_silk_cloak",
+   "name": "Abyssal Silk Cloak",
+   "slot": "Accessory",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 12,
+    "VS Strike": 10,
+    "VS Slash": 14,
+    "VS Thrust": 12,
+    "Magic DEF": 18,
+    "Flame DEF": 10,
+    "Lightning DEF": 10,
+    "Holy DEF": 12,
+    "Void DEF": 34,
+    "Water DEF": 20,
+    "Poise": 14,
+    "Bleed Resist": 20,
+    "Poison Resist": 30,
+    "Curse Resist": 40
+   },
+   "effect": "Passive: deep-current — the wearer's first ambush each battle is treated as undetected.",
+   "notes": "Woven from Empress-grade silk; movements read one beat late to onlookers.",
+   "weight": 1
+  },
+  {
+   "equip_id": "sovereign_sigil",
+   "name": "Sovereign Sigil",
+   "slot": "Accessory",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 16,
+    "VS Strike": 14,
+    "VS Slash": 14,
+    "VS Thrust": 14,
+    "Magic DEF": 16,
+    "Flame DEF": 14,
+    "Lightning DEF": 14,
+    "Holy DEF": 14,
+    "Void DEF": 14,
+    "Water DEF": 14,
+    "Poise": 30,
+    "Bleed Resist": 25,
+    "Poison Resist": 25,
+    "Curse Resist": 30
+   },
+   "effect": "Passive: banner unseen — allies fighting beside the bearer gain +5% STR and +5 Poise.",
+   "notes": "Command-badge of a dead kingdom; resonates with creatures that lead packs.",
+   "weight": 1
+  },
+  {
+   "equip_id": "cataclysm_crown",
+   "name": "Cataclysm Crown",
+   "slot": "Accessory",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 22,
+    "VS Strike": 18,
+    "VS Slash": 18,
+    "VS Thrust": 18,
+    "Magic DEF": 26,
+    "Flame DEF": 22,
+    "Lightning DEF": 22,
+    "Holy DEF": 18,
+    "Void DEF": 26,
+    "Water DEF": 18,
+    "Poise": 44,
+    "Bleed Resist": 35,
+    "Poison Resist": 35,
+    "Curse Resist": 55
+   },
+   "effect": "Passive: word of ending — once per battle, the wearer's next skill treats all target DEF as 10 lower.",
+   "notes": "Only a blessed apex sovereign can wear it without the crown's verdict.",
+   "weight": 2
+  },
+  {
+   "equip_id": "titan_anvil_hammer",
+   "name": "Titan Anvil Hammer",
+   "slot": "Weapon",
+   "damage_types": [
+    "Physical - Regular"
+   ],
+   "physical_damage": 58,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {},
+   "effect": "Passive: forge rhythm — consecutive hits on the same target add +6 power each, up to +24.",
+   "notes": "Forged in the Ashen Titan's own kilns; doubles as a smithing anvil at rest.",
+   "weight": 14
+  },
+  {
+   "equip_id": "requiem_chime",
+   "name": "Requiem Chime",
+   "slot": "Accessory",
+   "damage_types": [],
+   "physical_damage": 0,
+   "elemental_damage": {},
+   "status_buildup": {},
+   "defense_bonuses": {
+    "Physical DEF": 10,
+    "VS Strike": 8,
+    "VS Slash": 8,
+    "VS Thrust": 8,
+    "Magic DEF": 20,
+    "Flame DEF": 12,
+    "Lightning DEF": 12,
+    "Holy DEF": 30,
+    "Void DEF": 20,
+    "Water DEF": 12,
+    "Poise": 12,
+    "Bleed Resist": 18,
+    "Poison Resist": 18,
+    "Curse Resist": 44
+   },
+   "effect": "Passive: last rites — curses on the wearer decay twice as fast as they build.",
+   "notes": "A small silver bell carried by those who lay the restless dead to sleep.",
+   "weight": 1
   }
  ],
  "trainingDefs": {
@@ -7989,6 +16615,851 @@ window.ASCEND_DATA = {
    "Holy",
    "Void",
    "Water"
+  ],
+  "damage_affinities": {
+   "Physical - Regular": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Physical - Strike": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Physical - Slash": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Physical - Thrust": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Magic": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Fire": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 0.5
+   },
+   "Lightning": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 2
+   },
+   "Holy": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Void": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 1,
+    "Lightning": 1,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   },
+   "Water": {
+    "Physical - Regular": 1,
+    "Physical - Strike": 1,
+    "Physical - Slash": 1,
+    "Physical - Thrust": 1,
+    "Magic": 1,
+    "Fire": 2,
+    "Lightning": 0.5,
+    "Holy": 1,
+    "Void": 1,
+    "Water": 1
+   }
+  },
+  "rarity_weights": {
+   "Common": 60,
+   "Uncommon": 25,
+   "Rare": 10,
+   "Mythic": 4,
+   "Fallen": 1
+  },
+  "age_stages": {
+   "juvenile": {
+    "stat_mult": 0.7,
+    "max_level": 15
+   },
+   "adult": {
+    "stat_mult": 1,
+    "max_level": 60
+   },
+   "elder": {
+    "stat_mult": 1.15,
+    "max_level": 99
+   }
+  },
+  "factions": [
+   "Verdant Ward",
+   "Cinder Pact",
+   "Abyssal Choir",
+   "Frost Tribunal",
+   "Unaligned"
+  ],
+  "faction_matrix": {
+   "Verdant Ward": {
+    "Verdant Ward": "neutral",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Cinder Pact": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "neutral",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Abyssal Choir": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "neutral",
+    "Frost Tribunal": "hostile",
+    "Unaligned": "neutral"
+   },
+   "Frost Tribunal": {
+    "Verdant Ward": "hostile",
+    "Cinder Pact": "hostile",
+    "Abyssal Choir": "hostile",
+    "Frost Tribunal": "neutral",
+    "Unaligned": "neutral"
+   },
+   "Unaligned": {
+    "Verdant Ward": "neutral",
+    "Cinder Pact": "neutral",
+    "Abyssal Choir": "neutral",
+    "Frost Tribunal": "neutral",
+    "Unaligned": "neutral"
+   }
+  },
+  "roles": [
+   "striker",
+   "tank",
+   "support",
+   "bruiser",
+   "disruptor"
   ]
+ },
+ "regions": [
+  {
+   "region_id": "underdark",
+   "name": "Underdark",
+   "climate_zone": "Underground cool",
+   "description": "Cool tunnel networks and buried ruins beneath the continent.",
+   "adjacent_zones": [
+    "Mild forest",
+    "Chill crypt dark"
+   ]
+  },
+  {
+   "region_id": "crypt_hollows",
+   "name": "Crypt Hollows",
+   "climate_zone": "Chill crypt dark",
+   "description": "Cold, dark barrow-lands where old magic lingers.",
+   "adjacent_zones": [
+    "Underground cool",
+    "Humid mire"
+   ]
+  },
+  {
+   "region_id": "everywhere",
+   "name": "Everywhere",
+   "climate_zone": "Any climate",
+   "description": "Migratory or ubiquitously adapted species with no fixed home.",
+   "adjacent_zones": []
+  },
+  {
+   "region_id": "alpine_passes",
+   "name": "Alpine Passes",
+   "climate_zone": "Alpine passes",
+   "description": "Wind-scoured high passes linking the ranges.",
+   "adjacent_zones": [
+    "Frozen peaks",
+    "Mild forest"
+   ]
+  },
+  {
+   "region_id": "verdant_wilds",
+   "name": "Verdant Wilds",
+   "climate_zone": "Mild forest",
+   "description": "Mild temperate forest, the cradle of most young species.",
+   "adjacent_zones": [
+    "Humid mire",
+    "Alpine passes"
+   ]
+  },
+  {
+   "region_id": "abyssal_trench",
+   "name": "Abyssal Trench",
+   "climate_zone": "Abyssal cold",
+   "description": "Sunless deep waters under crushing pressure.",
+   "adjacent_zones": [
+    "Humid mire",
+    "Frozen peaks"
+   ]
+  },
+  {
+   "region_id": "cinder_reach",
+   "name": "Cinder Reach",
+   "climate_zone": "Volcanic heat",
+   "description": "Ash fields and lava veins around the sleeping caldera.",
+   "adjacent_zones": [
+    "Humid mire",
+    "Underground cool"
+   ]
+  },
+  {
+   "region_id": "mist_mire",
+   "name": "Mist Mire",
+   "climate_zone": "Humid mire",
+   "description": "Steam-bog wetlands dense with spores and fog.",
+   "adjacent_zones": [
+    "Mild forest",
+    "Volcanic heat"
+   ]
+  },
+  {
+   "region_id": "frost_crown",
+   "name": "Frost Crown",
+   "climate_zone": "Frozen peaks",
+   "description": "The glacial summit, permanent winter above the clouds.",
+   "adjacent_zones": [
+    "Alpine passes",
+    "Abyssal cold"
+   ]
+  }
+ ],
+ "schemas": {
+  "creatures": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "title": "ASCEND creatures.json",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "species",
+     "tier",
+     "base_stats",
+     "defense_stats",
+     "flavor_bio"
+    ],
+    "properties": {
+     "species": {
+      "type": "string",
+      "minLength": 1
+     },
+     "tier": {
+      "type": "number",
+      "minimum": 1
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "habitat": {
+      "type": "string"
+     },
+     "diet": {
+      "type": "string"
+     },
+     "behavior": {
+      "type": "string"
+     },
+     "size_height": {
+      "type": "string"
+     },
+     "combat_style": {
+      "type": "string"
+     },
+     "danger_rank": {
+      "type": "string"
+     },
+     "rarity": {
+      "enum": [
+       "Common",
+       "Rare",
+       "Mythic",
+       "Fallen"
+      ]
+     },
+     "discovery_status": {
+      "enum": [
+       "discovered",
+       "secret"
+      ]
+     },
+     "flavor_bio": {
+      "type": "string"
+     },
+     "base_stats": {
+      "type": "object"
+     },
+     "defense_stats": {
+      "type": "object"
+     },
+     "species_skills": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "skill_id"
+       ],
+       "properties": {
+        "skill_id": {
+         "type": "string",
+         "minLength": 1
+        },
+        "level": {
+         "type": "number",
+         "minimum": 1
+        }
+       }
+      }
+     },
+     "recommended_training": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "images": {
+      "type": "array"
+     },
+     "variants": {
+      "type": "array"
+     },
+     "wild_vs_raised_note": {
+      "type": "string"
+     },
+     "climate": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "temp_min_c": {
+        "type": "number"
+       },
+       "temp_max_c": {
+        "type": "number"
+       },
+       "zone": {
+        "type": "string"
+       }
+      }
+     },
+     "names": {
+      "type": "object"
+     },
+     "region_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "growth_curve": {
+      "type": [
+       "object",
+       "string"
+      ]
+     },
+     "migration": {
+      "type": [
+       "object",
+       "array",
+       "null"
+      ]
+     },
+     "diet_web": {
+      "type": [
+       "object",
+       "array",
+       "null"
+      ]
+     },
+     "activity_budget": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "life_expectancy_years": {
+      "type": "number",
+      "minimum": 0
+     },
+     "maturity_days": {
+      "type": "number",
+      "minimum": 0
+     },
+     "reproduction": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "dimorphism": {
+      "type": [
+       "object",
+       "string",
+       "null"
+      ]
+     },
+     "fear_triggers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "vocalization": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "symbionts": {
+      "type": "array",
+      "items": {
+       "type": [
+        "string",
+        "object"
+       ]
+      }
+     },
+     "territory_km2": {
+      "type": "number",
+      "minimum": 0
+     },
+     "rumors": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "trainer_difficulty": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+     },
+     "taming": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "anatomy": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "stealth_footprint": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "population": {
+      "type": [
+       "object",
+       "string",
+       "number",
+       "null"
+      ]
+     },
+     "altitude_band": {
+      "type": "string"
+     },
+     "weather_affinity": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "faction": {
+      "type": "string"
+     },
+     "origin_myth": {
+      "type": "string"
+     },
+     "named_specimens": {
+      "type": "array"
+     },
+     "stat_provenance": {
+      "type": [
+       "object",
+       "string",
+       "null"
+      ]
+     },
+     "role": {
+      "type": "string"
+     },
+     "pack_size": {
+      "type": "number",
+      "minimum": 1
+     },
+     "pair_bond": {
+      "type": [
+       "string",
+       "object",
+       "null"
+      ]
+     },
+     "feud_memory": {
+      "type": [
+       "string",
+       "object",
+       "array",
+       "null"
+      ]
+     },
+     "rivals": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "combo_with": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "tool_use": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "properties": {
+       "capability": {
+        "enum": [
+         "None",
+         "Crude",
+         "Simple",
+         "Skilled",
+         "Expert",
+         "Master"
+        ]
+       },
+       "max_complexity": {
+        "type": "string"
+       },
+       "notes": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "evolutions": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "title": "ASCEND evolutions.json",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "node_id",
+     "source_species",
+     "target_species",
+     "required_quota"
+    ],
+    "properties": {
+     "node_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "source_species": {
+      "type": "string",
+      "minLength": 1
+     },
+     "target_species": {
+      "type": "string",
+      "minLength": 1
+     },
+     "path_tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "required_quota": {
+      "type": "number",
+      "minimum": 1
+     },
+     "priority": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "dojo_locked": {
+      "type": "boolean"
+     },
+     "requirements": {
+      "type": "object"
+     },
+     "variant_flags": {
+      "type": "object"
+     },
+     "stat_bonuses": {
+      "type": "object"
+     },
+     "evolution_lore": {
+      "type": "string"
+     },
+     "alternative_evolutions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "co_evo": {
+      "type": [
+       "object",
+       "null"
+      ]
+     }
+    }
+   }
+  },
+  "skills": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "title": "ASCEND skills.json",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "skill_id",
+     "name",
+     "activation",
+     "stat_buffs"
+    ],
+    "properties": {
+     "skill_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "activation": {
+      "enum": [
+       "Active",
+       "Passive",
+       "Active + Passive"
+      ]
+     },
+     "learning_rank": {
+      "type": "string"
+     },
+     "innate_note": {
+      "type": "string"
+     },
+     "max_level": {
+      "type": "number",
+      "minimum": 1
+     },
+     "milestone_evolution": {
+      "type": [
+       "object",
+       "null"
+      ]
+     },
+     "effort_trigger": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "prerequisites": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "requires": {
+      "type": "array",
+      "items": {
+       "type": [
+        "string",
+        "object"
+       ]
+      }
+     },
+     "effect": {
+      "type": "string"
+     },
+     "stat_buffs": {
+      "type": "object",
+      "properties": {
+       "flat": {
+        "type": "object"
+       },
+       "percent": {
+        "type": "object"
+       }
+      }
+     },
+     "damage_types": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "base_power": {
+      "type": "number",
+      "minimum": 0
+     },
+     "cost": {
+      "type": "string"
+     },
+     "status_buildup": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "equipment": {
+   "$schema": "http://json-schema.org/draft-07/schema#",
+   "title": "ASCEND equipment.json",
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "equip_id",
+     "name",
+     "slot"
+    ],
+    "properties": {
+     "equip_id": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "slot": {
+      "enum": [
+       "Weapon",
+       "Armor",
+       "Accessory"
+      ]
+     },
+     "damage_types": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "physical_damage": {
+      "type": "number",
+      "minimum": 0
+     },
+     "elemental_damage": {
+      "type": "object"
+     },
+     "status_buildup": {
+      "type": "object"
+     },
+     "defense_bonuses": {
+      "type": "object"
+     },
+     "weight": {
+      "type": "number",
+      "minimum": 0
+     },
+     "set_bonus": {
+      "type": [
+       "object",
+       "string",
+       "null"
+      ]
+     },
+     "notes": {
+      "type": "string"
+     }
+    }
+   }
+  }
  }
 };

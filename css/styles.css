@@ -28,6 +28,7 @@ body {
 }
 
 /* Rarity outlines */
+.codex-idx-btn { content-visibility: auto; contain-intrinsic-size: auto 52px; }
 .rarity-Common { border-color: #64748b !important; box-shadow: 0 0 0 1px rgba(100,116,139,0.25); }
 .rarity-Rare { border-color: #38bdf8 !important; box-shadow: 0 0 14px rgba(56,189,248,0.22); }
 .rarity-Mythic { border-color: #f59e0b !important; box-shadow: 0 0 18px rgba(245,158,11,0.30); }
@@ -130,3 +131,73 @@ html.light img, html.light video, html.light .web-node img, html.light .gallery-
   .codex-page { border: 1px solid #ccc !important; box-shadow: none !important; background: #fff !important; color: #111 !important; max-height: none !important; overflow: visible !important; }
   .codex-page * { color: #111 !important; }
 }
+
+/* --- web: search glow, diff halos, badges, region blobs, edge pulse, context menu --- */
+.web-node.search-hit { box-shadow: 0 0 0 2px #38bdf8, 0 0 14px 2px rgba(56,189,248,0.55); z-index: 5; }
+.web-node.search-dim { opacity: 0.3; }
+.web-node.diff-halo { outline: 2px dashed #fbbf24; outline-offset: 3px; animation: diffPulse 1.6s ease-in-out infinite; }
+@keyframes diffPulse { 0%, 100% { outline-color: #fbbf24; } 50% { outline-color: rgba(251,191,36,0.25); } }
+.node-star, .node-note { position: absolute; top: -8px; right: -6px; z-index: 6; font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: #0b0e17; border: 1px solid #2d3852; }
+.node-star { color: #fbbf24; }
+.node-note { color: #7dd3fc; right: auto; left: -6px; }
+.region-blob { position: absolute; border: 1.5px dashed; border-radius: 20px; pointer-events: none; }
+.region-blob .region-name { position: absolute; top: -9px; left: 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: #0b0e17; padding: 0 6px; border-radius: 6px; }
+.region-blob .region-count { position: absolute; bottom: -9px; right: 14px; font-size: 9px; color: #64748b; background: #0b0e17; padding: 0 5px; border-radius: 6px; }
+.region-select-box { position: absolute; border: 2px dashed #34d399; background: rgba(52, 211, 153, 0.08); border-radius: 12px; pointer-events: none; z-index: 8; }
+
+/* --- mobile: stack the inspector under the web, widen modals --- */
+@media (max-width: 760px) {
+  #webInspector { position: static !important; width: 100% !important; max-height: none !important; }
+  #viewWeb { height: 55vh !important; }
+  .modal-shell, #modalBackdrop > div { max-width: 96vw !important; width: 96vw !important; }
+  .web-node { transform: scale(0.9); transform-origin: top left; }
+}
+.evo-edge-visible { transition: stroke-width 0.15s ease, filter 0.15s ease; }
+.evo-edge-group:hover .evo-edge-visible { stroke-width: 4.5; filter: drop-shadow(0 0 5px currentColor); stroke-dasharray: 8 6; animation: edgeFlow 0.7s linear infinite; }
+@keyframes edgeFlow { to { stroke-dashoffset: -14; } }
+.temp-link { stroke: #38bdf8; stroke-width: 2.5; stroke-dasharray: 6 5; fill: none; pointer-events: none; }
+#nodeCtxMenu { position: fixed; z-index: 9999; width: 0; height: 0; }
+#nodeCtxMenu .ctx-center { position: absolute; left: -34px; top: -14px; width: 68px; text-align: center; font-size: 10px; color: #fbbf24; background: #0b0e17; border: 1px solid #2d3852; border-radius: 10px; padding: 6px 2px; overflow: hidden; white-space: nowrap; }
+#nodeCtxMenu .ctx-item { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11px; padding: 5px 10px; border-radius: 999px; background: #121826ee; border: 1px solid #39496b; color: #e2e8f0; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+#nodeCtxMenu .ctx-item:hover { border-color: #fbbf24; color: #fde68a; }
+#minimap circle.mm-pulse { animation: mmPulse 1.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes mmPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* --- command palette, tour, high contrast --- */
+#cmdPalette { position: fixed; inset: 0; z-index: 10000; background: rgba(4, 6, 12, 0.6); backdrop-filter: blur(2px); }
+#cmdPalette .cmd-box { width: 480px; max-width: 92vw; margin: 12vh auto 0; background: #0d111a; border: 1px solid #39496b; border-radius: 14px; padding: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+#cmdPalette input { width: 100%; background: #0b0d12; border: 1px solid #2d3852; border-radius: 8px; padding: 8px 12px; color: #e2e8f0; font-size: 13px; outline: none; }
+#cmdPalette #cmdList { margin-top: 6px; max-height: 46vh; overflow-y: auto; }
+.cmd-item { display: block; width: 100%; text-align: left; padding: 7px 12px; border-radius: 8px; color: #cbd5e1; font-size: 12px; cursor: pointer; border: none; background: transparent; }
+.cmd-item:hover, .cmd-item.cmd-active { background: #1a2337; color: #fbbf24; }
+#tourOverlay { position: fixed; inset: 0; z-index: 10001; pointer-events: none; }
+#tourOverlay .tour-tip { position: absolute; width: 320px; max-width: 90vw; pointer-events: auto; background: #0d111a; border: 1px solid #f59e0b55; border-radius: 12px; padding: 12px; box-shadow: 0 16px 50px rgba(0,0,0,0.6); }
+.tour-highlight { position: relative; z-index: 10000; outline: 3px solid #f59e0b !important; outline-offset: 3px; border-radius: 8px; }
+html.high-contrast { filter: contrast(1.18) saturate(1.15); }
+html.high-contrast .web-node { border-width: 3px; }
+
+/* --- window-fit: single-row scrollable header, viewport-sized panes, compact mode --- */
+/* app shell: on desktop the whole studio fits the viewport — panes scroll internally, the page never does */
+@media (min-width: 1024px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; }
+  header { max-height: 46vh; overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+  main { min-height: 0; }
+}
+.header-btnrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; min-width: 0; }
+.header-btnrow > * { flex: 0 0 auto; }
+.codex-page { max-height: calc(100vh - 13rem) !important; }
+@media (max-height: 820px) { .web-min { min-height: 260px !important; } }
+@media (max-height: 620px) { .web-min { min-height: 180px !important; } }
+body.compact { font-size: 13px; }
+body.compact header { padding-top: 4px; padding-bottom: 4px; }
+body.compact header button, body.compact header select, body.compact header input { padding-top: 2px !important; padding-bottom: 2px !important; font-size: 11px !important; }
+body.compact #headerCounts, body.compact header p { display: none; }
+body.compact #editorToolbar { margin-top: 4px; padding-top: 4px; }
+body.compact .codex-page { max-height: calc(100vh - 9rem) !important; }
+#btnCompact { letter-spacing: 0; }
+
+/* --- species intel --- */
+.intel-link { color: #7dd3fc; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.intel-link:hover { color: #fbbf24; }
+#speciesIntel details summary { user-select: none; }

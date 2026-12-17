@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND equipment.json",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["equip_id", "name", "slot"],
+    "properties": {
+      "equip_id": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "slot": { "enum": ["Weapon", "Armor", "Accessory"] },
+      "damage_types": { "type": "array", "items": { "type": "string" } },
+      "physical_damage": { "type": "number", "minimum": 0 },
+      "elemental_damage": { "type": "object" },
+      "status_buildup": { "type": "object" },
+      "defense_bonuses": { "type": "object" },
+      "weight": { "type": "number", "minimum": 0 },
+      "set_bonus": { "type": ["object", "string", "null"] },
+      "notes": { "type": "string" }
+    }
+  }
+}

@@ -54,9 +54,9 @@ Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised
 - **skills.json**: `skill_id`, `name`, `tags[]`, `activation` (`Active` / `Passive` /
   `Active + Passive`), `learning_rank`, `innate_note`, `max_level`, `milestone_evolution`,
   `effort_trigger`, `prerequisites[]`, `effect`, `stat_buffs` (`{flat, percent}`),
-  `damage_types[]`, `base_power`, `cost`, `status_buildup`, `requires[]`.
+  `damage_types[]`, `base_power`, `cost`, `status_buildup`, `requires[]`, `danger_rank` (F/D/C/B/A/S/SS/SSS × Low/Mid/High; legacy entries default to `F-Low` until assessed).
 - **equipment.json**: `equip_id`, `name`, `slot`, `effect` (passive text, shown on cards), `damage_types[]`, `physical_damage`,
-  `elemental_damage`, `status_buildup`, `defense_bonuses`, `weight`, `set_bonus`, `notes`.
+  `elemental_damage`, `status_buildup`, `defense_bonuses`, `weight`, `set_bonus`, `notes`, `danger_rank` (same F–SSS × Low/Mid/High ladder; legacy entries default to `F-Low` until assessed).
   Armor buffs are combat-only and never count toward evolution requirements.
 - **training_definitions.json**: monster/skill tags, `special_conditions`, `environments`,
   `blessing_patrons`, `defense_stats` (the canonical 14 keys), `world_lore_rules` (the locked

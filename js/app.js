@@ -5994,6 +5994,10 @@ async function webChatText(prompt) {
   if (!text) throw new Error(`Web AI returned an empty reply (retried at temp 0.2) — raw model output was empty for: "${prompt.slice(0, 90)}…"`);
   return text;
 }
+async function tinderProviderText(prompt) {
+  const s = tinderSettings();
+  return s.provider === "web" ? webChatText(prompt) : ollamaChatText(prompt);
+}
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
 function tinderSkillBlueprints() {
   const active = state.skills.find(s => s.activation === "Active") || state.skills[0];

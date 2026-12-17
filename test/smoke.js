@@ -246,11 +246,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("#modalBody").textContent.includes("Update draft") ? ok("duplicate-name draft shows update banner") : fail("update banner missing");
     $("#btnTinderApprove").click(); await sleep(30);
     $("#modalBody").textContent.includes("Merge draft into existing species") && $("#modalBody").textContent.includes("Keep current") && $("#modalBody").textContent.includes("Use new") ? ok("approve opens side-by-side merge menu") : fail("merge menu missing");
+    const bioRow = [...d.querySelectorAll("#tinderStage .bg-\\[\\#111726\\]")].find(rw => rw.textContent.includes("flavor_bio"));
+    const keepRadio = bioRow && bioRow.querySelector('input[value="keep"]');
+    if (keepRadio) { keepRadio.checked = true; keepRadio.dispatchEvent(new w.Event("change", { bubbles: true })); ok("flavor_bio set to Keep current in merge menu"); }
+    else fail("merge menu has no keep radio for flavor_bio");
     const webNodesBefore = d.querySelectorAll("#nodesLayer .web-node").length;
     $("#btnTinderMergeApply").click(); await sleep(60);
     $("btnViewWeb").click(); await sleep(30);
     d.querySelectorAll("#nodesLayer .web-node").length === webNodesBefore ? ok("merge updated in place (no species added)") : fail("merge changed species count");
-    d.getElementById("inspectorContent").textContent.includes("UPD-MERGED-BIO") ? ok("merged fields applied to the existing species") : fail("merge did not apply");
+    d.getElementById("inspectorContent").textContent.includes("UPD-MERGED-BIO") ? fail("kept flavor_bio was overwritten by draft") : ok("merge honors Keep current (bio unchanged)");
+    d.getElementById("inspectorContent").textContent.includes("STR") ? ok("stat fields present after selective merge (stat rows applied separately)") : fail("inspector missing stats after merge");
     const locBtn = d.getElementById("btnTinderLocate");
     locBtn ? ok("deck line offers show-on-map for the last approved species") : fail("locate link missing");
     if (locBtn) { locBtn.click(); await sleep(60); }

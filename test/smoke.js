@@ -69,6 +69,35 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const printRadar = w.__rearrangeTest.printRadarHtml(w.ASCEND_DATA.creatures.find(c => c.species === "Rotting Goblin"));
   (printRadar.match(/class="radar-print-card"/g) || []).length === 3 && ["Body","Mind","Pools"].every(label => printRadar.includes(label + " stat radar"))
     ? ok("printable field-guide radar contains Body/Mind/Pools") : fail("print radar groups incomplete");
+  const primeSchemaOk = w.ASCEND_DATA.creatures.every(c => typeof c.prime_example === "boolean" && c.prime_example === false) && w.ASCEND_DATA.schemas.creatures.items.required.includes("prime_example");
+  primeSchemaOk ? ok("all seed records and the schema include the default-false prime flag") : fail("prime_example seed/schema contract missing");
+  const primeToggle = $("inspectorContent").querySelector("#btnTogglePrimeExample");
+  if (primeToggle) { primeToggle.click(); await sleep(50); ok("inspector Prime Example toggle is interactive"); } else fail("inspector Prime Example toggle missing");
+  const primeCreature = w.__rearrangeTest.getCreature("Rotting Goblin");
+  primeCreature?.prime_example === true && $("inspectorContent").querySelector(".prime-example-badge") ? ok("inspector marks and badges the selected Prime Example") : fail("inspector Prime Example state/badge missing");
+  $("#nodesLayer").querySelector('.web-node[data-species="Rotting Goblin"] .prime-example-badge') ? ok("Evolution Web node displays the Prime badge") : fail("web node Prime badge missing");
+  const savedPrime = JSON.parse(w.localStorage.getItem("ascend_bestiary_v4") || "{}");
+  savedPrime.creatures?.find(c => c.species === "Rotting Goblin")?.prime_example === true && w.__rearrangeTest.buildSavePayload().creatures.find(c => c.species === "Rotting Goblin").prime_example === true ? ok("Prime Example survives autosave and full save-payload export") : fail("Prime Example was not persisted");
+  w.__rearrangeTest.setPrimeExample("Goblin", true);
+  const multiplePrimes = w.__rearrangeTest.primeExamples();
+  w.__rearrangeTest.setPrimeExample("Goblin", false);
+  multiplePrimes.includes("Rotting Goblin") && multiplePrimes.includes("Goblin") ? ok("multiple Prime Examples are supported without a cap") : fail("Prime Example marking appears limited to one species");
+  const pinBtn = $("inspectorContent").querySelector("#btnPinCreature");
+  if (pinBtn) { pinBtn.click(); await sleep(40); }
+  $("#pinnedStrip").querySelector(".prime-example-badge") ? ok("pinned species strip displays the Prime badge") : fail("pinned strip Prime badge missing");
+  $("btnViewCodex").click(); await sleep(35);
+  $("#codexIndexList").querySelector('.codex-idx-btn[data-species="Rotting Goblin"] .prime-example-badge') ? ok("Codex index displays the Prime badge") : fail("Codex Prime badge missing");
+  $("btnViewWeb").click(); await sleep(35);
+  w.__rearrangeTest.fieldGuideHtml().includes("PRIME") ? ok("Field Guide export includes the Prime badge") : fail("Field Guide Prime badge missing");
+  w.__rearrangeTest.printableCardSvg(primeCreature).includes("PRIME EXAMPLE") ? ok("Card SVG/PNG export includes the Prime marker") : fail("printable card Prime marker missing");
+  w.__rearrangeTest.shareSnapshotHtml().includes("PRIME EXAMPLE") ? ok("Read-only snapshot export labels Prime Examples") : fail("snapshot Prime marker missing");
+  const primeCsv = w.__rearrangeTest.rosterCsvText();
+  primeCsv.split("\n").some(row => row.startsWith("Rotting Goblin,true,")) ? ok("Roster CSV exports the prime_example flag") : fail("CSV Prime Example column/value missing");
+  const primePrompt = w.__rearrangeTest.tinderPrompt();
+  primePrompt.includes("PRIME EXAMPLE") && primePrompt.includes("Rotting Goblin") ? ok("built-in Tinder prompt uses the curated Prime shape example") : fail("built-in Tinder prompt ignored Prime Examples");
+  const primeAttach = w.__rearrangeTest.tinderAutoAttach("creatures");
+  primeAttach.includes("PRIME EXAMPLE") && primeAttach.includes("Rotting Goblin") ? ok("Tinder auto-attach uses the curated Prime shape example") : fail("Tinder auto-attach ignored Prime Examples");
+  primePrompt.includes('"prime_example": false') && primeAttach.includes('"prime_example": false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");

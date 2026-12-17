@@ -367,7 +367,7 @@ function renderWeb() {
 
   const vwEl = loader.$("viewWeb");
   const headless = !vwEl.clientWidth;
-  const cull = !headless && filtered.length > 200;
+  const cull = !headless && filtered.length > 80;
   const cw = vwEl.clientWidth || 6000, ch = vwEl.clientHeight || 12000;
   const view = headless ? { x0: -Infinity, y0: -Infinity, x1: Infinity, y1: Infinity } : { x0: -state.pan.x / state.zoom - 280, y0: -state.pan.y / state.zoom - 280, x1: (cw - state.pan.x) / state.zoom + 280, y1: (ch - state.pan.y) / state.zoom + 280 };
   const inView = sp => { const p = state.nodePositions[sp]; return p && p.x + 164 >= view.x0 && p.x <= view.x1 && p.y + 60 >= view.y0 && p.y <= view.y1; };
@@ -3160,6 +3160,27 @@ function mergeImagesFromIdb() {
     if (n) { try { renderAll(); } catch (e) {} }
   });
 }
+function idbPruneImages() {
+  try {
+    if (!window.indexedDB) return;
+    const live = new Set(state.creatures.map(c => c.species));
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      try {
+        const store = req.result.transaction("kv", "readwrite").objectStore("kv");
+        const g = store.get("images");
+        g.onsuccess = () => {
+          const map = g.result;
+          if (!map) return;
+          const pruned = {};
+          Object.keys(map).forEach(sp => { if (live.has(sp)) pruned[sp] = map[sp]; });
+          if (Object.keys(pruned).length !== Object.keys(map).length) store.put(pruned, "images");
+        };
+      } catch (e) {}
+    };
+  } catch (e) {}
+}
 function idbQuotaFallback() {
   try {
     localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal({ creatures: (state.creatures || []).map(c => Object.assign({}, c, { images: [] })), evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies, ui: { viewMode: state.viewMode } })));
@@ -5595,6 +5616,7 @@ function bootIdbRestore() {
   mergeImagesFromIdb();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => idbPruneImages()); else idbPruneImages();
 
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.migrateDatasetForTest = migrateDataset;

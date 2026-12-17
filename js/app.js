@@ -45,7 +45,7 @@ let state = {
   defDrawerOpen: false,
   reqDrawerOpen: false,
   simTieMode: "simulation",
-  searchQuery: "", filterTier: "all", filterRarity: "all", filterRoot: "all",
+  searchQuery: "", filterTier: "all", filterRarity: "all", filterRoot: "all", timePreview: "all",
   skillSearch: "", filterSkillTag: "all", filterSkillRank: "all", filterSkillAct: "all",
   equipSearch: "", filterEquipSlot: "all",
   nodePositions: {}, pan: { x: 40, y: 40 }, zoom: 0.9,
@@ -124,6 +124,7 @@ try {
       if (p.ui.theme) state.theme = p.ui.theme;
       if (typeof p.ui.envOverlay === "boolean") state.envOverlay = p.ui.envOverlay;
       if (p.ui.filters) Object.assign(state, p.ui.filters);
+      if (!["all", "Morning", "Daytime", "Evening", "Midnight"].includes(state.timePreview)) state.timePreview = "all";
     }
   }
 } catch (e) {}
@@ -139,7 +140,7 @@ function saveStateLocal() {
       dpoRejectedEdits: state.dpoRejectedEdits, goldenSet: state.goldenSet, specimens: state.specimens,
       edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
       ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
-        filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron,
+        filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron, timePreview: state.timePreview,
           skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
           equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
     };
@@ -5110,7 +5111,7 @@ function bindExtensionEvents() {
   const bt = loader.$("btnTrainingData"); if (bt) bt.addEventListener("click", openTrainingDataModal);
   const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Env: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
   const fp = loader.$("filterPatron"); if (fp) fp.addEventListener("change", () => { state.filterPatron = fp.value; renderAll(); });
-  const tp = loader.$("timePreviewSelect"); if (tp) tp.addEventListener("change", () => { state.timePreview = tp.value; renderWeb(); showToast(tp.value === "all" ? "Time preview off — all paths shown." : `Previewing paths active at ${tp.value}.`, "info"); });
+  const tp = loader.$("timePreviewSelect"); if (tp) { tp.value = state.timePreview || "all"; tp.addEventListener("change", () => { state.timePreview = tp.value; renderWeb(); showToast(tp.value === "all" ? "Time preview off — all paths shown." : `Previewing paths active at ${tp.value}.`, "info"); }); }
   const bc = loader.$("btnCameras"); if (bc) bc.addEventListener("click", openCameraPresetsModal);
   const bd = loader.$("btnDiffView"); if (bd) bd.addEventListener("click", () => {
     state.diffView = !state.diffView;

@@ -61,6 +61,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   datasets actually change.
 
 ### Fixed
+- **Time-gated evolution paths were invisible on the map** — `state.timePreview` was never
+  initialized, so the edge filter treated the default as "a time filter is active" and silently
+  dropped every path with a time-of-day requirement (e.g. the Midnight path Half Blood Lord →
+  Blood Lord) until the Any Time dropdown was touched. The state now defaults to and persists
+  `timePreview: "all"`, and the dropdown syncs from saved state on load.
 - **Map node labels no longer inherit another species' name** — "New Root", "New Creature",
   "Insert Between", Clone and Forge Variant built the new species by deep-cloning an existing
   creature, which copied its `names.en` display name; the map (which renders `names.en`) then

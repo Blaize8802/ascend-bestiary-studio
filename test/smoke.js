@@ -31,6 +31,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   nodeCount === expectedNodes ? ok(`web rendered ${nodeCount} nodes`) : fail(`expected ${expectedNodes} web nodes, got ${nodeCount}`);
   const edgeCount = d.querySelectorAll("#edgesLayer .evo-edge-group").length;
   edgeCount > 40 ? ok(`web rendered ${edgeCount} edges`) : fail(`expected >40 edges, got ${edgeCount}`);
+  // time-gated paths (e.g. Half Blood Lord -> Blood Lord, Midnight) must render by default
+  const midnightEdge = [...d.querySelectorAll("#edgesLayer .evo-edge-group")].some(g => {
+    const e = w.ASCEND_DATA.evolutions[Number(g.dataset.evoIdx)];
+    return e && e.requirements && e.requirements.time_of_day && e.requirements.time_of_day !== "any";
+  });
+  midnightEdge ? ok("time-gated path (Midnight) renders with time preview off") : fail("time-gated paths missing from default web");
 
   // header counts
   const expectHeader = `${w.ASCEND_DATA.creatures.length} Species \u00b7 ${w.ASCEND_DATA.evolutions.length} Paths`;

@@ -10,10 +10,10 @@ evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire g
 reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 95 checks
+## smoke.js — 96 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
-web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
+web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar, breadcrumbs,
 all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
 output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,

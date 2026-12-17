@@ -3935,6 +3935,12 @@ function duelEstimate(a, b) {
   return Math.round(100 / (1 + Math.exp(1.6 * (tA - tB) / Math.max(tA, tB) * 3)));
 }
 const DAMAGE_TO_DEFENSE = { "Physical - Regular": "Physical DEF", "Physical - Strike": "VS Strike", "Physical - Slash": "VS Slash", "Physical - Thrust": "VS Thrust", "Magic": "Magic DEF", "Fire": "Flame DEF", "Lightning": "Lightning DEF", "Holy": "Holy DEF", "Void": "Void DEF", "Water": "Water DEF", "Bleed": "Bleed Resist", "Poison": "Poison Resist", "Curse": "Curse Resist" };
+const ARENA_ARCHETYPES = [
+  { name: "Physical", mix: { "Physical - Regular": 1, "Physical - Strike": 1, "Physical - Slash": 1, "Physical - Thrust": 1 } },
+  { name: "Elemental", mix: { Fire: 1, Lightning: 1, Water: 1 } },
+  { name: "Arcane", mix: { Magic: 1, Holy: 1, Void: 1 } },
+  { name: "Status", mix: { Bleed: 1, Poison: 1, Curse: 1 } }
+];
 function damageCoverageMatrix() {
   return DAMAGE_TYPES.map(dt => {
     const key = DAMAGE_TO_DEFENSE[dt] || "Physical DEF";

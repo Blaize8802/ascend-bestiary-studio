@@ -351,13 +351,13 @@ function appearanceImagePrompt(c) {
   const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
   const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
   const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
-  return ("Full-body concept art of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Single creature, anatomically coherent silhouette, full subject visible, centered composition, simple neutral background, no text, no labels, no watermark.").replace(/\\s+/g, " ").trim();
+  return ("Full-body concept art of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Single creature, anatomically coherent silhouette, full subject visible, centered composition, simple neutral background, no text, no labels, no watermark.").replace(/\s+/g, " ").trim();
 }
 async function draftAppearanceText(c, providerFn = tinderProviderText) {
   if (!c) throw new Error("Creature not found");
-  const prompt = "Write one vivid, biologically coherent appearance paragraph (55-90 words) for this bestiary creature. Describe silhouette, anatomy, surface/texture, color palette, eyes, distinctive visual traits, and scale. Keep it visual, concrete, and consistent with its habitat and behavior. Do not mention stats, game mechanics, art style, text, labels, or image prompts. Return only the paragraph.\\n\\n" + JSON.stringify({ species:c.species, tier:c.tier, rarity:c.rarity, habitat:c.habitat, size_height:c.size_height, tags:c.tags, behavior:c.behavior, combat_style:c.combat_style, existing_appearance:c.appearance || "" });
+  const prompt = "Write one vivid, biologically coherent appearance paragraph (55-90 words) for this bestiary creature. Describe silhouette, anatomy, surface/texture, color palette, eyes, distinctive visual traits, and scale. Keep it visual, concrete, and consistent with its habitat and behavior. Do not mention stats, game mechanics, art style, text, labels, or image prompts. Return only the paragraph.\n\n" + JSON.stringify({ species:c.species, tier:c.tier, rarity:c.rarity, habitat:c.habitat, size_height:c.size_height, tags:c.tags, behavior:c.behavior, combat_style:c.combat_style, existing_appearance:c.appearance || "" });
   const out = await providerFn(prompt);
-  return String(out || "").replace(/^```[a-z]*\\n?/i, "").replace(/```\\s*$/, "").trim().replace(/^[\"“\'](.*)[\"”\']$/s, "$1").trim();
+  return String(out || "").replace(/^```[a-z]*\n?/i, "").replace(/```\s*$/, "").trim().replace(/^[\"“\'](.*)[\"”\']$/s, "$1").trim();
 }
 function pickTinderShapeExample() {
   const primes = state.creatures.filter(isPrimeExample);

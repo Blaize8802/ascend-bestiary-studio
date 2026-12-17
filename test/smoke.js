@@ -112,6 +112,21 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const primeAttach = w.__rearrangeTest.tinderAutoAttach("creatures");
   primeAttach.includes("PRIME EXAMPLE") && primeAttach.includes("Rotting Goblin") ? ok("Tinder auto-attach uses the curated Prime shape example") : fail("Tinder auto-attach ignored Prime Examples");
   primePrompt.includes('"prime_example":false') && primeAttach.includes('"prime_example":false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
+  const appearanceContract = w.ASCEND_DATA.creatures.every(c => typeof c.appearance === "string") && w.ASCEND_DATA.schemas.creatures.items.required.includes("appearance");
+  appearanceContract ? ok("all seed creatures and schema include the appearance string") : fail("appearance field contract missing");
+  const appearancePrompt = w.__rearrangeTest.appearanceImagePrompt("Rotting Goblin");
+  appearancePrompt.includes("Rotting Goblin") && appearancePrompt.includes("Full-body concept art") && appearancePrompt.includes("no watermark") ? ok("appearance image prompt includes subject and safe composition constraints") : fail("appearance image prompt incomplete");
+  let appearanceDraftPrompt = "";
+  const appearanceDraft = await w.__rearrangeTest.draftAppearanceText("Rotting Goblin", async p => { appearanceDraftPrompt = p; return "```text\\nA broad-shouldered goblin with moss-green hide and amber eyes.\\n```"; });
+  appearanceDraft.includes("broad-shouldered goblin") && appearanceDraftPrompt.includes("silhouette") ? ok("appearance AI draft helper returns clean text with visual guidance") : fail("appearance AI draft helper failed");
+  const powerEstimate = w.__rearrangeTest.parsePowerEstimate('```json\\n{"danger_rank":"B-High","rationale":"strong defenses and burst damage","confidence":"high"}\\n```');
+  powerEstimate.danger_rank === "B-High" && powerEstimate.confidence === "high" ? ok("AI power estimate parser validates and normalizes rank output") : fail("power estimate parser failed: " + JSON.stringify(powerEstimate));
+  let invalidPowerEstimateRejected = false; try { w.__rearrangeTest.parsePowerEstimate({ danger_rank:"Z-God" }); } catch (e) { invalidPowerEstimateRejected = true; }
+  invalidPowerEstimateRejected ? ok("AI power estimate rejects unsupported rank values") : fail("AI power estimate accepted an invalid rank");
+  const localModelPicks = w.__rearrangeTest.recommendTinderModels(["llama3.2:3b","qwen3:32b","custom-model"], "ollama");
+  localModelPicks.length === 2 && localModelPicks[0].name === "qwen3:32b" && localModelPicks.every(x => ["qwen3:32b","llama3.2:3b","custom-model"].includes(x.name)) ? ok("local model recommendations rank only installed models") : fail("local model recommendations incorrect: " + JSON.stringify(localModelPicks));
+  const webModelPicks = w.__rearrangeTest.recommendTinderModels(["gpt-4.1","small-fast-model"], "web");
+  webModelPicks[0]?.name === "gpt-4.1" ? ok("web model recommendations use provider-aware family heuristics") : fail("web model recommendation incorrect");
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");
@@ -681,6 +696,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   w.fetch = async (url, opts) => {
     const p = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+    if (p.includes("Estimate the best danger rank")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ danger_rank: "C-Mid", rationale: "matches peers", confidence: "medium" }) } }) };
     if (p.includes("species bio")) return { ok: true, status: 200, json: async () => ({ message: { content: "```text\nAI-BIO: wrought by the local model.\n```" } }) };
     return { ok: true, status: 200, json: async () => ({ message: { content: "AI-FIELD-TEXT" } }) };
   };
@@ -691,6 +707,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   d.getElementById("btnEditCreature").click(); await sleep(40);
   const aiBtns = ["ecBioAi", "ecTagsAi", "ecHabitatAi", "ecDietAi", "ecBehavAi", "ecCombatAi"].filter(id => d.getElementById(id)).length;
   aiBtns === 6 ? ok("edit entry modal has 6 Ollama field buttons") : fail("edit entry Ollama buttons missing: " + aiBtns);
+  d.getElementById("btnAppearanceAi") && d.getElementById("btnAppearanceCopy") && d.getElementById("btnPowerEstimateAi") ? ok("edit entry exposes appearance drafting, image prompt, and AI power estimate controls") : fail("appearance/power estimate controls missing");
+  d.getElementById("btnPowerEstimateAi").click(); await sleep(60);
+  d.getElementById("ecPowerEstimate")?.textContent.includes("C-Mid") ? ok("AI power estimate appears in the creature editor for review") : fail("AI power estimate did not render");
   d.getElementById("ecBioAi").click(); await sleep(60);
   String(d.getElementById("ecBio").value).startsWith("AI-BIO") ? ok("Ollama bio button fills the species bio field") : fail("Ollama field fill broken: " + d.getElementById("ecBio").value);
   $("btnCloseModal").click(); await sleep(30);

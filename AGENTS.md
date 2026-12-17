@@ -52,8 +52,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
-| `data/skills.json` | 30 skills | Yes |
-| `data/equipment.json` | 15 items | Yes |
+| `data/skills.json` | 30 skills (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
+| `data/equipment.json` | 15 items (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |

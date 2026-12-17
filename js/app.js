@@ -836,7 +836,7 @@ function renderRequirementsDrawerHtml(creature, incoming, pathIdx, activePath, e
 }
 
 function bindEntryButtons(container, creature, incoming, activePath) {
-  container.querySelectorAll(".btn-jump-species").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.species)));
+  container.querySelectorAll(".btn-jump-species").forEach(b => b.addEventListener("click", (e) => { e.__jumpHandled = true; selectSpecies(b.dataset.species); }));
   container.querySelectorAll(".btn-jump-skill").forEach(b => b.addEventListener("click", () => jumpToSkill(b.dataset.skillId)));
   container.querySelectorAll(".btn-path-tab").forEach(b => b.addEventListener("click", () => { state.selectedPathIndex = Number(b.dataset.pathIdx); renderAll(); }));
   const td = container.querySelector("#btnToggleDefDrawer"); if (td) td.addEventListener("click", () => { state.defDrawerOpen = !state.defDrawerOpen; renderAll(); });
@@ -2665,12 +2665,15 @@ function runSimLifecycle() {
 }
 function runSimChallenge() {
   const root = getRootForSpecies(loader.$("simSpecies").value) || loader.$("simSpecies").value;
+  const rootTier = (getCreature(root) || {}).tier || 1;
+  const baseLvl = Math.max(1, Number(loader.$("simLevel").value) || 10);
   let cur = root, guard = 0;
   const chain = [cur];
   const rngPicks = [];
   while (guard++ < 12) {
     const c = getCreature(cur); if (!c) break;
-    const sp = { level: c.tier * 8, combat: {}, defense: c.defense_stats || {}, care: { care_mistakes: 1, weight: 25, discipline: 40, happiness: 70, bonds: 60 }, battles: { won: 10, total: 14 }, age_days: c.tier * 3, time_of_day: "any", environment: "any", item: "", skillIds: new Set((c.species_skills || []).map(e => e.skill_id)), skillNames: new Set((c.species_skills || []).map(e => (getSkill(e.skill_id)?.name || "").toLowerCase())), conditions: new Set() };
+    const lvl = baseLvl + ((Number(c.tier) || 1) - rootTier) * 8;
+    const sp = { level: lvl, combat: {}, defense: c.defense_stats || {}, care: { care_mistakes: 1, weight: 25, discipline: 40, happiness: 70, bonds: 60 }, battles: { won: 10, total: 14 }, age_days: c.tier * 3, time_of_day: "any", environment: "any", item: "", skillIds: new Set((c.species_skills || []).map(e => e.skill_id)), skillNames: new Set((c.species_skills || []).map(e => (getSkill(e.skill_id)?.name || "").toLowerCase())), conditions: new Set() };
     COMBAT_STAT_KEYS.forEach(k => { sp.combat[k] = (Number((c.base_stats || {})[k]) || 5) + c.tier * 3; });
     const qualified = state.evolutions.filter(p => p.source_species === cur).map(p => ({ p, r: evaluatePath(p, sp) })).filter(x => x.r.qualified).sort((a, b) => b.p.priority - a.p.priority);
     if (!qualified.length) break;
@@ -2708,7 +2711,7 @@ function renderSimResults() {
         <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-0.5 text-[11px]">${r.conds.map(c => `<div class="${c.met ? "text-emerald-300" : "text-slate-500"}">${c.met ? "&#10003;" : "&#10007;"} ${escapeHtml(c.label)}</div>`).join("")}</div>
         ${!state.playerPreview ? `<div class="mt-2 flex gap-1.5"><button class="btn-jump-species px-2 py-1 rounded bg-[#161e2f] border border-[#2f3c59] text-slate-200" data-species="${escapeHtml(p.target_species)}">View target entry</button><button class="sim-edit-path px-2 py-1 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200" data-pid="${escapeHtml(p.node_id)}">Edit path</button></div>` : ""}
       </div>`).join("");
-  loader.$("simResults").querySelectorAll(".btn-jump-species").forEach(b => b.addEventListener("click", () => { closeModal(); state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
+  loader.$("simResults").querySelectorAll(".btn-jump-species").forEach(b => b.addEventListener("click", (e) => { e.__jumpHandled = true; closeModal(); state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
   loader.$("simResults").querySelectorAll(".sim-edit-path").forEach(b => b.addEventListener("click", () => { const p = state.evolutions.find(x => x.node_id === b.dataset.pid); if (p) { closeModal(); openEditPathModal(p); } }));
 }
 
@@ -3754,11 +3757,11 @@ function threatStars(c) {
   const z = tierZ(c) || { off: 0, def: 0 };
   return Math.max(1, Math.min(5, Math.round(1 + ((Number(c.tier) || 1) - 1) * 0.65 + z.off * 0.5)));
 }
-function winRateTable(n) {
+function winRateTable(n, rng = Math.random) {
   const pool = state.creatures.filter(c => !shouldHideSecret(c));
   const wins = {}, fights = {};
   for (let i = 0; i < n; i++) {
-    const a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)];
+    const a = pool[Math.floor(rng() * pool.length)], b = pool[Math.floor(rng() * pool.length)];
     if (a.species === b.species) continue;
     fights[a.species] = (fights[a.species] || 0) + 1; fights[b.species] = (fights[b.species] || 0) + 1;
     const w = duelEstimate(a, b) >= 50 ? a : b;
@@ -3841,7 +3844,7 @@ function openBalanceLabModal() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-sky-200 uppercase">Monte Carlo Season Simulator</div>
         <div class="text-slate-400">Runs random matchups weighted by rarity and reports win rates — find overtuned and forgotten species.</div>
-        <div class="flex gap-1.5 items-end"><select id="mcN" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option>200</option><option selected>500</option><option>1000</option></select><button id="btnMcRun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Run Season</button></div>
+        <div class="flex gap-1.5 items-end"><select id="mcN" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200"><option>200</option><option selected>500</option><option>1000</option></select><input id="mcSeed" type="number" placeholder="seed (optional)" title="Same seed + same roster = identical season. Leave empty for a random draw each run." class="w-28 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" /><button id="btnMcRun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Run Season</button></div>
         <div id="mcOut" class="overflow-x-auto"></div>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
@@ -3887,7 +3890,24 @@ function openBalanceLabModal() {
         <div class="font-semibold text-violet-200 uppercase">Biome Heatmap</div>
         <div id="bhOut" class="space-y-1"></div>
       </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
+        <div class="font-semibold text-amber-200 uppercase">Lineage Power Table</div>
+        <div class="text-slate-400">Species grouped by evolution root — spot lineages that dominate or lag the roster.</div>
+        <div id="lpOut" class="overflow-x-auto"></div>
+      </div>
     </div>`);
+  const lineageRows = (() => {
+    const groups = new Map();
+    state.creatures.forEach(c => { const root = getRootForSpecies(c.species) || c.species; if (!groups.has(root)) groups.set(root, []); groups.get(root).push(c); });
+    const rosterAvg = state.creatures.reduce((a, c) => a + powerScore(c), 0) / Math.max(1, state.creatures.length);
+    return Array.from(groups.entries()).map(([root, members]) => {
+      const avg = members.reduce((a, c) => a + powerScore(c), 0) / members.length;
+      const tiers = [...new Set(members.map(c => Math.round(Number(c.tier) || 1)))].sort((a, b) => a - b);
+      const chain = cheapestRoute(root, members.reduce((best, c) => powerScore(c) > powerScore(best) ? c : best, members[0]).species);
+      return { root, n: members.length, avg: Math.round(avg), delta: Math.round(avg - rosterAvg), tiers, deepest: chain ? chain.path.length - 1 : 0, members };
+    }).sort((a, b) => b.avg - a.avg);
+  })();
+  loader.$("lpOut").innerHTML = `<table class="w-full text-left"><thead><tr class="text-slate-500"><th class="pr-2">Root lineage</th><th class="pr-2">n</th><th class="pr-2">avg P</th><th class="pr-2">&Delta; roster</th><th class="pr-2">tiers</th><th>depth</th></tr></thead><tbody>${lineageRows.map(r => `<tr class="border-t border-[#1c2436]"><td class="py-0.5 pr-2"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left text-slate-200">${escapeHtml(displayName(getCreature(r.root) || { species: r.root }))}</button></td><td class="pr-2 text-slate-400">${r.n}</td><td class="pr-2 text-amber-200">P${r.avg}</td><td class="pr-2 ${r.delta > 0 ? "text-emerald-300" : r.delta < 0 ? "text-rose-300" : "text-slate-500"}">${r.delta >= 0 ? "+" : ""}${r.delta}</td><td class="pr-2 text-slate-400">${r.tiers.join("&rarr;")}</td><td class="text-slate-400">${r.deepest}</td></tr>`).join("")}</tbody></table>`;
   const bh = biomeHeatRows();
   const maxP = Math.max(...bh.map(r => r.avgP), 1);
   loader.$("bhOut").innerHTML = bh.map(r => `<div class="flex items-center gap-2"><span class="w-32 truncate text-slate-300">${escapeHtml(r.z)}</span><div class="flex-1 h-4 rounded bg-[#0b0e17] overflow-hidden"><div style="width:${Math.round(r.avgP / maxP * 100)}%; background: linear-gradient(90deg,#7c3aed,#ec4899);" class="h-full"></div></div><span class="text-slate-400 w-40 text-right">n=${r.n} · P${r.avgP} · gaps T${r.missing.join(",") || "none"}</span></div>`).join("");
@@ -3906,13 +3926,15 @@ function openBalanceLabModal() {
     loader.$("balOut").innerHTML = `<span class="text-emerald-300">Balanced ${n} species to tier averages. Undo with Ctrl+Z.</span>`;
   });
   loader.$("btnMcRun").addEventListener("click", () => {
-    const rows = winRateTable(Number(loader.$("mcN").value));
+    const seedVal = loader.$("mcSeed").value.trim();
+    const rng = seedVal !== "" ? (window.ASCEND_RULES.seededRandom || (() => Math.random()))(Number(seedVal)) : Math.random;
+    const rows = winRateTable(Number(loader.$("mcN").value), rng);
     const top = rows.slice(0, 8), bot = rows.slice(-8).reverse();
-    loader.$("mcOut").innerHTML = `<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Apex (win &gt; 70%)</div>${top.map(r => `<div class="flex justify-between ${r.wr >= 70 ? "text-emerald-300" : "text-slate-400"}"><span>${escapeHtml(r.sp)}</span><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div><div><div class="text-rose-300 font-semibold mb-1">Bottom (win &lt; 45%)</div>${bot.map(r => `<div class="flex justify-between ${r.wr <= 45 ? "text-rose-300" : "text-slate-400"}"><span>${escapeHtml(r.sp)}</span><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div></div>`;
+    loader.$("mcOut").innerHTML = `${seedVal !== "" ? `<div class="text-slate-500 mb-1">seed ${escapeHtml(seedVal)} — rerun reproduces this season</div>` : ""}<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Apex (win &gt; 70%)</div>${top.map(r => `<div class="flex justify-between ${r.wr >= 70 ? "text-emerald-300" : "text-slate-400"}"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left">${escapeHtml(r.sp)}</button><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div><div><div class="text-rose-300 font-semibold mb-1">Bottom (win &lt; 45%)</div>${bot.map(r => `<div class="flex justify-between ${r.wr <= 45 ? "text-rose-300" : "text-slate-400"}"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left">${escapeHtml(r.sp)}</button><span>${r.wr}% of ${r.n}</span></div>`).join("")}</div></div>`;
   });
   loader.$("btnFcRun").addEventListener("click", () => {
     const sp = loader.$("fcSp").value, fc = foodChainOf(sp);
-    loader.$("fcOut").innerHTML = `<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Beats (${fc.beats.length})</div>${fc.beats.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><span>${escapeHtml(b.sp)}</span><span>${b.p}%</span></div>`).join("") || "—"}</div><div><div class="text-rose-300 font-semibold mb-1">Loses to (${fc.loses.length})</div>${fc.loses.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><span>${escapeHtml(b.sp)}</span><span>${b.p}%</span></div>`).join("") || "—"}</div></div>`;
+    loader.$("fcOut").innerHTML = `<div class="grid grid-cols-2 gap-3"><div><div class="text-emerald-300 font-semibold mb-1">Beats (${fc.beats.length})</div>${fc.beats.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left">${escapeHtml(b.sp)}</button><span>${b.p}%</span></div>`).join("") || "—"}</div><div><div class="text-rose-300 font-semibold mb-1">Loses to (${fc.loses.length})</div>${fc.loses.slice(0, 10).map(b => `<div class="flex justify-between text-slate-400"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left">${escapeHtml(b.sp)}</button><span>${b.p}%</span></div>`).join("") || "—"}</div></div>`;
   });
   loader.$("btnTbBuild").addEventListener("click", () => {
     const budget = Math.max(1, Math.min(15, Number(loader.$("tbBudget").value) || 8));
@@ -3926,7 +3948,7 @@ function openBalanceLabModal() {
       if (picks.includes(pick)) continue;
       picks.push(pick); sum += threatStars(pick);
     }
-    loader.$("tbBudgetOut").innerHTML = picks.length ? picks.map(c => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(displayName(c))} <span class="text-slate-500">T${c.tier} ${escapeHtml(c.rarity)}</span></span><span>${difficultyStars(threatStars(c))} (${threatStars(c)})</span></div>`).join("") + `<div class="text-amber-300 mt-1">Total threat: ${sum} / budget ${budget}</div>` : "Could not build an encounter.";
+    loader.$("tbBudgetOut").innerHTML = picks.length ? picks.map(c => `<div class="flex justify-between text-slate-300"><button class="btn-jump-species underline decoration-transparent hover:decoration-current text-left">${escapeHtml(displayName(c))} <span class="text-slate-500">T${c.tier} ${escapeHtml(c.rarity)}</span></button><span>${difficultyStars(threatStars(c))} (${threatStars(c)})</span></div>`).join("") + `<div class="text-amber-300 mt-1">Total threat: ${sum} / budget ${budget}</div>` : "Could not build an encounter.";
   });
   const wiUpdate = () => {
     const hp = Number(loader.$("wiHp").value), cb = Number(loader.$("wiCombat").value), df = Number(loader.$("wiDef").value);
@@ -4200,8 +4222,10 @@ function deepDuel(a, b, opts = {}) {
   };
   for (let turn = 1; turn <= 30 && hpA > 0 && hpB > 0; turn++) {
     const order = firstA ? [a, b] : [b, a];
+    log.push(`--- Turn ${turn} ---`);
     for (const atk of order) {
       const dfn = atk === a ? b : a;
+      const hpBefore = dfn === a ? hpA : hpB;
       let off = offensiveRating(atk, dfn) * packBoost(atk) * rivalBoost(atk, dfn) * facMod * bond * (atk === a ? offA : offB);
       if (atk === a) off *= underdog * (tierGap >= 2 && (Number(a.tier) || 1) < (Number(b.tier) || 1) ? 1 : 1);
       const stOk = (atk === a ? stA : stB) >= 8, manaOk = ((atk === a ? manaA : manaB)) >= 6;
@@ -4211,11 +4235,12 @@ function deepDuel(a, b, opts = {}) {
       let d = dmg * herd(dfn);
       if ((atk === a ? statusA : statusB) === "freeze") d *= 0.6;
       if (dfn === a) hpA -= d; else hpB -= d;
-      if (turn === 1 && Math.random() < 0.35) { const s = applyStatus(atk, dfn); if (atk === a) statusB = s; else statusA = s; }
+      log.push(`${atk.species} hits ${dfn.species} for ${Math.round(d)}${(atk === a ? statusA : statusB) === "freeze" ? " (frozen)" : ""}${!stOk ? " (exhausted)" : ""} — ${dfn.species} at ${Math.max(0, Math.round(hpBefore - d))} HP`);
+      if (turn === 1 && Math.random() < 0.35) { const s = applyStatus(atk, dfn); if (atk === a) statusB = s; else statusA = s; if (s) log.push(`${dfn.species} is ${s}ed!`); }
       if (hpA <= 0 || hpB <= 0) break;
     }
-    if (statusA === "poison") hpA -= (eff(a, "MaxHealth") || 60) * 0.03;
-    if (statusB === "poison") hpB -= (eff(b, "MaxHealth") || 60) * 0.03;
+    if (statusA === "poison") { hpA -= (eff(a, "MaxHealth") || 60) * 0.03; log.push(`${a.species} takes poison damage`); }
+    if (statusB === "poison") { hpB -= (eff(b, "MaxHealth") || 60) * 0.03; log.push(`${b.species} takes poison damage`); }
   }
   const winner = hpA <= 0 && hpB <= 0 ? (hpA < hpB ? b : a) : hpA <= 0 ? b : hpB <= 0 ? a : (hpA / Math.max(1, eff(a, "MaxHealth") || 60)) > (hpB / Math.max(1, eff(b, "MaxHealth") || 60)) ? a : b;
   return { winner: winner.species, hpA: Math.max(0, Math.round(hpA)), hpB: Math.max(0, Math.round(hpB)), log };
@@ -4227,6 +4252,7 @@ function openDeepDuelModal() {
     <div class="flex flex-wrap gap-2 items-end text-xs">
       <select id="ddFoe" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${opts}</select>
       <button id="btnDdRun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Fight (30 turns max)</button>
+      <button id="btnDdLog" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Download the last fight's turn-by-turn log as markdown">Download log</button>
     </div>
     <div class="flex flex-wrap gap-3 text-[11px] text-slate-300">
       ${["pack", "rivalry", "factions", "bond", "herd", "crossTier"].map(k => `<label class="flex items-center gap-1"><input type="checkbox" id="dd_${k}" checked/> ${k}</label>`).join("")}
@@ -4236,7 +4262,24 @@ function openDeepDuelModal() {
     const b = getCreature(loader.$("ddFoe").value); if (!b) return;
     const o = {}; ["pack", "rivalry", "factions", "bond", "herd", "crossTier"].forEach(k => o[k] = loader.$("dd_" + k).checked);
     const r = deepDuel(a, b, o);
-    loader.$("ddOut").textContent = `WINNER: ${r.winner}\n${a.species}: ${r.hpA} HP left\n${b.species}: ${r.hpB} HP left\n\nFast estimate says ${duelEstimate(a, b)}% for ${a.species}; deep duel adds stamina attrition, initiative, statuses and interaction modifiers.`;
+    openDeepDuelModal.lastResult = { a, b, o, r };
+    loader.$("ddOut").textContent = `WINNER: ${r.winner}\n${a.species}: ${r.hpA} HP left\n${b.species}: ${r.hpB} HP left\n\nFast estimate says ${duelEstimate(a, b)}% for ${a.species}; deep duel adds stamina attrition, initiative, statuses and interaction modifiers.\n\n${r.log.join("\n")}`;
+  });
+  loader.$("btnDdLog").addEventListener("click", () => {
+    const last = openDeepDuelModal.lastResult;
+    if (!last) { showToast("Fight a duel first — the log records the last battle.", "info"); return; }
+    const { a: la, b: lb, o, r } = last;
+    const lines = [
+      `## Deep Duel — ${la.species} vs ${lb.species}`, "",
+      `- winner: **${r.winner}**`,
+      `- ${la.species}: ${r.hpA} HP left · ${lb.species}: ${r.hpB} HP left`,
+      `- modifiers: ${Object.entries(o).filter(([, v]) => v).map(([k]) => k).join(", ") || "none"}`,
+      `- fast estimate: ${duelEstimate(la, lb)}% for ${la.species}`, "",
+      "### Combat log", "",
+      "```", ...r.log, "```"
+    ];
+    downloadText(`deep_duel_${la.species}_vs_${lb.species}.md`.replace(/\s+/g, "_"), lines.join("\n"));
+    showToast("Duel log downloaded.", "success");
   });
 }
 function openBondModal() {
@@ -5435,6 +5478,15 @@ function openTinderModal() {
   tinderConnect();
 }
 function bindExtensionEvents() {
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest(".btn-jump-species");
+    if (!b || e.__jumpHandled) return;
+    e.__jumpHandled = true;
+    const sp = b.dataset.species;
+    if (!sp || !getCreature(sp)) return;
+    selectSpecies(sp);
+    showToast(`Jumped to ${displayName(getCreature(sp))}.`, "info");
+  });
   const btd = loader.$("btnTinder"); if (btd) btd.addEventListener("click", openTinderModal);
   document.addEventListener("keydown", e => {
     if (document.getElementById("modalBackdrop").classList.contains("hidden")) return;

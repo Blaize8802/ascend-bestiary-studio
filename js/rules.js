@@ -199,6 +199,17 @@
     return false;
   }
 
+  // Deterministic PRNG (mulberry32) so a seed reproduces the same Monte Carlo season.
+  function seededRandom(seed) {
+    let t = (Number(seed) || 0) >>> 0;
+    return function () {
+      t = (t + 0x6D2B79F5) >>> 0;
+      let x = Math.imul(t ^ (t >>> 15), t | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   // Stat range rules shared by the live lint and the build: 1-255 base stats, 0-255 defense, tier >= 1.
   function statRangeIssues(creatures) {
     const out = [];
@@ -286,7 +297,7 @@
     djb2, evalSplit, condMet, evaluatePath,
     findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
-    balanceReport, statRangeIssues, stripForLocal, payloadHasBase64,
+    balanceReport, statRangeIssues, seededRandom, stripForLocal, payloadHasBase64,
     placeholderSigil, placeholderPortraitDataUri
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;

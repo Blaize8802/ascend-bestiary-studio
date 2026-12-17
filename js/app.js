@@ -342,6 +342,24 @@ function isCreatureSecret(c) { return c && (c.discovery_status === "secret" || g
 function shouldHideSecret(c) { return state.playerPreview && isCreatureSecret(c); }
 function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function displayName(c) { const n = (c && c.names) || {}; return (state.lang === "jp" && n.jp) ? n.jp : (n.en || (c && c.species) || ""); }
+function isPrimeExample(c) { return !!c && c.prime_example === true; }
+function primeExampleBadgeHtml(c) { return isPrimeExample(c) ? '<span class="prime-example-badge" title="User-curated Prime Example" aria-label="Prime Example">✦ PRIME</span>' : ""; }
+function primeExampleMark(c) { return isPrimeExample(c) ? "✦ " : ""; }
+function pickTinderShapeExample() {
+  const primes = state.creatures.filter(isPrimeExample);
+  const pool = primes.length ? primes : [getCreature(state.selectedSpecies) || state.creatures[0]].filter(Boolean);
+  return pool[Math.floor(Math.random() * pool.length)] || null;
+}
+function rosterCsvText() {
+  const q = String.fromCharCode(34);
+  const esc = v => { const s = String(v ?? ""); return /[,\n"]/.test(s) ? q + s.split(q).join(q + q) + q : s; };
+  const header = ["species", "prime_example", "tier", "rarity", "danger_rank", "power", "habitat", "tags", "skills", "MaxHealth", "MaxStamina", "MaxMana", "STR", "DEX", "AGI", "CON", "END"];
+  const rows = state.creatures.map(c => {
+    const b = c.base_stats || {};
+    return [displayName(c), isPrimeExample(c), c.tier, c.rarity, c.danger_rank, powerScore(c), c.habitat, (c.tags || []).join("|"), (c.species_skills || []).map(e => (getSkill(e.skill_id) || {}).name || e.skill_id).join("|"), b.MaxHealth ?? "", b.MaxStamina ?? "", b.MaxMana ?? "", b.STR ?? "", b.DEX ?? "", b.AGI ?? "", b.CON ?? "", b.END ?? ""].map(esc).join(",");
+  });
+  return [header.join(","), ...rows].join("\n");
+}
 const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
 const SAVE_KEY = "ascend_bestiary_v4";
 const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana"];

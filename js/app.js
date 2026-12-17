@@ -4617,23 +4617,57 @@ function tinderPrompt() {
     state.creatures.map(c => c.species).join(", ")
   ].join("\n");
 }
-async function ollamaChat(prompt) {
+function tinderStreamPreview(text) {
+  const t = String(text).replace(/\s+/g, " ").trim();
+  return t.length > 480 ? "\u2026" + t.slice(-480) : t;
+}
+async function ollamaChat(prompt, opts = {}) {
   const s = tinderSettings();
-  const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: s.model, stream: false, format: "json", options: { temperature: s.temperature || 0.9 }, messages: [{ role: "user", content: prompt }] })
-  });
-  if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
-  const data = await res.json();
-  const text = (data && data.message && data.message.content) || "";
+  const t0 = Date.now();
+  let text = "";
+  const noteHealth = (extra = {}) => { state.tinderHealth = { host: s.host, model: s.model, ms: Date.now() - t0, error: null, ...extra }; };
+  try {
+    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: s.model, stream: !!opts.streamEl, format: "json", options: { temperature: s.temperature || 0.9 }, messages: [{ role: "user", content: prompt }] }),
+      signal: opts.signal
+    });
+    if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
+    if (opts.streamEl && res.body && res.body.getReader) {
+      const reader = res.body.getReader(), dec = new TextDecoder();
+      let buf = "", evalCount = 0, evalDur = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n"); buf = lines.pop() || "";
+        lines.forEach(l => {
+          l = l.trim(); if (!l) return;
+          try {
+            const j = JSON.parse(l);
+            const piece = (j.message && j.message.content) || "";
+            if (piece) { text += piece; opts.streamEl.hidden = false; opts.streamEl.textContent = tinderStreamPreview(text); }
+            if (j.eval_count != null && j.eval_duration != null) { evalCount = j.eval_count; evalDur = j.eval_duration; }
+          } catch (e) {}
+        });
+      }
+      noteHealth(evalCount && evalDur ? { tps: Math.round(evalCount / (evalDur / 1e9) * 10) / 10 } : {});
+    } else {
+      const data = await res.json();
+      text = (data && data.message && data.message.content) || "";
+      noteHealth(data && data.eval_count != null && data.eval_duration != null ? { tps: Math.round(data.eval_count / (data.eval_duration / 1e9) * 10) / 10 } : {});
+    }
+  } catch (err) {
+    state.tinderHealth = { host: s.host, model: s.model, error: String(err.name === "AbortError" ? "stopped by user" : (err.message || err)) };
+    throw err;
+  }
   let out;
   try { out = JSON.parse(text); }
   catch (e) {
-    // One automatic repair pass: small models often return near-JSON (trailing commas, prose wrappers)
     const repair = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: s.model, stream: false, format: "json", options: { temperature: 0 }, messages: [{ role: "user", content: "The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object — no commentary, no markdown fences.\n\n" + text.slice(0, 12000) }] })
+      body: JSON.stringify({ model: s.model, stream: false, format: "json", options: { temperature: 0 }, messages: [{ role: "user", content: "The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object \u2014 no commentary, no markdown fences.\n\n" + text.slice(0, 12000) }] })
     });
     if (!repair.ok) throw new Error(`Ollama responded HTTP ${res.status} (repair HTTP ${repair.status})`);
     const rd = await repair.json();
@@ -4646,17 +4680,24 @@ async function ollamaChat(prompt) {
 // reliable at returning raw text. Strips code fences, quotes and "Label:" prefixes.
 async function ollamaChatText(prompt) {
   const s = tinderSettings();
-  const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ model: s.model, stream: false, options: { temperature: s.temperature || 0.9 }, messages: [{ role: "user", content: prompt }] })
-  });
-  if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
-  const data = await res.json();
-  let text = String((data && data.message && data.message.content) || "").trim();
+  const call = async (temperature) => {
+    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: s.model, stream: false, options: { temperature }, messages: [{ role: "user", content: prompt }] })
+    });
+    if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
+    const data = await res.json();
+    return String((data && data.message && data.message.content) || "").trim();
+  };
+  let text = "";
+  try { text = await call(s.temperature || 0.9); }
+  catch (e) { text = await call(0.2); }
+  if (!text) text = await call(0.2);
   text = text.replace(/^```[a-z]*\n?/i, "").replace(/```\s*$/, "").trim();
   text = text.replace(/^(?:text|bio|lore|notes|effect|answer)\s*[:：]\s*/i, "").trim();
   if (/^["“'](.*)["”']$/s.test(text)) text = text.replace(/^["“'](.*)["”']$/s, "$1").trim();
+  if (!text) throw new Error(`Ollama returned an empty reply (retried at temp 0.2) — raw model output was empty for: "${prompt.slice(0, 90)}…"`);
   return text;
 }
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
@@ -4820,11 +4861,30 @@ function tinderPromptFor() {
   return { prompt: idx >= 0 ? tpls[idx].filled + tinderAutoAttach(tpls[idx].target) : tinderPrompt(), tplName: idx >= 0 ? tpls[idx].title : "built-in single-species draft" };
 }
 function tinderTokenEstimate(prompt) { return Math.round(prompt.length / 4); }
+function tinderHealthHtml() {
+  const h = state.tinderHealth;
+  if (!h) return "";
+  const bits = [];
+  if (h.host) bits.push(`host <b class="text-slate-300">${escapeHtml(h.host)}</b>`);
+  if (h.model) bits.push(`model <b class="text-slate-300">${escapeHtml(h.model)}</b>`);
+  if (h.tps) bits.push(`<span class="text-emerald-300">${h.tps} tok/s</span>`);
+  if (h.ms) bits.push(`${(h.ms / 1000).toFixed(1)}s`);
+  if (h.error) bits.push(`<span class="text-rose-300">last error: ${escapeHtml(h.error)}</span>`);
+  return bits.length ? `<span class="text-[10px] text-slate-500"> · ${bits.join(" · ")}</span>` : "";
+}
+function tinderContextWarning() {
+  const s = tinderSettings();
+  const est = state.tinderLastEstimate;
+  if (!s.contextLength || !est) return "";
+  if (est > s.contextLength) return ` <span class="text-rose-300" title="Chars/4 estimate vs the model's /api/show context_length">⚠ prompt ≈ ${est} tok EXCEEDS context ${s.contextLength} — output will be truncated; use the lite prompt or a bigger-context model</span>`;
+  if (est > s.contextLength * 0.8) return ` <span class="text-amber-300" title="Chars/4 estimate vs the model's /api/show context_length">⚠ prompt ≈ ${est} tok is near the ${s.contextLength}-token context</span>`;
+  return "";
+}
 function tinderStatus() {
   const el = loader.$("tinderBacklogLine");
   if (!el) return;
   const t = tinderTally(), n = (state.tinderBacklog || []).length;
-  let s = `deck: <b class="text-slate-300">${n}</b> ready${state.tinderBusy ? " · generating next&hellip;" : ""} · <span class="text-emerald-300">${t.approved.length} approved</span> · <span class="text-rose-300">${t.rejected.length} rejected</span>`;
+  let s = `deck: <b class="text-slate-300">${n}</b> ready${state.tinderBusy ? ` · generating next&hellip; <button id="btnTinderStop" class="underline text-rose-300 hover:text-rose-200">stop</button>` : ""} · <span class="text-emerald-300">${t.approved.length} approved</span> · <span class="text-rose-300">${t.rejected.length} rejected</span>${tinderHealthHtml()}${tinderContextWarning()}`;
   if (state.tinderPaused && state.tinderLastError) s += ` · <span class="text-amber-300">paused: ${escapeHtml(state.tinderLastError)}</span>`;
   const la = state.tinderLastApproved;
   if (la && getCreature(la)) s += ` · <button id="btnTinderLocate" class="underline decoration-sky-400/40 hover:text-sky-200 text-sky-300">show ${escapeHtml(la)} on the map</button>`;
@@ -4836,11 +4896,13 @@ function tinderPump() {
   const s = tinderSettings();
   if (!s.model) { state.tinderPaused = true; state.tinderLastError = "pick a model and click Connect"; tinderStatus(); tinderShow(); return; }
   state.tinderBusy = true;
-  tinderStatus();
-  const { prompt, tplName: _tplName } = tinderPromptFor();
+  const { prompt, tplName } = tinderPromptFor();
   state.tinderLastEstimate = tinderTokenEstimate(prompt);
-  ollamaChat(prompt).then(raw => {
-    state.tinderBusy = false;
+  state.tinderLastTplName = tplName;
+  state.tinderAbort = new AbortController();
+  tinderStatus(); tinderShow();
+  ollamaChat(prompt, { streamEl: loader.$("tinderStream"), signal: state.tinderAbort.signal }).then(raw => {
+    state.tinderBusy = false; state.tinderAbort = null;
     const parts = (Array.isArray(raw) ? raw.map(r => ({ raw: r })) : tinderSplitCompanions(raw))
       .filter(p => p.raw && typeof p.raw === "object" && !Array.isArray(p.raw));
     if (!parts.length) { state.tinderPaused = true; state.tinderLastError = "model returned no usable records"; }
@@ -4853,9 +4915,9 @@ function tinderPump() {
     tinderShow();
     tinderPump();
   }).catch(err => {
-    state.tinderBusy = false;
+    state.tinderBusy = false; state.tinderAbort = null;
     state.tinderPaused = true;
-    state.tinderLastError = String(err.message || err);
+    state.tinderLastError = err.name === "AbortError" ? "stopped by user" : String(err.message || err);
     tinderStatus();
     tinderShow();
   });
@@ -5041,10 +5103,10 @@ function tinderShow() {
       const rt = loader.$("btnTinderRetry");
       if (rt) rt.addEventListener("click", tinderEnsure);
     } else {
-      const { tplName } = tinderPromptFor();
       tinderStage(`${skeletonBlock(2)}<div class="text-center text-xs text-slate-400 space-y-1"><div class="text-slate-200">Generating your next draft&hellip;</div>
-        <div class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)} · prompt ≈ ${state.tinderLastEstimate || tinderTokenEstimate(tinderPromptFor().prompt)} tokens</div>
-        <div class="text-[10px] text-slate-600">first generation loads the model — can take 15&ndash;90s on CPU</div></div>`);
+        <div class="text-[10px] text-slate-600">template: ${escapeHtml(state.tinderLastTplName || "built-in")} · prompt ≈ ${state.tinderLastEstimate || tinderTokenEstimate(tinderPromptFor().prompt)} tokens${tinderContextWarning()}</div>
+        <div class="text-[10px] text-slate-600">first generation loads the model — can take 15&ndash;90s on CPU</div>
+        <pre id="tinderStream" class="mt-2 mx-auto max-w-md text-left text-[10px] text-slate-500 bg-[#0b0e17] border border-[#222c42] rounded-lg p-2 max-h-28 overflow-y-auto whitespace-pre-wrap break-words" hidden></pre></div>`);
     }
     return;
   }
@@ -5206,6 +5268,17 @@ function openRegionAssignModal(enclosed) {
     showToast(`${enclosed.length} species assigned to ${rid}.`, "success");
   });
 }
+async function fetchTinderContextLength() {
+  const s = tinderSettings();
+  if (!s.model) return;
+  try {
+    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/show`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: s.model }) });
+    if (!res.ok) return;
+    const data = await res.json();
+    const len = Number((data && (data.context_length ?? (data.parameters || "").match(/num_ctx\s+(\d+)/)?.[1])) || 0);
+    if (len) { s.contextLength = len; tinderSaveSettings(); tinderStatus(); }
+  } catch (e) {}
+}
 async function tinderConnect() {
   const dot = loader.$("tinderDot"), list = loader.$("tinderModel");
   if (!dot || !list) return;
@@ -5220,6 +5293,7 @@ async function tinderConnect() {
     list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s.model ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
     if (!s.model || !models.includes(s.model)) { s.model = models[0]; tinderSaveSettings(); }
     dot.textContent = `connected · ${models.length} model${models.length === 1 ? "" : "s"}`; dot.className = "text-[11px] text-emerald-300";
+    fetchTinderContextLength();
     tinderEnsure();
   } catch (err) {
     dot.textContent = "offline"; dot.className = "text-[11px] text-rose-300";
@@ -5251,6 +5325,7 @@ function openTinderModal() {
         ${tpls.map((t, i) => `<option value="${i}" ${s.templateIdx === i ? "selected" : ""}>${escapeHtml(t.title)}</option>`).join("")}
       </select></div>
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
+      <button id="btnTinderRefresh" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Save the host and re-query /api/tags for the model list">&#10227;</button>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Short prompt: task + core rules + shape example only. For small-context models; skips the skills catalogue and blueprints."><input id="tinderLite" type="checkbox" ${s.litePrompt ? "checked" : ""} class="accent-amber-400" /> lite prompt</label>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
@@ -5263,10 +5338,16 @@ function openTinderModal() {
     ns.model = loader.$("tinderModel").value || ns.model;
     tinderSaveSettings(); tinderConnect();
   });
-  loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); });
+  loader.$("btnTinderRefresh").addEventListener("click", () => {
+    const ns = tinderSettings();
+    ns.host = loader.$("tinderHost").value.trim() || ns.host;
+    tinderSaveSettings(); tinderConnect();
+  });
+  loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); fetchTinderContextLength(); });
   loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
   loader.$("tinderTpl").addEventListener("change", () => { const ns = tinderSettings(); const v = Number(loader.$("tinderTpl").value); ns.templateIdx = Number.isInteger(v) && v >= 0 ? v : -1; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderBacklogLine").addEventListener("click", e => {
+    if (e.target.id === "btnTinderStop") { if (state.tinderAbort) { try { state.tinderAbort.abort(); } catch (err) {} } return; }
     if (e.target.id !== "btnTinderLocate") return;
     const sp = state.tinderLastApproved;
     closeModal();

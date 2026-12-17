@@ -295,8 +295,8 @@
   }
 
   // --- Danger rank + sub-band system (H: similar rank = similar power) ---
-  // Each of the seven danger ranks (F…SS) splits into Low / Mid / High, giving a
-  // 21-step power ladder. Tier stays evolution progress; the rank+band carries power.
+  // Each of the eight danger ranks (F…SSS) splits into Low / Mid / High, giving a
+  // 24-step power ladder. Tier stays evolution progress; the rank+band carries power.
   const DANGER_RANKS = ["F", "D", "C", "B", "A", "S", "SS", "SSS"];
   const DANGER_BANDS = ["Low", "Mid", "High"];
   // "C" → { rank: "C", band: "Mid" }; "C-High" → { rank: "C", band: "High" }

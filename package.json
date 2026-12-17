@@ -10,7 +10,8 @@
     "test": "node test/smoke.js && node test/rules.test.js && node test/battle.test.js",
     "test:rules": "node test/rules.test.js",
     "test:battle": "node test/battle.test.js",
-    "test:crawl": "node test/ux-crawl.js"
+    "test:crawl": "node test/ux-crawl.js",
+    "release": "node tools/release.js"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17",

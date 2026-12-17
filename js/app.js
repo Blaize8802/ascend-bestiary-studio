@@ -2053,8 +2053,8 @@ function openAddRootModal() {
 }
 
 function openAddPathExistingModal(preSrc, preTgt) {
-  const opts = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preSrc?"selected":""}>${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
-  const optsT = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preTgt?"selected":""}>${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
+  const opts = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preSrc?"selected":""}>${primeExampleMark(c)}${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
+  const optsT = state.creatures.map(c=>`<option value="${escapeHtml(c.species)}" ${c.species===preTgt?"selected":""}>${primeExampleMark(c)}${escapeHtml(c.species)} (T${c.tier})</option>`).join("");
   openModal("+ Add Path to Existing Creature", `<div class="grid grid-cols-2 gap-3"><div><label class="block text-xs text-slate-400 mb-1">Source</label><select id="apSource" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${opts}</select></div><div><label class="block text-xs text-slate-400 mb-1">Target</label><select id="apTarget" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100">${optsT}</select></div></div><div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmAddPath" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Add Path</button></div>`);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnConfirmAddPath").addEventListener("click", () => {
@@ -3481,7 +3481,7 @@ function openSimulatorModal() {
   const careInput = (k, v) => `<div><label class="block text-[10px] text-slate-400">${k}</label><input id="simCare_${k}" type="number" value="${v}" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>`;
   openModal("Evolution Simulator (Next Order Quotas)", `
     <div class="flex flex-wrap gap-2 items-end text-xs">
-      <div><label class="block text-slate-400 mb-1">Current Species</label><select id="simSpecies" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === cur.species ? "selected" : ""}>${shouldHideSecret(c) ? "???" : escapeHtml(c.species)} (T${c.tier})</option>`).join("")}</select></div>
+      <div><label class="block text-slate-400 mb-1">Current Species</label><select id="simSpecies" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === cur.species ? "selected" : ""}>${shouldHideSecret(c) ? "???" : primeExampleMark(c) + escapeHtml(c.species)} (T${c.tier})</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Level</label><input id="simLevel" type="number" value="10" class="w-20 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>
       <div><label class="block text-slate-400 mb-1">Age (days)</label><input id="simAge" type="number" value="5" class="w-20 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>
       <div><label class="block text-slate-400 mb-1">Time</label><select id="simTime" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${TIME_OF_DAY_OPTIONS.map(t => `<option>${t}</option>`).join("")}</select></div>
@@ -4257,7 +4257,7 @@ function openPlayToolsModal() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-violet-200 uppercase">Variant Forge</div>
         <div class="flex flex-wrap gap-2 items-end">
-          <div><label class="block text-slate-400">Base Species</label><select id="vfBase" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("")}</select></div>
+          <div><label class="block text-slate-400">Base Species</label><select id="vfBase" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("")}</select></div>
           <div><label class="block text-slate-400">Variant Name</label><input id="vfSuffix" type="text" placeholder="e.g. Ashen" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 w-28" /></div>
           <div><label class="block text-slate-400">Stat Deviation %</label><input id="vfDev" type="number" value="15" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" /></div>
           <button id="btnForgeVariant" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Forge Variant</button>
@@ -4266,8 +4266,8 @@ function openPlayToolsModal() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-amber-200 uppercase">Team Builder (Next Order duo)</div>
         <div class="flex flex-wrap gap-2 items-end">
-          <select id="tbA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("")}</select>
-          <select id="tbB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${escapeHtml(c.species)}</option>`).join("")}</select>
+          <select id="tbA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("")}</select>
+          <select id="tbB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("")}</select>
           <button id="btnTeamCheck" class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Analyze Duo</button>
         </div>
         <div id="tbResult"></div>
@@ -4691,11 +4691,11 @@ function openTrainingJournalModal() {
   });
 }
 function openInterpModal() {
-  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(c.species)}</option>`).join("");
+  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("");
   openModal("Stat-Space Interpolation Sampler", `
     <div class="flex flex-wrap gap-2 items-end text-xs">
       <div><label class="block text-slate-400">Species A</label><select id="ipA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${opts}</select></div>
-      <div><label class="block text-slate-400">Species B</label><select id="ipB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${escapeHtml(c.species)}</option>`).join("")}</select></div>
+      <div><label class="block text-slate-400">Species B</label><select id="ipB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 1 ? "selected" : ""}>${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400">t (A&rarr;B)</label><input id="ipT" type="range" min="0" max="100" value="50" class="w-32" /></div>
       <button id="ipCopy" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Copy Sampler Prompt</button>
     </div>
@@ -4813,7 +4813,7 @@ function openBalanceLabModal() {
         <div class="font-semibold text-emerald-200 uppercase">Auto-Balance to Tier Targets</div>
         <div class="text-slate-400">Scales a species' base stats so its power score matches the roster-wide average for its tier. Real edit — undo with Ctrl+Z.</div>
         <div class="flex flex-wrap gap-1.5 items-end">
-          <select id="balSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === state.selectedSpecies ? "selected" : ""}>${escapeHtml(displayName(c))} (P${powerScore(c)}, T${c.tier} target ${targets[c.tier] || "?"})</option>`).join("")}</select>
+          <select id="balSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === state.selectedSpecies ? "selected" : ""}>${primeExampleMark(c)}${escapeHtml(displayName(c))} (P${powerScore(c)}, T${c.tier} target ${targets[c.tier] || "?"})</option>`).join("")}</select>
           <button id="btnAutoBalOne" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance This Species</button>
           <button id="btnAutoBalAll" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance Whole Roster</button>
         </div>
@@ -4827,7 +4827,7 @@ function openBalanceLabModal() {
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-rose-200 uppercase">Food Chain</div>
-        <div class="flex gap-1.5 items-end"><select id="fcSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select><button id="btnFcRun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Analyze</button></div>
+        <div class="flex gap-1.5 items-end"><select id="fcSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(displayName(c))}</option>`).join("")}</select><button id="btnFcRun" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Analyze</button></div>
         <div id="fcOut" class="text-slate-300"></div>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
@@ -4849,8 +4849,8 @@ function openBalanceLabModal() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-sky-200 uppercase">Evolution Route Optimizer</div>
         <div class="flex flex-wrap gap-1.5 items-end">
-          <select id="roA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select>
-          <select id="roB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 2 ? "selected" : ""}>${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <select id="roA" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <select id="roB" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map((c, i) => `<option value="${escapeHtml(c.species)}" ${i === 2 ? "selected" : ""}>${primeExampleMark(c)}${escapeHtml(displayName(c))}</option>`).join("")}</select>
           <button id="btnRoRun" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Cheapest Route</button>
         </div>
         <div id="roOut" class="text-slate-300"></div>
@@ -5208,7 +5208,7 @@ const deepDuelCore = (window.ASCEND_BATTLE && window.ASCEND_BATTLE.createDeepDue
 function deepDuel(a, b, opts = {}) { return deepDuelCore(a, b, opts); }
 function openDeepDuelModal() {
   const a = getCreature(state.selectedSpecies) || state.creatures[0];
-  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("");
+  const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(displayName(c))}</option>`).join("");
   openModal(`Deep Duel — ${escapeHtml(displayName(a))}`, `
     <div class="flex flex-wrap gap-2 items-end text-xs">
       <select id="ddFoe" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${opts}</select>
@@ -5435,7 +5435,7 @@ function openEcosystemLab() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-emerald-200 uppercase">Invasion Sandbox (preview only)</div>
         <div class="flex gap-1.5 items-end">
-          <select id="invSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("")}</select>
+          <select id="invSp" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(displayName(c))}</option>`).join("")}</select>
           <select id="invRg" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.name)}</option>`).join("")}</select>
           <button id="btnInvRun" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Simulate Invasion</button>
         </div>

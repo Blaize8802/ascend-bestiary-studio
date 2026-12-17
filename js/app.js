@@ -2942,38 +2942,41 @@ function radarMorphAnim(pts, key) {
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
   if (Object.keys(stats).length < 3) return "";
-  const keys = ALL_STAT_KEYS;
-  const axisMax = {};
-  for (const k of keys) {
-    axisMax[k] = Math.max(1, (Number(stats[k]) || 0), ...state.creatures.map(c => Number(c.base_stats?.[k]) || 0));
-  }
-  const norm = (k, v) => Math.min(1, (Number(v) || 0) / axisMax[k]);
-  const n = keys.length;
-  const size = 280, cx = size / 2, cy = size / 2, R = size / 2 - 44;
-  const pt = (i, r) => { const a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
-  const totals = computeCombinedStats(stats, creature.species_skills);
-  const short = k => k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
-  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${f === 1 ? "#2d3852" : "#232c42"}" stroke-width="1"/>`).join("");
-  const axes = keys.map((k, i) => { const [x, y] = pt(i, R); const has = (Number(stats[k]) || 0) > 0; return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${has ? "#2d3852" : "#222b41"}" stroke-width="1"${has ? "" : ' stroke-dasharray="2 3"'}/>`; }).join("");
-  const shapeBase = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
-  const shapeTotal = keys.map((k, i) => pt(i, R * Math.max(0.02, norm(k, (totals[k]?.total) ?? stats[k]))).map(v => v.toFixed(1)).join(",")).join(" ");
-  const dotsFor = (vals, color, r) => keys.map((k, i) => ((Number(vals[k]) || 0) > 0 ? `<circle cx="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[0].toFixed(1)}" cy="${pt(i, R * Math.max(0.02, norm(k, vals[k])))[1].toFixed(1)}" r="${r}" fill="${color}"/>` : "")).join("");
-  radarPrevShapes = { base: shapeBase, total: shapeTotal };
-  const labels = keys.map((k, i) => {
-    const m = radarLabelMeta(i, n, cx, cy, R + 12);
-    const v = Number(stats[k]) || 0, tv = (totals[k]?.total) ?? v;
-    return `<text x="${m.x.toFixed(1)}" y="${(m.y + 3).toFixed(1)}" text-anchor="${m.anchor}" font-size="9.5" font-weight="${v > 0 ? 600 : 400}" fill="${v > 0 ? "#cbd5e1" : "#5b6b8c"}"><title>${escapeHtml(k)}: base ${v} \u00b7 with skills ${tv} \u00b7 roster max ${axisMax[k]}</title>${escapeHtml(short(k))}</text>`;
-  }).join("");
-  return `<div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 flex flex-wrap items-center gap-4">
-    <div><div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Stat Profile</div>
-    <svg width="${size}" height="${size}" class="shrink-0">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${shapeBase}" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round">${radarMorphAnim(shapeBase, "base")}</polygon>${dotsFor(stats, "#f59e0b", 2)}<polygon points="${shapeTotal}" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round">${radarMorphAnim(shapeTotal, "total")}</polygon>${dotsFor(Object.fromEntries(keys.map(k => [k, (totals[k]?.total) ?? stats[k]])), "#34d399", 2.2)}${labels}</svg></div>
-    <div class="text-[11px] text-slate-400 space-y-1">
-      <div><span class="inline-block w-3 h-0.5 bg-amber-400 align-middle mr-1"></span>Base stats</div>
-      <div><span class="inline-block w-3 h-0.5 bg-emerald-400 align-middle mr-1"></span>Total with species skills</div>
-      <div class="text-slate-500 pt-1">All 15 stats on every chart; ticks are % of the roster max for that stat. Faded labels = stat not set (plots near center). Hover a label for exact values.</div>
-    </div></div>`;
+  const totals = computeCombinedStats(stats, creature.species_skills), current = {}, charts = [];
+  RADAR_GROUPS.forEach(group => {
+    const keys = group.keys, n = keys.length, size = 126, cx = 63, cy = 63, R = 34;
+    const axisMax = {};
+    keys.forEach(k => { axisMax[k] = Math.max(1, Number(stats[k]) || 0, ...state.creatures.map(x => Number((x.base_stats || {})[k]) || 0)); });
+    const norm = (k, v) => Math.max(0, Math.min(1, (Number(v) || 0) / axisMax[k]));
+    const pt = (i, value, k) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2, rr = norm(k, value) * R;
+      return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+    };
+    const basePts = keys.map((k, i) => pt(i, stats[k], k));
+    const totalPts = keys.map((k, i) => pt(i, totals[k]?.total ?? stats[k], k));
+    const shapeBase = basePts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+    const shapeTotal = totalPts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ");
+    current[group.key + "Base"] = shapeBase; current[group.key + "Total"] = shapeTotal;
+    const rings = [0.25, 0.5, 0.75, 1].map(f => '<polygon points="' + keys.map((_, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return (cx + Math.cos(ang) * R * f).toFixed(1) + "," + (cy + Math.sin(ang) * R * f).toFixed(1);
+    }).join(" ") + '" fill="none" stroke="' + (f === 1 ? "#2d3852" : "#232c42") + '" stroke-width="0.8"/>').join("");
+    const axes = keys.map((k, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R).toFixed(1) + '" y2="' + (cy + Math.sin(ang) * R).toFixed(1) + '" stroke="' + ((Number(stats[k]) || 0) > 0 ? "#2d3852" : "#222b41") + '" stroke-width="0.8"/>';
+    }).join("");
+    const labels = keys.map((k, i) => {
+      const m = radarLabelMeta(i, n, cx, cy, R + 10);
+      const v = Number(stats[k]) || 0, tv = totals[k]?.total ?? v;
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" font-weight="' + (v > 0 ? 600 : 400) + '" fill="' + (v > 0 ? "#cbd5e1" : "#5b6b8c") + '"><title>' + escapeHtml(k) + ': base ' + v + ' · with skills ' + tv + ' · roster max ' + axisMax[k] + '</title>' + label + '</text>';
+    }).join("");
+    const dots = (pts, color) => pts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8" fill="' + color + '"/>').join("");
+    charts.push('<div class="rounded-lg border border-[#273046] bg-[#0a0f19] p-1 min-w-0"><div class="text-center text-[10px] font-bold uppercase tracking-wide text-slate-300">' + group.label + '</div><svg viewBox="0 0 ' + size + ' ' + size + '" class="w-full h-auto" role="img" aria-label="' + group.label + ' stat radar">' + rings + radarRingTicks(cx, cy, R) + axes + '<polygon points="' + shapeBase + '" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.4" stroke-linejoin="round">' + radarMorphAnim(shapeBase, group.key + "Base") + '</polygon>' + dots(basePts, "#f59e0b") + '<polygon points="' + shapeTotal + '" fill="rgba(52,211,153,0.13)" stroke="#34d399" stroke-width="1.4" stroke-linejoin="round">' + radarMorphAnim(shapeTotal, group.key + "Total") + '</polygon>' + dots(totalPts, "#34d399") + labels + '</svg><div class="text-center text-[8px] text-slate-500">per-stat roster scale</div></div>');
+  });
+  radarPrevShapes = current;
+  return '<div class="bg-[#0d111a] border border-[#263148] rounded-xl p-2.5"><div class="flex items-center justify-between mb-2"><span class="text-[10px] font-semibold uppercase tracking-widest text-slate-500">Stat Profiles</span><span class="text-[9px] text-slate-600">independent scales</span></div><div class="grid grid-cols-3 gap-1.5">' + charts.join("") + '</div><div class="flex justify-center gap-4 mt-2 text-[9px] text-slate-500"><span><i class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></i>Base</span><span><i class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></i>With skills</span></div></div>';
 }
-
 // --- Helpers used by rendered entries ---
 function findSkillByNameOrId(s) {
   const t = String(s).trim().toLowerCase();

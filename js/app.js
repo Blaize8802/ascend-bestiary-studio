@@ -1044,7 +1044,7 @@ function renderSkillsPage() {
   const filtered = getFilteredSkills();
   loader.$("skillsCountBadge").textContent = `${filtered.length} skills`;
   const listEl = loader.$("skillsIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No skills match your filters.", "Try a different rank, tag, or activation type.") : capSlice(filtered, state, "showAllSkills").map(s => `<button class="skill-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${s.skill_id===state.selectedSkillId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-skill-id="${escapeHtml(s.skill_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.activation)} · Max Lv.${s.max_level}</div></div><span class="px-1.5 py-0.5 rounded text-[10px] shrink-0 ${getRankBadgeClass(s.learning_rank)}">${escapeHtml(s.learning_rank)}</span></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No skills match your filters.", "Try a different rank, tag, or activation type.") : capSlice(filtered, state, "showAllSkills").map(s => `<button class="skill-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${s.skill_id===state.selectedSkillId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-skill-id="${escapeHtml(s.skill_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.activation)} · Max Lv.${s.max_level}</div></div><div class="flex items-center gap-1">${dangerRankBadgeHtml(s.danger_rank)}<span class="px-1.5 py-0.5 rounded text-[10px] shrink-0 ${getRankBadgeClass(s.learning_rank)}">${escapeHtml(s.learning_rank)}</span></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllSkills", filtered.length));
 
   const pane = loader.$("skillDetailPane"), sk = getSkill(state.selectedSkillId) || filtered[0];
@@ -1058,7 +1058,7 @@ function renderSkillsPage() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#273046]">
         <div>
-          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2><span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span><span class="px-2 py-0.5 rounded text-xs bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Skill value: sum of flat buffs + 0.5&times;percent points (Lv.1, documented formula)">&asymp; +${skillValue(sk)} stat pts</span></div>
+          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2><span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>${dangerRankBadgeHtml(sk.danger_rank)}<span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span><span class="px-2 py-0.5 rounded text-xs bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Skill value: sum of flat buffs + 0.5&times;percent points (Lv.1, documented formula)">&asymp; +${skillValue(sk)} stat pts</span></div>
           <div class="flex flex-wrap gap-1 mt-2">${(sk.tags||[]).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>
           <p class="text-sm text-slate-300 mt-2.5 leading-relaxed">${escapeHtml(sk.effect)}</p>
         </div>
@@ -1112,7 +1112,7 @@ function renderEquipmentPage() {
   const filtered = getFilteredEquip();
   loader.$("equipCountBadge").textContent = `${filtered.length} items`;
   const listEl = loader.$("equipIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No equipment matches your filters.", "Try a different slot or search term.") : capSlice(filtered, state, "showAllEquip").map(eq => `<button class="eq-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${eq.equip_id===state.selectedEquipId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-eq-id="${escapeHtml(eq.equip_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(eq.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(eq.slot)}</div></div></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No equipment matches your filters.", "Try a different slot or search term.") : capSlice(filtered, state, "showAllEquip").map(eq => `<button class="eq-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${eq.equip_id===state.selectedEquipId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-eq-id="${escapeHtml(eq.equip_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(eq.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(eq.slot)}</div></div>${dangerRankBadgeHtml(eq.danger_rank)}</button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllEquip", filtered.length));
 
   const pane = loader.$("equipDetailPane"), eq = getEquip(state.selectedEquipId) || filtered[0];
@@ -1122,7 +1122,7 @@ function renderEquipmentPage() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#273046]">
         <div>
-          <div class="flex items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(eq.name)}</h2><span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(eq.slot)}</span></div>
+          <div class="flex items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(eq.name)}</h2><span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(eq.slot)}</span>${dangerRankBadgeHtml(eq.danger_rank)}</div>
           <p class="text-sm text-slate-300 mt-2">${escapeHtml(eq.notes)}</p>
         </div>
         ${!state.playerPreview?`<button id="btnEditEquip" class="px-3 py-1.5 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200">Edit Item</button>`:""}
@@ -1324,12 +1324,15 @@ function openSpeciesSkillsModal(spName) {
 
 function openSkillModal(existing = null) {
   const isNew = !existing;
-  const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
+  const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", danger_rank: "F-Low", max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
   openModal(isNew ? "+ Create New Skill" : `Edit Skill: ${sk.name}`, `
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Skill Name${ollamaMiniBtnHtml("skNameAi", "Invent a skill name with Ollama")}</label><input id="skName" type="text" value="${escapeHtml(sk.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Activation</label><select id="skAct" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${SKILL_ACT_OPTIONS.map(a=>`<option value="${a}" ${sk.activation===a?"selected":""}>${a}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Learning Rank</label><select id="skRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${SKILL_RANK_OPTIONS.map(r=>`<option value="${r}" ${sk.learning_rank===r?"selected":""}>${r}</option>`).join("")}</select></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+      <div><label class="block text-slate-400 mb-1">Danger Rank / Power Band</label><select id="skDangerRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${window.ASCEND_RULES.DANGER_RANKS.flatMap(r => window.ASCEND_RULES.DANGER_BANDS.map(b => `${r}-${b}`)).map(r => `<option value="${r}" ${window.ASCEND_RULES.dangerBandKey(sk.danger_rank || "F-Low")===r?"selected":""}>${r}</option>`).join("")}</select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Skill Tags (comma-sep)${ollamaMiniBtnHtml("skTagsAi", "Suggest skill tags with Ollama")}</label><input id="skTags" type="text" value="${escapeHtml((sk.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
@@ -1373,7 +1376,7 @@ function openSkillModal(existing = null) {
       pushUndoSnapshot(isNew ? "New Skill" : "Edit Skill");
       const updated = {
         skill_id: id, name, tags: loader.$("skTags").value.split(",").map(s=>s.trim()).filter(Boolean),
-        activation: act, learning_rank: loader.$("skRank").value,
+        activation: act, learning_rank: loader.$("skRank").value, danger_rank: loader.$("skDangerRank").value,
         innate_note: loader.$("skRank").value === "Innate Only" ? "Cannot be learned by effort without skill-steal or mimicry magic." : "",
         max_level: maxLvl, milestone_evolution: ms ? { at_level: maxLvl, evolves_to: ms } : null,
         effort_trigger: loader.$("skTrigger").value.trim() || null, prerequisites: sk.prerequisites || [],
@@ -1391,11 +1394,14 @@ function openSkillModal(existing = null) {
 
 function openEquipModal(existing = null) {
   const isNew = !existing;
-  const eq = existing || { equip_id: "", name: "", slot: "Weapon", damage_types: ["Physical - Slash"], physical_damage: 25, elemental_damage: {}, status_buildup: {}, defense_bonuses: {}, notes: "" };
+  const eq = existing || { equip_id: "", name: "", slot: "Weapon", danger_rank: "F-Low", damage_types: ["Physical - Slash"], physical_damage: 25, elemental_damage: {}, status_buildup: {}, defense_bonuses: {}, notes: "" };
   openModal(isNew ? "+ New Equipment" : `Edit Equipment: ${eq.name}`, `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Item Name${ollamaMiniBtnHtml("eqNameAi", "Invent an item name with Ollama")}</label><input id="eqName" type="text" value="${escapeHtml(eq.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Slot</label><select id="eqSlot" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${EQUIP_SLOTS.map(s=>`<option value="${s}" ${eq.slot===s?"selected":""}>${s}</option>`).join("")}</select></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div><label class="block text-slate-400 mb-1">Danger Rank / Power Band</label><select id="eqDangerRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${window.ASCEND_RULES.DANGER_RANKS.flatMap(r => window.ASCEND_RULES.DANGER_BANDS.map(b => `${r}-${b}`)).map(r => `<option value="${r}" ${window.ASCEND_RULES.dangerBandKey(eq.danger_rank || "F-Low")===r?"selected":""}>${r}</option>`).join("")}</select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Damage Types (comma-sep)</label><input id="eqDmg" type="text" value="${escapeHtml((eq.damage_types||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
@@ -1414,7 +1420,7 @@ function openEquipModal(existing = null) {
       const defB = JSON.parse(loader.$("eqDef").value || "{}");
       const id = isNew ? name.toLowerCase().replace(/[^a-z0-9]+/g,"_") : eq.equip_id;
       pushUndoSnapshot(isNew ? "New Equip" : "Edit Equip");
-      const upd = { equip_id: id, name, slot: loader.$("eqSlot").value, damage_types: loader.$("eqDmg").value.split(",").map(s=>s.trim()).filter(Boolean), physical_damage: Number(loader.$("eqPhy").value)||0, elemental_damage: eq.elemental_damage||{}, status_buildup: eq.status_buildup||{}, defense_bonuses: defB, notes: loader.$("eqNotes").value.trim() };
+      const upd = { equip_id: id, name, slot: loader.$("eqSlot").value, danger_rank: loader.$("eqDangerRank").value, damage_types: loader.$("eqDmg").value.split(",").map(s=>s.trim()).filter(Boolean), physical_damage: Number(loader.$("eqPhy").value)||0, elemental_damage: eq.elemental_damage||{}, status_buildup: eq.status_buildup||{}, defense_bonuses: defB, notes: loader.$("eqNotes").value.trim() };
       if (isNew) state.equipment.push(upd); else Object.assign(eq, upd);
       state.selectedEquipId = id; saveStateLocal(); closeModal(); renderAll(); showToast(`Saved "${name}".`, "success");
     } catch (e) { showToast("Invalid JSON in Defense Bonuses.", "error"); }

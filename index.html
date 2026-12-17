@@ -27,6 +27,7 @@
           <button id="btnViewWeb" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Evolution Web</button>
           <button id="btnViewCodex" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Codex Book</button>
           <button id="btnViewSkills" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Skills</button>
+          <button id="btnViewSkillMap" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Skill Map</button>
           <button id="btnViewEquip" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Equipment</button>
           <button id="btnViewFallen" class="px-2.5 py-1.5 rounded-md text-xs font-medium transition">Fallen</button>
         </div>
@@ -213,7 +214,30 @@
         </div>
       </div>
 
-      <!-- VIEW 4: EQUIPMENT -->
+      <!-- VIEW 4: SKILL DEPENDENCY MAP -->
+      <div id="viewSkillMap" class="hidden flex-1 min-h-0 flex flex-col bg-[#0c0f17] overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[#273046] bg-[#101521]">
+          <div class="flex items-center gap-2"><h2 class="font-display text-sm font-bold text-amber-200">Skill Dependency Map</h2><span id="skillMapCountBadge" class="text-[11px] text-slate-400">0 skills · 0 links</span></div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnSkillMapZoomOut" class="px-2 py-1 rounded border border-[#2e3a54] text-slate-200 text-xs" title="Zoom out">−</button>
+            <span id="skillMapZoomLabel" class="w-10 text-center text-[11px] font-mono text-slate-400">85%</span>
+            <button id="btnSkillMapZoomIn" class="px-2 py-1 rounded border border-[#2e3a54] text-slate-200 text-xs" title="Zoom in">+</button>
+            <button id="btnSkillMapFit" class="px-2.5 py-1 rounded border border-[#2e3a54] text-slate-200 text-xs">Fit</button>
+            <button id="btnSkillMapRelax" class="px-2.5 py-1 rounded border border-[#2e3a54] text-sky-200 text-xs">Relax</button>
+            <button id="btnSkillMapReset" class="px-2.5 py-1 rounded border border-[#2e3a54] text-slate-200 text-xs">Reset</button>
+            <button id="btnSkillMapExport" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-xs">Export SVG</button>
+          </div>
+        </div>
+        <div id="skillMapFilters" class="px-3 py-2 border-b border-[#273046] bg-[#0e1420] flex flex-wrap gap-2 text-[10px]"></div>
+        <div id="skillMapViewport" class="relative flex-1 min-h-0 overflow-hidden select-none cursor-grab">
+          <svg id="skillMapSvg" class="absolute inset-0 w-full h-full" viewBox="0 0 3200 2400" role="img" aria-label="Interactive skill prerequisite and milestone dependency map">
+            <g id="skillMapWorld"></g>
+          </svg>
+          <div class="absolute bottom-3 left-3 rounded-lg bg-[#111623]/90 border border-[#2a344c] px-3 py-1.5 text-[10px] text-slate-400 pointer-events-none">Drag nodes to arrange · Drag empty space to pan · Scroll to zoom · Select a skill to highlight its chain</div>
+        </div>
+      </div>
+
+      <!-- VIEW 5: EQUIPMENT -->
       <div id="viewEquip" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 bg-[#0c0f17]">
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-4 codex-page rounded-xl p-4 flex flex-col max-h-[780px]">

@@ -424,12 +424,12 @@ function parseCatalogEstimate(raw, kind, original) {
   rec.danger_rank = rank.toUpperCase().replace(/-(LOW|MID|HIGH)$/, (_, b) => "-" + b[0] + b.slice(1).toLowerCase());
   if (kind === "skill") {
     rec.skill_id = original.skill_id; rec.name = original.name; rec.activation = original.activation; rec.learning_rank = original.learning_rank;
-    if (!Array.isArray(rec.tags) || !Array.isArray(rec.damage_types) || !rec.stat_buffs || typeof rec.stat_buffs !== "object" || !Number.isFinite(Number(rec.base_power)) || !Number.isFinite(Number(rec.max_level))) throw new Error("Skill estimate is missing valid tags, damage types, buffs, base power, or max level");
+    if (!Array.isArray(rec.tags) || !rec.tags.every(x => typeof x === "string") || !Array.isArray(rec.damage_types) || !rec.damage_types.every(x => typeof x === "string") || !rec.stat_buffs || typeof rec.stat_buffs !== "object" || Array.isArray(rec.stat_buffs) || !rec.stat_buffs.flat || typeof rec.stat_buffs.flat !== "object" || Array.isArray(rec.stat_buffs.flat) || !rec.stat_buffs.percent || typeof rec.stat_buffs.percent !== "object" || Array.isArray(rec.stat_buffs.percent) || !rec.status_buildup || typeof rec.status_buildup !== "object" || Array.isArray(rec.status_buildup) || !Number.isFinite(Number(rec.base_power)) || !Number.isFinite(Number(rec.max_level))) throw new Error("Skill estimate is missing valid tags, damage types, stat/status objects, base power, or max level");
     rec.base_power = Math.max(0, Number(rec.base_power)); rec.max_level = Math.max(1, Number(rec.max_level));
     if (typeof rec.effect !== "string" || typeof rec.cost !== "string") throw new Error("Skill estimate needs text effect and cost fields");
   } else {
     rec.equip_id = original.equip_id; rec.name = original.name; rec.slot = original.slot;
-    if (!Array.isArray(rec.damage_types) || !Number.isFinite(Number(rec.physical_damage)) || !rec.defense_bonuses || typeof rec.defense_bonuses !== "object" || !rec.elemental_damage || typeof rec.elemental_damage !== "object" || !rec.status_buildup || typeof rec.status_buildup !== "object") throw new Error("Equipment estimate is missing valid damage, defense, elemental, or status fields");
+    if (!Array.isArray(rec.damage_types) || !rec.damage_types.every(x => typeof x === "string") || !Number.isFinite(Number(rec.physical_damage)) || !rec.defense_bonuses || typeof rec.defense_bonuses !== "object" || Array.isArray(rec.defense_bonuses) || !rec.elemental_damage || typeof rec.elemental_damage !== "object" || Array.isArray(rec.elemental_damage) || !rec.status_buildup || typeof rec.status_buildup !== "object" || Array.isArray(rec.status_buildup)) throw new Error("Equipment estimate is missing valid damage, defense, elemental, or status fields");
     rec.physical_damage = Math.max(0, Number(rec.physical_damage));
     if (typeof rec.notes !== "string") rec.notes = String(rec.notes || "");
   }

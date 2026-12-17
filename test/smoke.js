@@ -325,7 +325,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     // danger-rank filter (header bar) hides out-of-rank nodes + their edges everywhere
     const rankSel = $("#filterRank");
-    rankSel && rankSel.options.length === 8 ? ok(`rank filter offers all 7 ranks + all (${rankSel.options.length} options)`) : fail("rank filter options wrong");
+    rankSel && rankSel.options.length === 9 && [...rankSel.options].some(o => o.value === "SSS") ? ok(`rank filter offers all 8 ranks + all (${rankSel.options.length} options)`) : fail("rank filter options wrong");
     const nodesAll = d.querySelectorAll(".web-node").length;
     rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
     d.querySelectorAll(".web-node").length === 0 ? ok("F rank filter empties the web (no F creatures yet)") : fail("F filter did not hide nodes");
@@ -334,6 +334,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     nodesC > 0 && nodesC < nodesAll ? ok(`C rank filter narrows the web (${nodesAll} → ${nodesC})`) : fail("C filter did not narrow: " + nodesC);
     rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
     d.querySelectorAll(".web-node").length === nodesAll ? ok("clearing rank filter restores the full web") : fail("rank filter did not restore");
+
+    // The same global danger-rank filter scopes both catalogue pages.
+    $("btnViewSkills").click(); await sleep(50);
+    rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("skillsCountBadge").textContent === "0 skills" ? ok("SSS header filter scopes the skills catalogue") : fail("SSS header filter did not scope skills");
+    rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("skillsCountBadge").textContent === `${w.ASCEND_DATA.skills.length} skills` ? ok("F header filter restores F-Low skills") : fail("F header filter did not restore skills");
+    $("btnViewEquip").click(); await sleep(50);
+    rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("equipCountBadge").textContent === "0 items" ? ok("SSS header filter scopes the equipment catalogue") : fail("SSS header filter did not scope equipment");
+    rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("equipCountBadge").textContent === `${w.ASCEND_DATA.equipment.length} items` ? ok("F header filter restores F-Low equipment") : fail("F header filter did not restore equipment");
+    rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("btnViewWeb").click(); await sleep(50);
 
     // rank ladder + power axis arrangements
     const laySel = $("#layoutSelect");

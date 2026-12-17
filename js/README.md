@@ -12,9 +12,12 @@ written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run bu
 
 No DOM access, shared with tests via CommonJS export. Contains: path evaluation
 (`evaluatePath`, `condMet`, `evalSplit`), graph checks (`findEvolutionCycles`,
-`findUnreachableSpecies`), the balance report (`balanceReport`), schema validation
-(`validateAgainstSchema`, `inferSchema`), and localStorage-safe payload pruning
-(`stripForLocal`, `payloadHasBase64`). `app.js` wraps/delegates to these — put any new
+`findUnreachableSpecies`), the balance report (`balanceReport`, including rarity pyramid and
+per-tier rarity coverage), schema validation
+(`validateAgainstSchema`, `inferSchema`), localStorage-safe payload pruning
+(`stripForLocal`, `payloadHasBase64`), and deterministic placeholder sigils
+(`placeholderSigil` — seeded by species name, used wherever a species has no image).
+`app.js` wraps/delegates to these — put any new
 pure logic here with unit tests in `test/rules.test.js`, and keep `app.js` for DOM wiring
 only.
 

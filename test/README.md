@@ -9,7 +9,7 @@ Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/
 evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 77 checks
+## smoke.js — 79 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
@@ -20,8 +20,9 @@ bundled schemas, play tools, monster tinder (mocked Ollama fetch: connect, deck 
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
 place without adding a species, evolution drafts render rich path cards instead of raw JSON), species rename
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the
-rename, rename back restores), tool_use data completeness, and boot
-performance (< 7s; generous
+rename, rename back restores) plus an XSS fuzz round (a hostile species name must render as text,
+never markup), tool_use data completeness, and boot
+performance (< 8s; generous
 for shared CI runners).
 
 ## ux-crawl.js — 113 checks + error capture
@@ -47,6 +48,9 @@ jsdom caveats (already handled — don't "fix" them in app code):
 4. Run both scripts; update the check counts in this README in the same commit.
 
 ---
+
+Rules tests: 45 checks (path eval, cycles, schema, balance report incl. rarity pyramid + per-tier
+coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:
 2025 — created (smoke 44, crawl 113).*

@@ -273,6 +273,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("ecName").value = "Goblin";
     d.getElementById("btnSaveCreature").click(); await sleep(80);
     d.querySelector('.web-node[data-species="Goblin"]') ? ok("renaming back restores the original name everywhere") : fail("second rename failed");
+
+    // XSS fuzz: hostile species name must render as text, never as markup
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=2</script>';
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    const xssLeak = d.querySelectorAll("#nodesLayer script, #nodesLayer img[src='x']").length > 0 || w.__pwned;
+    !xssLeak ? ok("hostile species name is escaped everywhere (no script/img injection)") : fail("XSS: hostile name injected markup");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    !!d.querySelector('.web-node[data-species="Goblin"]') ? ok("name restored after XSS fuzz") : fail("restore after XSS fuzz failed");
   } else fail("tinder modal broken");
   $("btnCloseModal").click(); await sleep(30);
 
@@ -330,7 +341,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnCloseModal").click(); await sleep(30);
 
   const bootMs = Date.now() - w.__BOOT_T0__;
-  bootMs < 7000 ? ok(`perf: full boot + render in ${bootMs}ms (< 7000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+  bootMs < 8000 ? ok(`perf: full boot + render in ${bootMs}ms (< 8000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();

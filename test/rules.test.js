@@ -106,6 +106,12 @@ eq("report: tier 2 has no ceiling", rep.rarityRows[1].noCeiling, true);
 eq("report: noIncoming only tier>1", rep.noIncoming, []);
 eq("report: leaves", rep.leaves.sort(), ["C"]);
 
+// --- placeholderSigil
+eq("sigil: deterministic", R.placeholderSigil("Goblin") === R.placeholderSigil("Goblin"), true);
+eq("sigil: differs by name", R.placeholderSigil("Goblin") !== R.placeholderSigil("Orc"), true);
+eq("sigil: svg markup", R.placeholderSigil("Slime").startsWith("<svg"), true);
+eq("sigil: handles empty", typeof R.placeholderSigil(""), "string");
+
 // --- stripForLocal / payloadHasBase64
 const payload = {
   historyRing: [{ at: "x" }],

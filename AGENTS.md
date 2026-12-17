@@ -44,22 +44,26 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | Path | What it is | Editable? |
 |---|---|---|
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
-| `js/app.js` | ALL application logic (one IIFE, ~4000 lines) | Yes |
+| `js/app.js` | ALL application logic (one IIFE, ~4800 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
-| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, storage pruning — no DOM access; also CommonJS for tests | Yes |
+| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report (+ rarity shape), storage pruning, placeholder sigils — no DOM access; also CommonJS for tests | Yes |
 | `js/data.js` | **GENERATED** from `data/*.json` — never hand-edit | No |
-| `data/creatures.json` | 63 species (source of truth) | Yes |
-| `data/evolutions.json` | 56 evolution paths | Yes |
-| `data/skills.json` | 20 skills | Yes |
-| `data/equipment.json` | 6 items | Yes |
+| `data/creatures.json` | 68 species (source of truth) | Yes |
+| `data/evolutions.json` | 61 evolution paths | Yes |
+| `data/skills.json` | 30 skills | Yes |
+| `data/equipment.json` | 15 items | Yes |
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
-| `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (77 checks) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
+| `tools/build-data.js` | Regenerates `js/data.js`; validates schemas + cross-file references; bundles schemas; writes `docs/coverage.json` | Yes |
+| `tools/backfill-data.js` | Idempotent data-gap backfill (region_ids, equipment effects) + apex-band expansion; safe to re-run | Yes |
+| `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
+| `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
+| `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
+| `test/smoke.js` | jsdom smoke test (79 checks) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (45 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
@@ -111,7 +115,17 @@ migrates every reference in one place. Duplicate names are blocked before the un
 ### Change the UI
 Markup in `index.html`, logic in `js/app.js`. If you add/alter class strings, run
 `npm run build:css` (Tailwind only generates classes it can see). Modals are opened via
-`openModal(title, html)` and bound in the same feature function.
+`openModal(title, html)` and bound in the same feature function. `openModal`/`closeModal`
+manage dialog ARIA attributes and focus (restore on close) — keep that behavior when touching
+them. The Ctrl+K palette lists commands plus every species, skill, and evolution path
+(`COMMANDS()`). Shift+drag on empty web space opens the region-assign editor
+(`openRegionAssignModal`) which sets `region_ids` on the enclosed species (undoable).
+
+### Species images
+No creature ships a raster image yet; every imageless species renders a deterministic seeded
+sigil (`ASCEND_RULES.placeholderSigil(name)` — same name, same emblem everywhere). Drop data
+URLs into `images[]` (or use the portrait uploader) to replace a sigil; `docs/coverage.json`
+tracks the images count.
 
 ### Change LLM prompts
 `js/prompts.js` holds the template bodies (`## Template N: ...` sections split on `\n---\n`).
@@ -157,6 +171,14 @@ field with "Keep current" / "Use new" radios (`tinderMergeRows()` builds the uni
 `TINDER_MERGE_KEEP` fields like images/origin/stat_provenance default to Keep), Apply
 (`tinderApplyMerge()`) replaces the entry in place with an undo snapshot; `new_skills` /
 `new_equipment` companions are excluded from the rows and handled separately. After a creature
+`ollamaChat()` makes ONE automatic JSON-repair call when the model returns near-JSON; a
+"lite prompt" checkbox (`tinderCfg.litePrompt`) swaps the full sandwich for a context-saver
+(task + core rules + shape example only); the generating screen shows a token estimate
+(`tinderTokenEstimate()`); **Batch: 10** (`tinderBatchRun()/tinderBatchStep()`) auto-approves
+non-duplicates and skips duplicates until the count runs out; **Export session** downloads the
+approve/reject tally as markdown; creature cards show the 3 closest existing species by shared
+tags (`tinderNeighbors()`); the offline panel shows platform-specific setup (macOS vs Windows
+`OLLAMA_ORIGINS`). After a creature
 is added or updated, `state.tinderLastApproved` holds its name and the deck line shows a
 **"show <species> on the map"** link (delegated listener in `openTinderModal()`) that closes the
 modal, selects the species on the Evolution Web, and zooms to its node — new species get a

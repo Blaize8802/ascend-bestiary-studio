@@ -143,6 +143,15 @@ html.light img, html.light video, html.light .web-node img, html.light .gallery-
 .region-blob { position: absolute; border: 1.5px dashed; border-radius: 20px; pointer-events: none; }
 .region-blob .region-name { position: absolute; top: -9px; left: 14px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: #0b0e17; padding: 0 6px; border-radius: 6px; }
 .region-blob .region-count { position: absolute; bottom: -9px; right: 14px; font-size: 9px; color: #64748b; background: #0b0e17; padding: 0 5px; border-radius: 6px; }
+.region-select-box { position: absolute; border: 2px dashed #34d399; background: rgba(52, 211, 153, 0.08); border-radius: 12px; pointer-events: none; z-index: 8; }
+
+/* --- mobile: stack the inspector under the web, widen modals --- */
+@media (max-width: 760px) {
+  #webInspector { position: static !important; width: 100% !important; max-height: none !important; }
+  #viewWeb { height: 55vh !important; }
+  .modal-shell, #modalBackdrop > div { max-width: 96vw !important; width: 96vw !important; }
+  .web-node { transform: scale(0.9); transform-origin: top left; }
+}
 .evo-edge-visible { transition: stroke-width 0.15s ease, filter 0.15s ease; }
 .evo-edge-group:hover .evo-edge-visible { stroke-width: 4.5; filter: drop-shadow(0 0 5px currentColor); stroke-dasharray: 8 6; animation: edgeFlow 0.7s linear infinite; }
 @keyframes edgeFlow { to { stroke-dashoffset: -14; } }

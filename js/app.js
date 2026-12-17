@@ -78,7 +78,13 @@ try {
   if (saved) {
     const p = JSON.parse(saved);
     migrateDataset(p);
-    if (Array.isArray(p.creatures) && p.creatures.length) state.creatures = p.creatures;
+    const badCreatures = (Array.isArray(p.creatures) ? p.creatures : []).filter(c => !c || typeof c.species !== "string" || !(Number(c.tier) >= 1) || !c.base_stats).length;
+    if (Array.isArray(p.creatures) && p.creatures.length && badCreatures < p.creatures.length) {
+      state.creatures = p.creatures;
+      if (badCreatures) setTimeout(() => showToast(`${badCreatures} saved creature record(s) failed validation — open Data Health for details.`, "warn"), 1200);
+    } else if (badCreatures && Array.isArray(p.creatures) && p.creatures.length) {
+      setTimeout(() => showToast("Saved dataset failed validation — showing bundled seed data instead.", "error"), 1200);
+    }
     if (Array.isArray(p.evolutions)) state.evolutions = p.evolutions;
     if (Array.isArray(p.skills) && p.skills.length) state.skills = p.skills;
     if (Array.isArray(p.equipment) && p.equipment.length) state.equipment = p.equipment;
@@ -96,6 +102,7 @@ try {
     if (p.creatureVersions) state.creatureVersions = p.creatureVersions;
     if (p.specimens) state.specimens = p.specimens;
     if (Array.isArray(p.historyRing)) state.historyRing = p.historyRing;
+    if (p.undoTop && Array.isArray(p.undoTop.creatures)) { state.undoStack = [p.undoTop]; state.redoStack = []; }
     if (typeof p.edgeLabels === "boolean") state.edgeLabels = p.edgeLabels;
     if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
     if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
@@ -130,6 +137,8 @@ function saveStateLocal() {
     };
     pushHistoryRing();
     payload.historyRing = state.historyRing;
+    payload.schema = 3;
+    payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
     idbSaveImages(state.creatures);
     idbSave(payload);
     try { localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal(payload))); } catch (e) { idbQuotaFallback(); }
@@ -146,6 +155,8 @@ function markDirty() {
 }
 
 function pushUndoSnapshot(label) {
+  const top = state.undoStack[state.undoStack.length - 1];
+  if (top && top.label === label && JSON.stringify(top.creatures) === JSON.stringify(state.creatures) && JSON.stringify(top.evolutions) === JSON.stringify(state.evolutions) && JSON.stringify(top.skills) === JSON.stringify(state.skills) && JSON.stringify(top.equipment) === JSON.stringify(state.equipment)) return;
   state.undoStack.push({
     label,
     creatures: cloneDeep(state.creatures),
@@ -207,7 +218,7 @@ function renderPortraitHtml(c, sizeClass = "w-14 h-14") {
   if (shouldHideSecret(c)) return `<div class="${sizeClass} rounded-lg bg-[#090b10] border border-slate-700 flex items-center justify-center shrink-0 relative overflow-hidden"><svg viewBox="0 0 64 64" class="w-4/5 h-4/5 text-slate-800" fill="currentColor"><path d="M32 8c-9 0-16 7-16 16 0 5 2 9 6 12l-4 18h28l-4-18c4-3 6-7 6-12 0-9-7-16-16-16z"/></svg><span class="absolute text-xs font-bold text-slate-400">???</span></div>`;
   if (c.images?.[0]) return `<img src="${escapeHtml(c.images[0])}" alt="${escapeHtml(c.species)}" class="${sizeClass} rounded-lg object-cover border border-[#334155] shrink-0" />`;
   const [c1, c2] = getTagPalette(c.tags);
-  return `<div class="${sizeClass} rounded-lg flex items-center justify-center shrink-0 relative overflow-hidden border border-white/10" style="background: radial-gradient(circle at 30% 25%, ${c1}33, ${c2}cc);"><svg viewBox="0 0 64 64" class="w-full h-full opacity-35" fill="none" stroke="${c1}" stroke-width="2"><polygon points="32,6 56,22 48,54 16,54 8,22"/><circle cx="32" cy="32" r="12"/></svg><span class="absolute font-display font-bold text-sm tracking-wider" style="color:${c1}; text-shadow:0 1px 6px #000;">${escapeHtml(c.species.slice(0,2).toUpperCase())}</span></div>`;
+  return `<div class="${sizeClass} rounded-lg flex items-center justify-center shrink-0 relative overflow-hidden border border-white/10" style="background: radial-gradient(circle at 30% 25%, ${c1}33, ${c2}cc);"><div class="w-full h-full opacity-45" style="color:${c1};">${(window.ASCEND_RULES.placeholderSigil || (() => ""))(shouldHideSecret(c) ? "???" : c.species)}</div><span class="absolute font-display font-bold text-sm tracking-wider" style="color:${c1}; text-shadow:0 1px 6px #000;">${escapeHtml(c.species.slice(0,2).toUpperCase())}</span></div>`;
 }
 
 function getScaledBuffs(sk, lvl = 1) {
@@ -301,27 +312,31 @@ function computeAutoLayout() {
   state.nodePositions = pos; saveStateLocal();
 }
 
+let _filterSig = "";
 function populateFilterDropdowns() {
+  loader.$("headerCounts").textContent = `${state.creatures.length} Species · ${state.evolutions.length} Paths · ${state.skills.length} Skills · ${state.equipment.length} Equips`;
   const tSel = loader.$("filterTier"), tiers = [...new Set(state.creatures.map(c => c.tier))].sort((a,b)=>a-b), ct = tSel.value;
+  const rSel = loader.$("filterRoot"), roots = getAllRoots(), cr = rSel.value;
+  const sSel = loader.$("filterSkillTag"), tags = [...new Set(state.skills.flatMap(s => s.tags||[]))].sort(), cs = sSel.value;
+  const pSel = loader.$("filterPatron");
+  const patrons = pSel ? [...new Set(state.evolutions.map(e => e.variant_flags?.blessing_patron || "none"))].sort() : [];
+  const sig = [tiers.join(","), roots.join(","), tags.join(","), patrons.join(",")].join("|");
+  if (sig === _filterSig) return;
+  _filterSig = sig;
   tSel.innerHTML = `<option value="all">All Tiers</option>` + tiers.map(t => `<option value="${t}">Tier ${t}</option>`).join("");
   if (tiers.map(String).includes(ct)) tSel.value = ct;
 
-  const rSel = loader.$("filterRoot"), roots = getAllRoots(), cr = rSel.value;
   rSel.innerHTML = `<option value="all">All Lineages</option>` + roots.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)} Line</option>`).join("");
   if (roots.includes(cr)) rSel.value = cr;
 
-  const sSel = loader.$("filterSkillTag"), tags = [...new Set(state.skills.flatMap(s => s.tags||[]))].sort(), cs = sSel.value;
   sSel.innerHTML = `<option value="all">All Skill Tags</option>` + tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
   if (tags.includes(cs)) sSel.value = cs;
 
-  const pSel = loader.$("filterPatron");
   if (pSel) {
-    const patrons = [...new Set(state.evolutions.map(e => e.variant_flags?.blessing_patron || "none"))].sort(), cp = pSel.value;
+    const cp = pSel.value;
     pSel.innerHTML = `<option value="all">All Blessings</option>` + patrons.map(p => `<option value="${escapeHtml(p)}">${p === "none" ? "No Blessing" : escapeHtml(p)}</option>`).join("");
     if (patrons.includes(cp)) pSel.value = cp;
   }
-
-  loader.$("headerCounts").textContent = `${state.creatures.length} Species · ${state.evolutions.length} Paths · ${state.skills.length} Skills · ${state.equipment.length} Equips`;
 }
 
 // =========================================================================
@@ -999,8 +1014,8 @@ function renderAll() {
 // =========================================================================
 // MODALS
 // =========================================================================
-function openModal(t, html) { document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; document.getElementById("modalBackdrop").classList.remove("hidden"); }
-function closeModal() { document.getElementById("modalBackdrop").classList.add("hidden"); }
+function openModal(t, html) { const bd = document.getElementById("modalBackdrop"); document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; bd.classList.remove("hidden"); bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "modalTitle"); state._lastFocus = document.activeElement; const f = bd.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 0); }
+function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
 
 function openSkillModal(existing = null) {
   const isNew = !existing;
@@ -3886,6 +3901,9 @@ const COMMANDS = () => [
   { label: "New Creature", fn: openNewCreatureModal },
   { label: "Bulk Edit", fn: openBulkEditModal },
   { label: "Start Onboarding Tour", fn: startTour },
+  ...state.creatures.map(c => ({ label: `Species: ${c.species} (T${c.tier} · ${c.rarity})`, fn: () => { state.viewMode = "web"; selectSpecies(c.species); } })),
+  ...state.skills.map(s => ({ label: `Skill: ${s.name} (${s.activation})`, fn: () => { closeModal(); jumpToSkill(s.skill_id); } })),
+  ...state.evolutions.map(e => ({ label: `Path: ${e.source_species} → ${e.target_species}`, fn: () => { state.viewMode = "web"; selectSpecies(e.source_species); const inc = getIncomingPaths(e.source_species); const i = inc.findIndex(p => p.node_id === e.node_id); if (i >= 0) { state.selectedPathIndex = i; renderAll(); } } })),
 ];
 function openCommandPalette() {
   const old = document.getElementById("cmdPalette"); if (old) { old.remove(); return; }
@@ -4114,7 +4132,18 @@ async function ollamaChat(prompt) {
   if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
   const data = await res.json();
   const text = (data && data.message && data.message.content) || "";
-  const out = JSON.parse(text);
+  let out;
+  try { out = JSON.parse(text); }
+  catch (e) {
+    // One automatic repair pass: small models often return near-JSON (trailing commas, prose wrappers)
+    const repair = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: s.model, stream: false, format: "json", options: { temperature: 0 }, messages: [{ role: "user", content: "The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object — no commentary, no markdown fences.\n\n" + text.slice(0, 12000) }] })
+    });
+    if (!repair.ok) throw new Error(`Ollama responded HTTP ${res.status} (repair HTTP ${repair.status})`);
+    const rd = await repair.json();
+    out = JSON.parse(((rd && rd.message && rd.message.content) || "").trim() || text);
+  }
   if (!out || typeof out !== "object" || Array.isArray(out)) throw new Error("Model did not return a JSON object");
   return out;
 }
@@ -4254,8 +4283,31 @@ function tinderPromptFor() {
   const s = tinderSettings();
   const tpls = tinderTemplates();
   const idx = Number.isInteger(s.templateIdx) && s.templateIdx >= 0 && s.templateIdx < tpls.length ? s.templateIdx : -1;
+  if (s.litePrompt) {
+    const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
+    const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(state.creatures[0]))] }).creatures[0];
+    delete example.origin;
+    const prompt = [
+      "=== TASK ===",
+      "Draft ONE new monster species for this bestiary. Reply with a single JSON object ONLY — no markdown fences, no commentary.",
+      "",
+      "=== CORE RULES ===",
+      "- Tier 0 is banned: tier must be 1 or higher.",
+      `- Core stat keys: ${[...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].join(", ")}.`,
+      `- All 14 defense_stats keys required (numbers): ${defKeys.join(", ")}.`,
+      `- Rarity: one of ${RARITY_OPTIONS.join(" / ")}.`,
+      "",
+      "=== SHAPE (same structure as this real entry; fill every key) ===",
+      JSON.stringify(example),
+      "",
+      `=== EXISTING SPECIES (do not duplicate these names) ===`,
+      state.creatures.map(c => c.species).join(", ")
+    ].join("\n");
+    return { prompt, tplName: "lite prompt (context-saver)" };
+  }
   return { prompt: idx >= 0 ? tpls[idx].filled + tinderAutoAttach(tpls[idx].target) : tinderPrompt(), tplName: idx >= 0 ? tpls[idx].title : "built-in single-species draft" };
 }
+function tinderTokenEstimate(prompt) { return Math.round(prompt.length / 4); }
 function tinderStatus() {
   const el = loader.$("tinderBacklogLine");
   if (!el) return;
@@ -4273,7 +4325,8 @@ function tinderPump() {
   if (!s.model) { state.tinderPaused = true; state.tinderLastError = "pick a model and click Connect"; tinderStatus(); tinderShow(); return; }
   state.tinderBusy = true;
   tinderStatus();
-  const { prompt } = tinderPromptFor();
+  const { prompt, tplName: _tplName } = tinderPromptFor();
+  state.tinderLastEstimate = tinderTokenEstimate(prompt);
   ollamaChat(prompt).then(raw => {
     state.tinderBusy = false;
     const parts = (Array.isArray(raw) ? raw.map(r => ({ raw: r })) : tinderSplitCompanions(raw))
@@ -4296,6 +4349,50 @@ function tinderPump() {
   });
 }
 function tinderEnsure() { state.tinderPaused = false; state.tinderLastError = null; tinderStatus(); tinderShow(); tinderPump(); }
+function tinderBatchRun(n) {
+  state.tinderBatch = { left: Math.max(1, Math.min(50, Number(n) || 10)) };
+  tinderStatus();
+  tinderBatchStep();
+}
+function tinderBatchStop(msg) {
+  const done = state.tinderBatch ? state.tinderBatch.done || 0 : 0;
+  state.tinderBatch = null;
+  tinderStatus();
+  if (msg !== false) showToast(done ? `Batch finished — ${done} card${done === 1 ? "" : "s"} processed.` : "Batch stopped.", "info");
+}
+function tinderBatchStep() {
+  const b = state.tinderBatch;
+  if (!b) return;
+  if (b.left <= 0) { tinderBatchStop(); return; }
+  const item = tinderCurrent();
+  if (!item) {
+    if (state.tinderPaused) tinderBatchStop();
+    return;
+  }
+  b.left--; b.done = (b.done || 0) + 1;
+  if (tinderDup(item)) { tinderSkip(); tinderStatus(); setTimeout(tinderBatchStep, 120); return; }
+  tinderApprove();
+  tinderStatus();
+  setTimeout(tinderBatchStep, 150);
+}
+function tinderBatchStatusHtml() {
+  const b = state.tinderBatch;
+  if (!b) return `<button id="btnTinderBatch" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Auto-review: approve non-duplicates, skip duplicates, until the count runs out">Batch: 10</button>`;
+  return `<span class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/20 border border-amber-400/50 text-amber-100">batch: ${b.left} left · <button id="btnTinderBatchStop" class="underline">stop</button></span>`;
+}
+function tinderExportSession() {
+  const t = tinderTally();
+  const s = tinderSettings();
+  const lines = [
+    "## Monster Tinder session", "",
+    `- model: \`${s.model || "unknown"}\` at \`${s.host}\``,
+    `- approved: ${t.approved.length} · rejected: ${t.rejected.length}`, ""
+  ];
+  if (t.approved.length) { lines.push("### Approved", ""); t.approved.forEach(a => lines.push(`- ${a}`)); lines.push(""); }
+  if (t.rejected.length) { lines.push("### Rejected", ""); t.rejected.forEach(r => lines.push(`- ${r}`)); lines.push(""); }
+  downloadText("tinder_session.md", lines.join("\n"));
+  showToast("Session exported as markdown.", "success");
+}
 function tinderStatChip(label, val, cls) {
   return `<span class="px-1.5 py-0.5 rounded text-[10px] border ${cls}">${escapeHtml(label)}: <b>${escapeHtml(String(val))}</b></span>`;
 }
@@ -4406,7 +4503,20 @@ function tinderButtons() {
     <button id="btnTinderReject" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-sm font-semibold hover:bg-rose-500/25 transition">&#10007; Reject <span class="text-[10px] text-slate-400">&larr;</span></button>
     <button id="btnTinderReroll" class="px-4 py-2 rounded-xl bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-sm hover:border-amber-400/50 transition" title="Discard without counting">&#8635; Skip</button>
     <button id="btnTinderApprove" class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/25 transition">&#10003; Approve <span class="text-[10px] text-slate-400">&rarr;</span></button>
+  </div>
+  <div class="flex justify-center gap-2 mt-2">
+    ${tinderBatchStatusHtml()}
+    <button id="btnTinderExportSession" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Download the approve/reject tally as markdown">Export session</button>
   </div>`;
+}
+function tinderNeighbors(rec) {
+  const tags = new Set(rec.tags || []);
+  return state.creatures
+    .filter(c => c.species !== rec.species)
+    .map(c => ({ c, overlap: (c.tags || []).filter(t => tags.has(t)).length }))
+    .filter(x => x.overlap > 0)
+    .sort((a, b) => b.overlap - a.overlap)
+    .slice(0, 3);
 }
 function tinderShow() {
   const item = tinderCurrent();
@@ -4421,7 +4531,7 @@ function tinderShow() {
     } else {
       const { tplName } = tinderPromptFor();
       tinderStage(`${skeletonBlock(2)}<div class="text-center text-xs text-slate-400 space-y-1"><div class="text-slate-200">Generating your next draft&hellip;</div>
-        <div class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)}</div>
+        <div class="text-[10px] text-slate-600">template: ${escapeHtml(tplName)} · prompt ≈ ${state.tinderLastEstimate || tinderTokenEstimate(tinderPromptFor().prompt)} tokens</div>
         <div class="text-[10px] text-slate-600">first generation loads the model — can take 15&ndash;90s on CPU</div></div>`);
     }
     return;
@@ -4430,15 +4540,20 @@ function tinderShow() {
   const deckTag = `<div class="text-center text-[10px] text-slate-500 mb-2">${more > 0 ? `${more} more in the deck — it keeps generating while you review` : "generating a backup card while you review&hellip;"}</div>`;
   const isUpdate = item.kind === "creature" && !!getCreature(item.rec.species);
   const updateBanner = isUpdate ? `<div class="text-center text-[11px] text-amber-200 mb-2"><b>Update draft</b> — "${escapeHtml(item.rec.species)}" already exists. Approve opens a side-by-side merge so you pick what to keep.</div>` : "";
+  const neighbors = item.kind === "creature" ? tinderNeighbors(item.rec) : [];
+  const neighborRow = neighbors.length ? `<div class="text-center text-[10px] text-slate-500 mb-2">closest existing species by tags: ${neighbors.map(x => `<span class="px-1.5 py-0.5 rounded bg-[#161e2f] border border-[#2d3a55] text-slate-300">${escapeHtml(x.c.species)} <span class="text-amber-300/70">${x.overlap} shared</span></span>`).join(" ")}</div>` : "";
   const card = item.kind === "creature"
     ? `${updateBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then use "show on the map" in the deck line to jump to it.</div>
        <div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(item.rec, false) + speciesIntelHtml(item.rec); state.defDrawerOpen = prev; return html; })()}</div>`
     : tinderOtherCardHtml(item);
-  tinderStage(`${deckTag}${card}${tinderButtons()}`);
+  tinderStage(`${deckTag}${neighborRow}${card}${tinderButtons()}`);
   const ap = loader.$("btnTinderApprove"), rj = loader.$("btnTinderReject"), sk = loader.$("btnTinderReroll");
   if (ap) ap.addEventListener("click", tinderApprove);
   if (rj) rj.addEventListener("click", tinderReject);
   if (sk) sk.addEventListener("click", tinderSkip);
+  const bb = loader.$("btnTinderBatch"); if (bb) bb.addEventListener("click", () => tinderBatchRun(10));
+  const bs = loader.$("btnTinderBatchStop"); if (bs) bs.addEventListener("click", () => tinderBatchStop());
+  const exs = loader.$("btnTinderExportSession"); if (exs) exs.addEventListener("click", tinderExportSession);
 }
 function tinderAdvance() {
   (state.tinderBacklog || []).shift();
@@ -4562,6 +4677,23 @@ function tinderSkip() {
   if (!tinderCurrent()) return;
   tinderAdvance();
 }
+function openRegionAssignModal(enclosed) {
+  const regions = state.regions || [];
+  openModal(`Assign Region (${enclosed.length} species)`, `
+    <div class="text-xs space-y-2">
+      <div class="text-slate-400">Selection covers: <span class="text-slate-200">${escapeHtml(enclosed.slice(0, 12).join(", "))}${enclosed.length > 12 ? ` +${enclosed.length - 12} more` : ""}</span></div>
+      <div><label class="block text-slate-400 mb-1">Region</label><select id="raRegion" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.name || r.region_id)}</option>`).join("")}</select></div>
+      <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnRaApply" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-semibold text-xs">Assign</button></div>
+    </div>`);
+  loader.$("btnRaApply").addEventListener("click", () => {
+    const rid = loader.$("raRegion").value;
+    if (!rid) return;
+    pushUndoSnapshot("Assign Region");
+    enclosed.forEach(sp => { const c = getCreature(sp); if (c) c.region_ids = [rid]; });
+    saveStateLocal(); renderAll(); closeModal();
+    showToast(`${enclosed.length} species assigned to ${rid}.`, "success");
+  });
+}
 async function tinderConnect() {
   const dot = loader.$("tinderDot"), list = loader.$("tinderModel");
   if (!dot || !list) return;
@@ -4579,8 +4711,13 @@ async function tinderConnect() {
     tinderEnsure();
   } catch (err) {
     dot.textContent = "offline"; dot.className = "text-[11px] text-rose-300";
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+    const setup = mac
+      ? `<code>ollama serve</code> in one terminal, then <code>ollama pull llama3.1</code>. If the page blocks the call: <code>launchctl setenv OLLAMA_ORIGINS "*"</code> and restart Ollama (or run <code>OLLAMA_ORIGINS=* ollama serve</code>).`
+      : `<code>ollama serve</code> (or start Ollama from the Start menu), then <code>ollama pull llama3.1</code> in PowerShell. If the page blocks the call: in PowerShell run <code>$env:OLLAMA_ORIGINS="*"</code> then <code>ollama serve</code>.`;
     tinderStage(`<div class="text-center text-xs text-rose-300 py-6 space-y-2"><div><b>Cannot reach Ollama at ${escapeHtml(s.host)}.</b></div>
-      <div class="text-slate-500 max-w-md mx-auto leading-relaxed">Start it with <code>ollama serve</code>, pull a model (<code>ollama pull llama3.1</code>), and — if the browser blocks the call from a file:// page — restart Ollama with <code>OLLAMA_ORIGINS=*</code>. Then click Connect.</div>
+      <div class="text-slate-500 max-w-md mx-auto leading-relaxed">${setup} Then click Connect.</div>
+      <div class="text-slate-500 max-w-md mx-auto leading-relaxed text-[11px]">Quick check from any terminal: <code>curl ${escapeHtml(s.host)}/api/tags</code> — if that works but this page still says offline, it is the CORS/origin setting above.</div>
       <button id="btnTinderReconnect" class="mt-1 px-3 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-xs hover:border-amber-400/50 transition">Connect</button></div>`);
     const rc = loader.$("btnTinderReconnect"); if (rc) rc.addEventListener("click", tinderConnect);
   }
@@ -4602,6 +4739,7 @@ function openTinderModal() {
         ${tpls.map((t, i) => `<option value="${i}" ${s.templateIdx === i ? "selected" : ""}>${escapeHtml(t.title)}</option>`).join("")}
       </select></div>
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
+      <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Short prompt: task + core rules + shape example only. For small-context models; skips the skills catalogue and blueprints."><input id="tinderLite" type="checkbox" ${s.litePrompt ? "checked" : ""} class="accent-amber-400" /> lite prompt</label>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
     <div class="text-[11px] text-slate-500 mb-1">Runs fully against your local Ollama — no cloud calls. Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
@@ -4614,6 +4752,7 @@ function openTinderModal() {
     tinderSaveSettings(); tinderConnect();
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); });
+  loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
   loader.$("tinderTpl").addEventListener("change", () => { const ns = tinderSettings(); const v = Number(loader.$("tinderTpl").value); ns.templateIdx = Number.isInteger(v) && v >= 0 ? v : -1; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderBacklogLine").addEventListener("click", e => {
     if (e.target.id !== "btnTinderLocate") return;
@@ -4655,6 +4794,31 @@ function bindExtensionEvents() {
   if (nl) nl.addEventListener("contextmenu", e => {
     const n = e.target.closest(".web-node"); if (!n) return;
     e.preventDefault(); openNodeContextMenu(e.clientX, e.clientY, n.dataset.species);
+  });
+  const webEl = loader.$("viewWeb");
+  if (webEl) webEl.addEventListener("mousedown", e => {
+    if (!e.shiftKey || state.viewMode !== "web" || e.button !== 0 || !webEl.clientWidth) return;
+    const n = e.target.closest && e.target.closest(".web-node");
+    if (n) return;
+    e.preventDefault();
+    const toStage = (cx, cy) => { const r = webEl.getBoundingClientRect(); return { x: (cx - r.left - state.pan.x) / state.zoom, y: (cy - r.top - state.pan.y) / state.zoom }; };
+    const start = toStage(e.clientX, e.clientY);
+    const box = document.createElement("div");
+    box.className = "region-select-box";
+    loader.$("webStage").appendChild(box);
+    const move = ev => { const p = toStage(ev.clientX, ev.clientY); const x = Math.min(start.x, p.x), y = Math.min(start.y, p.y); box.style.left = x + "px"; box.style.top = y + "px"; box.style.width = Math.abs(p.x - start.x) + "px"; box.style.height = Math.abs(p.y - start.y) + "px"; };
+    const up = ev => {
+      document.removeEventListener("mousemove", move); document.removeEventListener("mouseup", up);
+      const p = toStage(ev.clientX, ev.clientY);
+      box.remove();
+      const x0 = Math.min(start.x, p.x), x1 = Math.max(start.x, p.x), y0 = Math.min(start.y, p.y), y1 = Math.max(start.y, p.y);
+      if (x1 - x0 < 20 && y1 - y0 < 20) return;
+      const enclosed = state.creatures.filter(c => { const q = state.nodePositions[c.species]; return q && q.x + 164 > x0 && q.x < x1 && q.y + 74 > y0 && q.y < y1; }).map(c => c.species);
+      if (!enclosed.length) { showToast("No species inside the selection.", "info"); return; }
+      openRegionAssignModal(enclosed);
+    };
+    document.addEventListener("mousemove", move);
+    document.addEventListener("mouseup", up);
   });
   const bl = loader.$("btnBalanceLab"); if (bl) bl.addEventListener("click", openBalanceLabModal);
   const eco = loader.$("btnEcoLab"); if (eco) eco.addEventListener("click", openEcosystemLab);

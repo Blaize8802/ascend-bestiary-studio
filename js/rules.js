@@ -5,6 +5,28 @@
   "use strict";
 
   function djb2(s) { let h = 5381; for (let i = 0; i < String(s).length; i++) h = ((h << 5) + h + String(s).charCodeAt(i)) >>> 0; return h; }
+
+  // Deterministic placeholder sigil: every imageless species gets a stable, unique-feeling
+  // emblem derived from its name — same species, same sigil, everywhere it renders.
+  function placeholderSigil(name) {
+    const h = djb2(String(name || "??"));
+    const shapes = [
+      // horned skull-ring
+      `<circle cx="32" cy="30" r="15"/><path d="M20 18l-6-8M44 18l6-8M22 44l-4 10M42 44l4 10"/><circle cx="26" cy="28" r="2.4" fill="currentColor"/><circle cx="38" cy="28" r="2.4" fill="currentColor"/>`,
+      // winged blade
+      `<path d="M32 10l6 22-6 22-6-22z"/><path d="M26 32C18 30 12 24 10 16c8 2 12 6 16 8M38 32c8-2 14-8 16-16-8 2-12 6-16 8"/>`,
+      // triple orbit
+      `<circle cx="32" cy="32" r="6" fill="currentColor"/><ellipse cx="32" cy="32" rx="22" ry="9"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(120 32 32)"/>`,
+      // crystal cluster
+      `<path d="M32 8l10 14-10 34-10-34z"/><path d="M18 26l-8 10 10 16M46 26l8 10-10 16"/>`,
+      // maw
+      `<path d="M12 20c8-8 32-8 40 0-4 16-12 26-20 26S16 36 12 20z"/><path d="M20 26l4 6 4-6M36 26l4 6 4-6M28 40l4 4 4-4"/>`,
+      // rune shard
+      `<path d="M24 10h16l8 16-16 36-16-36z"/><path d="M24 24h16M22 34h20M26 44h12"/>`,
+    ];
+    const rings = h % 3;
+    return `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[h % shapes.length]}${rings === 1 ? '<circle cx="32" cy="32" r="28" opacity="0.4"/>' : rings === 2 ? '<path d="M32 3l7 7-7 7-7-7z" opacity="0.4"/>' : ""}</svg>`;
+  }
   function evalSplit(c) { return djb2(c.species) % 10 === 0; }
 
   function condMet(expr, value) {
@@ -205,7 +227,8 @@
     djb2, evalSplit, condMet, evaluatePath,
     findEvolutionCycles, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
-    balanceReport, stripForLocal, payloadHasBase64
+    balanceReport, stripForLocal, payloadHasBase64,
+    placeholderSigil
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;
   root.ASCEND_RULES = ASCEND_RULES;

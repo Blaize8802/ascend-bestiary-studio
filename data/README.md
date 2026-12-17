@@ -54,7 +54,7 @@ Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised
   `Active + Passive`), `learning_rank`, `innate_note`, `max_level`, `milestone_evolution`,
   `effort_trigger`, `prerequisites[]`, `effect`, `stat_buffs` (`{flat, percent}`),
   `damage_types[]`, `base_power`, `cost`, `status_buildup`, `requires[]`.
-- **equipment.json**: `equip_id`, `name`, `slot`, `damage_types[]`, `physical_damage`,
+- **equipment.json**: `equip_id`, `name`, `slot`, `effect` (passive text, shown on cards), `damage_types[]`, `physical_damage`,
   `elemental_damage`, `status_buildup`, `defense_bonuses`, `weight`, `set_bonus`, `notes`.
   Armor buffs are combat-only and never count toward evolution requirements.
 - **training_definitions.json**: monster/skill tags, `special_conditions`, `environments`,

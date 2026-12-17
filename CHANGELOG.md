@@ -5,6 +5,40 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 
 ## [Unreleased]
 
+### Added
+- **World expansion: apex band + backfilled gaps** — the coverage audit found 8 species with no
+  region, equipment without effects, and nothing above Tier 5. All species now sit in a region,
+  every item has an `effect`, and a new Tier 6-7 apex band completes each Tier 5 line
+  (Worldshaker Titan, Empyrean Dragon Sovereign, Voidlace Matriarch, Sepulcher Archon, and the
+  secret, god-blessed Cataclysm Sovereign), each with a full path, requirements and lore. 10 new
+  skills (several attached to species) and 9 new items across all slots fill the thin catalogue
+  (now 68 species / 61 paths / 30 skills / 15 items). All new records carry `stat_provenance`.
+- **Deterministic placeholder sigils** — imageless species no longer share one generic pentagon:
+  each renders a stable seeded emblem derived from its name (`placeholderSigil` in rules.js).
+- **Build: cross-file integrity + coverage snapshot** — the build now fails on unknown species /
+  skill / region / catalyst references, duplicate display names, and region-less species, and
+  writes `docs/coverage.json` (surfaced in the README table and a nightly integrity workflow).
+- **Data Health: sharper lints** — Active skills must declare damage types; duplicate display
+  names, unknown regions and region-less species are flagged.
+- **Balance Lab: rarity shape** — the balance report adds the rarity pyramid (inverted-curve
+  warning), per-tier rarity coverage (missing on-ramps/ceilings), rendered in the analytics and
+  balance modals.
+- **Tinder: batch mode, lite prompt, JSON repair, session export, neighbor preview** —
+  "Batch: 10" auto-approves non-duplicates and skips duplicates; a "lite prompt" checkbox
+  shrinks the prompt for small-context models; near-JSON replies get one automatic repair call;
+  the session tally exports as markdown; creature cards show the 3 closest existing species by
+  shared tags; the offline panel now gives macOS- and Windows-specific setup commands.
+- **Species keyboard + palette navigation** — the Ctrl+K palette now lists every species, skill
+  and evolution path; arrows already walk the web (up = evolved from, down = evolves into).
+- **Region editor** — shift+drag a rectangle on the web to assign those species to a region
+  (undoable).
+- **Accessibility + mobile** — modals carry dialog ARIA attributes with focus management;
+  under 760px the inspector stacks under the web and modals widen.
+- **Save hardening** — save payloads stamp `schema: 3`; boot validates loaded creature records
+  and warns (or falls back to seed data if the whole set is broken); the top undo snapshot is
+  persisted so one undo step survives a refresh; filter dropdowns rebuild only when their
+  datasets actually change.
+
 ### Fixed
 - **New map nodes no longer stack on existing ones** — Tinder-approved species and clones were
   placed at a random spot in a small box that could land on top of an existing node, hiding it

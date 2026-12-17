@@ -449,7 +449,7 @@ function getFilteredCreatures() {
     if (patronInvolved && !patronInvolved.has(c.species)) return false;
     if (q) {
       if (shouldHideSecret(c)) return false;
-      const hay = [c.species, ...(c.tags||[]), c.habitat, c.combat_style, c.flavor_bio, c.diet, c.behavior, c.danger_rank,
+      const hay = [c.species, ...(c.tags||[]), c.habitat, c.combat_style, c.flavor_bio, c.appearance, c.diet, c.behavior, c.danger_rank,
         ...(c.species_skills||[]).map(e => getSkill(e.skill_id)?.name || ""), ...Object.keys(c.defense_stats||{})].join(" ").toLowerCase();
       if (!fuzzyMatch(hay, q)) return false;
     }
@@ -905,6 +905,10 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Species Bio</div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed ${!editDisabled ? "cursor-text hover:bg-[#1a2233]/60 rounded px-1 -mx-1" : ""}" ${!editDisabled ? `contenteditable="true" data-inline-bio="${escapeHtml(creature.species)}" title="Click to edit \u2014 saves on blur"` : ""}>${escapeHtml(creature.flavor_bio)}</p>
             </div>
+            <div class="mt-2.5">
+              <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${creature.appearance ? "" : "disabled"}>Copy image prompt</button></div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No appearance description yet. Add one in Edit Entry.")}</p>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap justify-end">
@@ -1037,6 +1041,7 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
   const es = container.querySelector("#btnEditSpSkills"); if (es) es.addEventListener("click", () => openSpeciesSkillsModal(creature.species));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
+  const copyAppearance = container.querySelector("#btnCopyAppearancePrompt"); if (copyAppearance) copyAppearance.addEventListener("click", () => copyToClipboard(appearanceImagePrompt(creature), "image-generation prompt"));
   const prime = container.querySelector("#btnTogglePrimeExample"); if (prime) prime.addEventListener("click", () => {
     const current = getCreature(creature.species); if (!current) return;
     pushUndoSnapshot(current.prime_example ? "Unmark Prime Example" : "Mark Prime Example");
@@ -3426,7 +3431,7 @@ function renderFallenGallery() {
         <div class="min-w-0"><div class="text-sm font-semibold text-rose-100 truncate">${shouldHideSecret(c) ? "???" : escapeHtml(c.species)}</div>
         <div class="text-[10px] text-slate-400">Tier ${escapeHtml(String(c.tier))} · ${escapeHtml(c.rarity)} · Rank ${escapeHtml(dangerLabel(c.danger_rank))}</div></div>
       </div>
-      <p class="text-[11px] text-slate-400 mt-2">${escapeHtml(c.flavor_bio)}</p>
+      <p class="text-[11px] text-slate-400 mt-2">${escapeHtml(c.flavor_bio)}</p>${c.appearance ? `<p class="text-[11px] text-slate-300 mt-1"><b class="text-amber-200">Appearance:</b> ${escapeHtml(c.appearance)}</p>` : ""}
     </button>`).join("");
   grid.querySelectorAll(".fallen-card").forEach(b => b.addEventListener("click", () => { state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
 }

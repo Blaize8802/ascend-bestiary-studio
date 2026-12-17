@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Core cleanup** — the 15 stat keys (`COMBAT_STAT_KEYS` + pools) and the power-score
+  coefficients now live in one place at the top of `app.js` instead of ten inline copies
+  and a mid-file definition; the power-score decomposition UI derives its numbers from the
+  same constants. Danger Rank is a fixed select (D/C/B/A/S/SS) instead of free text, the
+  autosave-history ring length is configurable (3–60) with a Clear button.
 - **Import safety net** — the import preview now shows per-record JSON-schema violation
   counts (with the first issues), warns about unrecognized top-level keys, always runs
   dataset migration, and stores an automatic pre-import backup in IndexedDB before applying;

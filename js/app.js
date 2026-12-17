@@ -278,6 +278,10 @@ function isCreatureSecret(c) { return c && (c.discovery_status === "secret" || g
 function shouldHideSecret(c) { return state.playerPreview && isCreatureSecret(c); }
 function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function displayName(c) { const n = (c && c.names) || {}; return (state.lang === "jp" && n.jp) ? n.jp : (n.en || (c && c.species) || ""); }
+const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
+const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana"];
+const ALL_STAT_KEYS = [...COMBAT_STAT_KEYS, ...POOL_KEYS];
+const POWER_COEFF = { statSum: 0.5, pools: 0.3, defMean: 3.5 };
 function getRankBadgeClass(r) { return r==="Innate Only"?"badge-Innate":r==="Uncommon"?"badge-Uncommon":r==="Rare"?"badge-Rare":r==="Mythic"?"badge-Mythic":"badge-Common"; }
 function getTagPalette(tags = []) {
   const t = (tags[0] || "Monster").toLowerCase();
@@ -1676,7 +1680,7 @@ function openEditCreatureModal(c) {
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Danger Rank</label><input id="ecRank" type="text" value="${escapeHtml(c.danger_rank)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Danger Rank</label><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${(() => { const ranks = ["D", "C", "B", "A", "S", "SS"]; const cur = String(c.danger_rank || "D").trim(); return [...new Set([...ranks, cur])].map(r => `<option ${r === cur ? "selected" : ""}>${escapeHtml(r)}</option>`).join(""); })()}</select></div>
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -1762,7 +1766,7 @@ function openEditPathModal(evo) {
 
 // Q3: Compare Two Monsters (Base Stats + Defense Stats)
 function radarOverlaySvg(a, b) {
-  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const keys = ALL_STAT_KEYS;
   const axisMax = {};
   keys.forEach(k => { axisMax[k] = Math.max(1, ...state.creatures.map(c => Number((c.base_stats || {})[k]) || 0)); });
   const size = 280, cx = size / 2, cy = size / 2, R = size / 2 - 44;
@@ -2393,7 +2397,7 @@ function radarMorphAnim(pts, key) {
 function renderRadarSvg(creature) {
   const stats = creature.base_stats || {};
   if (Object.keys(stats).length < 3) return "";
-  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const keys = ALL_STAT_KEYS;
   const axisMax = {};
   for (const k of keys) {
     axisMax[k] = Math.max(1, (Number(stats[k]) || 0), ...state.creatures.map(c => Number(c.base_stats?.[k]) || 0));
@@ -2759,7 +2763,7 @@ function openBulkEditModal() {
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Add Tags (comma-sep)</label><input id="beAddTags" type="text" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Remove Tag</label><select id="beRemoveTag" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">— none —</option>${tagOpts.map(t => `<option>${escapeHtml(t)}</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Stat</label><select id="beStat" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC","MaxHealth","MaxStamina","MaxMana"].map(s => `<option>${s}</option>`).join("")}</select></div>
+      <div><label class="block text-slate-400 mb-1">Stat</label><select id="beStat" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${ALL_STAT_KEYS.map(s => `<option>${s}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Stat Delta</label><input id="beDelta" type="number" value="1" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Set Rarity</label><select id="beRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">— unchanged —</option>${RARITY_OPTIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Set Danger Rank</label><input id="beRank" type="text" placeholder="e.g. B" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
@@ -2799,7 +2803,6 @@ function openBulkEditModal() {
 }
 
 // --- Evolution Simulator ---
-const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
 function condMet(expr, value) { return window.ASCEND_RULES.condMet(expr, value); }
 function readSimSpecimen() {
   const num = id => { const el = document.getElementById(id); return el ? Number(el.value) || 0 : 0; };
@@ -3213,10 +3216,10 @@ function printableCardSvg(c) {
     `</svg>`;
 }
 function powerScore(c) {
-  const pools = ["MaxHealth", "MaxStamina", "MaxMana"].reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0) / 10;
+  const pools = POOL_KEYS.reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0) / 10;
   const defs = Object.values(c.defense_stats || {}).map(Number).filter(x => !isNaN(x));
   const defMean = defs.length ? defs.reduce((a, b) => a + b, 0) / defs.length : 0;
-  return Math.round(0.5 * coreStatSum(c) + 0.3 * pools + 3.5 * defMean);
+  return Math.round(POWER_COEFF.statSum * coreStatSum(c) + POWER_COEFF.pools * pools + POWER_COEFF.defMean * defMean);
 }
 function statPercentile(k, v) {
   const vals = state.creatures.map(c => Number((c.base_stats || {})[k]) || 0).filter(x => x > 0);
@@ -3454,7 +3457,7 @@ function openAnalyticsModal() {
   state.creatures.forEach(c => { const p = defenseProfile(c); profiles[p] = (profiles[p] || 0) + 1; });
   const chains = state.skills.filter(s => s.milestone_evolution?.evolves_to);
   const dupes = nearDuplicatePairs();
-  const statSel = `<select id="anaStat" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 text-xs">${[...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].map(k => `<option>${k}</option>`).join("")}</select>`;
+  const statSel = `<select id="anaStat" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 text-xs">${ALL_STAT_KEYS.map(k => `<option>${k}</option>`).join("")}</select>`;
   openModal("Stat Analytics (Roster-Wide)", `
     <div class="space-y-4 text-xs">
       <div><div class="font-semibold text-sky-200 uppercase mb-1.5">Damage-Type Coverage Matrix (roster defenses)</div>
@@ -3960,7 +3963,7 @@ function openInterpModal() {
   const upd = () => {
     const a = getCreature(loader.$("ipA").value), b = getCreature(loader.$("ipB").value), t = Number(loader.$("ipT").value) / 100;
     const mid = {};
-    [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].forEach(k => {
+    ALL_STAT_KEYS.forEach(k => {
       const va = Number((a.base_stats || {})[k]), vb = Number((b.base_stats || {})[k]);
       if (va != null || vb != null) mid[k] = Math.round(((va || 0) * (1 - t) + (vb || 0) * t) * 10) / 10;
     });
@@ -4321,7 +4324,7 @@ function dietWebHtml(c) {
 }
 function zRadarSvg(c) {
   const peers = state.creatures.filter(x => x.tier === c.tier);
-  const keys = [...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"];
+  const keys = ALL_STAT_KEYS;
   const mean = k => peers.reduce((a, x) => a + (Number((x.base_stats || {})[k]) || 0), 0) / Math.max(1, peers.length);
   const sd = k => { const m = mean(k); return Math.sqrt(peers.reduce((a, x) => a + ((Number((x.base_stats || {})[k]) || 0) - m) ** 2, 0) / Math.max(1, peers.length)) || 1; };
   const zs = keys.map(k => Math.max(-2.5, Math.min(2.5, ((Number((c.base_stats || {})[k]) || 0) - mean(k)) / sd(k))));
@@ -4405,7 +4408,7 @@ function speciesIntelHtml(c) {
       <div class="grid grid-cols-2 gap-2 mt-2">${zRadarSvg(c)}${growthPreviewSvg(c)}</div>
       <div class="mt-1">${statHistoryReplay(c)}</div>
       <details class="mt-1 text-[11px] text-slate-400"><summary class="cursor-pointer">Power score decomposition</summary>
-        <div class="mt-1 font-mono">0.5 &times; stat-sum (${coreStatSum(c)}) + 0.3 &times; pools/10 + 3.5 &times; def-mean (${Math.round(Object.values(c.defense_stats || {}).reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, Object.keys(c.defense_stats || {}).length))}) = <b class="text-amber-200">P${powerScore(c)}</b><br>Soft caps: stats past 2&times; the roster median count at half value in duels (see deep duel).</div>
+        <div class="mt-1 font-mono">${POWER_COEFF.statSum} &times; stat-sum (${coreStatSum(c)}) + ${POWER_COEFF.pools} &times; pools/10 + ${POWER_COEFF.defMean} &times; def-mean (${Math.round(Object.values(c.defense_stats || {}).reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, Object.keys(c.defense_stats || {}).length))}) = <b class="text-amber-200">P${powerScore(c)}</b><br>Soft caps: stats past 2&times; the roster median count at half value in duels (see deep duel).</div>
       </details>
     </details>
     <div class="flex flex-wrap gap-1.5">
@@ -4712,20 +4715,25 @@ function openColumnViewModal(startSp) {
   };
   render();
 }
+function historyRingCap() { return Math.min(60, Math.max(3, Math.round(Number(state.historyCap)) || 15)); }
 function pushHistoryRing() {
   try {
     state.historyRing = state.historyRing || [];
     state.historyRing.push({ at: new Date().toISOString(), creatures: JSON.parse(JSON.stringify(state.creatures)), evolutions: JSON.parse(JSON.stringify(state.evolutions)) });
-    while (state.historyRing.length > 15) state.historyRing.shift();
+    while (state.historyRing.length > historyRingCap()) state.historyRing.shift();
   } catch (e) {}
 }
 function openAutosaveHistoryModal() {
   let ring = state.historyRing || [];
   openModal("Autosave History", `
-    <div class="text-xs text-slate-400 mb-2">Rolling snapshots of the last ${15} saves (creatures + evolutions). Restore any point — undoable.</div>
+    <div class="flex items-center gap-2 text-xs text-slate-400 mb-2"><span>Rolling snapshots of the last saves (creatures + evolutions). Restore any point — undoable.</span><span class="ml-auto">Keep <input id="historyCapInput" type="number" min="3" max="60" value="${historyRingCap()}" class="w-14 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /> snapshots</span><button id="btnClearHistoryRing" class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200">Clear</button></div>
     <div class="space-y-1.5 max-h-[55vh] overflow-y-auto">
       ${ring.slice().reverse().map((s, i) => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5 text-xs"><span class="flex-1 text-slate-300">${new Date(s.at).toLocaleString()} <span class="text-slate-500">· ${s.creatures.length} species</span></span><button data-hr="${ring.length - 1 - i}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Restore</button></div>`).join("") || '<div class="text-slate-500 text-xs">No snapshots yet — they accumulate as you edit.</div>'}
     </div>`);
+  const capInp = loader.$("historyCapInput");
+  if (capInp) capInp.addEventListener("change", () => { state.historyCap = Math.min(60, Math.max(3, Math.round(Number(capInp.value)) || 15)); while ((state.historyRing || []).length > state.historyCap) state.historyRing.shift(); saveStateLocal(); openAutosaveHistoryModal(); });
+  const clr = loader.$("btnClearHistoryRing");
+  if (clr) clr.addEventListener("click", () => { state.historyRing = []; saveStateLocal(); openAutosaveHistoryModal(); showToast("Autosave history cleared.", "info"); });
   loader.$("modalBody").querySelectorAll("[data-hr]").forEach(b => b.addEventListener("click", () => {
     const s = ring[Number(b.dataset.hr)]; if (!s) return;
     pushUndoSnapshot("Restore Autosave");
@@ -4905,7 +4913,7 @@ function tinderPrompt() {
     "=== WORLD RULES (obey) ===",
     ...Object.entries(world).filter(([k]) => k !== "llm_lock_warning").map(([k, v]) => `- ${k.replace(/_/g, " ")}: ${v}`),
     "- Tier 0 is banned: tier must be 1 or higher.",
-    `- Core stat keys (all 15): ${[...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].join(", ")}.`,
+    `- Core stat keys (all 15): ${ALL_STAT_KEYS.join(", ")}.`,
     `- The 14 defense_stats keys (all required, numbers): ${defKeys.join(", ")}.`,
     `- tool_use.capability is one of: None / Crude / Simple / Skilled / Expert / Master.`,
     `- Rarity is one of: ${RARITY_OPTIONS.join(" / ")}.`,
@@ -5184,7 +5192,7 @@ function tinderPromptFor() {
       "",
       "=== CORE RULES ===",
       "- Tier 0 is banned: tier must be 1 or higher.",
-      `- Core stat keys: ${[...COMBAT_STAT_KEYS, "MaxHealth", "MaxStamina", "MaxMana"].join(", ")}.`,
+      `- Core stat keys: ${ALL_STAT_KEYS.join(", ")}.`,
       `- All 14 defense_stats keys required (numbers): ${defKeys.join(", ")}.`,
       `- Rarity: one of ${RARITY_OPTIONS.join(" / ")}.`,
       "",

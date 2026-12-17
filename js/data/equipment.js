@@ -16,7 +16,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "notes": "Common early-game slashing blade; weak against heavy Slash DEF.",
   "weight": 2,
-  "effect": "Passive: fast draw — the wielder's first attack each battle ignores 5 VS Slash on the defender."
+  "effect": "Passive: fast draw — the wielder's first attack each battle ignores 5 VS Slash on the defender.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "iron_warhammer",
@@ -31,7 +32,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest).",
   "weight": 2,
-  "effect": "Passive: cleaving weight — strikes build +10 extra Poise damage against shielded foes."
+  "effect": "Passive: cleaving weight — strikes build +10 extra Poise damage against shielded foes.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "dawn_spear",
@@ -49,7 +51,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes.",
   "weight": 2,
-  "effect": "Passive: first light — at Dawn the spear's thrusts treat target Holy DEF as 10 lower."
+  "effect": "Passive: first light — at Dawn the spear's thrusts treat target Holy DEF as 10 lower.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "obsidian_plate",
@@ -75,7 +78,8 @@ window.ASCEND_DATA.equipment = [
    "effect": "+15% MaxHealth, immune to poison status"
   },
   "weight": 8,
-  "effect": "Passive: void-tempered plates absorb the first Void strike in a battle entirely."
+  "effect": "Passive: void-tempered plates absorb the first Void strike in a battle entirely.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "poisonbite_ring",
@@ -96,7 +100,8 @@ window.ASCEND_DATA.equipment = [
    "effect": "+15% MaxHealth, immune to poison status"
   },
   "weight": 1,
-  "effect": "Passive: envenomed grip — the wearer's bites and claws add +6 Poison buildup."
+  "effect": "Passive: envenomed grip — the wearer's bites and claws add +6 Poison buildup.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "abyssal_ward_charm",
@@ -112,7 +117,8 @@ window.ASCEND_DATA.equipment = [
   },
   "notes": "Protects against Curse instant-death buildup in crypts.",
   "weight": 1,
-  "effect": "Passive: trench ward — Void and Water DEF apply a 5-point floor in the wearer's home region."
+  "effect": "Passive: trench ward — Void and Water DEF apply a 5-point floor in the wearer's home region.",
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "ember_fang_dagger",
@@ -132,7 +138,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "effect": "Passive: smoldering edge — bleed caused by this dagger cannot be staunchened while it stays hot.",
   "notes": "A cheap fang re-forged with a cinder core; common among Cinder Reach outriders.",
-  "weight": 1
+  "weight": 1,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "rift_shard_caster",
@@ -152,7 +159,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "effect": "Passive: thread-puller — each Void hit steals 4 of the target's stamina into the wielder.",
   "notes": "Focus weapon grown around a stabilized rift shard; hums near the Abyssal Trench.",
-  "weight": 2
+  "weight": 2,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "magma_weave_mail",
@@ -180,7 +188,8 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: heat sink — the first Fire strike against the wearer each battle heals 8 health instead.",
   "notes": "Interlocking basalt scales over a magma-silk weave; heavy but kind to fire-blooded wearers.",
-  "weight": 9
+  "weight": 9,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "empyrean_scale_harness",
@@ -208,7 +217,8 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: sky-girt — while airborne or on high ground, all DEF bonuses count +5 higher.",
   "notes": "Harness cut from shed apex-dragon scale; only obeys a wearer it deems worthy.",
-  "weight": 8
+  "weight": 8,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "abyssal_silk_cloak",
@@ -236,7 +246,8 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: deep-current — the wearer's first ambush each battle is treated as undetected.",
   "notes": "Woven from Empress-grade silk; movements read one beat late to onlookers.",
-  "weight": 1
+  "weight": 1,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "sovereign_sigil",
@@ -264,7 +275,8 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: banner unseen — allies fighting beside the bearer gain +5% STR and +5 Poise.",
   "notes": "Command-badge of a dead kingdom; resonates with creatures that lead packs.",
-  "weight": 1
+  "weight": 1,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "cataclysm_crown",
@@ -292,7 +304,8 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: word of ending — once per battle, the wearer's next skill treats all target DEF as 10 lower.",
   "notes": "Only a blessed apex sovereign can wear it without the crown's verdict.",
-  "weight": 2
+  "weight": 2,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "titan_anvil_hammer",
@@ -307,7 +320,8 @@ window.ASCEND_DATA.equipment = [
   "defense_bonuses": {},
   "effect": "Passive: forge rhythm — consecutive hits on the same target add +6 power each, up to +24.",
   "notes": "Forged in the Ashen Titan's own kilns; doubles as a smithing anvil at rest.",
-  "weight": 14
+  "weight": 14,
+  "danger_rank": "F-Low"
  },
  {
   "equip_id": "requiem_chime",
@@ -335,6 +349,7 @@ window.ASCEND_DATA.equipment = [
   },
   "effect": "Passive: last rites — curses on the wearer decay twice as fast as they build.",
   "notes": "A small silver bell carried by those who lay the restless dead to sleep.",
-  "weight": 1
+  "weight": 1,
+  "danger_rank": "F-Low"
  }
 ];

@@ -68,7 +68,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (51 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
-| `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
+| `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
 | `docs/ollama.md` | User guide for the Ollama direct connect (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
@@ -92,7 +92,9 @@ npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump p
 
 CI (`.github/workflows/ci.yml`) runs the build, the drift check
 (`git diff --exit-code -- js/data css/tailwind.css` — commit generated files or CI fails),
-all tests, and the UX crawl on every push. If CI fails on the drift check, run
+and all tests on every push; the UX crawl runs as its own job and is skipped when a
+push/PR touches only docs (README/CHANGELOG/LICENSE/AGENTS.md, `docs/`, `.github/`, `.vscode/`).
+If CI fails on the drift check, run
 `npm run build:data` and/or `npm run build:css` and commit the regenerated files.
 
 ## 5. Common tasks

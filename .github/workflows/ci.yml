@@ -30,5 +30,41 @@ jobs:
         run: npm run test:rules
       - name: Smoke test
         run: npm test
+
+  # The crawl is the slowest check and cannot fail for a prose/docs-only edit,
+  # so it runs as its own job and is skipped when the change touches only docs.
+  ux-crawl:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Detect docs-only change
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            git fetch --no-tags --depth=1 origin "$BASE" 2>/dev/null || true
+            FILES=$(git diff --name-only "$BASE" HEAD 2>/dev/null || echo "")
+          else
+            FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          fi
+          if [ -z "$FILES" ]; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "No diff found — running the crawl."
+          elif echo "$FILES" | grep -qvE '^(README\.md|CHANGELOG\.md|LICENSE|AGENTS\.md|CONTRIBUTING\.md|docs/|\.github/|\.vscode/)'; then
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Code change detected — running the crawl."
+          else
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Docs-only change — skipping the UX crawl."
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: UX crawl
+        if: steps.filter.outputs.skip != 'true'
         run: node test/ux-crawl.js

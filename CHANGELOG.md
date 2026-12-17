@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **CI/CD polish** — the UX crawl is now its own CI job that is skipped automatically when a
+  push or PR touches only docs (prose cannot break it), so doc edits finish in seconds
+  instead of running the full 122-check crawl; README gains CI / Data-integrity / Pages-deploy
+  badges plus a workflow-status table.
 - **Backlog round 2** — JSON Schemas now also cover `regions.json` and
   `training_definitions.json` (build + editors validate all six data files); the import
   preview's changed-record counts gain a **View changed fields** drill-down showing a

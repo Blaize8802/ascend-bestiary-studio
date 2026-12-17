@@ -1,8 +1,21 @@
 # ASCEND Bestiary, Skills, Equipment & Evolution Studio
 
+[![CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml)
+[![Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml)
+[![Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml)
+
 A single-page studio for designing a Digimon World: Next Order-style bestiary: an evolution web,
 codex book, skills compendium, equipment armory, an evolution simulator, data-health linting,
 and live LLM prompt templates — all driven by plain JSON data files.
+
+**Workflow status:**
+
+| Workflow | Runs | What it checks |
+|---|---|---|
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 51 rules tests, 113-check smoke test, 122-check UX crawl (crawl skipped for docs-only changes) |
+| [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
+| [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
+
 
 **Live demo:** [blaize8802.github.io/ascend-bestiary-studio](https://blaize8802.github.io/ascend-bestiary-studio/) (deployed from `main` by GitHub Pages)
 

@@ -135,6 +135,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("#tinderModelAdvice").textContent.includes("ollama pull qwen3:8b") ? ok("local model advice includes optional Ollama pull hints") : fail("Ollama pull hints missing from Tinder advice");
   $("#tinderProvider").value = "web"; $("#tinderProvider").dispatchEvent(new w.Event("change", { bubbles:true })); await sleep(40);
   !$("#tinderModelAdvice").textContent.includes("ollama pull") ? ok("switching to a web provider removes local-only pull hints") : fail("local pull hints remained on the web provider");
+  $("#tinderProvider").value = "ollama"; $("#tinderProvider").dispatchEvent(new w.Event("change", { bubbles:true })); await sleep(40);
   $("btnCloseModal").click(); await sleep(30);
 
   // family tree jump button works (bindEntryButtons)

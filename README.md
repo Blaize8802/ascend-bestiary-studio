@@ -107,7 +107,7 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 - Fuzzy search across stats, skills, defenses; clone creature; inline species-bio editing; image galleries
 
 **Visual**
-- Stat radar chart (base vs. skill-boosted totals) on every entry
+- Three side-by-side Body, Mind, and Pools stat radars on every entry; each stat uses its own roster-max scale, with base vs. skill-boosted overlays. The same groups appear in compare, tier z-score, Tinder, print/field guide, Balance Lab, and simulator previews.
 - Tier color accents on web nodes; legend panel; edge draw animation on layout/insert
 - Empty states for filtered lists; Fallen Gallery view; print stylesheet; experimental light theme
 
@@ -157,7 +157,7 @@ checks without asking the data owner.
 
 **Stat system**
 - Every species carries a `climate` block (`temp_min_c`, `temp_max_c`, `zone` — 9 zones from polar to volcanic) derived from habitat/tags; shown on the inspector's ecology grid and used by the encounter generator
-- Radar charts show all 15 stats for every species (missing stats render at 0) and each axis caps at the highest known value in that stat across the roster, so shapes stop being distorted by one extreme creature; Health/Stamina/Mana are weighted at 1/10 on the shape so survival pools don't flatten the offensive profile
+- Stat profiles are split into three side-by-side radars: Body (STR/DEX/AGI/CON/END/LCK), Mind (INT/WIS/WIL/PER/CHA/ARC), and Pools (MaxHealth/MaxStamina/MaxMana). Each axis uses its own stat's roster maximum, so one extreme stat cannot flatten unrelated axes; base and skill-boosted shapes are overlaid. The groups are reused in the inspector, Tinder preview, compare overlay, tier z-score panel, printable field guide, Balance Lab, and simulator. This is presentation only; duel combat calculations are unchanged.
 - Power score, stat percentiles vs. the roster, tier-Z (how strong for its tier), difficulty stars, defense profile classification, and a climate-range tile on every inspector
 - **Stat Analytics modal**: damage-type coverage matrix (10 types × roster), defensive cluster grouping, stat histograms, milestone chains, near-duplicate detection (cosine > 0.995)
 

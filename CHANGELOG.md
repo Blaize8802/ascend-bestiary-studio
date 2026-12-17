@@ -6,6 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Skill Dependency Map** — a dedicated interactive graph for skill prerequisites and milestone evolutions, with labeled AND convergence nodes for multi-prerequisite skills, ghost nodes for missing references, tag/activation/danger-rank chips, selected-chain highlighting, draggable/relaxable nodes, its own saved camera and positions, and standalone SVG export.
 - **SSS danger rank** — extends the creature power ladder to F < D < C < B < A < S < SS < SSS, each with Low/Mid/High bands (24 steps). SSS has fixed starter power windows until enough real SSS creatures exist; observed SSS data takes precedence.
 - **Skill and equipment danger ranks** — skills and equipment now require `danger_rank` (`F-Low` through `SSS-High`). Legacy and newly created catalogue entries default to `F-Low` until reviewed. Their lists and detail panes show rank badges; editors can set the rank; the header rank filter scopes creature, skill, and equipment views. Tinder and prompt-pack templates now require ranks on newly generated companion records.
 - **Danger-rank ladder** — the ladder is F < D < C < B < A < S < SS < SSS, each with Low/Mid/High

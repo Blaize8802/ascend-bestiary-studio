@@ -386,6 +386,70 @@ async function draftPowerEstimate(c, providerFn = tinderProviderText) {
   const raw = await providerFn(powerEstimatePrompt(c));
   return parsePowerEstimate(raw);
 }
+function catalogRecordSimilarity(kind, candidate, target) {
+  const overlap = (a,b) => { const A = new Set(Array.isArray(a) ? a.map(x => String(x).toLowerCase()) : []); return (Array.isArray(b) ? b : []).filter(x => A.has(String(x).toLowerCase())).length; };
+  if (kind === "skill") {
+    let score = candidate.activation === target.activation ? 6 : 0;
+    score += candidate.learning_rank === target.learning_rank ? 2 : 0;
+    score += overlap(candidate.tags, target.tags) * 4;
+    score += overlap(candidate.damage_types, target.damage_types) * 3;
+    const a = Number(candidate.base_power) || 0, b = Number(target.base_power) || 0;
+    score += Math.max(0, 4 - Math.abs(a-b) / Math.max(10, b || 10));
+    return score;
+  }
+  let score = candidate.slot === target.slot ? 7 : 0;
+  score += overlap(candidate.damage_types, target.damage_types) * 4;
+  score += overlap(Object.keys(candidate.defense_bonuses || {}), Object.keys(target.defense_bonuses || {})) * 2;
+  const a = Number(candidate.physical_damage) || 0, b = Number(target.physical_damage) || 0;
+  score += Math.max(0, 4 - Math.abs(a-b) / Math.max(10, b || 10));
+  return score;
+}
+function nearestCatalogRecords(kind, record) {
+  const list = kind === "skill" ? state.skills : kind === "equipment" ? state.equipment : [];
+  const idKey = kind === "skill" ? "skill_id" : "equip_id";
+  return list.filter(x => x && x[idKey] !== record[idKey]).map(x => ({ record:x, score:catalogRecordSimilarity(kind, x, record) }))
+    .sort((a,b) => b.score-a.score || String(a.record.name || "").localeCompare(String(b.record.name || ""))).slice(0,3).map(x => x.record);
+}
+function parseCatalogEstimate(raw, kind, original) {
+  let value = raw;
+  if (typeof raw === "string") {
+    const clean = raw.replace(/^```[a-z]*\\s*/i, "").replace(/\\s*```$/, "").trim();
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a JSON record estimate"); value = JSON.parse(m[0]); }
+  }
+  const proposed = value?.record && typeof value.record === "object" ? value.record : value;
+  if (!proposed || typeof proposed !== "object" || Array.isArray(proposed)) throw new Error("Model did not return a record object");
+  const rank = String(proposed.danger_rank || "").trim();
+  if (!/^(F|D|C|B|A|S|SS|SSS)-(Low|Mid|High)$/i.test(rank)) throw new Error("Model returned an invalid danger_rank: " + rank);
+  const rec = Object.assign({}, JSON.parse(JSON.stringify(original)), proposed);
+  rec.danger_rank = rank.toUpperCase().replace(/-(LOW|MID|HIGH)$/, (_, b) => "-" + b[0] + b.slice(1).toLowerCase());
+  if (kind === "skill") {
+    rec.skill_id = original.skill_id; rec.name = original.name; rec.activation = original.activation; rec.learning_rank = original.learning_rank;
+    if (!Array.isArray(rec.tags) || !Array.isArray(rec.damage_types) || !rec.stat_buffs || typeof rec.stat_buffs !== "object" || !Number.isFinite(Number(rec.base_power)) || !Number.isFinite(Number(rec.max_level))) throw new Error("Skill estimate is missing valid tags, damage types, buffs, base power, or max level");
+    rec.base_power = Math.max(0, Number(rec.base_power)); rec.max_level = Math.max(1, Number(rec.max_level));
+    if (typeof rec.effect !== "string" || typeof rec.cost !== "string") throw new Error("Skill estimate needs text effect and cost fields");
+  } else {
+    rec.equip_id = original.equip_id; rec.name = original.name; rec.slot = original.slot;
+    if (!Array.isArray(rec.damage_types) || !Number.isFinite(Number(rec.physical_damage)) || !rec.defense_bonuses || typeof rec.defense_bonuses !== "object" || !rec.elemental_damage || typeof rec.elemental_damage !== "object" || !rec.status_buildup || typeof rec.status_buildup !== "object") throw new Error("Equipment estimate is missing valid damage, defense, elemental, or status fields");
+    rec.physical_damage = Math.max(0, Number(rec.physical_damage));
+    if (typeof rec.notes !== "string") rec.notes = String(rec.notes || "");
+  }
+  return { record:rec, rationale:String(value.rationale || value.reason || "").trim().slice(0,500), confidence:["low","medium","high"].includes(String(value.confidence || "").toLowerCase()) ? String(value.confidence).toLowerCase() : "medium", peers:nearestCatalogRecords(kind, original).map(x => x.name) };
+}
+async function draftCatalogEstimate(kind, record, providerFn = tinderProviderText) {
+  if (!record || !["skill","equipment"].includes(kind)) throw new Error("A skill or equipment record is required");
+  const peers = nearestCatalogRecords(kind, record);
+  if (!peers.length) throw new Error("No existing catalogue records are available as comparisons");
+  const isSkill = kind === "skill";
+  const prompt = [
+    `Estimate and balance this ${kind} record using the THREE nearest existing ${kind} catalogue records below. Return JSON only in the shape {"record": <complete updated record>, "rationale": "brief comparison", "confidence": "low|medium|high"}.`,
+    "Preserve the record identity (id, name, activation/slot). Use peer values to calibrate the danger_rank F–SSS + Low/Mid/High and numeric power fields; do not copy peer names or ids. Be conservative and internally coherent. Keep all required fields and exact data types.",
+    isSkill ? "For skills, assess base_power, damage_types, cost, stat_buffs, status_buildup, effect, max_level, and danger_rank. Pure Active skills must have empty flat/percent stat buffs; pure Passive skills must have zero base_power and no damage types." : "For equipment, assess physical_damage, elemental_damage, status_buildup, defense_bonuses, damage_types, notes, and danger_rank. Keep defense bonuses as combat-only values; do not treat them as evolution requirements.",
+    "THREE NEAREST EXISTING RECORDS:", JSON.stringify(peers),
+    "RECORD TO ESTIMATE:", JSON.stringify(record)
+  ].join("\n\n");
+  const raw = await providerFn(prompt);
+  return parseCatalogEstimate(raw, kind, record);
+}
 async function draftAppearanceText(c, providerFn = tinderProviderText) {
   if (!c) throw new Error("Creature not found");
   const prompt = "Write one vivid, biologically coherent appearance paragraph (55-90 words) for this bestiary creature. Describe silhouette, anatomy, surface/texture, color palette, eyes, distinctive visual traits, and scale. Keep it visual, concrete, and consistent with its habitat and behavior. Do not mention stats, game mechanics, art style, text, labels, or image prompts. Return only the paragraph.\n\n" + JSON.stringify({ species:c.species, tier:c.tier, rarity:c.rarity, habitat:c.habitat, size_height:c.size_height, tags:c.tags, behavior:c.behavior, combat_style:c.combat_style, existing_appearance:c.appearance || "" });
@@ -7273,6 +7337,9 @@ window.__rearrangeTest = {
   draftPowerEstimate: (species, fn) => draftPowerEstimate(getCreature(species), fn),
   parsePowerEstimate: raw => parsePowerEstimate(raw),
   recommendTinderModels: (models, provider) => recommendTinderModels(models, provider),
+  nearestCatalogRecords: (kind, record) => nearestCatalogRecords(kind, record),
+  draftCatalogEstimate: (kind, record, fn) => draftCatalogEstimate(kind, record, fn),
+  parseCatalogEstimate: (raw, kind, record) => parseCatalogEstimate(raw, kind, record),
   normalizeTinderCreature: c => tinderNormalize(c)
 };
 })();

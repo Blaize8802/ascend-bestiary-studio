@@ -7,7 +7,8 @@
     "required": [
       "equip_id",
       "name",
-      "slot"
+      "slot",
+      "danger_rank"
     ],
     "properties": {
       "equip_id": {

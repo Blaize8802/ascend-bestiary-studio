@@ -1043,6 +1043,312 @@ function renderCodex() {
 // =========================================================================
 // SKILLS PAGE (Active = Action Only; Passive = Stat/Def Buffs; Active+Passive = Both)
 // =========================================================================
+
+function skillMapRefValue(ref) {
+  if (typeof ref === "string") return ref.trim();
+  if (ref && typeof ref === "object") return String(ref.skill_id || ref.name || ref.skill || "").trim();
+  return "";
+}
+function skillMapBuildGraph() {
+  const skills = state.skills || [], nodes = new Map(), edges = [], byId = new Map(), byName = new Map(), ghostIds = new Map();
+  skills.forEach(s => { byId.set(s.skill_id, s); byName.set(String(s.name || "").toLowerCase(), s); nodes.set(s.skill_id, Object.assign({ ghost: false }, s)); });
+  function resolve(ref) {
+    const raw = skillMapRefValue(ref);
+    if (!raw) return null;
+    if (byId.has(raw)) return raw;
+    const found = byName.get(raw.toLowerCase());
+    if (found) return found.skill_id;
+    const key = raw.toLowerCase();
+    if (ghostIds.has(key)) return ghostIds.get(key);
+    const id = "ghost:" + key.replace(/[^a-z0-9]+/g, "_");
+    ghostIds.set(key, id);
+    nodes.set(id, { skill_id: id, name: raw, ghost: true, activation: "Missing", danger_rank: "", tags: [] });
+    return id;
+  }
+  function addEdge(from, to, kind, label) {
+    if (!from || !to || from === to) return;
+    const key = from + ">" + to + ":" + kind;
+    if (edges.some(e => e.key === key)) return;
+    edges.push({ key: key, from: from, to: to, kind: kind, label: label || "" });
+  }
+  skills.forEach(s => {
+    const refs = [];
+    (s.prerequisites || []).forEach(x => refs.push(x));
+    (s.requires || []).forEach(x => refs.push(x));
+    const prereqs = Array.from(new Set(refs.map(resolve).filter(Boolean)));
+    prereqs.forEach(id => addEdge(id, s.skill_id, "prerequisite", "requires"));
+    const milestone = s.milestone_evolution;
+    if (milestone && milestone.evolves_to) {
+      const target = resolve(milestone.evolves_to);
+      addEdge(s.skill_id, target, "milestone", "Lv." + (milestone.at_level || "?"));
+    }
+  });
+  return { nodes: Array.from(nodes.values()), edges: edges };
+}
+function skillMapEnsureLayout(graph) {
+  const nodes = graph.nodes, byId = new Map(nodes.map(n => [n.skill_id, n]));
+  const parents = new Map();
+  graph.edges.filter(e => e.kind === "prerequisite").forEach(e => {
+    if (!parents.has(e.to)) parents.set(e.to, []);
+    parents.get(e.to).push(e.from);
+  });
+  const depthMemo = new Map();
+  function depthOf(id, stack) {
+    if (depthMemo.has(id)) return depthMemo.get(id);
+    if (stack.has(id)) return 0;
+    const next = new Set(stack); next.add(id);
+    const ps = parents.get(id) || [];
+    const d = ps.length ? Math.min(8, 1 + Math.max.apply(null, ps.map(p => depthOf(p, next)))) : 0;
+    depthMemo.set(id, d); return d;
+  }
+  nodes.forEach(n => depthOf(n.skill_id, new Set()));
+  const columns = new Map();
+  nodes.slice().sort((a, b) => depthMemo.get(a.skill_id) - depthMemo.get(b.skill_id) || String(a.name).localeCompare(String(b.name))).forEach(n => {
+    const d = depthMemo.get(n.skill_id) || 0;
+    if (!columns.has(d)) columns.set(d, []);
+    columns.get(d).push(n);
+  });
+  columns.forEach((list, d) => list.forEach((n, index) => {
+    if (!state.skillMapPositions[n.skill_id]) state.skillMapPositions[n.skill_id] = { x: 110 + d * 280, y: 100 + index * 132 };
+  }));
+  return { parents: parents, depth: depthMemo, nodes: byId };
+}
+function skillMapRelaxPositions(graph) {
+  const nodes = graph.nodes.filter(n => !n.ghost);
+  for (let iter = 0; iter < 18; iter++) {
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+      const a = state.skillMapPositions[nodes[i].skill_id], b = state.skillMapPositions[nodes[j].skill_id];
+      if (!a || !b || Math.abs(a.x - b.x) > 90) continue;
+      const dy = b.y - a.y, gap = 112;
+      if (Math.abs(dy) < gap) { const push = (gap - Math.abs(dy)) * 0.28 * (dy >= 0 ? 1 : -1); a.y -= push; b.y += push; }
+    }
+  }
+  Object.values(state.skillMapPositions).forEach(p => { p.x = Math.max(70, Math.round(p.x)); p.y = Math.max(60, Math.round(p.y)); });
+}
+function skillMapFilteredGraph(graph) {
+  const visible = graph.nodes.filter(n => {
+    if (n.ghost) return false;
+    if (state.filterRank !== "all" && window.ASCEND_RULES.normalizeDangerRank(n.danger_rank).rank !== state.filterRank) return false;
+    if (state.skillMapFilterRank !== "all" && window.ASCEND_RULES.normalizeDangerRank(n.danger_rank).rank !== state.skillMapFilterRank) return false;
+    if (state.skillMapFilterTag !== "all" && !(n.tags || []).includes(state.skillMapFilterTag)) return false;
+    if (state.skillMapFilterAct !== "all" && n.activation !== state.skillMapFilterAct) return false;
+    return true;
+  });
+  const visibleIds = new Set(visible.map(n => n.skill_id)), nodeById = new Map(graph.nodes.map(n => [n.skill_id, n]));
+  const edges = graph.edges.filter(e => {
+    if (e.kind === "prerequisite") return visibleIds.has(e.to) && (visibleIds.has(e.from) || (nodeById.get(e.from) || {}).ghost);
+    return visibleIds.has(e.from) && (visibleIds.has(e.to) || (nodeById.get(e.to) || {}).ghost);
+  });
+  const nodes = new Map(visible.map(n => [n.skill_id, n]));
+  edges.forEach(e => [e.from, e.to].forEach(id => { if (!nodes.has(id) && nodeById.has(id) && nodeById.get(id).ghost) nodes.set(id, nodeById.get(id)); }));
+  return { nodes: Array.from(nodes.values()), edges: edges };
+}
+function skillMapChain(graph, selectedId) {
+  const up = new Map(), down = new Map();
+  graph.edges.forEach(e => {
+    if (e.kind !== "prerequisite") return;
+    if (!up.has(e.to)) up.set(e.to, []);
+    if (!down.has(e.from)) down.set(e.from, []);
+    up.get(e.to).push(e.from); down.get(e.from).push(e.to);
+  });
+  const seen = new Set([selectedId]);
+  function walk(map) {
+    const queue = [selectedId];
+    while (queue.length) (map.get(queue.shift()) || []).forEach(id => { if (!seen.has(id)) { seen.add(id); queue.push(id); } });
+  }
+  walk(up); walk(down); return seen;
+}
+function skillMapChip(type, value, label, active) {
+  return '<button type="button" data-skill-map-filter="' + type + '" data-value="' + escapeHtml(value) + '" class="px-2 py-1 rounded-full border text-[10px] transition ' +
+    (active ? 'bg-amber-500/20 border-amber-400/50 text-amber-100' : 'bg-[#151d2d] border-[#2c3852] text-slate-400 hover:text-slate-100') + '">' + escapeHtml(label) + '</button>';
+}
+function renderSkillMapFilters() {
+  const tags = Array.from(new Set((state.skills || []).flatMap(s => s.tags || []))).sort();
+  const ranks = window.ASCEND_RULES.DANGER_RANKS;
+  const acts = ["Active", "Passive", "Active + Passive"];
+  const html = [
+    '<div class="flex items-center gap-1 flex-wrap"><b class="text-slate-500 mr-1">Tag</b>' + [skillMapChip("tag", "all", "All", state.skillMapFilterTag === "all")].concat(tags.map(t => skillMapChip("tag", t, t, state.skillMapFilterTag === t))).join("") + '</div>',
+    '<div class="flex items-center gap-1 flex-wrap"><b class="text-slate-500 mr-1">Type</b>' + [skillMapChip("act", "all", "All", state.skillMapFilterAct === "all")].concat(acts.map(t => skillMapChip("act", t, t, state.skillMapFilterAct === t))).join("") + '</div>',
+    '<div class="flex items-center gap-1 flex-wrap"><b class="text-slate-500 mr-1">Rank</b>' + [skillMapChip("rank", "all", "All", state.skillMapFilterRank === "all")].concat(ranks.map(t => skillMapChip("rank", t, t, state.skillMapFilterRank === t))).join("") + '</div>'
+  ].join("");
+  loader.$("skillMapFilters").innerHTML = html;
+}
+function skillMapApplyCamera() {
+  const world = loader.$("skillMapWorld");
+  if (!world) return;
+  const cam = state.skillMapCamera;
+  world.setAttribute("transform", "translate(" + cam.x + " " + cam.y + ") scale(" + cam.zoom + ")");
+  loader.$("skillMapZoomLabel").textContent = Math.round(cam.zoom * 100) + "%";
+}
+function skillMapFit() {
+  const graph = skillMapFilteredGraph(skillMapBuildGraph());
+  const pts = graph.nodes.map(n => state.skillMapPositions[n.skill_id]).filter(Boolean);
+  if (!pts.length) return;
+  const minX = Math.min.apply(null, pts.map(p => p.x)), maxX = Math.max.apply(null, pts.map(p => p.x + 196));
+  const minY = Math.min.apply(null, pts.map(p => p.y)), maxY = Math.max.apply(null, pts.map(p => p.y + 76));
+  const host = loader.$("skillMapViewport"), w = host.clientWidth || 1000, h = host.clientHeight || 650;
+  const zoom = Math.max(0.28, Math.min(1.25, Math.min((w - 100) / (maxX - minX + 80), (h - 120) / (maxY - minY + 80))));
+  state.skillMapCamera.zoom = zoom;
+  state.skillMapCamera.x = (w - (minX + maxX) * zoom) / 2;
+  state.skillMapCamera.y = (h - (minY + maxY) * zoom) / 2;
+  skillMapApplyCamera();
+}
+function skillMapZoomBy(factor) {
+  const cam = state.skillMapCamera, old = cam.zoom, next = Math.max(0.25, Math.min(2.2, old * factor));
+  const host = loader.$("skillMapViewport"), x = (host.clientWidth || 1000) / 2, y = (host.clientHeight || 650) / 2;
+  cam.x = x - (x - cam.x) * (next / old); cam.y = y - (y - cam.y) * (next / old); cam.zoom = next;
+  skillMapApplyCamera();
+}
+let skillMapPointer = null;
+function bindSkillMapInteractions() {
+  const host = loader.$("skillMapViewport");
+  if (host.dataset.skillMapBound) return;
+  host.dataset.skillMapBound = "1";
+  host.addEventListener("pointerdown", e => {
+    const node = e.target.closest && e.target.closest(".skill-map-node");
+    if (node && e.button === 0) {
+      const id = node.getAttribute("data-skill-id"), pos = state.skillMapPositions[id] || { x: 100, y: 100 };
+      skillMapPointer = { kind: "node", id: id, sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false };
+      e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.target.closest && e.target.closest("button")) return;
+    skillMapPointer = { kind: "pan", sx: e.clientX, sy: e.clientY, ox: state.skillMapCamera.x, oy: state.skillMapCamera.y, moved: false };
+    host.classList.add("cursor-grabbing");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!skillMapPointer) return;
+    const dx = e.clientX - skillMapPointer.sx, dy = e.clientY - skillMapPointer.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 3) skillMapPointer.moved = true;
+    if (skillMapPointer.kind === "node") {
+      const p = state.skillMapPositions[skillMapPointer.id];
+      if (!p) return;
+      p.x = Math.max(40, Math.round(skillMapPointer.ox + dx / state.skillMapCamera.zoom));
+      p.y = Math.max(40, Math.round(skillMapPointer.oy + dy / state.skillMapCamera.zoom));
+      renderSkillMap();
+    } else {
+      state.skillMapCamera.x = skillMapPointer.ox + dx;
+      state.skillMapCamera.y = skillMapPointer.oy + dy;
+      skillMapApplyCamera();
+    }
+  });
+  window.addEventListener("pointerup", () => {
+    if (!skillMapPointer) return;
+    const drag = skillMapPointer; skillMapPointer = null;
+    host.classList.remove("cursor-grabbing");
+    if (drag.kind === "node" && !drag.moved) skillMapSelect(drag.id);
+    else if (drag.moved) { saveStateLocal(); }
+  });
+  host.addEventListener("wheel", e => {
+    e.preventDefault();
+    skillMapZoomBy(e.deltaY < 0 ? 1.08 : 1 / 1.08);
+  }, { passive: false });
+  loader.$("skillMapFilters").addEventListener("click", e => {
+    const b = e.target.closest("[data-skill-map-filter]");
+    if (!b) return;
+    const type = b.getAttribute("data-skill-map-filter"), value = b.getAttribute("data-value");
+    if (type === "tag") state.skillMapFilterTag = value;
+    if (type === "act") state.skillMapFilterAct = value;
+    if (type === "rank") state.skillMapFilterRank = value;
+    renderSkillMap(); renderSkillMapInspector();
+  });
+  loader.$("btnSkillMapZoomIn").addEventListener("click", () => skillMapZoomBy(1.12));
+  loader.$("btnSkillMapZoomOut").addEventListener("click", () => skillMapZoomBy(1 / 1.12));
+  loader.$("btnSkillMapFit").addEventListener("click", skillMapFit);
+  loader.$("btnSkillMapRelax").addEventListener("click", () => { const g = skillMapBuildGraph(); skillMapRelaxPositions(g); renderSkillMap(); skillMapFit(); saveStateLocal(); });
+  loader.$("btnSkillMapReset").addEventListener("click", () => { state.skillMapPositions = {}; const g = skillMapBuildGraph(); skillMapEnsureLayout(g); renderSkillMap(); skillMapFit(); saveStateLocal(); });
+  loader.$("btnSkillMapExport").addEventListener("click", exportSkillMapSvg);
+}
+function skillMapSelect(id) {
+  state.skillMapSelectedId = id;
+  renderSkillMap(); renderSkillMapInspector(); saveStateLocal();
+}
+function renderSkillMap() {
+  const graph = skillMapBuildGraph();
+  skillMapEnsureLayout(graph);
+  renderSkillMapFilters();
+  bindSkillMapInteractions();
+  const filtered = skillMapFilteredGraph(graph), visibleIds = new Set(filtered.nodes.map(n => n.skill_id));
+  const chain = skillMapChain(filtered, state.skillMapSelectedId);
+  const positions = state.skillMapPositions;
+  const incoming = new Map();
+  filtered.edges.filter(e => e.kind === "prerequisite").forEach(e => { if (!incoming.has(e.to)) incoming.set(e.to, []); incoming.get(e.to).push(e); });
+  const joins = new Map();
+  incoming.forEach((list, target) => {
+    if (list.length < 2) return;
+    const targetPos = positions[target], ys = list.map(e => (positions[e.from] || targetPos).y + 36);
+    joins.set(target, { x: targetPos.x - 112, y: ys.reduce((s, v) => s + v, 0) / ys.length - 12, id: "join:" + target });
+  });
+  let edgesHtml = "", joinsHtml = "";
+  filtered.edges.forEach(e => {
+    const a = positions[e.from], b = positions[e.to];
+    if (!a || !b) return;
+    const join = e.kind === "prerequisite" ? joins.get(e.to) : null;
+    const end = join || b, x1 = a.x + 190, y1 = a.y + 36, x2 = end.x, y2 = end.y + 12;
+    const mid = Math.max(35, (x2 - x1) * 0.45);
+    const active = chain.has(e.from) && chain.has(e.to);
+    const stroke = e.kind === "milestone" ? "#fbbf24" : "#60a5fa";
+    edgesHtml += '<path class="skill-map-edge ' + (active ? "is-active" : "is-dim") + (e.kind === "milestone" ? " is-milestone" : "") + '" d="M ' + x1 + " " + y1 + " C " + (x1 + mid) + " " + y1 + ", " + (x2 - mid) + " " + y2 + ", " + x2 + " " + y2 + '" fill="none" stroke="' + stroke + '" stroke-width="' + (active ? 2.8 : 1.5) + '" stroke-opacity="' + (active ? 0.95 : 0.28) + '" ' + (e.kind === "milestone" ? 'stroke-dasharray="7 5" marker-end="url(#skillMilestoneArrow)"' : 'marker-end="url(#skillPrereqArrow)"') + ' data-from="' + escapeHtml(e.from) + '" data-to="' + escapeHtml(e.to) + '"></path>';
+    if (join) {
+      const jp = join;
+      const ja = positions[e.from], jx1 = ja.x + 190, jy1 = ja.y + 36, jx2 = jp.x, jy2 = jp.y + 12, jm = Math.max(30, (jx2 - jx1) * 0.45);
+      edgesHtml += '<path class="skill-map-edge ' + (active ? "is-active" : "is-dim") + '" d="M ' + jx1 + " " + jy1 + " C " + (jx1 + jm) + " " + jy1 + ", " + (jx2 - jm) + " " + jy2 + ", " + jx2 + " " + jy2 + '" fill="none" stroke="#60a5fa" stroke-width="' + (active ? 2.8 : 1.5) + '" stroke-opacity="' + (active ? 0.95 : 0.28) + '"></path>';
+    }
+  });
+  joins.forEach((p, target) => {
+    const to = positions[target], active = chain.has(target);
+    edgesHtml += '<path class="skill-map-edge ' + (active ? "is-active" : "is-dim") + '" d="M ' + (p.x + 22) + " " + (p.y + 12) + " C " + (p.x + 45) + " " + (p.y + 12) + ", " + (to.x - 40) + " " + (to.y + 36) + ", " + to.x + " " + (to.y + 36) + '" fill="none" stroke="#60a5fa" stroke-width="' + (active ? 2.8 : 1.5) + '" stroke-opacity="' + (active ? 0.95 : 0.28) + '" marker-end="url(#skillPrereqArrow)"></path>';
+    joinsHtml += '<g class="skill-map-join" transform="translate(' + p.x + " " + p.y + ')"><circle r="20" cx="12" cy="12" fill="#17243a" stroke="#60a5fa" stroke-width="1.5"></circle><text x="12" y="15" font-size="9" text-anchor="middle" fill="#bfdbfe" font-weight="700">AND</text></g>';
+  });
+  let nodesHtml = "";
+  filtered.nodes.forEach(n => {
+    const p = positions[n.skill_id] || { x: 80, y: 80 }, selected = n.skill_id === state.skillMapSelectedId, active = chain.has(n.skill_id);
+    const ghost = !!n.ghost, fill = ghost ? "#171b25" : selected ? "#3b2d19" : "#141d2e";
+    const stroke = ghost ? "#64748b" : selected ? "#fbbf24" : active ? "#60a5fa" : "#334155";
+    const dash = ghost ? ' stroke-dasharray="6 4"' : "";
+    const rank = ghost ? "MISSING PREREQUISITE" : dangerLabel(n.danger_rank || "F-Low");
+    const subtitle = ghost ? "Referenced by another skill" : (n.activation || "Skill") + " · " + rank;
+    nodesHtml += '<g class="skill-map-node ' + (ghost ? "skill-map-ghost" : "") + (selected ? " is-selected" : "") + (active ? " is-chain" : " is-dim") + '" data-skill-id="' + escapeHtml(n.skill_id) + '" transform="translate(' + p.x + " " + p.y + ')" role="button" tabindex="0"><title>' + escapeHtml(n.name) + '</title><rect width="190" height="76" rx="11" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + (selected ? 2.5 : 1.3) + '"' + dash + '></rect><text x="12" y="23" font-size="12" fill="' + (ghost ? "#cbd5e1" : "#f8fafc") + '" font-weight="700">' + escapeHtml(String(n.name).slice(0, 24)) + '</text><text x="12" y="43" font-size="9.5" fill="' + (ghost ? "#94a3b8" : "#93c5fd") + '">' + escapeHtml(subtitle) + '</text><text x="12" y="60" font-size="8.5" fill="#94a3b8">' + escapeHtml((n.tags || []).slice(0, 3).join(" · ")) + '</text></g>';
+  });
+  const svg = loader.$("skillMapSvg");
+  const maxX = Math.max(1800, ...filtered.nodes.map(n => (positions[n.skill_id] || { x: 0 }).x + 360));
+  const maxY = Math.max(1200, ...filtered.nodes.map(n => (positions[n.skill_id] || { y: 0 }).y + 220));
+  svg.setAttribute("viewBox", "0 0 " + maxX + " " + maxY);
+  loader.$("skillMapWorld").innerHTML = '<defs><marker id="skillPrereqArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#60a5fa"></path></marker><marker id="skillMilestoneArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#fbbf24"></path></marker></defs>' + edgesHtml + joinsHtml + nodesHtml;
+  loader.$("skillMapCountBadge").textContent = visibleIds.size + " skills · " + filtered.edges.length + " links";
+  skillMapApplyCamera();
+}
+function renderSkillMapInspector() {
+  const pane = loader.$("inspectorContent"), graph = skillMapBuildGraph();
+  const id = state.skillMapSelectedId, selected = state.skills.find(s => s.skill_id === id);
+  if (!selected) {
+    const ghost = graph.nodes.find(n => n.skill_id === id && n.ghost);
+    if (ghost) pane.innerHTML = '<div class="pt-7"><div class="text-xs uppercase tracking-widest text-slate-500 mb-2">Missing prerequisite</div><h2 class="font-display text-xl text-slate-200 font-bold">' + escapeHtml(ghost.name) + '</h2><p class="text-sm text-slate-400 mt-3">This skill is referenced by another skill but does not exist in the catalogue.</p><button id="btnSkillMapCreateMissing" class="mt-4 px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs">Create missing skill</button></div>';
+    else pane.innerHTML = '<div class="text-sm text-slate-400">Select a skill node to inspect its prerequisites and evolution milestone.</div>';
+    const create = loader.$("btnSkillMapCreateMissing");
+    if (create) create.addEventListener("click", () => openSkillModal());
+    return;
+  }
+  const refs = graph.edges.filter(e => e.kind === "prerequisite" && e.to === id).map(e => graph.nodes.find(n => n.skill_id === e.from)).filter(Boolean);
+  const dependents = graph.edges.filter(e => e.kind === "prerequisite" && e.from === id).map(e => graph.nodes.find(n => n.skill_id === e.to)).filter(Boolean);
+  const holders = state.creatures.filter(c => (c.species_skills || []).some(x => x.skill_id === id));
+  const milestone = selected.milestone_evolution;
+  pane.innerHTML = '<div class="pt-7 space-y-4"><div><div class="text-[10px] uppercase tracking-widest text-slate-500 mb-1">Skill Map · Detail</div><h2 class="font-display text-xl font-bold text-amber-100">' + escapeHtml(selected.name) + '</h2><div class="flex flex-wrap gap-1.5 mt-2"><span class="px-2 py-0.5 rounded text-[10px] bg-sky-500/10 border border-sky-400/30 text-sky-200">' + escapeHtml(selected.activation) + '</span>' + dangerRankBadgeHtml(selected.danger_rank) + '<span class="px-2 py-0.5 rounded text-[10px] bg-[#1b2336] border border-[#334155] text-slate-300">Max Lv.' + selected.max_level + '</span></div></div><p class="text-sm leading-relaxed text-slate-300">' + escapeHtml(selected.effect || "No effect description.") + '</p><div><h3 class="text-[10px] uppercase tracking-widest text-slate-500 mb-2">Prerequisites</h3>' + (refs.length ? '<ul class="space-y-1">' + refs.map(n => '<li class="text-xs text-sky-200">' + escapeHtml(n.name) + '</li>').join("") + '</ul>' : '<p class="text-xs text-slate-500">No prerequisites — root skill.</p>') + '</div><div><h3 class="text-[10px] uppercase tracking-widest text-slate-500 mb-2">Unlocks</h3>' + (dependents.length ? '<ul class="space-y-1">' + dependents.map(n => '<li class="text-xs text-slate-200">' + escapeHtml(n.name) + '</li>').join("") + '</ul>' : '<p class="text-xs text-slate-500">No dependent skills.</p>') + '</div><div><h3 class="text-[10px] uppercase tracking-widest text-slate-500 mb-2">Milestone evolution</h3><p class="text-xs text-amber-200">' + (milestone ? "At Lv." + escapeHtml(milestone.at_level) + " → " + escapeHtml(milestone.evolves_to) : "No milestone evolution.") + '</p></div><div class="text-xs text-slate-400">' + holders.length + ' creature(s) currently know this skill.</div><button id="btnSkillMapEdit" class="w-full px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs">Edit Skill</button></div>';
+  const edit = loader.$("btnSkillMapEdit");
+  if (edit) edit.addEventListener("click", () => openSkillModal(selected));
+}
+function exportSkillMapSvg() {
+  const source = loader.$("skillMapSvg");
+  if (!source || !window.XMLSerializer || !window.Blob || !window.URL || !window.URL.createObjectURL) { showToast("SVG export is unavailable in this browser.", "error"); return; }
+  const clone = source.cloneNode(true);
+  const world = clone.querySelector("#skillMapWorld");
+  if (world) world.setAttribute("transform", "translate(0 0) scale(1)");
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  const text = new XMLSerializer().serializeToString(clone);
+  const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml;charset=utf-8" }));
+  const link = document.createElement("a"); link.href = url; link.download = "ascend-skill-map.svg"; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function renderSkillsPage() {
   const filtered = getFilteredSkills();
   loader.$("skillsCountBadge").textContent = `${filtered.length} skills`;

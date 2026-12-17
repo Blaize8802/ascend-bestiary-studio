@@ -1146,7 +1146,6 @@ function skillMapFilteredGraph(graph) {
 function skillMapChain(graph, selectedId) {
   const up = new Map(), down = new Map();
   graph.edges.forEach(e => {
-    if (e.kind !== "prerequisite") return;
     if (!up.has(e.to)) up.set(e.to, []);
     if (!down.has(e.from)) down.set(e.from, []);
     up.get(e.to).push(e.from); down.get(e.from).push(e.to);
@@ -1314,8 +1313,9 @@ function renderSkillMap() {
   const maxY = Math.max(1200, ...filtered.nodes.map(n => (positions[n.skill_id] || { y: 0 }).y + 220));
   svg.setAttribute("viewBox", "0 0 " + maxX + " " + maxY);
   loader.$("skillMapWorld").innerHTML = '<defs><marker id="skillPrereqArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#60a5fa"></path></marker><marker id="skillMilestoneArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#fbbf24"></path></marker></defs>' + edgesHtml + joinsHtml + nodesHtml;
-  loader.$("skillMapCountBadge").textContent = visibleIds.size + " skills · " + filtered.edges.length + " links";
+  loader.$("skillMapCountBadge").textContent = filtered.nodes.filter(n => !n.ghost).length + " skills · " + filtered.edges.length + " links";
   skillMapApplyCamera();
+  if (!state.skillMapCamera.fitted) { skillMapFit(); state.skillMapCamera.fitted = true; }
 }
 function renderSkillMapInspector() {
   const pane = loader.$("inspectorContent"), graph = skillMapBuildGraph();
@@ -1348,6 +1348,8 @@ function exportSkillMapSvg() {
   const link = document.createElement("a"); link.href = url; link.download = "ascend-skill-map.svg"; document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+window.__skillMapTest = { buildGraph: skillMapBuildGraph, render: renderSkillMap, getSkills: () => state.skills, getPositions: () => state.skillMapPositions, getCamera: () => state.skillMapCamera, selected: () => state.skillMapSelectedId };
 
 function renderSkillsPage() {
   const filtered = getFilteredSkills();

@@ -348,13 +348,16 @@
       lo = Math.min(lo, floor); hi = Math.max(hi, ceil);
       bands[key] = { count: n, median: Math.round(med), lo: Math.round(lo), hi: Math.round(hi), derivedFrom: n >= 3 ? "band" : "sparse-fallback" };
     });
-    // F has no roster history yet: ship a fixed default window just below the observed
-    // D band so F creatures are checkable from day one; real data overrides it.
-    const F_DEFAULT_BANDS = { "F-Low": [40, 70], "F-Mid": [55, 90], "F-High": [75, 115] };
-    DANGER_BANDS.forEach(b => {
-      const key = `F-${b}`;
-      if (!bands[key]) { const [lo, hi] = F_DEFAULT_BANDS[key]; bands[key] = { count: 0, median: Math.round((lo + hi) / 2), lo, hi, derivedFrom: "default" }; }
-    });
+    // F and SSS have no roster history yet: ship fixed boundary windows so both ends
+    // of the ladder are checkable from day one. Real roster data always overrides them.
+    const DEFAULT_BANDS = {
+      "F-Low": [40, 70], "F-Mid": [55, 90], "F-High": [75, 115],
+      "SSS-Low": [650, 900], "SSS-Mid": [800, 1100], "SSS-High": [1000, 1400]
+    };
+    ["F", "SSS"].forEach(rank => DANGER_BANDS.forEach(b => {
+      const key = `${rank}-${b}`;
+      if (!bands[key]) { const [lo, hi] = DEFAULT_BANDS[key]; bands[key] = { count: 0, median: Math.round((lo + hi) / 2), lo, hi, derivedFrom: "default" }; }
+    }));
     return bands;
   }
   function dangerBandCheck(creatures, powerOf) {

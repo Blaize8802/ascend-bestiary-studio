@@ -65,7 +65,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (133 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (147 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
@@ -168,13 +168,25 @@ of drafting new species it rebalances an existing monster so its power fits its 
 band — target is the selected card, or a random species with the `tinderRandomTarget`
 checkbox; the prompt carries the derived power ladder (`ASCEND_RULES.powerBandsByDanger`)
 and a same-band peer. Approving a balance draft routes through the normal duplicate →
-side-by-side merge flow. Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
-treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the editor rank select offers all 18
+side-by-side merge flow. A fourth source is **odd-one-out** (`tinderCfg.oddMode`, checkbox,
+mutually exclusive with balance): the model sees 10 random cards + the power ladder, replies
+`{ odd_one, reason, fix }`, and the verdict renders as a special `oddverdict` card
+(`tinderOddCardHtml()`) whose **Apply fix** button unwraps `fix` into the normal creature
+approve path (side-by-side merge). Every resolved verdict is logged to
+`state.tinderOddLog` (kept in-session, exportable via Export session).
+Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
+treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SS × Low/Mid/High
+(21 options; F ships a fixed default power band in `powerBandsByDanger` until real F data
+exists), the editor rank select offers all 21
 options, and Data Health warns when a creature's power falls outside its band.
 Creature prompts carry the **skills catalogue + skill/equipment blueprints**
 (`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
-`tinderSplitCompanions()` splits the reply so companion records queue behind the creature,
-tagged `companionOf` (shown on their cards). Template prompts get **live data auto-attached**
+`tinderSplitCompanions()` splits the reply so **companion records queue AHEAD of the
+creature** (skills → equipment → creature) so you can settle abilities first: rejecting a
+companion records it in `state.tinderCompanionRejects`, drops the queued creature card, and
+the regenerated prompt carries a "REJECTED ABILITIES — do not include" section; approving a
+companion re-syncs the queued creature (`tinderSyncCompanionCreature()`: `__companionSync`
+banner + `species_skills` gets the approved skill id). Template prompts get **live data auto-attached**
 by `tinderAutoAttach(target)` — species names, a live example entry, the skill registry, live
 example paths, tags/conditions (handles object-map vs array shapes in `trainingDefs`). Replies
 are classified by `tinderClassify()`; creature previews render through the **real inspector
@@ -233,8 +245,12 @@ tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
-- Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutByRegion`,
-  `layoutRadial`, `relaxLayout`), `fitToScreen()`; edge interactions (click = insert between,
+- Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
+  (columns F→SS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
+  with 4 collision lanes), `layoutByRegion`,
+  `layoutRadial`, `relaxLayout`), `fitToScreen()`; header rank filter (`state.filterRank`,
+  single-select, hides out-of-rank nodes + their edges everywhere `getFilteredCreatures()`
+  feeds); edge interactions (click = insert between,
   right-click = `openEdgeMenu` → rewire / move species / insert / delete; picking mode
   `state.rewireCtx` + `rewirePickNode()` dims cycle-creating targets via
   `ASCEND_RULES.wouldCreateCycle`)

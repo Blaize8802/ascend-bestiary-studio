@@ -68,11 +68,20 @@ Pick by machine (see the model table below).
   Tinder template picker.
 - **Balance mode** (checkbox in the Tinder): instead of drafting new species, the model
   rebalances an existing monster so its power fits its danger-rank band. Every rank
-  (D…SS) has **Low / Mid / High** sub-bands — similar rank means similar power, while
+  (F…SS) has **Low / Mid / High** sub-bands — similar rank means similar power, while
   Tier only tracks evolution progress. The prompt carries the power ladder derived from
   your own data plus a same-band reference monster. With **random target** unchecked it
   balances the currently selected card; checked, it picks a random species each draft.
   Approving opens the usual side-by-side merge so you choose what to keep.
+- **Odd one out** (checkbox, exclusive with balance mode): the model gets 10 random cards
+  from your roster plus the power ladder, names the one that doesn't fit the system
+  (power off its band, incoherent with world rules, near-duplicate), explains why, and
+  returns a corrected record. The verdict card has an **Apply fix** button that opens the
+  usual side-by-side merge; verdicts are logged and included in **Export session**.
+- **Companion-first drafts** — when the model proposes new skills/equipment for a creature,
+  those cards arrive **before** the creature card. Reject an ability and the creature draft
+  is regenerated without it (the prompt gains a "rejected abilities — do not include"
+  section); approve one and the queued creature card is re-synced to match.
 - **lite prompt** skips the skills catalogue and blueprints for small-context models.
 
 ## 6. Models on a 16GB Mac

@@ -188,6 +188,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (u.includes("/api/chat")) {
       tinderCalls++;
       tinderLastPrompt = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+      if (tinderLastPrompt.includes("THE 10 CARDS")) {
+        return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ odd_one: "Goblin", reason: "TINDER-ODD-REASON: power sits far outside its danger band.", fix: Object.assign({}, draft, { species: "Tinder Test Wraith" }) }) } }) };
+      }
       if (tinderLastPrompt.includes("Enrich or revise")) {
         const pasted = tinderLastPrompt.match(/Input creature JSON to update:\n(\{[\s\S]*?\n\})/);
         const cur = pasted ? JSON.parse(pasted[1]) : draft;
@@ -207,14 +210,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if (await openTool("btnTinder", () => !!$("#tinderStage") && String($("#tinderDot").textContent).includes("connected"))) {
     tinderCalls >= 1 ? ok("tinder connects + auto-generates first suggestion") : fail("tinder did not generate after connect");
     await sleep(120);
-    $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("tinder card renders species draft + radar + stats") : fail("tinder card missing draft");
-    $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
+    String($("#tinderBacklogLine").textContent).includes("3 ready") ? ok("companion records queue AHEAD of the creature (deck = 3)") : fail("companion records not queued: " + $("#tinderBacklogLine").textContent);
+    $("#modalBody").textContent.includes("wraith_touch") && $("#modalBody").textContent.includes("companion record for") ? ok("new skill card comes FIRST with companion tag") : fail("companion skill card missing");
     tinderLastPrompt.includes("SKILLS CATALOGUE") && tinderLastPrompt.includes("SKILL BLUEPRINT") && tinderLastPrompt.includes("EQUIPMENT BLUEPRINTS") ? ok("creature prompt carries skills catalogue + skill/equipment blueprints") : fail("creature prompt missing catalogue/blueprints");
     const tplOpts = d.querySelectorAll("#tinderTpl option").length;
     tplOpts >= 10 ? ok(`tinder template picker lists ${tplOpts - 1} prompt-pack templates + built-in`) : fail("tinder template picker missing");
-    String($("#tinderBacklogLine").textContent).includes("3 ready") ? ok("companion records queue behind the creature (deck = 3)") : fail("companion records not queued: " + $("#tinderBacklogLine").textContent);
-    $("#btnTinderReject").click(); await sleep(60);
-    $("#modalBody").textContent.includes("wraith_touch") && $("#modalBody").textContent.includes("companion record for") ? ok("companion skill card shows with companion tag") : fail("companion skill card missing");
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnViewSkills").click(); await sleep(30);
     const skAfterCompanion = d.querySelectorAll("#skillsIndexList .skill-idx-btn").length;
@@ -228,9 +228,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     eqAfterCompanion === w.ASCEND_DATA.equipment.length + 1 ? ok(`companion equipment approves into equipment.json (${w.ASCEND_DATA.equipment.length} → ${eqAfterCompanion})`) : fail("companion equipment merge failed");
     $("btnCloseModal").click(); await sleep(30);
     (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("creature card comes last + renders species draft + radar + stats") : fail("tinder card missing draft");
+    $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnViewWeb").click(); await sleep(30);
-    [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Golem")
+    [...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Tinder Test Wraith")
       ? ok("tinder approve adds species to web (undoable)") : fail("tinder approve did not add species");
     const tplSel = $("#tinderTpl");
     const skillTplOpt = [...tplSel.options].find(o => o.textContent.toLowerCase().includes("skill"));
@@ -291,6 +293,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       balBox.checked = false; balBox.dispatchEvent(new w.Event("change", { bubbles: true }));
       await sleep(80);
     }
+    // odd-one-out system review
+    const oddBox = $("#tinderOdd");
+    oddBox.checked = true; oddBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(250);
+    tinderLastPrompt.includes("THE 10 CARDS") && tinderLastPrompt.includes("POWER LADDER") ? ok("odd-one-out prompt carries a 10-card sample + power ladder") : fail("odd prompt malformed: " + tinderLastPrompt.slice(0, 90));
+    $("#tinderStage").textContent.includes("Odd one out: Goblin") && $("#tinderStage").textContent.includes("TINDER-ODD-REASON") ? ok("odd-one-out verdict card renders odd pick + reason + fix preview") : fail("odd verdict card missing");
+    $("#btnTinderApprove").textContent.includes("Apply fix") ? ok("verdict approve button reads Apply fix") : fail("verdict approve label wrong");
+    $("#btnTinderReject").click(); await sleep(80);
+    oddBox.checked = false; oddBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(120);
     // web AI provider (OpenAI-compatible) switch
     const provSel = $("#tinderProvider");
     provSel.value = "web"; provSel.dispatchEvent(new w.Event("change", { bubbles: true }));
@@ -310,6 +322,28 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await sleep(120);
     w.fetch = undefined;
     $("btnCloseModal").click(); await sleep(30);
+
+    // danger-rank filter (header bar) hides out-of-rank nodes + their edges everywhere
+    const rankSel = $("#filterRank");
+    rankSel && rankSel.options.length === 8 ? ok(`rank filter offers all 7 ranks + all (${rankSel.options.length} options)`) : fail("rank filter options wrong");
+    const nodesAll = d.querySelectorAll(".web-node").length;
+    rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
+    d.querySelectorAll(".web-node").length === 0 ? ok("F rank filter empties the web (no F creatures yet)") : fail("F filter did not hide nodes");
+    rankSel.value = "C"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
+    const nodesC = d.querySelectorAll(".web-node").length;
+    nodesC > 0 && nodesC < nodesAll ? ok(`C rank filter narrows the web (${nodesAll} → ${nodesC})`) : fail("C filter did not narrow: " + nodesC);
+    rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
+    d.querySelectorAll(".web-node").length === nodesAll ? ok("clearing rank filter restores the full web") : fail("rank filter did not restore");
+
+    // rank ladder + power axis arrangements
+    const laySel = $("#layoutSelect");
+    [...laySel.options].some(o => o.value === "rankladder") && [...laySel.options].some(o => o.value === "poweraxis") ? ok("layout picker offers Rank ladder + Power axis") : fail("layout options missing");
+    const firstNode = d.querySelector(".web-node");
+    const leftBefore = firstNode.style.left;
+    laySel.value = "rankladder"; laySel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(100);
+    d.querySelector(".web-node").style.left !== leftBefore ? ok("rank ladder arrangement repositions nodes") : fail("rank ladder did not move nodes");
+    laySel.value = "poweraxis"; laySel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(100);
+    d.body.textContent.includes("Power axis layout applied") ? ok("power axis arrangement applies") : fail("power axis toast missing");
 
     // species rename via edit modal
     const goblinNode = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
@@ -403,6 +437,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   appFile.includes("tinderBalanceQueueStart") && appFile.includes("btnLintBalanceQueue") ? ok("Data Health → balance queue wired") : fail("balance queue wiring missing");
   appFile.includes("tinderProvider") && appFile.includes("webChatRaw") && appFile.includes("/chat/completions") ? ok("web AI provider (OpenAI-compatible) wired into the tinder") : fail("web AI provider wiring missing");
   appFile.includes("delete t.webApiKey") && appFile.includes("delete inc.webApiKey") ? ok("web AI key stripped from backups, preserved across imports") : fail("web AI key hygiene missing");
+  appFile.includes("oddverdict") && appFile.includes("tinderOddLog") ? ok("odd-one-out mode + verdict log wired") : fail("odd-one-out wiring missing");
+  appFile.includes("tinderCompanionRejects") && appFile.includes("REJECTED ABILITIES") && appFile.includes("tinderSyncCompanionCreature") ? ok("companion reject→re-draft + approve→re-sync wired") : fail("companion-first wiring missing");
+  appFile.includes("layoutRankLadder") && appFile.includes("layoutPowerAxis") ? ok("rank ladder + power axis layouts wired") : fail("layout wiring missing");
+  appFile.includes('["F", "D", "C", "B", "A", "S", "SS"]') ? ok("F rank added to the danger ladder") : fail("F rank missing");
   appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];

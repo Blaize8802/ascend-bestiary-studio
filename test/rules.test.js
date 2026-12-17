@@ -149,7 +149,8 @@ eq("band: normalize object", JSON.stringify(R.normalizeDangerRank("b-low")), JSO
   ["D-Low","D-Low","D-Low","D-Low","D-Mid","D-Mid","D-Mid","D-Mid","D-High","D-High","D-High","D-High","C-Mid","C-Mid"].forEach((r, i) => roster.push({ species: "m" + i, danger_rank: r }));
   const powerOf = c => ({ "D-Low": 100, "D-Mid": 200, "D-High": 300, "C-Mid": 500 }[R.dangerBandKey(c.danger_rank)]);
   const bands = R.powerBandsByDanger(roster, powerOf);
-  eq("bands: all 18 keys present", Object.keys(bands).length, 18);
+  eq("bands: all 21 keys present", Object.keys(bands).length, 21);
+  eq("bands: F defaults exist without F data", JSON.stringify([bands["F-Low"].lo, bands["F-Low"].hi, bands["F-Low"].derivedFrom]), JSON.stringify([40, 70, "default"]));
   eq("bands: D-Low range keeps min width", JSON.stringify([bands["D-Low"].lo, bands["D-Low"].hi]), JSON.stringify([88, 112]));
   {
     // identical-power members must not collapse to a zero-width band (min ±12%)

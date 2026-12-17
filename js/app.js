@@ -45,7 +45,7 @@ let state = {
   defDrawerOpen: false,
   reqDrawerOpen: false,
   simTieMode: "simulation",
-  searchQuery: "", filterTier: "all", filterRarity: "all", filterRoot: "all", timePreview: "all",
+  searchQuery: "", filterTier: "all", filterRarity: "all", filterRoot: "all", filterRank: "all", timePreview: "all",
   skillSearch: "", filterSkillTag: "all", filterSkillRank: "all", filterSkillAct: "all",
   equipSearch: "", filterEquipSlot: "all",
   nodePositions: {}, pan: { x: 40, y: 40 }, zoom: 0.9,
@@ -160,7 +160,7 @@ function buildSavePayload() {
     dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens,
     edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
-      filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron, timePreview: state.timePreview,
+      filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterRank: state.filterRank, filterPatron: state.filterPatron, timePreview: state.timePreview,
         skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
         equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
   };
@@ -404,6 +404,7 @@ function getFilteredCreatures() {
   return state.creatures.filter(c => {
     if (state.filterTier !== "all" && String(c.tier) !== String(state.filterTier)) return false;
     if (state.filterRarity !== "all" && c.rarity !== state.filterRarity) return false;
+    if (state.filterRank !== "all" && window.ASCEND_RULES.normalizeDangerRank(c.danger_rank).rank !== state.filterRank) return false;
     if (state.filterRoot !== "all" && getRootForSpecies(c.species) !== state.filterRoot) return false;
     if (patronInvolved && !patronInvolved.has(c.species)) return false;
     if (q) {
@@ -2318,6 +2319,7 @@ function initEvents() {
   loader.$("searchInput").addEventListener("input", debounce(e => { state.searchQuery = e.target.value; scheduleRender(); }, 150));
   loader.$("filterTier").addEventListener("change", e => { state.filterTier = e.target.value; renderAll(); });
   loader.$("filterRarity").addEventListener("change", e => { state.filterRarity = e.target.value; renderAll(); });
+  loader.$("filterRank").addEventListener("change", e => { state.filterRank = e.target.value; renderAll(); });
   loader.$("filterRoot").addEventListener("change", e => { state.filterRoot = e.target.value; renderAll(); });
 
   loader.$("skillSearchInput").addEventListener("input", debounce(e => { state.skillSearch = e.target.value; scheduleRender(); }, 150));
@@ -3839,7 +3841,7 @@ function openAnalyticsModal() {
 }
 
 // --- Gameplay tools modal: encounter generator, variant forge, team builder ---
-const RANK_ORDER = ["D", "C", "B", "A", "S", "SS"];
+const RANK_ORDER = ["F", "D", "C", "B", "A", "S", "SS"];
 function openPlayToolsModal() {
   const envs = state.trainingDefs.environments || ["any"];
   openModal("Play Tools", `
@@ -4896,6 +4898,38 @@ function layoutTierShelves() {
   });
   saveStateLocal(); renderWeb(); showToast("Tier shelves layout applied.", "success");
 }
+function layoutRankLadder() {
+  const R = window.ASCEND_RULES;
+  const grid = {};
+  state.creatures.forEach(c => {
+    const n = R.normalizeDangerRank(c.danger_rank);
+    const key = `${n.rank}|${n.band}`;
+    (grid[key] = grid[key] || []).push(c.species);
+  });
+  R.DANGER_RANKS.forEach((rank, ri) => {
+    R.DANGER_BANDS.forEach((band, bi) => {
+      const sps = (grid[`${rank}|${band}`] || []).sort((a, b) => powerScore(getCreature(a)) - powerScore(getCreature(b)));
+      sps.forEach((sp, i) => { state.nodePositions[sp] = { x: 60 + ri * 1300 + (i % 5) * 250, y: 60 + bi * 190 + Math.floor(i / 5) * 130 }; });
+    });
+  });
+  saveStateLocal(); renderWeb(); showToast("Rank ladder layout applied — columns F→SS, Low/Mid/High rows, sorted by power.", "success");
+}
+function layoutPowerAxis() {
+  const sorted = [...state.creatures].sort((a, b) => powerScore(a) - powerScore(b));
+  const pmin = sorted.length ? powerScore(sorted[0]) : 0, pmax = sorted.length ? powerScore(sorted[sorted.length - 1]) : 1;
+  const span = Math.max(1200, sorted.length * 260);
+  const lanes = 4;
+  const laneNext = new Array(lanes).fill(-Infinity);
+  sorted.forEach((c, i) => {
+    const t = (powerScore(c) - pmin) / ((pmax - pmin) || 1);
+    const lane = i % lanes;
+    let x = 60 + t * (span - 164);
+    x = Math.max(x, laneNext[lane] + 20);
+    laneNext[lane] = x + 164;
+    state.nodePositions[c.species] = { x: Math.round(x), y: 60 + lane * 160 };
+  });
+  saveStateLocal(); renderWeb(); showToast("Power axis layout applied — weakest left, strongest right.", "success");
+}
 function layoutByRegion() {
   const byRegion = {};
   state.creatures.forEach(c => { const r = (c.region_ids || [])[0] || "everywhere"; (byRegion[r] = byRegion[r] || []).push(c.species); });
@@ -5213,7 +5247,7 @@ function openExportCenterModal() {
 let tinderCfg = null;
 function tinderSettings() {
   if (!tinderCfg) {
-    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2, balanceMode: false, balanceRandom: false, provider: "ollama", webBaseUrl: "https://api.openai.com/v1", webApiKey: "", webModel: "" };
+    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2, balanceMode: false, balanceRandom: false, oddMode: false, provider: "ollama", webBaseUrl: "https://api.openai.com/v1", webApiKey: "", webModel: "" };
     try { Object.assign(tinderCfg, JSON.parse(localStorage.getItem("ascend_tinder") || "{}")); } catch (e) {}
   }
   return tinderCfg;
@@ -5515,6 +5549,11 @@ function tinderCompanionRules() {
     "- Optionally attach ONE fitting new item in a top-level `new_equipment` array (full `equipment.json`-shaped record; armor buffs apply in combat only, never toward evolution requirements).",
     "- New ids must be snake_case and must not duplicate the catalogue.",
     "",
+    ...((state.tinderCompanionRejects || []).length ? [
+      "=== REJECTED ABILITIES (you proposed these before and the user REJECTED them — do NOT include them or near-variants in new_skills/new_equipment; do not build the creature's concept around them) ===",
+      ...state.tinderCompanionRejects.map(r => `- ${r}`),
+      ""
+    ] : []),
     "=== SKILL BLUEPRINT (existing real skill, Active — copy this structure) ===",
     JSON.stringify(bp.active),
     "",
@@ -5605,9 +5644,9 @@ function tinderSplitCompanions(raw) {
   if (creature) {
     delete creature.new_skills; delete creature.new_equipment;
     const cname = creature.species || "the creature";
-    out.push({ raw: creature });
     (raw.new_skills || []).forEach(s => { if (s && typeof s === "object" && !Array.isArray(s)) out.push({ raw: s, companionOf: cname }); });
     (raw.new_equipment || []).forEach(e => { if (e && typeof e === "object" && !Array.isArray(e)) out.push({ raw: e, companionOf: cname }); });
+    out.push({ raw: creature });
   }
   return out.length ? out : [{ raw }];
 }
@@ -5622,6 +5661,7 @@ function tinderDup(item) {
 }
 function tinderLabel(item) {
   if (!item || !item.rec) return "?";
+  if (item.kind === "oddverdict") return `odd-out: ${item.rec.odd_one || "?"}`;
   return item.rec.species || item.rec.skill_id || item.rec.equip_id || item.rec.node_id || Object.keys(item.rec)[0] || "?";
 }
 function tinderTargetFile(kind) {
@@ -5680,6 +5720,44 @@ function tinderPromptFor() {
       `- All 15 stat keys required: ${ALL_STAT_KEYS.join(", ")}. All defense_stats keys required (numbers).`
     ].join("\n");
     return { prompt, tplName: `balance: ${target.species} → ${key}` };
+  }
+  if (s.oddMode) {
+    const R = window.ASCEND_RULES;
+    const bands = R.powerBandsByDanger(state.creatures, powerScore);
+    const ladder = R.DANGER_RANKS.map(r => `${r}: ${R.DANGER_BANDS.map(b => { const bb = bands[`${r}-${b}`]; return `${b} ${bb ? `${bb.lo}–${bb.hi} (n=${bb.count})` : "(no data)"}`; }).join(", ")}`).join("\n");
+    const pool = [...state.creatures];
+    const sample = [];
+    const used = new Set();
+    while (sample.length < Math.min(10, pool.length)) {
+      const i = Math.floor(Math.random() * pool.length);
+      if (used.has(i)) continue;
+      used.add(i);
+      sample.push(pool[i]);
+    }
+    const strip = c => { const x = JSON.parse(JSON.stringify(c)); delete x.origin; delete x.notes; delete x.stat_provenance; return x; };
+    const prompt = [
+      "=== TASK ===",
+      "Below are 10 monster records from ONE bestiary. Exactly one of them does not fit with the rest of the system — power far outside its danger-rank band, behavior/stats incoherent with the world rules, or a near-duplicate of another card in the sample. Identify it and propose a fix.",
+      "Reply with a single JSON object ONLY — no markdown fences, no commentary — shaped exactly:",
+      '{"odd_one": "<species name of the odd card>", "reason": "<1-3 sentences: why it does not fit>", "fix": { ...the FULL corrected creature record... }}',
+      "",
+      "=== BALANCE RULE (the system's core law) ===",
+      "Similar danger rank = similar power. The Low / Mid / High sub-bands under each rank carry the power scale; Tier only tracks evolution progress.",
+      "",
+      "=== POWER LADDER (expected power ranges derived from this dataset) ===",
+      ladder,
+      "",
+      "=== THE 10 CARDS ===",
+      sample.map(c => JSON.stringify(strip(c))).join("\n"),
+      "",
+      "=== HARD CONSTRAINTS ===",
+      "- odd_one MUST be one of the 10 species names above, copied exactly.",
+      "- fix must stay the SAME species (keep species, id, tier, danger_rank, rarity, names, images) unless the misfit IS the rank itself; you MAY change base_stats, defense_stats, species_skills, tags, climate, habitat, flavor_bio to make it fit.",
+      "- If the creature's rank is wrong for its power, moving its danger_rank is a valid fix ONLY together with stats that match the new band's range.",
+      "- Aim the fixed creature at the MIDDLE of its band's expected range.",
+      "- If nothing is badly wrong, pick the weakest offender and keep the fix minimal."
+    ].join("\n");
+    return { prompt, tplName: "odd-one-out system review" };
   }
   if (s.litePrompt) {
     const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
@@ -5752,6 +5830,18 @@ function tinderPump() {
   tinderStatus(); tinderShow();
   ollamaChat(prompt, { streamEl: loader.$("tinderStream"), signal: state.tinderAbort.signal, allowRetry: true }).then(raw => {
     state.tinderBusy = false; state.tinderAbort = null;
+    if (s.oddMode && !s.balanceMode) {
+      const v = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
+      if (v && v.odd_one && v.fix && typeof v.fix === "object" && !Array.isArray(v.fix)) {
+        state.tinderLastError = null;
+        state.tinderBacklog = state.tinderBacklog || [];
+        state.tinderBacklog.push({ kind: "oddverdict", rec: v });
+      } else { state.tinderPaused = true; state.tinderLastError = "odd-one-out reply missing odd_one/fix — raw shape: " + (Array.isArray(raw) ? "array" : typeof raw); }
+      tinderStatus();
+      tinderShow();
+      tinderPump();
+      return;
+    }
     const parts = (Array.isArray(raw) ? raw.map(r => ({ raw: r })) : tinderSplitCompanions(raw))
       .filter(p => p.raw && typeof p.raw === "object" && !Array.isArray(p.raw));
     if (!parts.length) { state.tinderPaused = true; state.tinderLastError = "model returned no usable records"; }
@@ -5813,6 +5903,11 @@ function tinderExportSession() {
   ];
   if (t.approved.length) { lines.push("### Approved", ""); t.approved.forEach(a => lines.push(`- ${a}`)); lines.push(""); }
   if (t.rejected.length) { lines.push("### Rejected", ""); t.rejected.forEach(r => lines.push(`- ${r}`)); lines.push(""); }
+  if ((state.tinderOddLog || []).length) {
+    lines.push("### Odd-one-out reviews", "");
+    state.tinderOddLog.forEach(o => lines.push(`- ${o.at.slice(0, 16)} — ${o.odd_one}${o.applied ? " (fix applied)" : " (dismissed)"}: ${o.reason}`));
+    lines.push("");
+  }
   downloadText("tinder_session.md", lines.join("\n"));
   showToast("Session exported as markdown.", "success");
 }
@@ -5921,11 +6016,29 @@ function tinderOtherCardHtml(item) {
       ${rich ? `<div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${rich}</div>` : `<pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>`}
     </div>`;
 }
-function tinderButtons() {
+function tinderOddCardHtml(item) {
+  const v = item.rec || {};
+  const fix = v.fix && typeof v.fix === "object" && !Array.isArray(v.fix) ? v.fix : null;
+  const odd = getCreature(v.odd_one);
+  const oddP = odd ? powerScore(odd) : "?";
+  const fixP = fix ? powerScore(fix) : "?";
+  return `
+    <div class="max-w-2xl mx-auto bg-[#0d111a] border border-[#2d3852] rounded-2xl p-3 space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div><div class="text-sm font-bold text-amber-100">Odd one out: ${escapeHtml(String(v.odd_one || "?"))}</div>
+        <div class="text-[11px] text-slate-400">picked from a sample of 10 &middot; power ${oddP} &rarr; suggested ${fixP}</div></div>
+        <span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">system review</span>
+      </div>
+      <div class="bg-[#0b0e17] border border-[#273046] rounded-xl p-2.5 text-xs text-slate-300 leading-relaxed">${escapeHtml(String(v.reason || "(no reason given)"))}</div>
+      ${fix ? `<div class="text-center text-[10px] text-slate-500">proposed fix — approving opens the side-by-side merge so you keep what you want</div>
+      <div class="max-h-[46vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(fix, false) + speciesIntelHtml(fix); state.defDrawerOpen = prev; return html; })()}</div>` : `<div class="text-center text-[11px] text-rose-300">No fix record in the reply — reject this verdict.</div>`}
+    </div>`;
+}
+function tinderButtons(approveLabel) {
   return `<div class="flex justify-center gap-3 mt-3">
     <button id="btnTinderReject" class="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/50 text-rose-200 text-sm font-semibold hover:bg-rose-500/25 transition">&#10007; Reject <span class="text-[10px] text-slate-400">&larr;</span></button>
     <button id="btnTinderReroll" class="px-4 py-2 rounded-xl bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-sm hover:border-amber-400/50 transition" title="Discard without counting">&#8635; Skip</button>
-    <button id="btnTinderApprove" class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/25 transition">&#10003; Approve <span class="text-[10px] text-slate-400">&rarr;</span></button>
+    <button id="btnTinderApprove" class="px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/25 transition">${approveLabel || "&#10003; Approve"} <span class="text-[10px] text-slate-400">&rarr;</span></button>
   </div>
   <div class="flex justify-center gap-2 mt-2">
     ${tinderBatchStatusHtml()}
@@ -5963,12 +6076,21 @@ function tinderShow() {
   }
   const more = (state.tinderBacklog || []).length - 1;
   const deckTag = `<div class="text-center text-[10px] text-slate-500 mb-2">${more > 0 ? `${more} more in the deck — it keeps generating while you review` : "generating a backup card while you review&hellip;"}</div>`;
+  if (item.kind === "oddverdict") {
+    tinderStage(`${deckTag}${tinderOddCardHtml(item)}${tinderButtons("&#10003; Apply fix")}`);
+    const ap = loader.$("btnTinderApprove"), rj = loader.$("btnTinderReject"), sk = loader.$("btnTinderReroll");
+    if (ap) ap.addEventListener("click", tinderApprove);
+    if (rj) rj.addEventListener("click", tinderReject);
+    if (sk) sk.addEventListener("click", tinderSkip);
+    return;
+  }
   const isUpdate = item.kind === "creature" && !!getCreature(item.rec.species);
   const updateBanner = isUpdate ? `<div class="text-center text-[11px] text-amber-200 mb-2"><b>Update draft</b> — "${escapeHtml(item.rec.species)}" already exists. Approve opens a side-by-side merge so you pick what to keep.</div>` : "";
+  const compSyncBanner = item.kind === "creature" && item.rec.__companionSync ? `<div class="text-center text-[10px] text-violet-300 mb-2">companion records were settled first — this preview was re-synced with the approved skill(s)</div>` : "";
   const neighbors = item.kind === "creature" ? tinderNeighbors(item.rec) : [];
   const neighborRow = neighbors.length ? `<div class="text-center text-[10px] text-slate-500 mb-2">closest existing species by tags: ${neighbors.map(x => `<span class="px-1.5 py-0.5 rounded bg-[#161e2f] border border-[#2d3a55] text-slate-300">${escapeHtml(x.c.species)} <span class="text-amber-300/70">${x.overlap} shared</span></span>`).join(" ")}</div>` : "";
   const card = item.kind === "creature"
-    ? `${updateBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then use "show on the map" in the deck line to jump to it.</div>
+    ? `${updateBanner}${compSyncBanner}<div class="text-center text-[10px] text-slate-600 mb-2">Read-only preview — exactly as it will appear in the inspector. Approve to add, then use "show on the map" in the deck line to jump to it.</div>
        <div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${(() => { const prev = state.defDrawerOpen; state.defDrawerOpen = true; const html = buildBestiaryEntryHtml(item.rec, false) + speciesIntelHtml(item.rec); state.defDrawerOpen = prev; return html; })()}</div>`
     : tinderOtherCardHtml(item);
   tinderStage(`${deckTag}${neighborRow}${card}${tinderButtons()}`);
@@ -5982,6 +6104,11 @@ function tinderShow() {
 }
 function tinderAdvance() {
   const out = (state.tinderBacklog || [])[0];
+  if (out && out.kind === "oddverdict" && out.rec) {
+    state.tinderOddLog = state.tinderOddLog || [];
+    state.tinderOddLog.unshift({ at: new Date().toISOString(), odd_one: String(out.rec.odd_one || "?"), reason: String(out.rec.reason || "").slice(0, 300), applied: !!out.rec.__applied });
+    state.tinderOddLog = state.tinderOddLog.slice(0, 50);
+  }
   if (out && out.kind === "creature" && out.rec && out.rec.species) tinderBalanceResolve(out.rec.species);
   (state.tinderBacklog || []).shift();
   tinderStatus();
@@ -6114,9 +6241,28 @@ function tinderSimilarSkillName(rec) {
   });
   return close ? { skill: close, exact: false } : null;
 }
+function tinderSyncCompanionCreature(item) {
+  if (!item.companionOf) return;
+  const q = (state.tinderBacklog || []).find(x => x.kind === "creature" && x.rec && x.rec.species === item.companionOf);
+  if (!q) return;
+  q.rec.__companionSync = true;
+  if (item.kind === "skill" && item.rec.skill_id) {
+    const list = Array.isArray(q.rec.species_skills) ? q.rec.species_skills : (q.rec.species_skills = []);
+    const id = item.rec.skill_id;
+    const has = list.some(e => (typeof e === "string" ? e : e && e.skill_id) === id);
+    if (!has) list.push({ skill_id: id, level: 1 });
+  }
+  showToast(`${tinderLabel(item)} approved — the queued ${item.companionOf} card was re-synced.`, "info");
+}
 function tinderApprove() {
-  const item = tinderCurrent();
+  let item = tinderCurrent();
   if (!item) return;
+  if (item.kind === "oddverdict") {
+    const fix = item.rec && item.rec.fix;
+    if (!fix || typeof fix !== "object" || Array.isArray(fix)) { showToast("This verdict carries no fix record — reject it.", "warn"); return; }
+    item.rec.__applied = true;
+    item = { kind: "creature", rec: fix };
+  }
   const dup = tinderDup(item);
   if (dup) {
     if (item.kind === "creature") { tinderMergeView(item); return; }
@@ -6137,8 +6283,8 @@ function tinderApprove() {
     state.creatures.push(item.rec);
     state.nodePositions[item.rec.species] = freeNodePosition();
     state.tinderLastApproved = item.rec.species;
-  } else if (item.kind === "skill") state.skills.push(item.rec);
-  else if (item.kind === "equipment") state.equipment.push(item.rec);
+  } else if (item.kind === "skill") { state.skills.push(item.rec); tinderSyncCompanionCreature(item); }
+  else if (item.kind === "equipment") { state.equipment.push(item.rec); tinderSyncCompanionCreature(item); }
   else if (item.kind === "evolution") state.evolutions.push(item.rec);
   else if (item.kind === "trainingdef") Object.assign(state.trainingDefs, item.rec);
   else { showToast("Unrecognized record shape — rejected for safety.", "error"); return; }
@@ -6150,6 +6296,15 @@ function tinderApprove() {
 function tinderReject() {
   const item = tinderCurrent();
   if (!item) return;
+  if (item.companionOf && (item.kind === "skill" || item.kind === "equipment")) {
+    const label = tinderLabel(item);
+    state.tinderCompanionRejects = state.tinderCompanionRejects || [];
+    state.tinderCompanionRejects.unshift(`${item.kind}: ${label}`);
+    state.tinderCompanionRejects = state.tinderCompanionRejects.slice(0, 10);
+    const before = (state.tinderBacklog || []).length;
+    state.tinderBacklog = state.tinderBacklog.filter(x => !(x.kind === "creature" && x.rec && x.rec.species === item.companionOf));
+    if (before - state.tinderBacklog.length) showToast(`${label} rejected — the ${item.companionOf} draft will be regenerated without it.`, "info");
+  }
   tinderTally().rejected.push(tinderLabel(item));
   tinderAdvance();
 }
@@ -6300,6 +6455,7 @@ function openTinderModal() {
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
       <button id="btnTinderRefresh" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Save the host and re-query /api/tags for the model list">&#10227;</button>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Balance mode: instead of drafting new species, ask the model to rebalance a monster so its power fits its danger-rank band (Low/Mid/High). Approving opens the usual side-by-side merge."><input id="tinderBalance" type="checkbox" ${s.balanceMode ? "checked" : ""} class="accent-amber-400" /> balance mode</label>
+      <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Odd-one-out review: the model sees 10 random cards, names the one that does not fit the system, explains why, and proposes a fixed record — approving opens the side-by-side merge."><input id="tinderOdd" type="checkbox" ${s.oddMode ? "checked" : ""} class="accent-amber-400" /> odd one out</label>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Balance mode only: unchecked = balance the currently selected monster card; checked = balance a random species each draft"><input id="tinderRandomTarget" type="checkbox" ${s.balanceRandom ? "checked" : ""} class="accent-amber-400" /> random target</label>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Short prompt: task + core rules + shape example only. For small-context models; skips the skills catalogue and blueprints."><input id="tinderLite" type="checkbox" ${s.litePrompt ? "checked" : ""} class="accent-amber-400" /> lite prompt</label>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="How many drafts to keep ready in the deck while you review (1-10)"><input id="tinderDeck" type="number" min="1" max="10" value="${Math.round(Number(s.deckSize)) || 2}" class="w-12 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /> in deck</label>
@@ -6345,7 +6501,8 @@ function openTinderModal() {
     tinderStatus(); tinderShow(); tinderConnect(true);
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); const v = loader.$("tinderModel").value; if (ns.provider === "web") ns.webModel = v; else ns.model = v; tinderSaveSettings(); fetchTinderContextLength(); });
-  loader.$("tinderBalance").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceMode = loader.$("tinderBalance").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
+  loader.$("tinderBalance").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceMode = loader.$("tinderBalance").checked; if (ns.balanceMode) { ns.oddMode = false; const ob = loader.$("tinderOdd"); if (ob) ob.checked = false; } tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
+  loader.$("tinderOdd").addEventListener("change", () => { const ns = tinderSettings(); ns.oddMode = loader.$("tinderOdd").checked; if (ns.oddMode) { ns.balanceMode = false; const bb = loader.$("tinderBalance"); if (bb) bb.checked = false; } tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderRandomTarget").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceRandom = loader.$("tinderRandomTarget").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
   loader.$("tinderDeck").addEventListener("change", () => { const ns = tinderSettings(); ns.deckSize = Math.min(10, Math.max(1, Math.round(Number(loader.$("tinderDeck").value)) || 2)); tinderSaveSettings(); tinderStatus(); tinderEnsure(); });
@@ -6457,6 +6614,8 @@ function bindExtensionEvents() {
   const bm = loader.$("btnBookmarks"); if (bm) bm.addEventListener("click", openBookmarksDrawer);
   const lay = loader.$("layoutSelect"); if (lay) lay.addEventListener("change", () => {
     if (lay.value === "shelves") layoutTierShelves();
+    else if (lay.value === "rankladder") layoutRankLadder();
+    else if (lay.value === "poweraxis") layoutPowerAxis();
     else if (lay.value === "regions") layoutByRegion();
     else if (lay.value === "radial") layoutRadial();
     else if (lay.value === "relax") relaxLayout();

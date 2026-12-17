@@ -6,6 +6,29 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **F danger rank** — the ladder is now F < D < C < B < A < S < SS, each with Low/Mid/High
+  (21 steps). Existing creatures keep their ranks; F ships a fixed default power band
+  (just below the observed D band) in `powerBandsByDanger` until real F creatures exist,
+  so Data Health checks and the balance tinder cover F from day one. Schema pattern,
+  editor select, encounter "Max Danger" and badges all updated.
+- **Danger-rank filter** — an "All Ranks" dropdown in the header filter bar (single-select,
+  F–SS). Filtering hides out-of-rank species and their evolution lines on the map and
+  applies everywhere `getFilteredCreatures()` feeds (codex, encounter pool, lists).
+- **Rank + power map arrangements** — the layout picker gains **Rank ladder** (columns
+  F→SS with Low/Mid/High sub-rows, power-sorted inside each row) and **Power axis**
+  (continuous weak→strong placement with collision lanes). Positions persist through the
+  normal save, like every other layout.
+- **Odd-one-out tinder review** — a third tinder mode checkbox (mutually exclusive with
+  balance mode): the model sees 10 random cards plus the derived power ladder, names the
+  one that doesn't fit the system, explains why, and returns a fixed record. The verdict
+  renders as its own card with an **Apply fix** button that opens the usual side-by-side
+  merge; every verdict (applied or dismissed) is logged and exported with the session.
+- **Companion-first tinder ordering** — new skills now arrive before new equipment, and the
+  creature card comes last, so you settle abilities before judging the monster built around
+  them. Rejecting an ability drops the queued creature draft and regenerates it with a
+  "REJECTED ABILITIES — do not include" section in the prompt; approving a companion
+  re-syncs the queued creature card (banner + `species_skills` picks up the approved skill).
+
 - **Web AI providers for the Monster Tinder** — the tinder's new **AI provider** select
   switches between local Ollama and any **OpenAI-compatible** web endpoint
   (`/chat/completions`): OpenAI, OpenRouter, Mistral, Groq, DeepSeek, Together, or a local
@@ -17,9 +40,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   stripped from full-backup exports and preserved across backup imports; the provider note
   in the modal spells out where requests go.
 - **Danger-rank power bands + Balance tinder** — every danger rank (D…SS) now has
-  **Low / Mid / High** sub-bands: an 18-step power ladder where similar rank means similar
+  **Low / Mid / High** sub-bands: a 21-step power ladder (F–SS) where similar rank means similar
   power, letting Tier act as pure evolution progress. Bare ranks ("C") are treated as
-  "-Mid" everywhere (editor select offers all 18 options; badges show the resolved band).
+  "-Mid" everywhere (editor select offers all 21 options; badges show the resolved band).
   Expected power ranges derive from the live dataset (IQR whiskers per band; generous
   windows for sparse bands) via `ASCEND_RULES.powerBandsByDanger` / `dangerBandCheck` —
   Data Health now warns when a creature sits outside its band. The **Monster Tinder** gains

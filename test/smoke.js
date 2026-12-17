@@ -53,8 +53,22 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // breadcrumbs
   if ($("breadcrumbs").textContent.includes("Goblin") && $("breadcrumbs").querySelectorAll(".crumb-btn").length >= 1) ok("breadcrumbs show lineage"); else fail("breadcrumbs: " + $("breadcrumbs").textContent);
 
-  // radar chart rendered
+  // Three independent Body / Mind / Pools radars across every surface.
   if ($("inspectorContent").querySelector("svg polygon")) ok("radar chart renders"); else fail("no radar svg in inspector");
+  const radarGroups = w.__rearrangeTest.radarGroups();
+  const radarGroupNames = radarGroups.map(g => g.label);
+  const radarKeys = radarGroups.flatMap(g => g.keys);
+  const allStatKeys = w.__rearrangeTest.allStatKeys();
+  radarGroupNames.join(",") === "Body,Mind,Pools" && new Set(radarKeys).size === radarKeys.length && radarKeys.length === allStatKeys.length && allStatKeys.every(k => radarKeys.includes(k))
+    ? ok("Body/Mind/Pools partition every combat stat exactly once") : fail("radar groups overlap or omit stats: " + JSON.stringify(radarGroups));
+  const profileCharts = [...$("inspectorContent").querySelectorAll(".radar-profile-set .radar-group-chart")];
+  profileCharts.length === 3 && profileCharts.map(x => x.querySelector("div")?.textContent.trim()).join(",") === "Body,Mind,Pools"
+    ? ok("inspector renders three independently scaled stat radars") : fail("inspector radar groups incomplete: " + profileCharts.length);
+  $("inspectorContent").querySelectorAll(".radar-z-set .radar-group-chart").length === 3
+    ? ok("Species Intel tier z-score view renders all three radar groups") : fail("tier z-score radar groups incomplete");
+  const printRadar = w.__rearrangeTest.printRadarHtml(w.ASCEND_DATA.creatures.find(c => c.species === "Rotting Goblin"));
+  (printRadar.match(/class="radar-print-card"/g) || []).length === 3 && ["Body","Mind","Pools"].every(label => printRadar.includes(label + " stat radar"))
+    ? ok("printable field-guide radar contains Body/Mind/Pools") : fail("print radar groups incomplete");
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");
@@ -229,6 +243,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnCloseModal").click(); await sleep(30);
     (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
     $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("creature card comes last + renders species draft + radar + stats") : fail("tinder card missing draft");
+    $("#modalBody").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("Tinder creature preview retains all three stat radars") : fail("Tinder preview radar groups incomplete");
     $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnViewWeb").click(); await sleep(30);
@@ -454,10 +469,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // compare modal: duel estimate + radar overlay
   (await openTool("btnQuickCompare", () => { const a = $("#cmpAnalysis"); return !!a && a.textContent.includes("Duel Estimate"); }))
     ? ok("compare duel estimate + radar overlay render") : fail("compare analysis missing");
+  $("#modalBody").querySelectorAll(".radar-compare-set .radar-group-chart").length === 3 ? ok("compare overlay renders Body/Mind/Pools") : fail("compare radar groups incomplete");
   $("btnCloseModal").click(); await sleep(30);
 
   // simulator extras
   if (await openTool("btnSimulator", () => !!$("#btnSimLifecycle"))) {
+    $("#simRadarPreview").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("simulator preview renders Body/Mind/Pools") : fail("simulator radar groups incomplete");
     $("#btnSimLifecycle").click(); await sleep(30);
     if ($("#simResults") && $("#simResults").textContent.includes("Lifecycle Projection")) ok("lifecycle projection renders"); else fail("lifecycle projection missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
     $("#btnSimChallenge").click(); await sleep(30);
@@ -593,6 +610,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // balance lab, command palette, export center, training exports
   (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))
     ? ok("balance lab opens with all 8 sections") : fail("balance lab broken");
+  $("#balSp").dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(20);
+  $("#balRadarPreview").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("Balance Lab preview renders Body/Mind/Pools") : fail("Balance Lab radar groups incomplete");
   $("btnCloseModal").click(); await sleep(30);
   if (typeof w.promptRulesBlockForTest === "function") {
     (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Step 1") && b.textContent.includes("Eval Harness") && b.textContent.includes("Golden Set"); }))

@@ -166,7 +166,7 @@ function buildSavePayload() {
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
       filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterRank: state.filterRank, filterPatron: state.filterPatron, timePreview: state.timePreview,
         skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
-        equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
+        equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot, skillMapFilterTag: state.skillMapFilterTag, skillMapFilterAct: state.skillMapFilterAct, skillMapFilterRank: state.skillMapFilterRank } }
   };
   pushHistoryRing();
   payload.historyRing = state.historyRing;
@@ -1199,6 +1199,7 @@ function skillMapZoomBy(factor) {
   skillMapApplyCamera();
 }
 let skillMapPointer = null;
+const skillMapSaveCamera = debounce(() => saveStateLocal(), 350);
 function bindSkillMapInteractions() {
   const host = loader.$("skillMapViewport");
   if (host.dataset.skillMapBound) return;
@@ -1239,7 +1240,7 @@ function bindSkillMapInteractions() {
   });
   host.addEventListener("wheel", e => {
     e.preventDefault();
-    skillMapZoomBy(e.deltaY < 0 ? 1.08 : 1 / 1.08);
+    skillMapZoomBy(e.deltaY < 0 ? 1.08 : 1 / 1.08); skillMapSaveCamera();
   }, { passive: false });
   loader.$("skillMapFilters").addEventListener("click", e => {
     const b = e.target.closest("[data-skill-map-filter]");
@@ -1248,11 +1249,11 @@ function bindSkillMapInteractions() {
     if (type === "tag") state.skillMapFilterTag = value;
     if (type === "act") state.skillMapFilterAct = value;
     if (type === "rank") state.skillMapFilterRank = value;
-    renderSkillMap(); renderSkillMapInspector();
+    renderSkillMap(); renderSkillMapInspector(); saveStateLocal();
   });
-  loader.$("btnSkillMapZoomIn").addEventListener("click", () => skillMapZoomBy(1.12));
-  loader.$("btnSkillMapZoomOut").addEventListener("click", () => skillMapZoomBy(1 / 1.12));
-  loader.$("btnSkillMapFit").addEventListener("click", skillMapFit);
+  loader.$("btnSkillMapZoomIn").addEventListener("click", () => { skillMapZoomBy(1.12); skillMapSaveCamera(); });
+  loader.$("btnSkillMapZoomOut").addEventListener("click", () => { skillMapZoomBy(1 / 1.12); skillMapSaveCamera(); });
+  loader.$("btnSkillMapFit").addEventListener("click", () => { skillMapFit(); saveStateLocal(); });
   loader.$("btnSkillMapRelax").addEventListener("click", () => { const g = skillMapBuildGraph(); skillMapRelaxPositions(g); renderSkillMap(); skillMapFit(); saveStateLocal(); });
   loader.$("btnSkillMapReset").addEventListener("click", () => { state.skillMapPositions = {}; const g = skillMapBuildGraph(); skillMapEnsureLayout(g); renderSkillMap(); skillMapFit(); saveStateLocal(); });
   loader.$("btnSkillMapExport").addEventListener("click", exportSkillMapSvg);

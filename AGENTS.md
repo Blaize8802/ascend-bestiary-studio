@@ -247,7 +247,7 @@ Find by function name (line numbers drift — grep instead):
 - Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
 - Stat radars: `RADAR_GROUPS` partitions all `COMBAT_STAT_KEYS` into Body, Mind, and Pools; `renderRadarSvg()` is the shared three-chart renderer for the inspector, Tinder, Balance Lab, and simulator; `radarOverlaySvg()` powers compare; `zRadarSvg()` powers tier-relative z-scores; `printRadarHtml()` powers the field guide. Each axis uses its own roster maximum. Keep duel calculations in `js/battle.js` unchanged when editing these visualizations.
 - Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
-  (columns F→SS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
+  (columns F→SSS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
   with 4 collision lanes), `layoutByRegion`,
   `layoutRadial`, `relaxLayout`), `fitToScreen()`; header rank filter (`state.filterRank`,
   single-select, hides out-of-rank nodes + their edges everywhere `getFilteredCreatures()`

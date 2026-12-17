@@ -65,7 +65,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (155 checks; includes SSS/catalogue-rank coverage) | Yes |
+| `test/smoke.js` | jsdom smoke test (165 checks; includes SSS/catalogue ranks + Skill Map interactions) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
@@ -245,6 +245,7 @@ tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
+- Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
 - Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
   (columns F→SS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
   with 4 collision lanes), `layoutByRegion`,

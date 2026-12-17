@@ -5107,7 +5107,7 @@ function speciesIntelHtml(c) {
       <div class="grid grid-cols-4 gap-1.5 mt-2 text-center">
         ${tile("Crit", dv.crit + "%")}${tile("Dodge", dv.dodge + "%")}${tile("Block", dv.block)}${tile("Initiative", dv.initiative)}
       </div>
-      <div class="grid grid-cols-2 gap-2 mt-2">${zRadarSvg(c)}${growthPreviewSvg(c)}</div>
+      <div class="grid grid-cols-1 gap-2 mt-2">${zRadarSvg(c)}${growthPreviewSvg(c)}</div>
       <div class="mt-1">${statHistoryReplay(c)}</div>
       <details class="mt-1 text-[11px] text-slate-400"><summary class="cursor-pointer">Power score decomposition</summary>
         <div class="mt-1 font-mono">${POWER_COEFF.statSum} &times; stat-sum (${coreStatSum(c)}) + ${POWER_COEFF.pools} &times; pools/10 + ${POWER_COEFF.defMean} &times; def-mean (${Math.round(Object.values(c.defense_stats || {}).reduce((a, b) => a + Number(b || 0), 0) / Math.max(1, Object.keys(c.defense_stats || {}).length))}) = <b class="text-amber-200">P${powerScore(c)}</b><br>Soft caps: stats past 2&times; the roster median count at half value in duels (see deep duel).</div>

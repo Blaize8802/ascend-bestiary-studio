@@ -5726,8 +5726,10 @@ function tinderNormalize(c) {
 function tinderPrompt() {
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const world = state.trainingDefs.world_lore_rules || {};
-  const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(state.creatures[0]))] }).creatures[0];
-  delete example.origin;
+  const exampleSource = pickTinderShapeExample();
+  const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(exampleSource))] }).creatures[0];
+  delete example.origin; example.prime_example = false;
+  const exampleHeading = isPrimeExample(exampleSource) ? "=== PRIME EXAMPLE (user-curated shape reference; match its structure and scale, never copy its identity) ===" : "=== SHAPE EXAMPLE (current selection fallback; match its structure and scale) ===";
   const tiers = [...new Set(state.creatures.map(c => Math.max(1, Math.round(Number(c.tier) || 1))))].sort((a, b) => a - b);
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
   const seed = {

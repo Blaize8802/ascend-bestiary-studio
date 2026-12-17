@@ -3670,7 +3670,7 @@ function promptRulesBlock(targetFile) {
   const world = state.trainingDefs.world_lore_rules || {};
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const files = [
-    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, tool_use (capability: None/Crude/Simple/Skilled/Expert/Master + max_complexity of what it can use or fashion), flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
+    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, tool_use (capability: None/Crude/Simple/Skilled/Expert/Master + max_complexity of what it can use or fashion), prime_example (user-curated boolean; false for new drafts), flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
     "- data/evolutions.json \u2014 evolution paths: node_id, source/target species, requirements (level, combat_stats, care_stats, battles, age_days, time_of_day, skills, defense_stats), required_quota, priority, variant_flags, stat_bonuses, evolution_lore, alternative_evolutions",
     "- data/skills.json \u2014 skills: skill_id, danger_rank (F/D/C/B/A/S/SS/SSS × Low/Mid/High), activation (Active / Passive / Active + Passive), stat_buffs, damage_types, base_power, cost, status_buildup, prerequisites",
     "- data/equipment.json \u2014 weapons/armor/accessories: danger_rank (F/D/C/B/A/S/SS/SSS × Low/Mid/High); defense_bonuses apply in combat only and NEVER count toward evolution requirements",
@@ -5751,6 +5751,7 @@ function tinderPrompt() {
     `- The 14 defense_stats keys (all required, numbers): ${defKeys.join(", ")}.`,
     `- tool_use.capability is one of: None / Crude / Simple / Skilled / Expert / Master.`,
     `- Rarity is one of: ${RARITY_OPTIONS.join(" / ")}.`,
+    "- prime_example is user-curated metadata; always set false on a new draft.",
     "",
     exampleHeading,
     JSON.stringify(example),
@@ -6229,6 +6230,7 @@ function tinderPromptFor() {
       `- Core stat keys: ${ALL_STAT_KEYS.join(", ")}.`,
       `- All 14 defense_stats keys required (numbers): ${defKeys.join(", ")}.`,
       `- Rarity: one of ${RARITY_OPTIONS.join(" / ")}.`,
+      "- prime_example is user-curated metadata; always set false on a new draft.",
       "",
       isPrimeExample(exampleSource) ? "=== PRIME EXAMPLE (user-curated shape reference; match its structure and scale, never copy its identity) ===" : "=== SHAPE EXAMPLE (current selection fallback; match its structure and scale) ===",
       JSON.stringify(example),

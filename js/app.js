@@ -69,6 +69,7 @@ function migrateDataset(p) {
     if (!c.migration) c.migration = { spring: c.climate?.zone || "Any climate", summer: c.climate?.zone || "Any climate", autumn: c.climate?.zone || "Any climate", winter: c.climate?.zone || "Any climate" };
     if (typeof c.starred !== "boolean") c.starred = false;
     if (typeof c.prime_example !== "boolean") c.prime_example = false;
+    if (typeof c.appearance !== "string") c.appearance = "";
     if (typeof c.id !== "string" || !c.id) c.id = creatureSlug(c && c.species);
     });
     const idSeen = new Map();
@@ -346,6 +347,18 @@ function displayName(c) { const n = (c && c.names) || {}; return (state.lang ===
 function isPrimeExample(c) { return !!c && c.prime_example === true; }
 function primeExampleBadgeHtml(c) { return isPrimeExample(c) ? '<span class="prime-example-badge" title="User-curated Prime Example" aria-label="Prime Example">✦ PRIME</span>' : ""; }
 function primeExampleMark(c) { return isPrimeExample(c) ? "✦ " : ""; }
+function appearanceImagePrompt(c) {
+  const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
+  const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
+  const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
+  return ("Full-body concept art of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Single creature, anatomically coherent silhouette, full subject visible, centered composition, simple neutral background, no text, no labels, no watermark.").replace(/\\s+/g, " ").trim();
+}
+async function draftAppearanceText(c, providerFn = tinderProviderText) {
+  if (!c) throw new Error("Creature not found");
+  const prompt = "Write one vivid, biologically coherent appearance paragraph (55-90 words) for this bestiary creature. Describe silhouette, anatomy, surface/texture, color palette, eyes, distinctive visual traits, and scale. Keep it visual, concrete, and consistent with its habitat and behavior. Do not mention stats, game mechanics, art style, text, labels, or image prompts. Return only the paragraph.\\n\\n" + JSON.stringify({ species:c.species, tier:c.tier, rarity:c.rarity, habitat:c.habitat, size_height:c.size_height, tags:c.tags, behavior:c.behavior, combat_style:c.combat_style, existing_appearance:c.appearance || "" });
+  const out = await providerFn(prompt);
+  return String(out || "").replace(/^```[a-z]*\\n?/i, "").replace(/```\\s*$/, "").trim().replace(/^[\"“\'](.*)[\"”\']$/s, "$1").trim();
+}
 function pickTinderShapeExample() {
   const primes = state.creatures.filter(isPrimeExample);
   const pool = primes.length ? primes : [getCreature(state.selectedSpecies) || state.creatures[0]].filter(Boolean);
@@ -5712,6 +5725,7 @@ function tinderNormalize(c) {
   if (!Array.isArray(c.species_skills)) c.species_skills = [];
   if (!c.tool_use || typeof c.tool_use !== "object") c.tool_use = { capability: "None", max_complexity: "" };
   if (typeof c.flavor_bio !== "string" || !c.flavor_bio) c.flavor_bio = "An AI-drafted species awaiting lore.";
+  if (typeof c.appearance !== "string") c.appearance = "";
   const prior = getCreature(c.species);
   c.prime_example = prior ? isPrimeExample(prior) : false;
   c.images = []; c.variants = [];

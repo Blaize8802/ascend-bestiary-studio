@@ -191,7 +191,10 @@ coverage mocks `window.fetch` — see `test/smoke.js`.
 
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in
-exports. Test with an old-format import if you touch this.
+exports. Test with an old-format import if you touch this. `migrateDataset()` also repairs
+clone-artifact display names (`names.en` matching another species' key) and backfills missing
+`names.en` — the map renders `displayName()` = `names.en`, so any flow that clones a creature
+under a new species key MUST set `names: { en: <new key>, jp: "" }`.
 
 ### Change data shape validation
 `data/schemas/*.schema.json` is the shared contract: `tools/build-data.js` validates every file

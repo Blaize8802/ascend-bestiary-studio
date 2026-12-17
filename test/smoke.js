@@ -327,6 +327,19 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const schemas = w.ASCEND_DATA?.schemas || {};
   schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
 
+  // clone-artifact display-name repair (map node showing another species' name)
+  if (typeof w.migrateDatasetForTest === "function") {
+    const mig = w.migrateDatasetForTest({ creatures: [
+      { species: "Goblin", names: { en: "Goblin", jp: "" }, tier: 1, base_stats: { hp: 10 } },
+      { species: "Lesser Spider", names: { en: "Goblin", jp: "" }, tier: 1, base_stats: { hp: 10 } },
+      { species: "Nameless One", tier: 1, base_stats: { hp: 10 } },
+    ]});
+    mig.creatures[1].names.en === "Lesser Spider" ? ok("clone-artifact display name repaired (en matches other species)") : fail("clone-artifact repair broken: " + JSON.stringify(mig.creatures[1].names));
+    mig.creatures[0].names.en === "Goblin" ? ok("matching display name untouched") : fail("repair over-matched own key");
+    mig.creatures[2].names.en === "Nameless One" ? ok("missing names.en backfilled from species key") : fail("names backfill broken");
+    mig.creatures[0].names.jp === "" && mig.creatures[2].names.jp === "" ? ok("jp names normalized") : fail("jp names not normalized");
+  } else fail("migrateDatasetForTest not exposed");
+
   // balance lab, command palette, export center, training exports
   (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))
     ? ok("balance lab opens with all 8 sections") : fail("balance lab broken");

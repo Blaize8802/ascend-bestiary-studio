@@ -60,14 +60,22 @@ let state = {
 };
 
 function migrateDataset(p) {
-  if (Array.isArray(p.creatures)) p.creatures.forEach(c => {
+  if (Array.isArray(p.creatures)) {
+    p.creatures.forEach(c => {
     if (!c.names) c.names = { en: c.species, jp: "" };
     if (!Array.isArray(c.region_ids)) c.region_ids = [];
     if (typeof c.notes !== "string") c.notes = "";
     if (!c.growth_curve) c.growth_curve = "balanced";
     if (!c.migration) c.migration = { spring: c.climate?.zone || "Any climate", summer: c.climate?.zone || "Any climate", autumn: c.climate?.zone || "Any climate", winter: c.climate?.zone || "Any climate" };
     if (typeof c.starred !== "boolean") c.starred = false;
-  });
+    });
+    const speciesKeys = new Set(p.creatures.map(c => String(c && c.species || "").toLowerCase()).filter(Boolean));
+    p.creatures.forEach(c => {
+      if (!c || !c.names || typeof c.species !== "string") return;
+      if (typeof c.names.en !== "string" || !c.names.en.trim()) { c.names.en = c.species; return; }
+      if (c.names.en !== c.species && speciesKeys.has(c.names.en.toLowerCase())) c.names.en = c.species;
+    });
+  }
   if (Array.isArray(p.skills)) p.skills.forEach(s => { if (!s.requires) s.requires = []; });
   if (Array.isArray(p.equipment)) p.equipment.forEach(e => { if (!e.set_bonus) e.set_bonus = null; });
   return p;
@@ -1128,7 +1136,7 @@ function openInsertBetweenModal(evo) {
     let newTier = safeMid;
     if (doShift) { newTier = Number(tgt.tier); const q = [tgt.species], seen = new Set(); while (q.length) { const s = q.shift(); if (seen.has(s)) continue; seen.add(s); const c = getCreature(s); if (c) c.tier = Number((Number(c.tier)+1).toFixed(1)); getOutgoingPaths(s).forEach(p=>q.push(p.target_species)); } }
     const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"_");
-    state.creatures.push({ ...JSON.parse(JSON.stringify(src)), species: newName, tier: newTier, rarity: loader.$("insRarity").value, flavor_bio: `Intermediate Tier ${newTier} species bridging ${src.species} and ${tgt.species}.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(src)), species: newName, names: { en: newName, jp: "" }, tier: newTier, rarity: loader.$("insRarity").value, flavor_bio: `Intermediate Tier ${newTier} species bridging ${src.species} and ${tgt.species}.`, images: [], variants: [] });
     const oldTgt = evo.target_species; evo.target_species = newName; evo.node_id = `${slug(src.species)}_to_${slug(newName)}`;
     state.evolutions.push({ ...JSON.parse(JSON.stringify(evo)), node_id: `${slug(newName)}_to_${slug(oldTgt)}`, source_species: newName, target_species: oldTgt, evolution_lore: `${newName} evolves into ${oldTgt}.`, alternative_evolutions: [] });
     const p1 = state.nodePositions[src.species]||{x:100,y:100}, p2 = state.nodePositions[oldTgt]||{x:350,y:100};
@@ -1152,7 +1160,7 @@ function openAddRootModal() {
     if (getCreature(name)) { showToast(`A species named "${name}" already exists.`, "error"); return; }
     pushUndoSnapshot("New Root");
     const base = state.creatures[0];
-    state.creatures.push({ ...JSON.parse(JSON.stringify(base)), species: name, tier: 1, flavor_bio: `Foundational Tier 1 ${name}.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(base)), species: name, names: { en: name, jp: "" }, tier: 1, flavor_bio: `Foundational Tier 1 ${name}.`, images: [], variants: [] });
     if (existing) {
       if (loader.$("rootShiftToggle").checked) { const q = [existing], seen = new Set(); while (q.length) { const s = q.shift(); if (seen.has(s)) continue; seen.add(s); const c = getCreature(s); if (c) c.tier = Number((Number(c.tier)+1).toFixed(1)); getOutgoingPaths(s).forEach(p=>q.push(p.target_species)); } }
       state.evolutions.push({ ...JSON.parse(JSON.stringify(state.evolutions[0])), node_id: `${name.toLowerCase()}_to_${existing.toLowerCase()}`, source_species: name, target_species: existing, evolution_lore: `${name} matures into ${existing}.` });
@@ -1184,7 +1192,7 @@ function openNewCreatureModal() {
     if (!name) { showToast("Enter a species name.", "warn"); return; }
     if (getCreature(name)) { showToast(`A species named "${name}" already exists.`, "error"); return; }
     pushUndoSnapshot("New Creature");
-    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, names: { en: name, jp: "" }, tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [] });
     state.nodePositions[name] = { x: 100, y: 100 }; closeModal(); selectSpecies(name);
   });
 }
@@ -1838,7 +1846,7 @@ function cloneCreature(c) {
   while (getCreature(name)) { name = base + " " + i++; }
   pushUndoSnapshot("Clone");
   const copy = JSON.parse(JSON.stringify(c));
-  copy.species = name; copy.images = []; copy.discovery_status = "discovered";
+  copy.species = name; copy.names = { en: name, jp: "" }; copy.images = []; copy.discovery_status = "discovered";
   state.creatures.push(copy);
   state.nodePositions[name] = freeNodePosition();
   saveStateLocal(); selectSpecies(name);
@@ -2795,7 +2803,7 @@ function openPlayToolsModal() {
     while (getCreature(name)) name = `${base.species} ${suffix} ${n++}`;
     pushUndoSnapshot("Forge Variant");
     const v = cloneDeep(base);
-    v.species = name; v.images = []; v.discovery_status = "discovered"; v.rarity = base.rarity === "Fallen" ? "Fallen" : "Rare";
+    v.species = name; v.names = { en: name, jp: "" }; v.images = []; v.discovery_status = "discovered"; v.rarity = base.rarity === "Fallen" ? "Fallen" : "Rare";
     v.tags = [...new Set([...(base.tags || []), "Variant"])];
     v.origin = { source: "variant-forge", base: base.species, at: new Date().toISOString() };
     Object.keys(v.base_stats || {}).forEach(k => { const x = Number(v.base_stats[k]) || 0; v.base_stats[k] = Math.max(1, Math.round(x * (1 + (Math.random() * 2 - 1) * dev))); });
@@ -4873,4 +4881,5 @@ function bootIdbRestore() {
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
 
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
+window.migrateDatasetForTest = migrateDataset;
 })();

@@ -40,6 +40,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   datasets actually change.
 
 ### Fixed
+- **Map node labels no longer inherit another species' name** — "New Root", "New Creature",
+  "Insert Between", Clone and Forge Variant built the new species by deep-cloning an existing
+  creature, which copied its `names.en` display name; the map (which renders `names.en`) then
+  showed e.g. "Goblin" on a Lesser Spider node. All five creation flows now set a fresh
+  display name from the new species key, and `migrateDataset` repairs already-saved artifacts
+  on load (a `names.en` that differs from the species key but matches another species') while
+  backfilling missing/empty display names.
 - **New map nodes no longer stack on existing ones** — Tinder-approved species and clones were
   placed at a random spot in a small box that could land on top of an existing node, hiding it
   (the top node showed one name while clicks selected the species underneath). New nodes now use

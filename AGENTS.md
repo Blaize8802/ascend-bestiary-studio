@@ -58,7 +58,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data.js`; validates all data against `data/schemas/` and bundles the schemas | Yes |
-| `test/smoke.js` | jsdom smoke test (72 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (77 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (37 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
@@ -90,6 +90,13 @@ all tests, and the UX crawl on every push. If CI fails on the drift check, run
 ### Add or change a creature/path/skill/item
 Edit the JSON in `data/`, then `npm run build:data`, then `npm test`. The app validates on boot
 and in the Data Health panel; `validateDataset()` is the authority on required shape.
+
+### Renaming a species
+Species names are reference keys (map nodes, `state.nodePositions`, evolution endpoints, pins,
+recents, selection), so never rename one with a plain field assignment. Use the Edit Entry
+modal's "Species Name" field: `openEditCreatureModal()` resolves the live entry via
+`getCreature(c.species)` (some panes keep older object copies), and `applySpeciesRename(c, newName)`
+migrates every reference in one place. Duplicate names are blocked before the undo snapshot.
 
 ### Add a brand-new creature field (end-to-end checklist)
 1. Add the field to every entry in the relevant `data/*.json`.
@@ -152,8 +159,9 @@ field with "Keep current" / "Use new" radios (`tinderMergeRows()` builds the uni
 `new_equipment` companions are excluded from the rows and handled separately. After a creature
 is added or updated, `state.tinderLastApproved` holds its name and the deck line shows a
 **"show <species> on the map"** link (delegated listener in `openTinderModal()`) that closes the
-modal, selects the species on the Evolution Web, and zooms to its node — new species sit at a
-random position near the world origin with no evolution path, so this is how you find them.
+modal, selects the species on the Evolution Web, and zooms to its node — new species get a
+collision-free spot from `freeNodePosition()` (rejects positions overlapping existing nodes,
+widening the search area up to a bounded fallback), so they never stack on top of another node.
 Settings live in
 the `tinderCfg` cache persisted to
 `localStorage["ascend_tinder"]` (guarded — jsdom/file:// may lack localStorage). Smoke

@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 
 ## [Unreleased]
 
+### Fixed
+- **New map nodes no longer stack on existing ones** — Tinder-approved species and clones were
+  placed at a random spot in a small box that could land on top of an existing node, hiding it
+  (the top node showed one name while clicks selected the species underneath). New nodes now use
+  `freeNodePosition()`, which rejects positions overlapping any taken node and widens the search
+  area until it finds a free spot.
+- **Species names are now editable** — the Edit Entry modal has a Species Name field.
+  Renaming updates the map node, evolution path endpoints, pins/recents, and the current
+  selection in one atomic, undoable step; duplicate names are blocked. The modal also resolves
+  the live creature entry, so edits always apply to the species actually in the dataset.
+
 ### Added
 - **Monster Tinder (Ollama direct connect)** — toolbar button opens a swipe-style reviewer:
   connects to a local Ollama server (`/api/tags` model picker, `/api/chat` with

@@ -1174,8 +1174,27 @@ function openNewCreatureModal() {
   });
 }
 
+function applySpeciesRename(c, newName) {
+  const old = c.species;
+  if (!newName || newName === old) return;
+  c.species = newName;
+  if (c.names && c.names.en === old) c.names.en = newName;
+  state.evolutions.forEach(e => {
+    if (e.source_species === old) e.source_species = newName;
+    if (e.target_species === old) e.target_species = newName;
+    if (Array.isArray(e.alternative_evolutions)) e.alternative_evolutions = e.alternative_evolutions.map(id => id);
+  });
+  if (state.nodePositions[old]) { state.nodePositions[newName] = state.nodePositions[old]; delete state.nodePositions[old]; }
+  ["pinned", "recent", "selectedSet"].forEach(k => { if (Array.isArray(state[k])) state[k] = state[k].map(s => (s === old ? newName : s)); });
+  if (state.selectedSpecies === old) state.selectedSpecies = newName;
+  if (state.tinderLastApproved === old) state.tinderLastApproved = newName;
+  if (lineageCache instanceof Map) { lineageCache.delete(old); }
+}
+
 function openEditCreatureModal(c) {
+  c = getCreature(c.species) || c;
   openModal(`Edit Bestiary Entry: ${c.species}`, `
+    <div class="text-xs mb-1"><label class="block text-slate-400 mb-1">Species Name (renames the map node, evolution paths, pins and recents)</label><input id="ecName" type="text" value="${escapeHtml(c.species)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
@@ -1197,8 +1216,11 @@ function openEditCreatureModal(c) {
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
+      const newName = loader.$("ecName").value.trim();
+      if (newName && newName !== c.species && getCreature(newName)) { showToast(`A species named "${newName}" already exists.`, "error"); return; }
       const defs = JSON.parse(loader.$("ecDefs").value || "{}");
       pushUndoSnapshot("Edit Creature");
+      if (newName && newName !== c.species) applySpeciesRename(c, newName);
       c.tier = Math.max(1, Number(loader.$("ecTier").value)||1);
       c.rarity = loader.$("ecRarity").value; c.danger_rank = loader.$("ecRank").value.trim();
       c.discovery_status = loader.$("ecDisc").value; c.tags = loader.$("ecTags").value.split(",").map(s=>s.trim()).filter(Boolean);
@@ -1803,8 +1825,7 @@ function cloneCreature(c) {
   const copy = JSON.parse(JSON.stringify(c));
   copy.species = name; copy.images = []; copy.discovery_status = "discovered";
   state.creatures.push(copy);
-  const p = state.nodePositions[c.species] || { x: 100, y: 100 };
-  state.nodePositions[name] = { x: p.x + 40, y: p.y + 40 };
+  state.nodePositions[name] = freeNodePosition();
   saveStateLocal(); selectSpecies(name);
   showToast(`Cloned to "${name}".`, "success");
 }
@@ -4480,6 +4501,17 @@ function tinderApplyMerge(item, rows) {
   tinderTally().approved.push(`${item.rec.species} (update)`);
   tinderAdvance();
 }
+function freeNodePosition() {
+  const taken = Object.values(state.nodePositions || {});
+  for (let i = 0; i < 120; i++) {
+    const spread = 240 + i * 14;
+    const p = { x: Math.round(100 + Math.random() * spread), y: Math.round(100 + Math.random() * spread * 0.8) };
+    if (!taken.some(q => Math.abs((q.x || 0) - p.x) < 180 && Math.abs((q.y || 0) - p.y) < 92)) { taken.push(p); return p; }
+  }
+  const p = { x: Math.round(100 + Math.random() * 1600), y: Math.round(100 + Math.random() * 1200) };
+  taken.push(p);
+  return p;
+}
 function tinderApprove() {
   const item = tinderCurrent();
   if (!item) return;
@@ -4493,7 +4525,7 @@ function tinderApprove() {
   pushUndoSnapshot(`Tinder Approve (${item.kind})`);
   if (item.kind === "creature") {
     state.creatures.push(item.rec);
-    state.nodePositions[item.rec.species] = { x: 100 + Math.random() * 200, y: 100 + Math.random() * 200 };
+    state.nodePositions[item.rec.species] = freeNodePosition();
     state.tinderLastApproved = item.rec.species;
   } else if (item.kind === "skill") state.skills.push(item.rec);
   else if (item.kind === "equipment") state.equipment.push(item.rec);

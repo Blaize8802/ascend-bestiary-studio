@@ -247,6 +247,28 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("modalBackdrop").classList.contains("hidden") ? ok("show-on-map closes the tinder modal") : fail("locate did not close modal");
     d.getElementById("breadcrumbs").textContent.includes(globalThis.__updSpecies) && d.getElementById("webStage").style.transform ? ok("show-on-map selects the species and centers the web") : fail("locate did not select species");
     w.fetch = undefined;
+    $("btnCloseModal").click(); await sleep(30);
+
+    // species rename via edit modal
+    const goblinNode = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
+    goblinNode.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
+    goblinNode.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+    await sleep(50);
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName") ? ok("edit modal has a species name field") : fail("no species name field in edit modal");
+    d.getElementById("ecName").value = "Hobgoblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    d.querySelector('.web-node[data-species="Goblin"]') ? ok("rename to an existing species is blocked") : fail("duplicate rename was not blocked");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Renamed Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    const renamedNode = d.querySelector('.web-node[data-species="Renamed Goblin"]');
+    renamedNode && renamedNode.textContent.includes("Renamed Goblin") ? ok("rename updates the map node label + position key") : fail("rename did not update map node");
+    d.getElementById("inspectorContent").textContent.includes("Renamed Goblin") ? ok("inspector follows the rename") : fail("inspector stale after rename");
+    d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
+    d.getElementById("ecName").value = "Goblin";
+    d.getElementById("btnSaveCreature").click(); await sleep(80);
+    d.querySelector('.web-node[data-species="Goblin"]') ? ok("renaming back restores the original name everywhere") : fail("second rename failed");
   } else fail("tinder modal broken");
   $("btnCloseModal").click(); await sleep(30);
 

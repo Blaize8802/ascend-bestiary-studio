@@ -361,6 +361,44 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
     $("btnViewWeb").click(); await sleep(50);
 
+    // Skill Map: dependency graph, fan-in, missing-reference ghosts, filters, inspector, drag and camera.
+    $("btnViewSkillMap").click(); await sleep(60);
+    const sm = w.__skillMapTest;
+    const skillNodeCount = d.querySelectorAll(".skill-map-node:not(.skill-map-ghost)").length;
+    sm && skillNodeCount === sm.getSkills().length ? ok("Skill Map renders every live skill as a node") : fail("Skill Map node count mismatch: " + skillNodeCount);
+    d.querySelectorAll(".skill-map-edge").length > 0 ? ok("Skill Map renders prerequisite and milestone edges") : fail("Skill Map edges missing");
+    d.querySelectorAll(".skill-map-join").length > 0 ? ok("multi-prerequisite skills converge through a labeled AND node") : fail("Skill Map convergence node missing");
+    d.getElementById("btnSkillMapExport") && d.getElementById("btnSkillMapFit") ? ok("Skill Map exposes Fit and SVG export controls") : fail("Skill Map camera/export controls missing");
+    const magicChip = d.querySelector('[data-skill-map-filter="tag"][data-value="Magic"]');
+    const mapAllCount = Number(($("skillMapCountBadge").textContent.match(/^[0-9]+/) || [0])[0]);
+    if (magicChip) {
+      magicChip.click(); await sleep(30);
+      const magicCount = Number(($("skillMapCountBadge").textContent.match(/^[0-9]+/) || [0])[0]);
+      magicCount > 0 && magicCount < mapAllCount ? ok("Skill Map tag chips filter the graph") : fail("Skill Map tag filter did not narrow the graph");
+      const allTag = d.querySelector('[data-skill-map-filter="tag"][data-value="all"]');
+      if (allTag) allTag.click();
+    } else fail("Skill Map tag filter chips missing");
+    const mapSkills = sm.getSkills();
+    const ghostProbe = { skill_id: "smoke_ghost_probe", name: "Smoke Ghost Probe", prerequisites: ["missing_prerequisite_probe"], requires: [], activation: "Passive", danger_rank: "F-Low", tags: [], effect: "test" };
+    mapSkills.push(ghostProbe); sm.render(); await sleep(20);
+    d.querySelector(".skill-map-ghost") ? ok("Skill Map shows ghost nodes for missing prerequisites") : fail("Skill Map missing-prerequisite ghost node missing");
+    mapSkills.pop(); sm.render(); await sleep(20);
+    const necNode = d.querySelector('.skill-map-node[data-skill-id="necrotic_aura"]');
+    if (necNode) {
+      const beforePos = { ...sm.getPositions().necrotic_aura };
+      necNode.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+      w.dispatchEvent(new w.MouseEvent("pointermove", { bubbles: true, clientX: 145, clientY: 130 }));
+      w.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
+      const afterPos = sm.getPositions().necrotic_aura;
+      afterPos.x !== beforePos.x || afterPos.y !== beforePos.y ? ok("Skill Map nodes support drag positioning") : fail("Skill Map node drag did not move position");
+      d.querySelector(".skill-map-node.is-selected") ? ok("Skill Map selection highlights the dependency chain") : fail("Skill Map selected-chain highlight missing");
+      d.getElementById("inspectorContent").textContent.includes("Necrotic Aura") ? ok("Skill Map selection populates the detail inspector") : fail("Skill Map detail inspector did not update");
+    } else fail("Skill Map Necrotic Aura node missing");
+    const zoomBefore = sm.getCamera().zoom;
+    $("btnSkillMapZoomIn").click();
+    sm.getCamera().zoom > zoomBefore ? ok("Skill Map camera zoom controls work") : fail("Skill Map zoom control did not zoom");
+    $("btnViewWeb").click(); await sleep(40);
+
     // rank ladder + power axis arrangements
     const laySel = $("#layoutSelect");
     [...laySel.options].some(o => o.value === "rankladder") && [...laySel.options].some(o => o.value === "poweraxis") ? ok("layout picker offers Rank ladder + Power axis") : fail("layout options missing");

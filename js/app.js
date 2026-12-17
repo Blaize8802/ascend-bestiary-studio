@@ -4758,7 +4758,7 @@ function openBalanceLabModal() {
           <button id="btnAutoBalOne" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance This Species</button>
           <button id="btnAutoBalAll" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Balance Whole Roster</button>
         </div>
-        <div id="balOut" class="text-slate-300"></div>
+        <div id="balRadarPreview" class="mt-2"></div><div id="balOut" class="text-slate-300"></div>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-2">
         <div class="font-semibold text-sky-200 uppercase">Monte Carlo Season Simulator</div>
@@ -4815,6 +4815,8 @@ function openBalanceLabModal() {
         <div id="lpOut" class="overflow-x-auto"></div>
       </div>
     </div>`);
+  const renderBalanceRadar = () => { const c = getCreature(loader.$("balSp").value); if (c) loader.$("balRadarPreview").innerHTML = renderRadarSvg(c); };
+  loader.$("balSp").addEventListener("change", renderBalanceRadar);
   const lineageRows = (() => {
     const groups = new Map();
     state.creatures.forEach(c => { const root = getRootForSpecies(c.species) || c.species; if (!groups.has(root)) groups.set(root, []); groups.get(root).push(c); });
@@ -4844,6 +4846,9 @@ function openBalanceLabModal() {
     saveStateLocal(); renderAll();
     loader.$("balOut").innerHTML = `<span class="text-emerald-300">Balanced ${n} species to tier averages. Undo with Ctrl+Z.</span>`;
   });
+  loader.$("btnAutoBalOne").addEventListener("click", renderBalanceRadar);
+  loader.$("btnAutoBalAll").addEventListener("click", renderBalanceRadar);
+  renderBalanceRadar();
   loader.$("btnMcRun").addEventListener("click", () => {
     const seedVal = loader.$("mcSeed").value.trim();
     const rng = seedVal !== "" ? (window.ASCEND_RULES.seededRandom || (() => Math.random()))(Number(seedVal)) : Math.random;

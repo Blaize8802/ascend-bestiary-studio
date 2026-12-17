@@ -12,7 +12,8 @@ window.ASCEND_DATA.schemas = {
     "tier",
     "base_stats",
     "defense_stats",
-    "flavor_bio"
+    "flavor_bio",
+    "prime_example"
    ],
    "properties": {
     "species": {
@@ -321,6 +322,11 @@ window.ASCEND_DATA.schemas = {
        "type": "string"
       }
      }
+    },
+    "prime_example": {
+     "type": "boolean",
+     "default": false,
+     "description": "User-curated Prime Example flag; only the user may mark a species."
     }
    }
   }

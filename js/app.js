@@ -1319,6 +1319,7 @@ function renderSkillMap() {
   if (!state.skillMapCamera.fitted) { skillMapFit(); state.skillMapCamera.fitted = true; }
 }
 function renderSkillMapInspector() {
+  _inspectorKey = null; // The shared inspector DOM is replaced; force a fresh species inspector when returning to the web.
   const pane = loader.$("inspectorContent"), graph = skillMapBuildGraph();
   const id = state.skillMapSelectedId, selected = state.skills.find(s => s.skill_id === id);
   if (!selected) {

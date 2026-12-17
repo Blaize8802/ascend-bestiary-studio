@@ -7189,6 +7189,7 @@ function openTinderModal() {
     tinderModelCache = { at: 0, models: [] };
     state.tinderBacklog = [];
     state.tinderBusy = false; state.tinderPaused = false; state.tinderLastError = null;
+    renderTinderModelAdvice();
     tinderStatus(); tinderShow(); tinderConnect(true);
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); const v = loader.$("tinderModel").value; if (ns.provider === "web") ns.webModel = v; else ns.model = v; tinderSaveSettings(); fetchTinderContextLength(); });

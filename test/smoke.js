@@ -474,6 +474,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     after.length === after.length && added && added.level === 2 ? ok(`assigned skill saved (${(w.ASCEND_DATA.skills.find(s => s.skill_id === targetId) || {}).name} Lv.2)`) : fail("assigned skill missing after save: " + JSON.stringify(after));
     d.getElementById("btnUndoShift").click(); await sleep(50);
     JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin")) === before ? ok("skills edit undone cleanly") : fail("undo after skills edit broken");
+    const checked = rows.find(r => r.querySelector(".sp-skill-check").checked);
+    const checkedId = checked.dataset.skillId;
+    checked.querySelector(".sp-skill-check").checked = false;
+    checked.querySelector(".sp-skill-check").dispatchEvent(new w.Event("change", { bubbles: true }));
+    d.getElementById("btnSaveSpSkills").click(); await sleep(60);
+    const afterRemove = w.__rearrangeTest.getSpSkills("Goblin");
+    !afterRemove.some(e => e.skill_id === checkedId) && afterRemove.every(e => e.skill_id !== checkedId) ? ok(`unchecked skill removed (${(w.ASCEND_DATA.skills.find(s => s.skill_id === checkedId) || {}).name})`) : fail("unchecked skill still present after save: " + JSON.stringify(afterRemove));
+    d.getElementById("btnUndoShift").click(); await sleep(50);
   } else fail("no Edit Skills button in inspector");
 
   const bootMs = Date.now() - w.__BOOT_T0__;

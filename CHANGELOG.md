@@ -119,6 +119,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   datasets actually change.
 
 ### Fixed
+- **Unchecking a skill in the Edit Species Skills editor did not remove it** — the save
+  handler re-added every skill that was checked when the modal opened, so unchecking an
+  already-assigned skill (e.g. Pack Ambush) was silently undone on save. The save now builds
+  the skill list purely from the checkbox state (preserving levels and any extra per-entry
+  properties), and a smoke regression check covers uncheck → save → removal.
 - **Time-gated evolution paths were invisible on the map** — `state.timePreview` was never
   initialized, so the edge filter treated the default as "a time filter is active" and silently
   dropped every path with a time-of-day requirement (e.g. the Midnight path Half Blood Lord →

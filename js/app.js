@@ -1156,14 +1156,12 @@ function openSpeciesSkillsModal(spName) {
   loader.$("btnSaveSpSkills").addEventListener("click", () => {
     const live = getCreature(spName) || c;
     const next = [];
-    (live.species_skills || []).forEach(e => { if (assigned.has(e.skill_id)) next.push(e); });
     rows.forEach(r => {
-      const id = r.dataset.skillId;
       if (!r.querySelector(".sp-skill-check").checked) return;
+      const id = r.dataset.skillId;
       const lvl = Math.max(1, Number(r.querySelector(".sp-skill-lvl").value) || 1);
-      const existing = next.find(e => e.skill_id === id);
-      if (existing) existing.level = Math.min(lvl, maxLv(getSkill(id)));
-      else next.push({ skill_id: id, level: Math.min(lvl, maxLv(getSkill(id))) });
+      const existing = (live.species_skills || []).find(e => e.skill_id === id);
+      next.push(existing ? Object.assign({}, existing, { level: Math.min(lvl, maxLv(getSkill(id))) }) : { skill_id: id, level: Math.min(lvl, maxLv(getSkill(id))) });
     });
     pushUndoSnapshot("Edit Species Skills");
     live.species_skills = next;

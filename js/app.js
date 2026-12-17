@@ -90,13 +90,14 @@ function migrateDataset(p) {
   }
   if (Array.isArray(p.skills)) p.skills.forEach(s => {
     if (!s.requires) s.requires = [];
+    if (!s.danger_rank) s.danger_rank = "F-Low";
     if (s.cost && typeof s.cost === "object" && !Array.isArray(s.cost)) s.cost = Object.entries(s.cost).map(([k, v]) => `${v} ${k.replace(/^num_/, "")}`).join(", ") || "";
     else if (typeof s.cost !== "string") s.cost = "";
     if (!Array.isArray(s.damage_types)) s.damage_types = s.damage_types ? [String(s.damage_types)] : [];
     if (typeof s.effect !== "string") s.effect = "";
     if (!s.stat_buffs || typeof s.stat_buffs !== "object" || Array.isArray(s.stat_buffs)) s.stat_buffs = { flat: {}, percent: {} };
   });
-  if (Array.isArray(p.equipment)) p.equipment.forEach(e => { if (!e.set_bonus) e.set_bonus = null; });
+  if (Array.isArray(p.equipment)) p.equipment.forEach(e => { if (!e.set_bonus) e.set_bonus = null; if (!e.danger_rank) e.danger_rank = "F-Low"; });
   return p;
 }
 
@@ -329,6 +330,7 @@ function creatureId(c) { return (c && c.id) || creatureSlug(c && c.species); }
 function getCreature(sp) { return state.creatures.find(c => c.species === sp || c.id === sp); }
 // Display form of the danger rank: bare "C" shows as "C-Mid" (bare = Mid rule).
 function dangerLabel(rank) { return window.ASCEND_RULES.dangerBandKey(rank); }
+function dangerRankBadgeHtml(rank) { return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 bg-rose-500/10 text-rose-200 border border-rose-400/30" title="Danger rank and power band">${escapeHtml(dangerLabel(rank || "F-Low"))}</span>`; }
 function getSkill(id) { return state.skills.find(s => s.skill_id === id); }
 function getEquip(id) { return state.equipment.find(e => e.equip_id === id); }
 function getIncomingPaths(sp) { return state.evolutions.filter(e => e.target_species === sp); }
@@ -419,6 +421,7 @@ function getFilteredCreatures() {
 function getFilteredSkills() {
   const q = state.skillSearch.trim().toLowerCase();
   return state.skills.filter(s => {
+    if (state.filterRank !== "all" && window.ASCEND_RULES.normalizeDangerRank(s.danger_rank).rank !== state.filterRank) return false;
     if (state.filterSkillTag !== "all" && !(s.tags||[]).includes(state.filterSkillTag)) return false;
     if (state.filterSkillRank !== "all" && s.learning_rank !== state.filterSkillRank) return false;
     if (state.filterSkillAct !== "all" && s.activation !== state.filterSkillAct) return false;
@@ -429,6 +432,7 @@ function getFilteredSkills() {
 function getFilteredEquip() {
   const q = state.equipSearch.trim().toLowerCase();
   return state.equipment.filter(eq => {
+    if (state.filterRank !== "all" && window.ASCEND_RULES.normalizeDangerRank(eq.danger_rank).rank !== state.filterRank) return false;
     if (state.filterEquipSlot !== "all" && eq.slot !== state.filterEquipSlot) return false;
     if (q && !fuzzyMatch([eq.name, eq.slot, eq.notes, ...(eq.damage_types||[]), ...Object.keys(eq.defense_bonuses||{})].join(" "), q)) return false;
     return true;
@@ -3841,7 +3845,7 @@ function openAnalyticsModal() {
 }
 
 // --- Gameplay tools modal: encounter generator, variant forge, team builder ---
-const RANK_ORDER = ["F", "D", "C", "B", "A", "S", "SS"];
+const RANK_ORDER = ["F", "D", "C", "B", "A", "S", "SS", "SSS"];
 function openPlayToolsModal() {
   const envs = state.trainingDefs.environments || ["any"];
   openModal("Play Tools", `

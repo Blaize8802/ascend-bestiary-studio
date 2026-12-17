@@ -173,10 +173,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const draft = { species: "Tinder Test Wraith", tier: 2, rarity: "Rare", danger_rank: "C", tags: ["spectral"], climate: { temp_min_c: -5, temp_max_c: 25, zone: "Chill fog" }, base_stats: { STR: 10, DEX: 12, AGI: 11, CON: 9, END: 8, INT: 7, WIS: 6, WIL: 9, PER: 10, CHA: 5, LCK: 4, ARC: 14, MaxHealth: 80, MaxStamina: 60, MaxMana: 40 }, defense_stats: {}, species_skills: [], tool_use: { capability: "None", max_complexity: "" }, flavor_bio: "A smoke-thin draft of a wraith." };
   const companionSkill = { skill_id: "wraith_touch", name: "Wraith Touch", activation: "Active", tags: ["Cursed", "Active"], max_level: 5, milestone_evolution: null, effort_trigger: "Land 20 touches on weakened foes", prerequisites: [], effect: "Chills the target's blood on contact.", stat_buffs: { flat: {}, percent: {} }, damage_types: ["Void"], base_power: 28, cost: "12 Stamina", status_buildup: { Curse: 15 } };
   const companionEquip = { equip_id: "wraith_veil", name: "Veil of the Wraith", slot: "Armor", damage_types: [], physical_damage: 0, elemental_damage: {}, status_buildup: {}, defense_bonuses: { "Void DEF": 18, "Holy DEF": -6 }, notes: "Combat armor only — does NOT count toward evolution requirements." };
-  let tinderCalls = 0, tinderLastPrompt = "";
+  let tinderCalls = 0, tinderLastPrompt = "", tinderWebAuth = "";
   w.fetch = async (url, opts) => {
     const u = String(url);
     if (u.includes("/api/tags")) return { ok: true, status: 200, json: async () => ({ models: [{ name: "test-model:latest" }] }) };
+    if (u.includes("/models")) return { ok: true, status: 200, json: async () => ({ data: [{ id: "cloud-model-1" }, { id: "cloud-model-2" }] }) };
+    if (u.includes("/chat/completions")) {
+      tinderCalls++;
+      const wbody = opts && opts.body ? JSON.parse(opts.body) : {};
+      tinderLastPrompt = wbody.messages ? wbody.messages[0].content : "";
+      tinderWebAuth = opts && opts.headers ? (opts.headers.Authorization || "") : "";
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify(Object.assign({}, draft, { species: "Cloud Draft Mantis" })) } }] }) };
+    }
     if (u.includes("/api/chat")) {
       tinderCalls++;
       tinderLastPrompt = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
@@ -283,6 +291,23 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       balBox.checked = false; balBox.dispatchEvent(new w.Event("change", { bubbles: true }));
       await sleep(80);
     }
+    // web AI provider (OpenAI-compatible) switch
+    const provSel = $("#tinderProvider");
+    provSel.value = "web"; provSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(120);
+    d.getElementById("tinderOllamaFields").hidden && !d.getElementById("tinderWebFields").hidden ? ok("provider switch shows web fields, hides ollama host") : fail("provider toggle did not swap field groups");
+    $("#tinderWebBase").value = "https://api.test/v1";
+    $("#tinderWebKey").value = "test-key-123";
+    $("#btnTinderRefresh").click();
+    await sleep(200);
+    String($("#tinderDot").textContent).includes("connected") && $("#tinderModel").value === "cloud-model-1" ? ok("web AI provider connects via /models + fills the model list") : fail("web provider connect failed: " + $("#tinderDot").textContent);
+    $("#tinderDeck").value = "5"; $("#tinderDeck").dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(400);
+    tinderWebAuth === "Bearer test-key-123" ? ok("web AI chat request carries the Bearer key") : fail("web AI request missing Authorization header");
+    await sleep(300);
+    d.getElementById("tinderBacklogLine").textContent.includes("Cloud Draft Mantis") || d.getElementById("tinderBacklogLine").textContent.includes("ready") ? ok("web AI draft generated through /chat/completions") : fail("web AI draft missing: " + d.getElementById("tinderBacklogLine").textContent);
+    provSel.value = "ollama"; provSel.dispatchEvent(new w.Event("change", { bubbles: true }));
+    await sleep(120);
     w.fetch = undefined;
     $("btnCloseModal").click(); await sleep(30);
 
@@ -376,6 +401,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   appFile.includes("ascend_save_slot_") && appFile.includes('const SAVE_KEY = "ascend_bestiary_v4"') ? ok("save slots + drag-drop import wired in app bundle") : fail("save slots / drag-drop import missing from bundle");
   appFile.includes("openFieldDiffModal") && appFile.includes("btnFieldDiff") ? ok("import field-diff drill-down wired") : fail("field-diff drill-down missing");
   appFile.includes("tinderBalanceQueueStart") && appFile.includes("btnLintBalanceQueue") ? ok("Data Health → balance queue wired") : fail("balance queue wiring missing");
+  appFile.includes("tinderProvider") && appFile.includes("webChatRaw") && appFile.includes("/chat/completions") ? ok("web AI provider (OpenAI-compatible) wired into the tinder") : fail("web AI provider wiring missing");
+  appFile.includes("delete t.webApiKey") && appFile.includes("delete inc.webApiKey") ? ok("web AI key stripped from backups, preserved across imports") : fail("web AI key hygiene missing");
   appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];

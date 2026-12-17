@@ -17,7 +17,7 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
-## smoke.js — 125 checks
+## smoke.js — 133 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar, breadcrumbs,
@@ -29,7 +29,8 @@ tally, approve adds to web, template sandwich + skill merge, duplicate-name upda
 place without adding a species (Keep-current honored per field), evolution drafts render rich path cards instead of raw JSON), species rename
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the
 rename, rename back restores) plus an XSS fuzz round (a hostile species name must render as text,
-never markup), tool_use data completeness, and boot
+never markup), tool_use data completeness, web-AI provider switch (OpenAI-compatible /models +
+/chat/completions with Bearer key, provider toggle swaps field groups), and boot
 performance (< 10s; generous
 for shared CI runners).
 

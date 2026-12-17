@@ -65,13 +65,13 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (125 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (133 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
-| `docs/ollama.md` | User guide for the Ollama direct connect (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |
+| `docs/ollama.md` | User guide for the AI connects: local Ollama + web (OpenAI-compatible) providers (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
 
 Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (code tour),
@@ -149,10 +149,15 @@ Live "Copy Prompt Using X" buttons build their own prompt strings in `openPrompt
 change any of this, keep the sandwich intact: **task header → world rules → template body →
 output contract**.
 
-### Change the Monster Tinder (Ollama direct connect)
-The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks straight to a
-local Ollama server: `GET /api/tags` for the model list, `POST /api/chat` with
-`format: "json"` for drafts. It works like a **deck**: `tinderPump()` keeps
+### Change the Monster Tinder (AI drafts: Ollama or web)
+The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks to a local
+Ollama server or, with the **AI provider** select set to *Web AI*, to any OpenAI-compatible
+endpoint: `ollamaFetch()` (`GET /api/tags` for models, `POST /api/chat` with `format: "json"`
+for drafts) or `webFetch()`/`webChatRaw()` (`GET /models`, `POST /chat/completions`, SSE
+streaming) — `ollamaChat()`/`ollamaChatText()` dispatch on `tinderCfg.provider` so every
+call site (tinder pump, ✦ field buttons, lore regen) works with both. The web API key
+(`tinderCfg.webApiKey`) lives in localStorage only and is stripped from backup exports
+(`delete t.webApiKey`) and preserved across backup imports (`delete inc.webApiKey`). It works like a **deck**: `tinderPump()` keeps
 `state.tinderBacklog` topped up to `TINDER_BACKLOG_TARGET` (2) in the background while you
 review `backlog[0]` — approve/reject/skip advance to the next card automatically; a status
 line shows deck depth + session tally. Two prompt sources: the built-in one-species prompt

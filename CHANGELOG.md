@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Web AI providers for the Monster Tinder** — the tinder's new **AI provider** select
+  switches between local Ollama and any **OpenAI-compatible** web endpoint
+  (`/chat/completions`): OpenAI, OpenRouter, Mistral, Groq, DeepSeek, Together, or a local
+  LM Studio/vLLM server. Same deck, templates, balance mode, merge-on-approve and ✦ field
+  buttons — `ollamaChat()`/`ollamaChatText()` dispatch on the provider so every call site
+  works with both. Connect pulls the model list from `GET /models` (with provider presets
+  suggested for the base URL), drafts stream over SSE, and errors decode honestly (401 bad
+  key, 404 wrong base URL, 429 rate limit). The API key lives in localStorage only, is
+  stripped from full-backup exports and preserved across backup imports; the provider note
+  in the modal spells out where requests go.
 - **Danger-rank power bands + Balance tinder** — every danger rank (D…SS) now has
   **Low / Mid / High** sub-bands: an 18-step power ladder where similar rank means similar
   power, letting Tier act as pure evolution progress. Bare ranks ("C") are treated as

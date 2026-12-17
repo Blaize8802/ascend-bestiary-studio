@@ -1,7 +1,9 @@
 # Ollama Direct Connect
 
-Monster Tinder and the ✦ Ollama field buttons talk straight to a local
-[Ollama](https://ollama.com) server. Nothing leaves your machine — no cloud calls, no API keys.
+Monster Tinder and the ✦ Ollama field buttons talk to a local [Ollama](https://ollama.com)
+server by default — nothing leaves your machine, no cloud calls, no API keys. The Tinder
+can also use a **web AI provider** (any OpenAI-compatible endpoint) — see
+[section 7](#7-web-ai-providers-instead-of-ollama).
 
 ## 1. Install and start Ollama
 
@@ -85,7 +87,43 @@ Pick by machine (see the model table below).
 
 Avoid 30B+ models on 16GB — swapping kills the tinder flow.
 
-## 7. Troubleshooting
+## 7. Web AI providers (instead of Ollama)
+
+The Tinder's **AI provider** select switches between your local Ollama and any
+**OpenAI-compatible** web endpoint (`POST /chat/completions`): OpenAI, Mistral, Groq,
+OpenRouter, DeepSeek, Together, or a local LM Studio / vLLM server — same review flow,
+same templates, same merge-on-approve.
+
+Setup: pick **Web AI (OpenAI-compatible)** in the provider select, enter the **API base
+URL** (most providers end in `/v1` — the field's suggestions cover the common ones), paste
+your **API key**, click **Connect**. The model list comes from `GET /models`; if a provider
+returns none, the connect still succeeds and you can pick a model id from the fetched list.
+
+| Provider | Base URL |
+|---|---|
+| OpenAI | `https://api.openai.com/v1` |
+| OpenRouter | `https://openrouter.ai/api/v1` |
+| Mistral | `https://api.mistral.ai/v1` |
+| Groq | `https://api.groq.com/openai/v1` |
+| DeepSeek | `https://api.deepseek.com/v1` |
+| LM Studio (local) | `http://localhost:1234/v1` |
+
+Key handling and privacy:
+
+- The API key lives in your browser's localStorage only. It is **stripped from full-backup
+  exports** and preserved (not clobbered) when you restore a backup.
+- Requests go **straight from your browser to the provider** — the Studio is a static site
+  and has no server, so the key never passes through it. Treat the page like the key's
+  custodian: only use it where you trust the deployment.
+- Some providers block direct browser (CORS) calls; OpenRouter, Mistral and Groq allow
+  them. A CORS error looks like "Cannot reach the Web AI" even though the key is fine —
+  test with `curl -H "Authorization: Bearer …" <base>/models`.
+
+Web errors decode as: **HTTP 401** = bad key, **HTTP 404** = wrong base URL, **HTTP 429** =
+rate limit. Streaming drafts use the provider's SSE stream; malformed chunks are dropped
+and counted in the deck status line, same as Ollama.
+
+## 8. Troubleshooting
 
 | Symptom | Fix |
 |---|---|

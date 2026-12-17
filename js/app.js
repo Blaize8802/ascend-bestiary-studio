@@ -2410,7 +2410,7 @@ function initEvents() {
           if (!d || (!Array.isArray(d.creatures) && !Array.isArray(d.creatureRecords))) throw new Error("no creature records found");
           pushUndoSnapshot("Restore Backup");
           localStorage.setItem(SAVE_KEY, JSON.stringify(d));
-          if (d.ascend_tinder) { try { localStorage.setItem("ascend_tinder", JSON.stringify(d.ascend_tinder)); } catch (err) {} }
+          if (d.ascend_tinder) { try { const inc = JSON.parse(JSON.stringify(d.ascend_tinder)); delete inc.webApiKey; const cur = JSON.parse(localStorage.getItem("ascend_tinder") || "{}"); if (cur.webApiKey) inc.webApiKey = cur.webApiKey; localStorage.setItem("ascend_tinder", JSON.stringify(inc)); } catch (err) {} }
           showToast("Backup restored — reloading the page.", "success");
           setTimeout(() => location.reload(), 600);
         } catch (err) { showToast(`Not a full backup (${err.message || err}) — opening dataset import instead.`, "warn"); handleImportFiles([files[0]]); }
@@ -5179,7 +5179,7 @@ function openExportCenterModal() {
     </div>`);
   loader.$("ecFullBackup").addEventListener("click", () => {
     const payload = buildSavePayload();
-    payload.ascend_tinder = (() => { try { return JSON.parse(localStorage.getItem("ascend_tinder") || "{}"); } catch (e) { return {}; } })();
+    payload.ascend_tinder = (() => { try { const t = JSON.parse(localStorage.getItem("ascend_tinder") || "{}"); delete t.webApiKey; return t; } catch (e) { return {}; } })();
     payload.backup_meta = { app: "ascend-bestiary-studio", exported_at: new Date().toISOString(), creatures: state.creatures.length };
     downloadText("ascend_full_backup.json", JSON.stringify(payload, null, 2));
     showToast("Full backup downloaded.", "success");
@@ -5193,7 +5193,7 @@ function openExportCenterModal() {
         if (!d || (!Array.isArray(d.creatures) && !Array.isArray(d.creatureRecords))) throw new Error("no creature records found");
         pushUndoSnapshot("Restore Backup");
         localStorage.setItem(SAVE_KEY, JSON.stringify(d));
-        if (d.ascend_tinder) { try { localStorage.setItem("ascend_tinder", JSON.stringify(d.ascend_tinder)); } catch (err) {} }
+        if (d.ascend_tinder) { try { const inc = JSON.parse(JSON.stringify(d.ascend_tinder)); delete inc.webApiKey; const cur = JSON.parse(localStorage.getItem("ascend_tinder") || "{}"); if (cur.webApiKey) inc.webApiKey = cur.webApiKey; localStorage.setItem("ascend_tinder", JSON.stringify(inc)); } catch (err) {} }
         showToast("Backup restored — reloading the page.", "success");
         setTimeout(() => location.reload(), 600);
       } catch (err) { showToast(`Restore failed: ${err.message || err}`, "error"); }
@@ -5213,7 +5213,7 @@ function openExportCenterModal() {
 let tinderCfg = null;
 function tinderSettings() {
   if (!tinderCfg) {
-    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2, balanceMode: false, balanceRandom: false };
+    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2, balanceMode: false, balanceRandom: false, provider: "ollama", webBaseUrl: "https://api.openai.com/v1", webApiKey: "", webModel: "" };
     try { Object.assign(tinderCfg, JSON.parse(localStorage.getItem("ascend_tinder") || "{}")); } catch (e) {}
   }
   return tinderCfg;
@@ -5235,7 +5235,8 @@ function tinderNormalize(c) {
   if (!c.tool_use || typeof c.tool_use !== "object") c.tool_use = { capability: "None", max_complexity: "" };
   if (typeof c.flavor_bio !== "string" || !c.flavor_bio) c.flavor_bio = "An AI-drafted species awaiting lore.";
   c.images = []; c.variants = [];
-  c.stat_provenance = `ollama-tinder (${tinderSettings().model || "unknown"})`;
+  const _tprov = tinderSettings();
+  c.stat_provenance = `${_tprov.provider === "web" ? "webai-tinder" : "ollama-tinder"} (${(_tprov.provider === "web" ? _tprov.webModel : _tprov.model) || "unknown"})`;
   return c;
 }
 function tinderPrompt() {
@@ -5307,6 +5308,7 @@ function noteTinderError(msg) {
 }
 async function ollamaChat(prompt, opts = {}) {
   const s = tinderSettings();
+  if (s.provider === "web") return webChat(prompt, opts);
   const model = opts.model || s.model;
   const temperature = opts.temperature != null ? opts.temperature : (s.temperature || 0.9);
   const t0 = Date.now();
@@ -5376,6 +5378,7 @@ async function ollamaChat(prompt, opts = {}) {
 // reliable at returning raw text. Strips code fences, quotes and "Label:" prefixes.
 async function ollamaChatText(prompt) {
   const s = tinderSettings();
+  if (s.provider === "web") return webChatText(prompt);
   const call = async (temperature) => {
     const res = await ollamaFetch(s.host, "/api/chat", { model: s.model, stream: false, options: { temperature }, messages: [{ role: "user", content: prompt }] });
     const data = await res.json();
@@ -5389,6 +5392,109 @@ async function ollamaChatText(prompt) {
   text = text.replace(/^(?:text|bio|lore|notes|effect|answer)\s*[:：]\s*/i, "").trim();
   if (/^["“'](.*)["”']$/s.test(text)) text = text.replace(/^["“'](.*)["”']$/s, "$1").trim();
   if (!text) throw new Error(`Ollama returned an empty reply (retried at temp 0.2) — raw model output was empty for: "${prompt.slice(0, 90)}…"`);
+  return text;
+}
+// --- Web AI providers (any OpenAI-compatible /chat/completions endpoint: OpenAI, Mistral,
+// Groq, OpenRouter, Together, DeepSeek, local LM Studio / vLLM servers...) ---
+function tinderWebBase() { const s = tinderSettings(); return (s.webBaseUrl || "").replace(/\/+$/, ""); }
+async function webFetch(path, body, opts = {}) {
+  const s = tinderSettings();
+  const base = tinderWebBase();
+  if (!base) throw new Error("Web AI: no API base URL set — pick a provider in the tinder settings");
+  const timeoutMs = opts.timeoutMs || OLLAMA_TIMEOUT_MS;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new DOMException("Web AI request timed out after " + Math.round(timeoutMs / 1000) + "s", "TimeoutError")), timeoutMs);
+  const onOuterAbort = () => ctrl.abort();
+  if (opts.signal) { if (opts.signal.aborted) ctrl.abort(); else opts.signal.addEventListener("abort", onOuterAbort, { once: true }); }
+  try {
+    const res = await fetch(`${base}${path}`, {
+      method: body ? "POST" : "GET",
+      headers: Object.assign({ "Content-Type": "application/json" }, s.webApiKey ? { Authorization: `Bearer ${s.webApiKey}` } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal
+    });
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.text()).slice(0, 180); } catch (e) {}
+      throw new Error(`Web AI responded HTTP ${res.status}${detail ? ` — ${detail}` : ""}`);
+    }
+    return res;
+  } finally { clearTimeout(timer); if (opts.signal) opts.signal.removeEventListener("abort", onOuterAbort); }
+}
+async function webChatRaw(prompt, temperature, streamEl, signal) {
+  const s = tinderSettings();
+  const res = await webFetch("/chat/completions", { model: s.webModel, stream: !!streamEl, temperature, messages: [{ role: "user", content: prompt }] }, { signal });
+  if (streamEl && res.body && res.body.getReader) {
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "", text = "", droppedChunks = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop() || "";
+      lines.forEach(l => {
+        l = l.trim(); if (!l.startsWith("data:")) return;
+        const payload = l.slice(5).trim();
+        if (payload === "[DONE]") return;
+        try {
+          const j = JSON.parse(payload);
+          const ch = (j.choices && j.choices[0]) || {};
+          const piece = (ch.delta && ch.delta.content) || (ch.message && ch.message.content) || "";
+          if (piece) { text += piece; streamEl.hidden = false; streamEl.textContent = tinderStreamPreview(text); }
+        } catch (e) { droppedChunks++; }
+      });
+    }
+    if (droppedChunks) { state.tinderHealth = state.tinderHealth || {}; state.tinderHealth.droppedChunks = (state.tinderHealth.droppedChunks || 0) + droppedChunks; }
+    return text;
+  }
+  const data = await res.json();
+  return String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "");
+}
+async function webChat(prompt, opts = {}) {
+  const s = tinderSettings();
+  if (!s.webModel) throw new Error("Web AI: pick a model first");
+  const temperature = opts.temperature != null ? opts.temperature : (s.temperature || 0.9);
+  const t0 = Date.now();
+  let text = "";
+  const noteHealth = (extra = {}) => { state.tinderHealth = { host: tinderWebBase(), model: s.webModel, ms: Date.now() - t0, error: null, ...extra }; };
+  const attempt = async () => webChatRaw(prompt, temperature, opts.streamEl, opts.signal);
+  try {
+    try { text = await attempt(); }
+    catch (err) {
+      const transient = err.name !== "AbortError" && !/timed out/i.test(err.message || "");
+      if (!transient || !opts.allowRetry) throw err;
+      await new Promise(r => setTimeout(r, 1200));
+      text = await attempt();
+    }
+    noteHealth();
+  } catch (err) {
+    const msg = String(err.name === "AbortError" ? "stopped by user" : (err.message || err));
+    state.tinderHealth = { host: tinderWebBase(), model: s.webModel, error: msg };
+    noteTinderError(msg);
+    throw err;
+  }
+  let out;
+  try { out = JSON.parse(text); }
+  catch (e) {
+    try {
+      const repair = await webChatRaw("The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object \u2014 no commentary, no markdown fences.\n\n" + text.slice(0, 12000), 0, null, opts.signal);
+      out = JSON.parse((repair || "").trim() || text);
+    } catch (err2) { throw new Error(`Model reply was not valid JSON and repair failed (${err2.message}). First 120 chars: ${text.slice(0, 120)}`); }
+  }
+  if (!out || typeof out !== "object" || Array.isArray(out)) throw new Error("Model did not return a JSON object");
+  return out;
+}
+async function webChatText(prompt) {
+  const s = tinderSettings();
+  const call = async (temperature) => (await webChatRaw(prompt, temperature, null, null)).trim();
+  let text = "";
+  try { text = await call(s.temperature || 0.9); }
+  catch (e) { text = await call(0.2); }
+  if (!text) text = await call(0.2);
+  text = text.replace(/^```[a-z]*\n?/i, "").replace(/```\s*$/, "").trim();
+  text = text.replace(/^(?:text|bio|lore|notes|effect|answer)\s*[:：]\s*/i, "").trim();
+  if (/^["“'](.*)["”']$/s.test(text)) text = text.replace(/^["“'](.*)["”']$/s, "$1").trim();
+  if (!text) throw new Error(`Web AI returned an empty reply (retried at temp 0.2) — raw model output was empty for: "${prompt.slice(0, 90)}…"`);
   return text;
 }
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
@@ -5636,7 +5742,8 @@ function tinderPump() {
   if (state.tinderBusy || state.tinderPaused) return;
   if ((state.tinderBacklog || []).length >= tinderBacklogTarget()) return;
   const s = tinderSettings();
-  if (!s.model) { state.tinderPaused = true; state.tinderLastError = "pick a model and click Connect"; tinderStatus(); tinderShow(); return; }
+  const _hasModel = s.provider === "web" ? !!s.webModel : !!s.model;
+  if (!_hasModel) { state.tinderPaused = true; state.tinderLastError = "pick a model and click Connect"; tinderStatus(); tinderShow(); return; }
   state.tinderBusy = true;
   const { prompt, tplName } = tinderPromptFor();
   state.tinderLastEstimate = tinderTokenEstimate(prompt);
@@ -5701,7 +5808,7 @@ function tinderExportSession() {
   const s = tinderSettings();
   const lines = [
     "## Monster Tinder session", "",
-    `- model: \`${s.model || "unknown"}\` at \`${s.host}\``,
+    `- model: \`${(s.provider === "web" ? s.webModel : s.model) || "unknown"}\` via \`${s.provider === "web" ? tinderWebBase() : s.host}\``,
     `- approved: ${t.approved.length} · rejected: ${t.rejected.length}`, ""
   ];
   if (t.approved.length) { lines.push("### Approved", ""); t.approved.forEach(a => lines.push(`- ${a}`)); lines.push(""); }
@@ -5840,7 +5947,9 @@ function tinderShow() {
     const s = tinderSettings();
     if (state.tinderPaused) {
       tinderStage(`<div class="text-center text-xs text-rose-300 py-6 space-y-2"><div><b>Generation paused:</b> ${escapeHtml(state.tinderLastError || "unknown error")}</div>
-        <div class="text-slate-500 max-w-md mx-auto leading-relaxed">Is Ollama running (<code>ollama serve</code>) with the model pulled (<code>ollama pull ${escapeHtml(s.model || "MODEL")}</code>)? If your browser blocks the request, start Ollama with <code>OLLAMA_ORIGINS=*</code> and reload this page.</div>
+        <div class="text-slate-500 max-w-md mx-auto leading-relaxed">${s.provider === "web"
+          ? `Check the Web AI base URL and API key in the settings row, then click Connect. HTTP 401 = bad key; HTTP 404 = wrong base URL (most providers end in <code>/v1</code>).`
+          : `Is Ollama running (<code>ollama serve</code>) with the model pulled (<code>ollama pull ${escapeHtml(s.model || "MODEL")}</code>)? If your browser blocks the request, start Ollama with <code>OLLAMA_ORIGINS=*</code> and reload this page.`}</div>
         <div><button id="btnTinderRetry" class="mt-1 px-3 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-xs hover:border-amber-400/50 transition">Try again</button></div></div>`);
       const rt = loader.$("btnTinderRetry");
       if (rt) rt.addEventListener("click", tinderEnsure);
@@ -6078,6 +6187,7 @@ function openRegionAssignModal(enclosed) {
 }
 async function fetchTinderContextLength() {
   const s = tinderSettings();
+  if (s.provider === "web") return;
   if (!s.model) return;
   try {
     const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/show`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: s.model }) });
@@ -6087,18 +6197,45 @@ async function fetchTinderContextLength() {
     if (len) { s.contextLength = len; tinderSaveSettings(); tinderStatus(); }
   } catch (e) {}
 }
-function applyTinderModelList(models, s) {
+function applyTinderModelList(models, s, key = "model") {
   const list = loader.$("tinderModel");
   if (!list) return;
-  list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s.model ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
-  if (!s.model || !models.includes(s.model)) { s.model = models[0]; tinderSaveSettings(); }
+  list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s[key] ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
+  if (!s[key] || !models.includes(s[key])) { s[key] = models[0]; tinderSaveSettings(); }
 }
+function tinderIsWeb() { return tinderSettings().provider === "web"; }
 let tinderModelCache = { at: 0, models: [] };
 async function tinderConnect(force = false) {
   const dot = loader.$("tinderDot"), list = loader.$("tinderModel");
   if (!dot || !list) return;
   dot.textContent = "connecting…"; dot.className = "text-[11px] text-amber-300";
   const s = tinderSettings();
+  if (s.provider === "web") {
+    try {
+      if (!force && tinderModelCache.models.length && Date.now() - tinderModelCache.at < 30000) {
+        applyTinderModelList(tinderModelCache.models, s, "webModel");
+        dot.textContent = `connected · ${tinderModelCache.models.length} model${tinderModelCache.models.length === 1 ? "" : "s"} (cached)`; dot.className = "text-[11px] text-emerald-300";
+        tinderEnsure();
+        return;
+      }
+      const res = await webFetch("/models");
+      const data = await res.json();
+      const models = ((data && (data.data || data.models)) || []).map(m => m.id || m.name || m.model).filter(Boolean).sort();
+      tinderModelCache = { at: Date.now(), models };
+      if (!models.length) { dot.textContent = "connected · model list empty — type a model id"; dot.className = "text-[11px] text-emerald-300"; tinderEnsure(); return; }
+      applyTinderModelList(models, s, "webModel");
+      dot.textContent = `connected · ${models.length} model${models.length === 1 ? "" : "s"}`; dot.className = "text-[11px] text-emerald-300";
+      tinderEnsure();
+    } catch (err) {
+      dot.textContent = "offline"; dot.className = "text-[11px] text-rose-300";
+      tinderStage(`<div class="text-center text-xs text-rose-300 py-6 space-y-2"><div><b>Cannot reach the Web AI at ${escapeHtml(tinderWebBase() || "(no base URL)")}.</b></div>
+        <div class="text-slate-500 max-w-md mx-auto leading-relaxed">${escapeHtml(err.message || String(err))}</div>
+        <div class="text-slate-500 max-w-md mx-auto leading-relaxed">Check the base URL (most providers end in <code>/v1</code>) and the API key. Keys stay in this browser only and are never written into backups or exports. Some providers block direct browser (CORS) calls — OpenRouter, Mistral and Groq allow them.</div>
+        <button id="btnTinderReconnect" class="mt-1 px-3 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 text-xs hover:border-amber-400/50 transition">Connect</button></div>`);
+      const rc = loader.$("btnTinderReconnect"); if (rc) rc.addEventListener("click", () => tinderConnect(true));
+    }
+    return;
+  }
   try {
     if (!force && tinderModelCache.models.length && Date.now() - tinderModelCache.at < 30000) {
       applyTinderModelList(tinderModelCache.models, s);
@@ -6136,9 +6273,25 @@ function openTinderModal() {
   if (!Array.isArray(state.tinderBacklog)) state.tinderBacklog = [];
   state.tinderBusy = false; state.tinderPaused = false; state.tinderLastError = null;
   const tpls = tinderTemplates();
-  openModal("Monster Tinder (Ollama Direct)", `
+  openModal("Monster Tinder (AI drafts)", `
     <div class="flex flex-wrap items-end gap-2 text-xs mb-3">
-      <div class="grow min-w-40"><label class="block text-slate-400 mb-1">Ollama host</label><input id="tinderHost" type="text" value="${escapeHtml(s.host)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div class="grow min-w-40"><label class="block text-slate-400 mb-1">AI provider</label><select id="tinderProvider" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">
+        <option value="ollama" ${s.provider !== "web" ? "selected" : ""}>Local Ollama (offline)</option>
+        <option value="web" ${s.provider === "web" ? "selected" : ""}>Web AI (OpenAI-compatible)</option>
+      </select></div>
+      <div class="grow min-w-40" id="tinderOllamaFields" ${s.provider === "web" ? "hidden" : ""}><label class="block text-slate-400 mb-1">Ollama host</label><input id="tinderHost" type="text" value="${escapeHtml(s.host)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div class="grow min-w-52 space-y-1" id="tinderWebFields" ${s.provider !== "web" ? "hidden" : ""}>
+        <div><label class="block text-slate-400 mb-0.5">API base URL</label><input id="tinderWebBase" type="text" value="${escapeHtml(s.webBaseUrl || "")}" list="tinderBaseDl" placeholder="https://api.openai.com/v1" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+        <div><label class="block text-slate-400 mb-0.5">API key <span class="text-slate-600">(stored in this browser only, never exported)</span></label><input id="tinderWebKey" type="password" value="${escapeHtml(s.webApiKey || "")}" placeholder="sk-…" autocomplete="off" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+        <datalist id="tinderBaseDl">
+          <option value="https://api.openai.com/v1">OpenAI</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+          <option value="https://api.mistral.ai/v1">Mistral</option>
+          <option value="https://api.groq.com/openai/v1">Groq</option>
+          <option value="https://api.deepseek.com/v1">DeepSeek</option>
+          <option value="http://localhost:1234/v1">LM Studio (local)</option>
+        </datalist>
+      </div>
       <div class="grow min-w-40"><label class="block text-slate-400 mb-1">Model</label><select id="tinderModel" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">(connecting…)</option></select></div>
       <div class="grow min-w-52"><label class="block text-slate-400 mb-1">Prompt template</label><select id="tinderTpl" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">
         <option value="-1" ${!Number.isInteger(s.templateIdx) || s.templateIdx < 0 ? "selected" : ""}>Auto — single species draft (built-in)</option>
@@ -6153,21 +6306,45 @@ function openTinderModal() {
       <button id="btnTinderPing" class="px-2.5 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-emerald-400/50 transition" title="Time a tiny request to the model and report the Ollama version">Ping</button>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
-    <div class="text-[11px] text-slate-500 mb-1">Runs fully against your local Ollama — no cloud calls. Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
+    <div class="text-[11px] text-slate-500 mb-1">${s.provider === "web"
+      ? `Runs against <b>${escapeHtml(tinderWebBase() || "your web endpoint")}</b> via the OpenAI-compatible chat API — requests go straight from your browser to the provider. The API key stays in this browser (localStorage) and is stripped from backups/exports. Same review flow as the local tinder: templates, merge-on-approve, arrow keys.`
+      : `Runs fully against your local Ollama — no cloud calls.`} Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
     <div id="tinderBacklogLine" class="text-[11px] text-slate-500 mb-2">deck: 0 ready</div>
     <div id="tinderStage">${skeletonBlock(3)}</div></div>`);
   loader.$("btnTinderConnect").addEventListener("click", () => {
     const ns = tinderSettings();
-    ns.host = loader.$("tinderHost").value.trim() || ns.host;
-    ns.model = loader.$("tinderModel").value || ns.model;
+    if (ns.provider === "web") {
+      ns.webBaseUrl = loader.$("tinderWebBase").value.trim() || ns.webBaseUrl;
+      ns.webApiKey = loader.$("tinderWebKey").value.trim();
+      ns.webModel = loader.$("tinderModel").value || ns.webModel;
+    } else {
+      ns.host = loader.$("tinderHost").value.trim() || ns.host;
+      ns.model = loader.$("tinderModel").value || ns.model;
+    }
     tinderSaveSettings(); tinderConnect();
   });
   loader.$("btnTinderRefresh").addEventListener("click", () => {
     const ns = tinderSettings();
-    ns.host = loader.$("tinderHost").value.trim() || ns.host;
+    if (ns.provider === "web") {
+      ns.webBaseUrl = loader.$("tinderWebBase").value.trim() || ns.webBaseUrl;
+      ns.webApiKey = loader.$("tinderWebKey").value.trim();
+    } else {
+      ns.host = loader.$("tinderHost").value.trim() || ns.host;
+    }
     tinderSaveSettings(); tinderConnect(true);
   });
-  loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); fetchTinderContextLength(); });
+  loader.$("tinderProvider").addEventListener("change", () => {
+    const ns = tinderSettings();
+    ns.provider = loader.$("tinderProvider").value === "web" ? "web" : "ollama";
+    tinderSaveSettings();
+    loader.$("tinderOllamaFields").hidden = ns.provider === "web";
+    loader.$("tinderWebFields").hidden = ns.provider !== "web";
+    tinderModelCache = { at: 0, models: [] };
+    state.tinderBacklog = [];
+    state.tinderBusy = false; state.tinderPaused = false; state.tinderLastError = null;
+    tinderStatus(); tinderShow(); tinderConnect(true);
+  });
+  loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); const v = loader.$("tinderModel").value; if (ns.provider === "web") ns.webModel = v; else ns.model = v; tinderSaveSettings(); fetchTinderContextLength(); });
   loader.$("tinderBalance").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceMode = loader.$("tinderBalance").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderRandomTarget").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceRandom = loader.$("tinderRandomTarget").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
@@ -6175,10 +6352,16 @@ function openTinderModal() {
   loader.$("btnTinderPing").addEventListener("click", async () => {
     const ns = tinderSettings();
     const dot = loader.$("tinderDot");
-    if (!ns.model) { showToast("Pick a model first.", "warn"); return; }
+    if (ns.provider === "web" ? !ns.webModel : !ns.model) { showToast("Pick a model first.", "warn"); return; }
     if (dot) { dot.textContent = "pinging…"; dot.className = "text-[11px] text-amber-300"; }
     const t0 = Date.now();
     try {
+      if (ns.provider === "web") {
+        await webFetch("/models");
+        const ms = Date.now() - t0;
+        if (dot) { dot.textContent = `ping ok · ${ms}ms · web API`; dot.className = "text-[11px] text-emerald-300"; }
+        return;
+      }
       const vRes = await ollamaFetch(ns.host, "/api/version");
       const vj = await vRes.json();
       const show = await ollamaFetch(ns.host, "/api/show", { model: ns.model });

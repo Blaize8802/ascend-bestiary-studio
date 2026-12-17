@@ -5489,13 +5489,38 @@ function applyTheme(t) {
   const btn = loader.$("btnThemeToggle");
   if (btn) { const lbl = btn.querySelector("#themeLabel"); if (lbl) lbl.textContent = { dark: "Dark", light: "Light", system: "System", contrast: "HC" }[t] || t; else btn.textContent = "Theme: " + ({ dark: "Dark", light: "Light", system: "System", contrast: "HC" }[t] || t); }
 }
+
+function printRadarHtml(c) {
+  const totals = computeCombinedStats(c.base_stats || {}, c.species_skills);
+  const cards = RADAR_GROUPS.map(group => {
+    const keys = group.keys, n = keys.length, size = 132, cx = 66, cy = 66, R = 35, maxByKey = {};
+    keys.forEach(k => { maxByKey[k] = Math.max(1, Number((c.base_stats || {})[k]) || 0, ...state.creatures.map(x => Number((x.base_stats || {})[k]) || 0)); });
+    const pt = (i, value, k) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2, r = Math.max(0.02, Math.min(1, (Number(value) || 0) / maxByKey[k])) * R;
+      return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+    };
+    const base = keys.map((k, i) => pt(i, c.base_stats[k], k).map(v => v.toFixed(1)).join(",")).join(" ");
+    const total = keys.map((k, i) => pt(i, totals[k]?.total ?? c.base_stats[k], k).map(v => v.toFixed(1)).join(",")).join(" ");
+    const rings = [0.25, 0.5, 0.75, 1].map(f => '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * f) + '" fill="none" stroke="#d8cba8" stroke-width="0.7"/>').join("");
+    const axes = keys.map((k, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R) + '" y2="' + (cy + Math.sin(ang) * R) + '" stroke="#c9b991" stroke-width="0.7"/>';
+    }).join("");
+    const labels = keys.map((k, i) => {
+      const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      return '<text x="' + m.x + '" y="' + (m.y + 2) + '" text-anchor="' + m.anchor + '" font-size="7" fill="#675b46">' + label + '</text>';
+    }).join("");
+    return '<div class="radar-print-card"><b>' + group.label + '</b><svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + group.label + ' stat radar">' + rings + axes + '<polygon points="' + base + '" fill="#f59e0b" fill-opacity=".14" stroke="#c17b12" stroke-width="1.4"/><polygon points="' + total + '" fill="#10b981" fill-opacity=".12" stroke="#16865f" stroke-width="1.4"/>' + labels + '</svg></div>';
+  }).join("");
+  return '<div class="radar-print-grid">' + cards + '</div><div class="radar-print-legend">Amber = base · Green = with skills · each stat uses its own roster-max scale</div>';
+}
 function fieldGuideHtml() {
   const pages = state.creatures.map(c => {
     const stats = COMBAT_STAT_KEYS.map(k => `<tr><td>${k}</td><td>${Number((c.base_stats || {})[k]) || 0}</td></tr>`).join("");
     const defs = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
-    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table><p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
+    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table>${printRadarHtml(c)}<p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
   }).join("");
-  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.radar-print-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.radar-print-card{border:1px solid #d8cba8;border-radius:6px;padding:6px;text-align:center;min-width:0}.radar-print-card b{display:block;font-size:11px;margin-bottom:4px}.radar-print-card svg{width:100%;max-width:145px;height:auto}.radar-print-legend{font-size:9px;color:#7a6a4f;text-align:center;margin-bottom:8px}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
 }
 function shareSnapshotHtml() {
   const payload = JSON.stringify({ creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, exported_at: new Date().toISOString() });

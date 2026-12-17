@@ -99,7 +99,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   primePrompt.includes("PRIME EXAMPLE") && primePrompt.includes("Rotting Goblin") ? ok("built-in Tinder prompt uses the curated Prime shape example") : fail("built-in Tinder prompt ignored Prime Examples");
   const primeAttach = w.__rearrangeTest.tinderAutoAttach("creatures");
   primeAttach.includes("PRIME EXAMPLE") && primeAttach.includes("Rotting Goblin") ? ok("Tinder auto-attach uses the curated Prime shape example") : fail("Tinder auto-attach ignored Prime Examples");
-  primePrompt.includes('"prime_example": false') && primeAttach.includes('"prime_example": false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
+  primePrompt.includes('"prime_example":false') && primeAttach.includes('"prime_example":false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");

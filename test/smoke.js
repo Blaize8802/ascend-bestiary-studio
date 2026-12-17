@@ -9,6 +9,17 @@ const dom = new JSDOM(html, {
   runScripts: "dangerously",
   resources: "usable",
   pretendToBeVisual: true,
+  beforeParse(window) {
+    const store = new Map();
+    Object.defineProperty(window, "localStorage", { configurable: true, value: {
+      getItem: key => store.has(String(key)) ? store.get(String(key)) : null,
+      setItem: (key, value) => store.set(String(key), String(value)),
+      removeItem: key => store.delete(String(key)),
+      clear: () => store.clear(),
+      key: index => [...store.keys()][index] || null,
+      get length() { return store.size; }
+    }});
+  },
 });
 dom.window.addEventListener("error", (e) => errors.push(String(e.error || e.message)));
 

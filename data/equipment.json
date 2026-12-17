@@ -13,7 +13,8 @@
     },
     "defense_bonuses": {},
     "notes": "Common early-game slashing blade; weak against heavy Slash DEF.",
-    "weight": 2
+    "weight": 2,
+    "effect": "Passive: fast draw — the wielder's first attack each battle ignores 5 VS Slash on the defender."
   },
   {
     "equip_id": "iron_warhammer",
@@ -27,7 +28,8 @@
     "status_buildup": {},
     "defense_bonuses": {},
     "notes": "Blunt Strike weapon that crushes plated armors (Strike DEF is usually lowest).",
-    "weight": 2
+    "weight": 2,
+    "effect": "Passive: cleaving weight — strikes build +10 extra Poise damage against shielded foes."
   },
   {
     "equip_id": "dawn_spear",
@@ -44,7 +46,8 @@
     "status_buildup": {},
     "defense_bonuses": {},
     "notes": "Piercing Thrust spear infused with Holy light against Cursed and Fallen foes.",
-    "weight": 2
+    "weight": 2,
+    "effect": "Passive: first light — at Dawn the spear's thrusts treat target Holy DEF as 10 lower."
   },
   {
     "equip_id": "obsidian_plate",
@@ -62,14 +65,15 @@
       "Flame DEF": 24,
       "Poise": 38
     },
-    "notes": "Combat armor only \u2014 does NOT count toward evolution stat requirements.",
+    "notes": "Combat armor only — does NOT count toward evolution stat requirements.",
     "set_bonus": {
       "set_id": "obsidian_bulwark",
       "set_name": "Obsidian Bulwark",
       "pieces": 2,
       "effect": "+15% MaxHealth, immune to poison status"
     },
-    "weight": 8
+    "weight": 8,
+    "effect": "Passive: void-tempered plates absorb the first Void strike in a battle entirely."
   },
   {
     "equip_id": "poisonbite_ring",
@@ -89,7 +93,8 @@
       "pieces": 2,
       "effect": "+15% MaxHealth, immune to poison status"
     },
-    "weight": 1
+    "weight": 1,
+    "effect": "Passive: envenomed grip — the wearer's bites and claws add +6 Poison buildup."
   },
   {
     "equip_id": "abyssal_ward_charm",
@@ -104,6 +109,230 @@
       "Curse Resist": 50
     },
     "notes": "Protects against Curse instant-death buildup in crypts.",
+    "weight": 1,
+    "effect": "Passive: trench ward — Void and Water DEF apply a 5-point floor in the wearer's home region."
+  },
+  {
+    "equip_id": "ember_fang_dagger",
+    "name": "Ember Fang Dagger",
+    "slot": "Weapon",
+    "damage_types": [
+      "Physical - Slash",
+      "Fire"
+    ],
+    "physical_damage": 24,
+    "elemental_damage": {
+      "Fire": 12
+    },
+    "status_buildup": {
+      "Bleed": 14
+    },
+    "defense_bonuses": {},
+    "effect": "Passive: smoldering edge — bleed caused by this dagger cannot be staunchened while it stays hot.",
+    "notes": "A cheap fang re-forged with a cinder core; common among Cinder Reach outriders.",
+    "weight": 1
+  },
+  {
+    "equip_id": "rift_shard_caster",
+    "name": "Rift Shard Caster",
+    "slot": "Weapon",
+    "damage_types": [
+      "Void",
+      "Magic"
+    ],
+    "physical_damage": 8,
+    "elemental_damage": {
+      "Void": 30
+    },
+    "status_buildup": {
+      "Curse": 12
+    },
+    "defense_bonuses": {},
+    "effect": "Passive: thread-puller — each Void hit steals 4 of the target's stamina into the wielder.",
+    "notes": "Focus weapon grown around a stabilized rift shard; hums near the Abyssal Trench.",
+    "weight": 2
+  },
+  {
+    "equip_id": "magma_weave_mail",
+    "name": "Magma Weave Mail",
+    "slot": "Armor",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 34,
+      "VS Strike": 30,
+      "VS Slash": 36,
+      "VS Thrust": 30,
+      "Magic DEF": 22,
+      "Flame DEF": 58,
+      "Lightning DEF": 18,
+      "Holy DEF": 16,
+      "Void DEF": 16,
+      "Water DEF": 10,
+      "Poise": 40,
+      "Bleed Resist": 45,
+      "Poison Resist": 35,
+      "Curse Resist": 20
+    },
+    "effect": "Passive: heat sink — the first Fire strike against the wearer each battle heals 8 health instead.",
+    "notes": "Interlocking basalt scales over a magma-silk weave; heavy but kind to fire-blooded wearers.",
+    "weight": 9
+  },
+  {
+    "equip_id": "empyrean_scale_harness",
+    "name": "Empyrean Scale Harness",
+    "slot": "Armor",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 46,
+      "VS Strike": 38,
+      "VS Slash": 50,
+      "VS Thrust": 38,
+      "Magic DEF": 34,
+      "Flame DEF": 30,
+      "Lightning DEF": 30,
+      "Holy DEF": 44,
+      "Void DEF": 28,
+      "Water DEF": 24,
+      "Poise": 52,
+      "Bleed Resist": 55,
+      "Poison Resist": 45,
+      "Curse Resist": 45
+    },
+    "effect": "Passive: sky-girt — while airborne or on high ground, all DEF bonuses count +5 higher.",
+    "notes": "Harness cut from shed apex-dragon scale; only obeys a wearer it deems worthy.",
+    "weight": 8
+  },
+  {
+    "equip_id": "abyssal_silk_cloak",
+    "name": "Abyssal Silk Cloak",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 12,
+      "VS Strike": 10,
+      "VS Slash": 14,
+      "VS Thrust": 12,
+      "Magic DEF": 18,
+      "Flame DEF": 10,
+      "Lightning DEF": 10,
+      "Holy DEF": 12,
+      "Void DEF": 34,
+      "Water DEF": 20,
+      "Poise": 14,
+      "Bleed Resist": 20,
+      "Poison Resist": 30,
+      "Curse Resist": 40
+    },
+    "effect": "Passive: deep-current — the wearer's first ambush each battle is treated as undetected.",
+    "notes": "Woven from Empress-grade silk; movements read one beat late to onlookers.",
+    "weight": 1
+  },
+  {
+    "equip_id": "sovereign_sigil",
+    "name": "Sovereign Sigil",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 16,
+      "VS Strike": 14,
+      "VS Slash": 14,
+      "VS Thrust": 14,
+      "Magic DEF": 16,
+      "Flame DEF": 14,
+      "Lightning DEF": 14,
+      "Holy DEF": 14,
+      "Void DEF": 14,
+      "Water DEF": 14,
+      "Poise": 30,
+      "Bleed Resist": 25,
+      "Poison Resist": 25,
+      "Curse Resist": 30
+    },
+    "effect": "Passive: banner unseen — allies fighting beside the bearer gain +5% STR and +5 Poise.",
+    "notes": "Command-badge of a dead kingdom; resonates with creatures that lead packs.",
+    "weight": 1
+  },
+  {
+    "equip_id": "cataclysm_crown",
+    "name": "Cataclysm Crown",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 22,
+      "VS Strike": 18,
+      "VS Slash": 18,
+      "VS Thrust": 18,
+      "Magic DEF": 26,
+      "Flame DEF": 22,
+      "Lightning DEF": 22,
+      "Holy DEF": 18,
+      "Void DEF": 26,
+      "Water DEF": 18,
+      "Poise": 44,
+      "Bleed Resist": 35,
+      "Poison Resist": 35,
+      "Curse Resist": 55
+    },
+    "effect": "Passive: word of ending — once per battle, the wearer's next skill treats all target DEF as 10 lower.",
+    "notes": "Only a blessed apex sovereign can wear it without the crown's verdict.",
+    "weight": 2
+  },
+  {
+    "equip_id": "titan_anvil_hammer",
+    "name": "Titan Anvil Hammer",
+    "slot": "Weapon",
+    "damage_types": [
+      "Physical - Regular"
+    ],
+    "physical_damage": 58,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {},
+    "effect": "Passive: forge rhythm — consecutive hits on the same target add +6 power each, up to +24.",
+    "notes": "Forged in the Ashen Titan's own kilns; doubles as a smithing anvil at rest.",
+    "weight": 14
+  },
+  {
+    "equip_id": "requiem_chime",
+    "name": "Requiem Chime",
+    "slot": "Accessory",
+    "damage_types": [],
+    "physical_damage": 0,
+    "elemental_damage": {},
+    "status_buildup": {},
+    "defense_bonuses": {
+      "Physical DEF": 10,
+      "VS Strike": 8,
+      "VS Slash": 8,
+      "VS Thrust": 8,
+      "Magic DEF": 20,
+      "Flame DEF": 12,
+      "Lightning DEF": 12,
+      "Holy DEF": 30,
+      "Void DEF": 20,
+      "Water DEF": 12,
+      "Poise": 12,
+      "Bleed Resist": 18,
+      "Poison Resist": 18,
+      "Curse Resist": 44
+    },
+    "effect": "Passive: last rites — curses on the wearer decay twice as fast as they build.",
+    "notes": "A small silver bell carried by those who lay the restless dead to sleep.",
     "weight": 1
   }
 ]

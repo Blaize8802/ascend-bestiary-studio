@@ -156,13 +156,32 @@
       avg: Math.round(e.powers.reduce((a, b) => a + b, 0) / e.powers.length),
       min: Math.min(...e.powers), max: Math.max(...e.powers)
     }));
-    const inDegrees = creatures.map(c => ({ species: c.species, indeg: indeg[c.species], outdeg: outdeg[c.species], tier: Number(c.tier) || 1 }));
+    const inDegrees = creatures.map(c => ({ species: c.species, indeg: indeg[c.species], outdeg: outdeg[c.species], tier: Number(c.tier) || 1, rarity: c.rarity || "Common" }));
+    const RARITY_ORDER = ["Common", "Rare", "Mythic", "Fallen"];
+    const byTierRarity = {};
+    creatures.forEach(c => {
+      const t = Math.round(Number(c.tier) || 1);
+      const e = byTierRarity[t] || (byTierRarity[t] = { tier: t, Common: 0, Rare: 0, Mythic: 0, Fallen: 0 });
+      e[c.rarity] = (e[c.rarity] || 0) + 1;
+    });
+    const rarityRows = Object.values(byTierRarity).sort((a, b) => a.tier - b.tier).map(r => ({
+      tier: r.tier, Common: r.Common, Rare: r.Rare, Mythic: r.Mythic, Fallen: r.Fallen,
+      noOnRamp: !r.Common && !r.Rare,
+      noCeiling: !r.Mythic && !r.Fallen
+    }));
+    const total = creatures.length || 1;
+    const pyramid = { Common: 0, Rare: 0, Mythic: 0, Fallen: 0 };
+    creatures.forEach(c => { const r = RARITY_ORDER.includes(c.rarity) ? c.rarity : "Common"; pyramid[r] = (pyramid[r] || 0) + 1; });
+    const inverted = pyramid.Common <= pyramid.Rare || pyramid.Rare < pyramid.Mythic;
     return {
       tiers: tierRows,
       inDegrees,
       mostTargeted: inDegrees.filter(x => x.indeg > 0).sort((a, b) => b.indeg - a.indeg).slice(0, 10),
       noIncoming: inDegrees.filter(x => x.indeg === 0 && x.tier > 1).map(x => x.species),
-      leaves: inDegrees.filter(x => x.outdeg === 0).map(x => x.species)
+      leaves: inDegrees.filter(x => x.outdeg === 0).map(x => x.species),
+      rarityRows,
+      pyramid: RARITY_ORDER.map(r => ({ rarity: r, count: pyramid[r] || 0, pct: Math.round(100 * (pyramid[r] || 0) / total) })),
+      pyramidInverted: inverted
     };
   }
 

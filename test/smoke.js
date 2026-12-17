@@ -27,12 +27,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   ok("app booted");
 
   const nodeCount = d.querySelectorAll("#nodesLayer .web-node").length;
-  nodeCount === 63 ? ok(`web rendered ${nodeCount} nodes`) : fail(`expected 63 web nodes, got ${nodeCount}`);
+  const expectedNodes = w.ASCEND_DATA.creatures.length;
+  nodeCount === expectedNodes ? ok(`web rendered ${nodeCount} nodes`) : fail(`expected ${expectedNodes} web nodes, got ${nodeCount}`);
   const edgeCount = d.querySelectorAll("#edgesLayer .evo-edge-group").length;
   edgeCount > 40 ? ok(`web rendered ${edgeCount} edges`) : fail(`expected >40 edges, got ${edgeCount}`);
 
   // header counts
-  if ($("headerCounts").textContent.includes("63 Species")) ok("header counts updated"); else fail("header counts: " + $("headerCounts").textContent);
+  const expectHeader = `${w.ASCEND_DATA.creatures.length} Species \u00b7 ${w.ASCEND_DATA.evolutions.length} Paths`;
+  if ($("headerCounts").textContent.includes(expectHeader)) ok("header counts updated"); else fail("header counts: " + $("headerCounts").textContent);
 
   // select a node
   const rot = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Rotting Goblin");
@@ -56,9 +58,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnViewCodex").click(); await sleep(30);
   d.querySelectorAll("#codexIndexList .codex-idx-btn").length > 0 ? ok("codex view renders") : fail("codex list empty");
   $("btnViewSkills").click(); await sleep(30);
-  d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 20 ? ok("skills view renders 20 skills") : fail("skills list wrong");
+  d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === w.ASCEND_DATA.skills.length ? ok(`skills view renders ${w.ASCEND_DATA.skills.length} skills`) : fail("skills list wrong");
   $("btnViewEquip").click(); await sleep(30);
-  d.querySelectorAll("#equipIndexList .eq-idx-btn").length === 6 ? ok("equipment view renders 6 items") : fail("equipment list wrong");
+  d.querySelectorAll("#equipIndexList .eq-idx-btn").length === w.ASCEND_DATA.equipment.length ? ok(`equipment view renders ${w.ASCEND_DATA.equipment.length} items`) : fail("equipment list wrong");
   $("btnViewFallen").click(); await sleep(30);
   d.querySelectorAll("#fallenGrid .fallen-card").length > 0 ? ok("fallen gallery renders") : fail("fallen gallery empty");
   $("btnViewWeb").click(); await sleep(30);
@@ -198,13 +200,15 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("#modalBody").textContent.includes("wraith_touch") && $("#modalBody").textContent.includes("companion record for") ? ok("companion skill card shows with companion tag") : fail("companion skill card missing");
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnViewSkills").click(); await sleep(30);
-    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 21 ? ok("companion skill approves into skills.json (20 → 21)") : fail("companion skill merge failed");
+    const skAfterCompanion = d.querySelectorAll("#skillsIndexList .skill-idx-btn").length;
+    skAfterCompanion === w.ASCEND_DATA.skills.length + 1 ? ok(`companion skill approves into skills.json (${w.ASCEND_DATA.skills.length} → ${skAfterCompanion})`) : fail("companion skill merge failed");
     $("btnCloseModal").click(); await sleep(30);
     (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnCloseModal").click(); await sleep(30);
     $("btnViewEquip").click(); await sleep(30);
-    d.querySelectorAll("#equipIndexList .eq-idx-btn").length === 7 ? ok("companion equipment approves into equipment.json (6 → 7)") : fail("companion equipment merge failed");
+    const eqAfterCompanion = d.querySelectorAll("#equipIndexList .eq-idx-btn").length;
+    eqAfterCompanion === w.ASCEND_DATA.equipment.length + 1 ? ok(`companion equipment approves into equipment.json (${w.ASCEND_DATA.equipment.length} → ${eqAfterCompanion})`) : fail("companion equipment merge failed");
     $("btnCloseModal").click(); await sleep(30);
     (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
     $("#btnTinderApprove").click(); await sleep(60);
@@ -219,7 +223,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     tinderLastPrompt.includes("YOUR TASK") && tinderLastPrompt.includes("data/skills.json") && tinderLastPrompt.includes("AUTO-ATTACHED LIVE FILES") ? ok("template roll sends full prompt sandwich + live auto-attach") : fail("template prompt sandwich missing");
     $("#btnTinderApprove").click(); await sleep(30);
     $("btnViewSkills").click(); await sleep(30);
-    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === 22 ? ok("tinder template approve merges skill record (21 → 22)") : fail("template skill merge failed");
+    d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === skAfterCompanion + 1 ? ok("tinder template approve merges skill record") : fail("template skill merge failed");
     const evoOpt = [...tplSel.options].find(o => o.textContent.includes("Evolution Path"));
     tplSel.value = evoOpt.value;
     tplSel.dispatchEvent(new w.Event("change", { bubbles: true }));

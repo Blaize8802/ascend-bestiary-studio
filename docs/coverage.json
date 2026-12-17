@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-12-17T02:00:16.189Z",
+  "creatures": {
+    "total": 68,
+    "with_images": 0,
+    "with_origin_myth": 68,
+    "with_training": 68,
+    "with_region": 68,
+    "with_tool_use": 56
+  },
+  "skills": {
+    "total": 30,
+    "active": 16,
+    "active_missing_damage_types": 0
+  },
+  "equipment": {
+    "total": 15,
+    "with_effect": 15,
+    "by_slot": {
+      "Weapon": 6,
+      "Armor": 3,
+      "Accessory": 6
+    }
+  },
+  "evolutions": {
+    "total": 61,
+    "with_lore": 61
+  },
+  "tiers": {
+    "1": 8,
+    "2": 21,
+    "3": 18,
+    "4": 12,
+    "5": 4,
+    "6": 4,
+    "7": 1
+  }
+}

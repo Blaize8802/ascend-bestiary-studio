@@ -98,7 +98,11 @@ const rep = R.balanceReport(
   c => ({ A: 10, B: 20, C: 30 })[c.species]
 );
 eq("report: tier rows", rep.tiers.map(t => [t.tier, t.count, t.avg]), [[1, 1, 10], [2, 2, 25]]);
-eq("report: most targeted", rep.mostTargeted[0], { species: "C", indeg: 2, outdeg: 0, tier: 2 });
+eq("report: most targeted", (({ species, indeg, outdeg, tier }) => ({ species, indeg, outdeg, tier }))(rep.mostTargeted[0]), { species: "C", indeg: 2, outdeg: 0, tier: 2 });
+eq("report: pyramid counts", rep.pyramid.map(p => [p.rarity, p.count]), [["Common", 3], ["Rare", 0], ["Mythic", 0], ["Fallen", 0]]);
+eq("report: pyramid healthy when Common dominates", rep.pyramidInverted, false);
+eq("report: rarity rows cover tiers", rep.rarityRows.map(r => r.tier), [1, 2]);
+eq("report: tier 2 has no ceiling", rep.rarityRows[1].noCeiling, true);
 eq("report: noIncoming only tier>1", rep.noIncoming, []);
 eq("report: leaves", rep.leaves.sort(), ["C"]);
 

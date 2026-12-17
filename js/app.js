@@ -1835,9 +1835,15 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
   const issues = [];
   const defKeys = Object.keys(tdefs?.defense_stats || {});
   const seenSp = new Set();
+  const seenEn = new Map();
+  const regionIds = new Set((state.regions || []).map(r => r.region_id));
   creatures.forEach(c => {
     if (seenSp.has(c.species)) issues.push({ sev: "error", area: "Creature", msg: `Duplicate species name: "${c.species}"` });
     seenSp.add(c.species);
+    const en = c.names && c.names.en;
+    if (en) { if (seenEn.has(en) && seenEn.get(en) !== c.species) issues.push({ sev: "warn", area: "Creature", msg: `Display name "${en}" used by both ${seenEn.get(en)} and ${c.species}` }); else seenEn.set(en, c.species); }
+    if (!(Array.isArray(c.region_ids) && c.region_ids.length)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: no region_ids (renders outside every region blob)` });
+    (c.region_ids || []).forEach(r => { if (regionIds.size && !regionIds.has(r)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: unknown region_id "${r}"` }); });
     if (!(Number(c.tier) >= 1)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: Tier 0 is banned (tier must be >= 1)` });
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
@@ -1859,6 +1865,7 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;
     if (s.activation === "Active" && hasBuffs) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Pure Active skills must have empty stat_buffs (world rule)` });
     if (s.activation === "Passive" && (s.base_power || 0) > 0) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Pure Passive skills must not have base_power (world rule)` });
+    if (s.activation !== "Passive" && !(s.damage_types || []).length) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Active skills must declare at least one damage type (duel simulator cannot score it)` });
     if (s.milestone_evolution?.evolves_to && !skills.some(x => x.name === s.milestone_evolution.evolves_to)) issues.push({ sev: "warn", area: "Skill", msg: `${s.name}: milestone evolves to unknown skill "${s.milestone_evolution.evolves_to}"` });
   });
   equipment.forEach(eq => {
@@ -2704,6 +2711,14 @@ function openAnalyticsModal() {
           <div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-slate-400 mb-1">Flow gaps</div>
             <div class="text-[11px] text-amber-300">${rep.noIncoming.length ? `${rep.noIncoming.length} non-root species with no way in: ${escapeHtml(rep.noIncoming.join(", "))}` : "Every non-root species is reachable."}</div>
             <div class="text-[11px] text-slate-400 mt-1">${rep.leaves.length} dead-ends (no paths out): ${escapeHtml(rep.leaves.slice(0, 8).join(", "))}${rep.leaves.length > 8 ? "…" : ""}</div>
+          </div>
+        </div>
+        <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-slate-400 mb-1">Rarity shape ${rep.pyramidInverted ? '<span class="text-rose-300">(inverted pyramid — Common should outnumber Rare, Rare outnumber Mythic)</span>' : '<span class="text-emerald-300">(healthy)</span>'}</div>
+            <div class="flex flex-wrap gap-1 text-[10px]">${rep.pyramid.map(p => `<span class="px-1.5 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-200">${p.rarity}: <b>${p.count}</b> (${p.pct}%)</span>`).join("")}</div>
+          </div>
+          <div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-slate-400 mb-1">Per-tier rarity coverage</div>
+            ${rep.rarityRows.map(r => `<div class="text-[11px] flex gap-2"><span class="text-amber-200 font-semibold w-10">T${r.tier}</span><span class="text-slate-400">C${r.Common} · R${r.Rare} · M${r.Mythic} · F${r.Fallen}</span>${r.noOnRamp ? '<span class="text-rose-300">no Common/Rare on-ramp</span>' : ""}${r.noCeiling ? '<span class="text-amber-300">no Mythic/Fallen ceiling</span>' : ""}</div>`).join("")}
           </div>
         </div></div>`; })()}
     </div>`);

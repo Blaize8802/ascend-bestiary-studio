@@ -1326,6 +1326,10 @@
       {
         "skill_id": "pack_ambush",
         "level": 2
+      },
+      {
+        "skill_id": "ember_sprint",
+        "level": 1
       }
     ],
     "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -1520,7 +1524,9 @@
       "en": "Hobgoblin",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "underdark"
+    ],
     "notes": "",
     "growth_curve": "early",
     "migration": {
@@ -2029,7 +2035,9 @@
       "en": "Ogre",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "underdark"
+    ],
     "notes": "",
     "growth_curve": "balanced",
     "migration": {
@@ -2677,7 +2685,9 @@
       "en": "High Orc",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "alpine_passes"
+    ],
     "notes": "",
     "growth_curve": "early",
     "migration": {
@@ -2846,7 +2856,9 @@
       "en": "Gaunt Orc",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "alpine_passes"
+    ],
     "notes": "",
     "growth_curve": "early",
     "migration": {
@@ -3003,7 +3015,9 @@
       "en": "Orc Warlord",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "alpine_passes"
+    ],
     "notes": "",
     "growth_curve": "balanced",
     "migration": {
@@ -3467,6 +3481,10 @@
       {
         "skill_id": "iron_hide",
         "level": 1
+      },
+      {
+        "skill_id": "ember_sprint",
+        "level": 1
       }
     ],
     "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -3635,6 +3653,10 @@
       {
         "skill_id": "iron_hide",
         "level": 4
+      },
+      {
+        "skill_id": "magma_plating",
+        "level": 3
       }
     ],
     "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
@@ -3799,6 +3821,10 @@
       {
         "skill_id": "pack_ambush",
         "level": 2
+      },
+      {
+        "skill_id": "worldsight",
+        "level": 1
       }
     ],
     "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -3994,7 +4020,9 @@
       "en": "Kobold Knight",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "underdark"
+    ],
     "notes": "",
     "growth_curve": "early",
     "migration": {
@@ -4454,6 +4482,10 @@
       },
       {
         "skill_id": "adamant_carapace",
+        "level": 2
+      },
+      {
+        "skill_id": "storm_call",
         "level": 2
       }
     ],
@@ -6613,6 +6645,10 @@
       {
         "skill_id": "necrotic_aura",
         "level": 1
+      },
+      {
+        "skill_id": "sovereign_aura",
+        "level": 1
       }
     ],
     "wild_vs_raised_note": "Wild specimens survive on instinct, but parent- or tamer-raised individuals reach higher stat quotas and stronger branches.",
@@ -7952,7 +7988,9 @@
       "en": "Giant Slime",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "mist_mire"
+    ],
     "notes": "",
     "growth_curve": "early",
     "migration": {
@@ -8435,7 +8473,9 @@
       "en": "Tidal Ooze",
       "jp": ""
     },
-    "region_ids": [],
+    "region_ids": [
+      "mist_mire"
+    ],
     "notes": "",
     "growth_curve": "balanced",
     "migration": {
@@ -10385,6 +10425,811 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
+    }
+  },
+  {
+    "species": "Worldshaker Titan",
+    "tier": 6,
+    "tags": [
+      "Giant",
+      "Titan",
+      "Elemental"
+    ],
+    "habitat": "Cinder Reach kilns",
+    "diet": "Lithovore",
+    "behavior": "Slow & territorial",
+    "size_height": "12m",
+    "combat_style": "seismic strikes, forge-fire body",
+    "danger_rank": "SS",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "The Ashen Titan's final forge-form: a walking mountain whose heartbeat is a kiln, said to have shaped the Cinder Reach itself.",
+    "base_stats": {
+      "STR": 57,
+      "CON": 52,
+      "END": 39
+    },
+    "recommended_training": [
+      "Train Combat Mastery",
+      "Train Blacksmithing"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "titan_quake",
+        "level": 4
+      },
+      {
+        "skill_id": "magma_plating",
+        "level": 5
+      },
+      {
+        "skill_id": "adamant_carapace",
+        "level": 5
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 91,
+      "VS Strike": 73,
+      "VS Slash": 114,
+      "VS Thrust": 91,
+      "Magic DEF": 75,
+      "Flame DEF": 75,
+      "Lightning DEF": 75,
+      "Holy DEF": 75,
+      "Void DEF": 75,
+      "Water DEF": 75,
+      "Poise": 107,
+      "Bleed Resist": 169,
+      "Poison Resist": 169,
+      "Curse Resist": 150
+    },
+    "climate": {
+      "temp_min_c": 25,
+      "temp_max_c": 115,
+      "zone": "Volcanic heat"
+    },
+    "names": {
+      "en": "Worldshaker Titan",
+      "jp": ""
+    },
+    "region_ids": [
+      "cinder_reach"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Volcanic heat",
+      "summer": "Volcanic heat",
+      "autumn": "Volcanic heat",
+      "winter": "Humid mire"
+    },
+    "starred": false,
+    "diet_web": {
+      "prey": [
+        "Orc Forgeguard",
+        "Crimson Boar",
+        "Ironclad Tarantula"
+      ],
+      "predators": []
+    },
+    "activity_budget": {
+      "hunt": 30,
+      "rest": 35,
+      "patrol": 15,
+      "active_hours": "Daytime"
+    },
+    "life_expectancy_years": 105,
+    "maturity_days": 63,
+    "reproduction": {
+      "season": "autumn",
+      "clutch_size": 1,
+      "parental_care": false
+    },
+    "dimorphism": {
+      "male_stat_mods": {
+        "STR": 1,
+        "MaxHealth": 3
+      },
+      "female_stat_mods": {
+        "AGI": 1,
+        "MaxMana": 3
+      }
+    },
+    "fear_triggers": [
+      "nothing recorded"
+    ],
+    "vocalization": {
+      "language": "Mimicry speech",
+      "pack_coordination": false
+    },
+    "symbionts": [
+      {
+        "species": "Obsidian Colossus",
+        "effect": "shares territory; +5% defense while allied"
+      }
+    ],
+    "territory_km2": 540,
+    "rumors": [
+      "Trappers speak of Worldshaker Titan signs near cinder reach kilns — none have brought back proof.",
+      "An old ranger claims the Worldshaker Titan only shows itself when the Volcanic heat turn."
+    ],
+    "trainer_difficulty": 5,
+    "taming": {
+      "method": "Combat dominance then bonding",
+      "item": "foraged greens",
+      "modifier": -25
+    },
+    "anatomy": [
+      "colossal"
+    ],
+    "stealth_footprint": 1,
+    "population": {
+      "cinder_reach": "mythic"
+    },
+    "altitude_band": "lowlands",
+    "weather_affinity": {
+      "thrives": [
+        "Heatwave"
+      ],
+      "weakened": [
+        "Rain"
+      ]
+    },
+    "faction": "Cinder Pact",
+    "origin_myth": "When an Ashen Titan's kiln-heart has absorbed a century of forge-fire, it ceases shaping metal and begins shaping the land itself.",
+    "named_specimens": [],
+    "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+    "role": "tank",
+    "pack_size": 1,
+    "pair_bond": null,
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Crude",
+      "max_complexity": "tears up terrain, hurls burning debris"
+    }
+  },
+  {
+    "species": "Empyrean Dragon Sovereign",
+    "tier": 6,
+    "tags": [
+      "Dragon",
+      "Celestial",
+      "Elemental"
+    ],
+    "habitat": "Above the Mountain Gate",
+    "diet": "Carnivore",
+    "behavior": "Regal & far-seeing",
+    "size_height": "9m",
+    "combat_style": "sky dominion, heavenrend flame",
+    "danger_rank": "SS",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "An Apex Sky Dragon that has outflown every challenger and every horizon; the sky under its wings is considered claimed territory.",
+    "base_stats": {
+      "STR": 52,
+      "INT": 52,
+      "CON": 47
+    },
+    "recommended_training": [
+      "Train Wind Magic",
+      "Train Lightning Magic"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "heavenrend_roar",
+        "level": 4
+      },
+      {
+        "skill_id": "dragon_breath",
+        "level": 5
+      },
+      {
+        "skill_id": "storm_call",
+        "level": 4
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 91,
+      "VS Strike": 73,
+      "VS Slash": 140,
+      "VS Thrust": 91,
+      "Magic DEF": 75,
+      "Flame DEF": 108,
+      "Lightning DEF": 75,
+      "Holy DEF": 114,
+      "Void DEF": 95,
+      "Water DEF": 75,
+      "Poise": 150,
+      "Bleed Resist": 169,
+      "Poison Resist": 169,
+      "Curse Resist": 150
+    },
+    "climate": {
+      "temp_min_c": -6,
+      "temp_max_c": 18,
+      "zone": "Alpine passes"
+    },
+    "names": {
+      "en": "Empyrean Dragon Sovereign",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false,
+    "diet_web": {
+      "prey": [
+        "Orc",
+        "Human",
+        "Dragonewt"
+      ],
+      "predators": []
+    },
+    "activity_budget": {
+      "hunt": 30,
+      "rest": 35,
+      "patrol": 15,
+      "active_hours": "Daytime"
+    },
+    "life_expectancy_years": 105,
+    "maturity_days": 63,
+    "reproduction": {
+      "season": "summer",
+      "clutch_size": 1,
+      "parental_care": false
+    },
+    "dimorphism": {
+      "male_stat_mods": {
+        "STR": 1,
+        "MaxHealth": 3
+      },
+      "female_stat_mods": {
+        "AGI": 1,
+        "MaxMana": 3
+      }
+    },
+    "fear_triggers": [
+      "nothing recorded"
+    ],
+    "vocalization": {
+      "language": "Crystal-song",
+      "pack_coordination": false
+    },
+    "symbionts": [],
+    "territory_km2": 390,
+    "rumors": [
+      "Trappers speak of Empyrean Dragon Sovereign signs near above the mountain gate — none have brought back proof.",
+      "An old ranger claims the Empyrean Dragon Sovereign only shows itself when the Alpine passes turn."
+    ],
+    "trainer_difficulty": 5,
+    "taming": {
+      "method": "Combat dominance then bonding",
+      "item": "foraged greens",
+      "modifier": -25
+    },
+    "anatomy": [
+      "bipedal"
+    ],
+    "stealth_footprint": 1,
+    "population": {
+      "alpine_passes": "mythic"
+    },
+    "altitude_band": "montane",
+    "weather_affinity": {
+      "thrives": [
+        "Wind"
+      ],
+      "weakened": [
+        "Fog"
+      ]
+    },
+    "faction": "Frost Tribunal",
+    "origin_myth": "The Mountain Gate accepts many, but the sky above it is a second gate with no door — only the Sovereign has ever flown back down through it.",
+    "named_specimens": [],
+    "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+    "role": "tank",
+    "pack_size": 1,
+    "pair_bond": null,
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—"
+    }
+  },
+  {
+    "species": "Voidlace Matriarch",
+    "tier": 6,
+    "tags": [
+      "Insectoid",
+      "Voidborn",
+      "DemiDemon"
+    ],
+    "habitat": "Abyssal trench shelves",
+    "diet": "Carnivore",
+    "behavior": "Patient & calculating",
+    "size_height": "6m",
+    "combat_style": "void snares, layered ambush",
+    "danger_rank": "SS",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "The Empress's web has grown past the trench walls and into the spaces between; her larder of lost travelers is the stuff of sailor's hymns.",
+    "base_stats": {
+      "ARC": 57,
+      "INT": 47,
+      "AGI": 42
+    },
+    "recommended_training": [
+      "Train Stealth",
+      "Train Ambush"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "void_lace_weaving",
+        "level": 4
+      },
+      {
+        "skill_id": "venom_glands",
+        "level": 5
+      },
+      {
+        "skill_id": "spider_silk_weaving",
+        "level": 5
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 91,
+      "VS Strike": 73,
+      "VS Slash": 114,
+      "VS Thrust": 91,
+      "Magic DEF": 75,
+      "Flame DEF": 75,
+      "Lightning DEF": 75,
+      "Holy DEF": 75,
+      "Void DEF": 75,
+      "Water DEF": 75,
+      "Poise": 107,
+      "Bleed Resist": 169,
+      "Poison Resist": 169,
+      "Curse Resist": 150
+    },
+    "climate": {
+      "temp_min_c": -14,
+      "temp_max_c": 12,
+      "zone": "Abyssal cold"
+    },
+    "names": {
+      "en": "Voidlace Matriarch",
+      "jp": ""
+    },
+    "region_ids": [
+      "abyssal_trench"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Abyssal cold",
+      "summer": "Abyssal cold",
+      "autumn": "Abyssal cold",
+      "winter": "Humid mire"
+    },
+    "starred": false,
+    "diet_web": {
+      "prey": [
+        "Blood Lord",
+        "Orc Disaster",
+        "Blood Raid Empress"
+      ],
+      "predators": []
+    },
+    "activity_budget": {
+      "hunt": 30,
+      "rest": 35,
+      "patrol": 15,
+      "active_hours": "Daytime"
+    },
+    "life_expectancy_years": 105,
+    "maturity_days": 63,
+    "reproduction": {
+      "season": "summer",
+      "clutch_size": 1,
+      "parental_care": false
+    },
+    "dimorphism": {
+      "male_stat_mods": {
+        "STR": 1,
+        "MaxHealth": 3
+      },
+      "female_stat_mods": {
+        "AGI": 1,
+        "MaxMana": 3
+      }
+    },
+    "fear_triggers": [
+      "nothing recorded"
+    ],
+    "vocalization": {
+      "language": "Silent signs",
+      "pack_coordination": false
+    },
+    "symbionts": [
+      {
+        "species": "Rift Weaver",
+        "effect": "shares territory; +5% defense while allied"
+      }
+    ],
+    "territory_km2": 390,
+    "rumors": [
+      "Trappers speak of Voidlace Matriarch signs near abyssal trench shelves — none have brought back proof.",
+      "An old ranger claims the Voidlace Matriarch only shows itself when the Abyssal cold turn."
+    ],
+    "trainer_difficulty": 5,
+    "taming": {
+      "method": "Combat dominance then bonding",
+      "item": "foraged greens",
+      "modifier": -25
+    },
+    "anatomy": [
+      "bipedal"
+    ],
+    "stealth_footprint": 1,
+    "population": {
+      "abyssal_trench": "mythic"
+    },
+    "altitude_band": "abyssal",
+    "weather_affinity": {
+      "thrives": [
+        "Fog"
+      ],
+      "weakened": [
+        "Clear"
+      ]
+    },
+    "faction": "Abyssal Choir",
+    "origin_myth": "Sailors say the trench learned to weave where the Empress taught it, and that her oldest snare has been closing for three generations.",
+    "named_specimens": [],
+    "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+    "role": "tank",
+    "pack_size": 1,
+    "pair_bond": null,
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "pressure-woven abyssal looms"
+    }
+  },
+  {
+    "species": "Sepulcher Archon",
+    "tier": 6,
+    "tags": [
+      "Undead",
+      "Celestial",
+      "Spirit"
+    ],
+    "habitat": "Crypt Hollows reliquaries",
+    "diet": "None (undead)",
+    "behavior": "Ceremonial & inexorable",
+    "size_height": "4m",
+    "combat_style": "requiem magic, wardentomb",
+    "danger_rank": "SS",
+    "rarity": "Mythic",
+    "discovery_status": "discovered",
+    "flavor_bio": "A Seraph that has heard every confession the crypts could hold; it does not hunt the living so much as administer them.",
+    "base_stats": {
+      "WIS": 57,
+      "CHA": 47,
+      "WIL": 47
+    },
+    "recommended_training": [
+      "Train Necrotic Aura",
+      "Train Astral Resonance"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "requiem_bell",
+        "level": 4
+      },
+      {
+        "skill_id": "necrotic_aura",
+        "level": 5
+      },
+      {
+        "skill_id": "astral_resonance",
+        "level": 5
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 91,
+      "VS Strike": 73,
+      "VS Slash": 114,
+      "VS Thrust": 91,
+      "Magic DEF": 75,
+      "Flame DEF": 75,
+      "Lightning DEF": 75,
+      "Holy DEF": 99,
+      "Void DEF": 121,
+      "Water DEF": 75,
+      "Poise": 126,
+      "Bleed Resist": 221,
+      "Poison Resist": 169,
+      "Curse Resist": 208
+    },
+    "climate": {
+      "temp_min_c": -10,
+      "temp_max_c": 16,
+      "zone": "Alpine passes"
+    },
+    "names": {
+      "en": "Sepulcher Archon",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false,
+    "diet_web": {
+      "prey": [
+        "Orc",
+        "Human",
+        "Dragonewt"
+      ],
+      "predators": []
+    },
+    "activity_budget": {
+      "hunt": 30,
+      "rest": 35,
+      "patrol": 15,
+      "active_hours": "Daytime"
+    },
+    "life_expectancy_years": 105,
+    "maturity_days": 63,
+    "reproduction": {
+      "season": "spring",
+      "clutch_size": 1,
+      "parental_care": false
+    },
+    "dimorphism": {
+      "male_stat_mods": {
+        "STR": 1,
+        "MaxHealth": 3
+      },
+      "female_stat_mods": {
+        "AGI": 1,
+        "MaxMana": 3
+      }
+    },
+    "fear_triggers": [
+      "nothing recorded"
+    ],
+    "vocalization": {
+      "language": "Mimicry speech",
+      "pack_coordination": false
+    },
+    "symbionts": [],
+    "territory_km2": 390,
+    "rumors": [
+      "Trappers speak of Sepulcher Archon signs near crypt hollows reliquaries — none have brought back proof.",
+      "An old ranger claims the Sepulcher Archon only shows itself when the Alpine passes turn."
+    ],
+    "trainer_difficulty": 5,
+    "taming": {
+      "method": "Combat dominance then bonding",
+      "item": "foraged greens",
+      "modifier": -25
+    },
+    "anatomy": [
+      "floating"
+    ],
+    "stealth_footprint": 1,
+    "population": {
+      "alpine_passes": "mythic"
+    },
+    "altitude_band": "montane",
+    "weather_affinity": {
+      "thrives": [
+        "Wind"
+      ],
+      "weakened": [
+        "Fog"
+      ]
+    },
+    "faction": "Frost Tribunal",
+    "origin_myth": "Every reliquary bell in the Crypt Hollows is tuned to one note; the Archon is what answers when they are all rung at once.",
+    "named_specimens": [],
+    "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+    "role": "tank",
+    "pack_size": 1,
+    "pair_bond": null,
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "Expert",
+      "max_complexity": "ossuary architecture, relic apparatus"
+    }
+  },
+  {
+    "species": "Cataclysm Sovereign",
+    "tier": 7,
+    "tags": [
+      "Dragon",
+      "Celestial",
+      "Cursed"
+    ],
+    "habitat": "Wherever the edict lands",
+    "diet": "None (blessed)",
+    "behavior": "Inevitable",
+    "size_height": "14m",
+    "combat_style": "apocalypse edict, world-shaping flame",
+    "danger_rank": "SS",
+    "rarity": "Mythic",
+    "discovery_status": "secret",
+    "flavor_bio": "The god-touched terminus of dragon lineage: a sovereign that has spoken the Edict and must now carry it until the world agrees.",
+    "base_stats": {
+      "STR": 68,
+      "INT": 68,
+      "CON": 61
+    },
+    "recommended_training": [
+      "Train Astral Resonance",
+      "Train Combat Mastery"
+    ],
+    "images": [],
+    "variants": [],
+    "species_skills": [
+      {
+        "skill_id": "apocalypse_edict",
+        "level": 5
+      },
+      {
+        "skill_id": "heavenrend_roar",
+        "level": 5
+      },
+      {
+        "skill_id": "sovereign_aura",
+        "level": 5
+      }
+    ],
+    "wild_vs_raised_note": "Virtually unseen in the wild; requires dedicated raising by a parent or skilled tamer to meet full evolution quotas.",
+    "defense_stats": {
+      "Physical DEF": 118,
+      "VS Strike": 95,
+      "VS Slash": 182,
+      "VS Thrust": 118,
+      "Magic DEF": 98,
+      "Flame DEF": 140,
+      "Lightning DEF": 98,
+      "Holy DEF": 148,
+      "Void DEF": 124,
+      "Water DEF": 98,
+      "Poise": 195,
+      "Bleed Resist": 220,
+      "Poison Resist": 220,
+      "Curse Resist": 195
+    },
+    "climate": {
+      "temp_min_c": -6,
+      "temp_max_c": 18,
+      "zone": "Alpine passes"
+    },
+    "names": {
+      "en": "Cataclysm Sovereign",
+      "jp": ""
+    },
+    "region_ids": [
+      "alpine_passes"
+    ],
+    "notes": "",
+    "growth_curve": "late",
+    "migration": {
+      "spring": "Alpine passes",
+      "summer": "Alpine passes",
+      "autumn": "Alpine passes",
+      "winter": "Frozen peaks"
+    },
+    "starred": false,
+    "diet_web": {
+      "prey": [
+        "Orc",
+        "Human",
+        "Dragonewt"
+      ],
+      "predators": []
+    },
+    "activity_budget": {
+      "hunt": 30,
+      "rest": 35,
+      "patrol": 15,
+      "active_hours": "Daytime"
+    },
+    "life_expectancy_years": 158,
+    "maturity_days": 88,
+    "reproduction": {
+      "season": "summer",
+      "clutch_size": 1,
+      "parental_care": false
+    },
+    "dimorphism": {
+      "male_stat_mods": {
+        "STR": 1,
+        "MaxHealth": 3
+      },
+      "female_stat_mods": {
+        "AGI": 1,
+        "MaxMana": 3
+      }
+    },
+    "fear_triggers": [
+      "nothing recorded"
+    ],
+    "vocalization": {
+      "language": "Crystal-song",
+      "pack_coordination": false
+    },
+    "symbionts": [],
+    "territory_km2": 1170,
+    "rumors": [
+      "Trappers speak of Cataclysm Sovereign signs near wherever the edict lands — none have brought back proof.",
+      "An old ranger claims the Cataclysm Sovereign only shows itself when the Alpine passes turn."
+    ],
+    "trainer_difficulty": 5,
+    "taming": {
+      "method": "Combat dominance then bonding",
+      "item": "foraged greens",
+      "modifier": -25
+    },
+    "anatomy": [
+      "bipedal"
+    ],
+    "stealth_footprint": 1,
+    "population": {
+      "alpine_passes": "mythic"
+    },
+    "altitude_band": "montane",
+    "weather_affinity": {
+      "thrives": [
+        "Wind"
+      ],
+      "weakened": [
+        "Fog"
+      ]
+    },
+    "faction": "Frost Tribunal",
+    "origin_myth": "The old hymns end mid-verse when they reach this name. Whatever the first Sovereign asked of its god, the answer is still being delivered.",
+    "named_specimens": [],
+    "stat_provenance": "backfill (deterministic, tools/backfill-data.js)",
+    "role": "tank",
+    "pack_size": 1,
+    "pair_bond": null,
+    "feud_memory": [],
+    "tool_use": {
+      "capability": "None",
+      "max_complexity": "—"
     }
   }
 ]

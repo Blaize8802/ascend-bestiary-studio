@@ -279,6 +279,7 @@ function shouldHideSecret(c) { return state.playerPreview && isCreatureSecret(c)
 function escapeHtml(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function displayName(c) { const n = (c && c.names) || {}; return (state.lang === "jp" && n.jp) ? n.jp : (n.en || (c && c.species) || ""); }
 const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
+const SAVE_KEY = "ascend_bestiary_v4";
 const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana"];
 const ALL_STAT_KEYS = [...COMBAT_STAT_KEYS, ...POOL_KEYS];
 const POWER_COEFF = { statSum: 0.5, pools: 0.3, defMean: 3.5 };
@@ -1949,6 +1950,122 @@ function openPromptsModal() {
   }));
 }
 
+const SAVE_SLOT_COUNT = 5;
+const saveSlotKey = n => `ascend_save_slot_${n}`;
+function readSaveSlot(n) {
+  try {
+    const raw = localStorage.getItem(saveSlotKey(n));
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    return { data: d, meta: d.slot_meta || { at: d.exported_at || null, creatures: Array.isArray(d.creatures) ? d.creatures.length : null } };
+  } catch (e) { return null; }
+}
+function slotSummary(meta) {
+  const when = meta && meta.at ? new Date(meta.at).toLocaleString() : "unknown date";
+  const n = meta && typeof meta.creatures === "number" ? ` · ${meta.creatures} species` : "";
+  return `${when}${n}`;
+}
+function openSaveSlotsModal() {
+  const rows = [];
+  for (let i = 1; i <= SAVE_SLOT_COUNT; i++) {
+    const slot = readSaveSlot(i);
+    rows.push(`
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-semibold ${slot ? "text-sky-200" : "text-slate-500"}">Slot ${i}</div>
+          <div class="text-[11px] text-slate-400">${slot ? escapeHtml(slotSummary(slot.meta)) : "empty"}</div>
+        </div>
+        ${slot && slot.meta && slot.meta.name ? `<div class="text-xs text-amber-200">&ldquo;${escapeHtml(slot.meta.name)}&rdquo;</div>` : ""}
+        <div class="flex flex-wrap gap-1.5">
+          <button data-slot="${i}" class="slotSave px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 text-xs font-medium">${slot ? "Overwrite" : "Save here"}</button>
+          <button data-slot="${i}" class="slotLoad px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-medium" ${slot ? "" : "disabled"}>Restore</button>
+          <button data-slot="${i}" class="slotExport px-2.5 py-1 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-300 text-xs" ${slot ? "" : "disabled"}>Download</button>
+          <button data-slot="${i}" class="slotDelete px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs" ${slot ? "" : "disabled"}>Delete</button>
+        </div>
+      </div>`);
+  }
+  openModal("Save Slots", `
+    <p class="text-xs text-slate-400 mb-3">Named snapshots of the whole workspace, stored in this browser (localStorage &mdash; portraits excluded). The auto-save keeps working independently; these slots are manual checkpoints you can jump back to.</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">${rows.join("")}</div>
+  `);
+  const nameFor = def => prompt("Name this snapshot (optional):", def || "") ?? "";
+  document.querySelectorAll(".slotSave").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.slot);
+    const existing = readSaveSlot(n);
+    const label = nameFor(existing && existing.meta && existing.meta.name ? existing.meta.name : "");
+    try {
+      const payload = window.ASCEND_RULES.stripForLocal(buildSavePayload());
+      payload.slot_meta = { name: label, at: new Date().toISOString(), creatures: state.creatures.length };
+      localStorage.setItem(saveSlotKey(n), JSON.stringify(payload));
+      showToast(`Workspace saved to slot ${n}.`, "success");
+      openSaveSlotsModal();
+    } catch (e) { showToast(`Slot save failed (storage full?): ${e.message || e}`, "error"); }
+  }));
+  document.querySelectorAll(".slotLoad").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.slot);
+    const slot = readSaveSlot(n);
+    if (!slot) return;
+    confirmModal(`Restore slot ${n}?`, `Replaces the current workspace with the snapshot from ${escapeHtml(slotSummary(slot.meta))} (undoable).`, () => {
+      try {
+        const d = JSON.parse(JSON.stringify(slot.data));
+        delete d.slot_meta;
+        pushUndoSnapshot("Restore slot");
+        localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+        showToast(`Slot ${n} restored — reloading the page.`, "success");
+        setTimeout(() => location.reload(), 600);
+      } catch (e) { showToast(`Restore failed: ${e.message || e}`, "error"); }
+    });
+  }));
+  document.querySelectorAll(".slotExport").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.slot);
+    const slot = readSaveSlot(n);
+    if (!slot) return;
+    downloadText(`ascend_slot_${n}.json`, JSON.stringify(slot.data, null, 2));
+  }));
+  document.querySelectorAll(".slotDelete").forEach(b => b.addEventListener("click", () => {
+    const n = Number(b.dataset.slot);
+    const slot = readSaveSlot(n);
+    if (!slot) return;
+    confirmModal(`Delete slot ${n}?`, `Removes the snapshot from ${escapeHtml(slotSummary(slot.meta))}. This cannot be undone.`, () => {
+      try { localStorage.removeItem(saveSlotKey(n)); } catch (e) {}
+      showToast(`Slot ${n} deleted.`, "info");
+      openSaveSlotsModal();
+    });
+  }));
+}
+
+function handleImportFiles(files) {
+  if (!files.length) return;
+  if (files.length === 1) {
+    const r = new FileReader();
+    r.onload = () => { try { openImportDiffModal(JSON.parse(r.result)); } catch (err) { showToast("Failed to parse JSON.", "error"); } };
+    r.readAsText(files[0]); return;
+  }
+  let done = 0;
+  const merged = { creatures: [], evolutions: [], skills: [], equipment: [] };
+  const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set() };
+  const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
+  files.forEach(f => {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        migrateDataset(d);
+        if (Array.isArray(d.creatures)) d.creatures.forEach(c => { const k = keyOf.creatures(c); if (k && !seen.creatures.has(k)) { seen.creatures.add(k); merged.creatures.push(c); } });
+        if (Array.isArray(d.evolutions)) d.evolutions.forEach(e => { const k = keyOf.evolutions(e); if (k && !seen.evolutions.has(k)) { seen.evolutions.add(k); merged.evolutions.push(e); } });
+        if (Array.isArray(d.skills)) d.skills.forEach(s => { const k = keyOf.skills(s); if (k && !seen.skills.has(k)) { seen.skills.add(k); merged.skills.push(s); } });
+        if (Array.isArray(d.equipment)) d.equipment.forEach(eq => { const k = keyOf.equipment(eq); if (k && !seen.equipment.has(k)) { seen.equipment.add(k); merged.equipment.push(eq); } });
+        if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
+      } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
+      if (++done === files.length) {
+        const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length;
+        total ? openImportDiffModal(merged) : showToast("No importable datasets found in those files.", "error");
+      }
+    };
+    r.readAsText(f);
+  });
+}
+
 function openImportExportModal() {
   openModal("Import / Export All Project Files", `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -2185,38 +2302,43 @@ function initEvents() {
   vw.addEventListener("wheel", e => { e.preventDefault(); zoomAroundPoint(state.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX, e.clientY); }, { passive: false });
   vw.addEventListener("dblclick", e => { if (e.target.closest(".web-node") || e.target.closest(".evo-edge-group") || e.target.closest(".region-blob") || e.target.closest(".minimap")) return; fitToScreen(); showToast("Fit all species to screen.", "info"); });
 
-  loader.$("fileImportInput").addEventListener("change", e => {
-    const files = [...e.target.files]; if (!files.length) return;
-    if (files.length === 1) {
-      const r = new FileReader();
-      r.onload = () => { try { openImportDiffModal(JSON.parse(r.result)); } catch (err) { showToast("Failed to parse JSON.", "error"); } };
-      r.readAsText(files[0]); e.target.value = ""; return;
-    }
-    let done = 0;
-    const merged = { creatures: [], evolutions: [], skills: [], equipment: [] };
-    const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set() };
-    const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
-    files.forEach(f => {
+  let dragDepth = 0;
+  const dropOverlay = document.createElement("div");
+  dropOverlay.id = "dropOverlay";
+  dropOverlay.className = "hidden";
+  dropOverlay.setAttribute("aria-hidden", "true");
+  dropOverlay.style.cssText = "position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(9,11,16,.82);border:3px dashed rgba(251,191,36,.5);pointer-events:none;";
+  dropOverlay.innerHTML = `<div class="text-center"><div class="text-amber-200 font-semibold text-lg">Drop JSON to import</div><div class="text-xs text-slate-400 mt-1">creatures / evolutions / skills / equipment / training definitions &mdash; or a full backup</div></div>`;
+  document.body.appendChild(dropOverlay);
+  const dropShow = v => { dropOverlay.classList.toggle("hidden", !v); dropOverlay.style.display = v ? "flex" : "none"; };
+  document.addEventListener("dragenter", e => { if (e.dataTransfer && [...(e.dataTransfer.types || [])].includes("Files")) { dragDepth++; dropShow(true); } });
+  document.addEventListener("dragover", e => { if (dragDepth) e.preventDefault(); });
+  document.addEventListener("dragleave", () => { if (dragDepth > 0) dragDepth--; if (!dragDepth) dropShow(false); });
+  document.addEventListener("drop", e => {
+    if (!dragDepth) return;
+    dragDepth = 0; dropShow(false); e.preventDefault();
+    const files = [...(e.dataTransfer ? e.dataTransfer.files : [])].filter(f => /\.json$/i.test(f.name) || f.type === "application/json");
+    if (!files.length) { showToast("Drop a .json file to import.", "warn"); return; }
+    if (files.length === 1 && /backup/i.test(files[0].name)) {
       const r = new FileReader();
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
-          migrateDataset(d);
-          if (Array.isArray(d.creatures)) d.creatures.forEach(c => { const k = keyOf.creatures(c); if (k && !seen.creatures.has(k)) { seen.creatures.add(k); merged.creatures.push(c); } });
-          if (Array.isArray(d.evolutions)) d.evolutions.forEach(e => { const k = keyOf.evolutions(e); if (k && !seen.evolutions.has(k)) { seen.evolutions.add(k); merged.evolutions.push(e); } });
-          if (Array.isArray(d.skills)) d.skills.forEach(s => { const k = keyOf.skills(s); if (k && !seen.skills.has(k)) { seen.skills.add(k); merged.skills.push(s); } });
-          if (Array.isArray(d.equipment)) d.equipment.forEach(eq => { const k = keyOf.equipment(eq); if (k && !seen.equipment.has(k)) { seen.equipment.add(k); merged.equipment.push(eq); } });
-          if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
-        } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
-        if (++done === files.length) {
-          const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length;
-          total ? openImportDiffModal(merged) : showToast("No importable datasets found in those files.", "error");
-        }
+          if (!d || (!Array.isArray(d.creatures) && !Array.isArray(d.creatureRecords))) throw new Error("no creature records found");
+          pushUndoSnapshot("Restore Backup");
+          localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+          if (d.ascend_tinder) { try { localStorage.setItem("ascend_tinder", JSON.stringify(d.ascend_tinder)); } catch (err) {} }
+          showToast("Backup restored — reloading the page.", "success");
+          setTimeout(() => location.reload(), 600);
+        } catch (err) { showToast(`Not a full backup (${err.message || err}) — opening dataset import instead.`, "warn"); handleImportFiles([files[0]]); }
       };
-      r.readAsText(f);
-    });
-    e.target.value = "";
+      r.readAsText(files[0]);
+      return;
+    }
+    handleImportFiles(files);
   });
+
+  loader.$("fileImportInput").addEventListener("change", e => { const files = [...e.target.files]; e.target.value = ""; if (files.length) handleImportFiles(files); });
 
   loader.$("portraitUploadInput").addEventListener("change", e => {
     const f = e.target.files[0], sp = e.target.dataset.targetSpecies; if (!f || !sp) return;
@@ -4893,6 +5015,7 @@ function openExportCenterModal() {
         <div class="text-[11px] text-slate-400">One JSON file with everything: creatures, paths, skills, equipment, regions, training defs, notes, history ring, tinder tally, node positions and saved specimens — plus the tinder settings. Restoring replaces the current workspace (undoable until reload).</div>
         <div class="flex flex-wrap gap-1.5">
           <button id="ecFullBackup" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Download Full Backup</button>
+          <button id="ecSaveSlots" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300" title="Named manual snapshots stored in this browser">Save Slots&hellip;</button>
           <label class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 cursor-pointer hover:border-amber-400/50 transition">Restore Backup&hellip;<input id="ecFullRestore" type="file" accept="application/json,.json" class="hidden" /></label>
         </div>
       </div>
@@ -4930,6 +5053,7 @@ function openExportCenterModal() {
   loader.$("ecWiki").addEventListener("click", () => openWikiModal());
   loader.$("ecPoster").addEventListener("click", posterSvg);
   loader.$("ecToTraining").addEventListener("click", () => { closeModal(); openTrainingDataModal(); });
+  loader.$("ecSaveSlots").addEventListener("click", openSaveSlotsModal);
 }
 // --- Monster Tinder: one-press species drafts from a local Ollama server ---
 let tinderCfg = null;
@@ -5929,6 +6053,7 @@ function bindExtensionEvents() {
   const dh = loader.$("btnDensity"); if (dh) dh.addEventListener("click", () => { state.densityHeat = !state.densityHeat; dh.textContent = `Density: ${state.densityHeat ? "ON" : "OFF"}`; dh.classList.toggle("bg-sky-500/20", state.densityHeat); renderWeb(); });
   const ll = loader.$("btnLayoutLock"); if (ll) ll.addEventListener("click", () => { state.layoutLock = !state.layoutLock; ll.textContent = `Lock: ${state.layoutLock ? "ON" : "OFF"}`; ll.classList.toggle("bg-rose-500/20", state.layoutLock); showToast(state.layoutLock ? "Layout locked — node dragging disabled." : "Layout unlocked.", "info"); });
   const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
+  const ss = loader.$("btnSaveSlots"); if (ss) ss.addEventListener("click", openSaveSlotsModal);
   const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
   const bcp = loader.$("btnCompact"); if (bcp) bcp.addEventListener("click", () => {
     const on = !document.body.classList.contains("compact");

@@ -28,6 +28,12 @@ html { font-size: 16px; }
 .text-xs { font-size: 0.85rem; }
 .web-tooltip { font-size: 12.5px; }
 
+/* Contrast floor: slate-500 (#64748b) measures ~4.0:1 on the obsidian background —
+   below WCAG AA for body text. Lift the two dimmest greys so labels stay readable. */
+.text-slate-500 { color: #94a3b8; }
+.text-slate-600 { color: #7e8ca4; }
+input::placeholder, textarea::placeholder { color: #8b98ad; }
+
 /* Breathing room: line-height and rhythm for dense panes */
 #modalBody { line-height: 1.6; }
 #webInspector { line-height: 1.55; }

@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Deferred backlog round** — drag a `.json` file (or many) onto the window to import it
+  (full-backup files dropped this way restore and reload); **Save Slots**: five named
+  manual snapshots of the whole workspace under Studio ▸ Save Slots (save/restore/download/
+  delete, stored in localStorage, restore is undoable); a contrast floor lifts the two
+  dimmest text greys (slate-500/600) and placeholders to WCAG-AA-readable tones; fixed a
+  latent crash where restoring a backup from the Export Center referenced an undefined
+  `SAVE_KEY`.
 - **Robustness + Ollama docs** — a crash in any view's render now shows an inline error
   panel instead of a blank screen (data stays safe; undo still works); editing the same
   dataset in two browser tabs warns you before one save clobbers the other; the Data

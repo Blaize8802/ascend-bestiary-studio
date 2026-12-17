@@ -65,8 +65,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (190 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, and Prime Examples) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (209 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, AI power estimates, and model recommendations) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (68 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |

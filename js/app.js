@@ -3848,7 +3848,7 @@ function printableCardSvg(c) {
   const bioLines = [];
   { let line = ""; bio.split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > 52) { bioLines.push(line.trim()); line = w; } else line = (line + " " + w); }); if (line.trim()) bioLines.push(line.trim()); }
   const bioSvg = bioLines.slice(0, 4).map((l, i) => `<text x="26" y="${700 + i * 15}" font-size="10.5" fill="#94a3b8" font-family="sans-serif">${esc(l)}${i === 3 && bioLines.length > 4 ? "…" : ""}</text>`).join("");
-  const radarCards = RADAR_GROUPS.map((g, i) => printableRadarGroupSvg(c, g, 16 + i * 136, 510, 126)).join("");
+  const radarCards = RADAR_GROUPS.map((g, i) => printableRadarGroupSvg(c, g, 16 + i * 136, 520, 126)).join("");
   const portrait = (c.images && c.images[0])
     ? `<clipPath id="cardClip"><rect x="286" y="40" width="128" height="128" rx="12"/></clipPath><image x="286" y="40" width="128" height="128" href="${esc(c.images[0])}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardClip)"/><rect x="286" y="40" width="128" height="128" rx="12" fill="none" stroke="#2e3a54"/>`
     : `<rect x="286" y="40" width="128" height="128" rx="12" fill="#1a2233" stroke="#2e3a54"/><text x="350" y="108" text-anchor="middle" font-size="12" fill="#64748b" font-family="sans-serif">No portrait</text>`;
@@ -3864,7 +3864,7 @@ function printableCardSvg(c) {
     `<text x="26" y="228" font-size="11" fill="#64748b" font-family="sans-serif">COMBAT STATS</text>` +
     `<text x="266" y="228" font-size="11" fill="#64748b" font-family="sans-serif">TOP DEFENSES</text>` +
     statBars + defRows +
-    `<text x="26" y="492" font-size="11" fill="#64748b" font-family="sans-serif">BODY · MIND · POOLS — INDEPENDENT RADAR SCALES</text>` +
+    `<text x="26" y="508" font-size="11" fill="#64748b" font-family="sans-serif">BODY · MIND · POOLS — INDEPENDENT RADAR SCALES</text>` +
     radarCards +
     `<text x="26" y="670" font-size="11" fill="#64748b" font-family="sans-serif">Defense mean ${defMean} · ${esc(c.combat_style || "")}</text>` +
     `<text x="26" y="688" font-size="11" fill="#64748b" font-family="sans-serif">SPECIES BIO</text>` +

@@ -149,7 +149,7 @@ eq("band: normalize object", JSON.stringify(R.normalizeDangerRank("b-low")), JSO
   ["D-Low","D-Low","D-Low","D-Low","D-Mid","D-Mid","D-Mid","D-Mid","D-High","D-High","D-High","D-High","C-Mid","C-Mid"].forEach((r, i) => roster.push({ species: "m" + i, danger_rank: r }));
   const powerOf = c => ({ "D-Low": 100, "D-Mid": 200, "D-High": 300, "C-Mid": 500 }[R.dangerBandKey(c.danger_rank)]);
   const bands = R.powerBandsByDanger(roster, powerOf);
-  eq("bands: all 21 keys present", Object.keys(bands).length, 21);
+  eq("bands: all 24 keys present", Object.keys(bands).length, 24);
   eq("bands: F defaults exist without F data", JSON.stringify([bands["F-Low"].lo, bands["F-Low"].hi, bands["F-Low"].derivedFrom]), JSON.stringify([40, 70, "default"]));
   eq("bands: D-Low range keeps min width", JSON.stringify([bands["D-Low"].lo, bands["D-Low"].hi]), JSON.stringify([88, 112]));
   {
@@ -158,7 +158,7 @@ eq("band: normalize object", JSON.stringify(R.normalizeDangerRank("b-low")), JSO
     const fb = R.powerBandsByDanger(flat, () => 250);
     eq("bands: identical power keeps min width", fb["B-Mid"].lo === 220 && fb["B-Mid"].hi === 280, true);
   }
-  eq("bands: empty band is null", bands["SS-High"], null);
+  eq("bands: empty SS band is null", bands["SS-High"], null);\n  eq("bands: SSS default exists without SSS data", JSON.stringify([bands["SSS-Low"].lo, bands["SSS-Low"].hi, bands["SSS-Low"].derivedFrom]), JSON.stringify([650, 900, "default"]));\n  eq("rank: SSS parses before SS", R.normalizeDangerRank("SSS-High").rank, "SSS");\n  eq("rank: SSS band key", R.dangerBandKey("SSS"), "SSS-Mid");
   eq("band check: in-band creature not flagged", R.dangerBandCheck(roster, powerOf).length, 0);
   roster.push({ species: "overpower", danger_rank: "D-Low" });
   roster.push({ species: "underpower", danger_rank: "D-Low" });

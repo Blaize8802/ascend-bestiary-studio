@@ -64,7 +64,7 @@ data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data/ from data/
-test/smoke.js               jsdom smoke test (188 checks)
+test/smoke.js               jsdom smoke test (190 checks)
 test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)

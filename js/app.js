@@ -2632,6 +2632,15 @@ function autoFixLintIssues() {
     if (!c.climate || typeof c.climate !== "object") { c.climate = { temp_min_c: -10, temp_max_c: 35, zone: "Any climate" }; fixes.push(`${c.species}: climate block defaulted`); }
     else if (!(Number(c.climate.temp_min_c) <= Number(c.climate.temp_max_c))) { const t = c.climate.temp_min_c; c.climate.temp_min_c = c.climate.temp_max_c; c.climate.temp_max_c = t; fixes.push(`${c.species}: climate temps swapped into order`); }
     if (!c.stat_provenance) { c.stat_provenance = "estimated"; fixes.push(`${c.species}: stat_provenance marked "estimated"`); }
+    const skillIds = new Set(state.skills.map(s => s.skill_id));
+    const beforeSk = JSON.stringify(c.species_skills || []);
+    const cleanedSk = (c.species_skills || []).filter(e => skillIds.has(e.skill_id));
+    if (cleanedSk.length !== (c.species_skills || []).length) { c.species_skills = cleanedSk; fixes.push(`${c.species}: removed unknown skill_id reference(s)`); }
+    if (Array.isArray(c.region_ids) && state.regions.length) {
+      const regionIds = new Set(state.regions.map(r => r.region_id));
+      const cleaned = c.region_ids.filter(r => regionIds.has(r) || r === "everywhere");
+      if (cleaned.length !== c.region_ids.length) { c.region_ids = cleaned; fixes.push(`${c.species}: removed unknown region_id reference(s)`); }
+    }
   });
   return fixes;
 }

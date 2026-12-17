@@ -24,8 +24,8 @@ jobs:
             git diff --stat -- js/data css/tailwind.css
             exit 1
           }
-      - name: Syntax check
-        run: node --check js/app.js && node --check js/rules.js
+      - name: Syntax check (all JS)
+        run: npm run lint
       - name: Unit tests (rules)
         run: npm run test:rules
       - name: Smoke test

@@ -25,6 +25,8 @@ const schemaErrors = Object.entries({
 if (schemaErrors.length) {
   console.error(`SCHEMA VIOLATIONS (${schemaErrors.length}):`);
   schemaErrors.slice(0, 25).forEach(e => console.error(`  ${e.file}: ${e.msg}`));
+  if (schemaErrors.length > 25) console.error(`  ... and ${schemaErrors.length - 25} more (full list written to /tmp/build-data-errors.json)`);
+  try { fs.writeFileSync("/tmp/build-data-errors.json", JSON.stringify(schemaErrors, null, 2)); } catch (e) {}
   process.exit(1);
 }
 data.schemas = schemas;
@@ -36,6 +38,8 @@ const rangeErrors = RULES.statRangeIssues(data.creatures).concat(data.creatures
 if (rangeErrors.length) {
   console.error(`STAT RANGE VIOLATIONS (${rangeErrors.length}):`);
   rangeErrors.slice(0, 25).forEach(m => console.error(`  ${m}`));
+  if (rangeErrors.length > 25) console.error(`  ... and ${rangeErrors.length - 25} more (full list written to /tmp/build-data-errors.json)`);
+  try { fs.appendFileSync("/tmp/build-data-errors.json", JSON.stringify(rangeErrors, null, 2)); } catch (e) {}
   process.exit(1);
 }
 

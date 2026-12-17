@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Tooling upgrades** — Data Health's auto-fix now also strips unknown skill_id and
+  region_id references; `npm run lint` syntax-checks every JS file (CI uses it); build-data
+  writes its full violation list to /tmp/build-data-errors.json when it exceeds the 25-line
+  console cap; backfill gains `--dry-run`; the release tool stamps the git tag automatically.
+  The CI drift check already proves build determinism (G90): rebuilt js/data must match the
+  committed files byte-for-byte.
 - **Duel engine: real resource economy** — attacks now spend mana (fizzling at 0.6x when
   empty, +2 regen/turn, MP shown per log line), statuses have durations (poison 3 turns,
   burn/freeze 2, curse 3) instead of lasting forever, 30-turn fights are flagged as a

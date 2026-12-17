@@ -11,6 +11,7 @@
     "test:rules": "node test/rules.test.js",
     "test:battle": "node test/battle.test.js",
     "test:crawl": "node test/ux-crawl.js",
+    "lint": "node --check js/app.js && node --check js/rules.js && node --check js/battle.js && node --check js/prompts.js && node --check tools/build-data.js && node --check tools/backfill-data.js && node --check tools/release.js && echo syntax OK",
     "release": "node tools/release.js"
   },
   "devDependencies": {

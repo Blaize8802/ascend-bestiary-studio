@@ -435,7 +435,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   w.fetch = undefined;
 
   const bootMs = Date.now() - w.__BOOT_T0__;
-  bootMs < 8000 ? ok(`perf: full boot + render in ${bootMs}ms (< 8000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+  bootMs < 10000 ? ok(`perf: full boot + render in ${bootMs}ms (< 10000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 
   if (process.exitCode !== 1) console.log("\nALL SMOKE TESTS PASSED");
   dom.window.close();

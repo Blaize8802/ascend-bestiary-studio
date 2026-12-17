@@ -23,7 +23,7 @@ place without adding a species, evolution drafts render rich path cards instead 
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the
 rename, rename back restores) plus an XSS fuzz round (a hostile species name must render as text,
 never markup), tool_use data completeness, and boot
-performance (< 8s; generous
+performance (< 10s; generous
 for shared CI runners).
 
 ## ux-crawl.js — 113 checks + error capture

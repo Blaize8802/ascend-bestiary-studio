@@ -373,7 +373,7 @@ function parsePowerEstimate(raw) {
   let value = raw;
   if (typeof raw === "string") {
     const clean = raw.replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/, "").trim();
-    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\{[\s\\S]*\}/); if (!m) throw new Error("Model did not return a JSON rank estimate"); value = JSON.parse(m[0]); }
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\{[\s\S]*\}/); if (!m) throw new Error("Model did not return a JSON rank estimate"); value = JSON.parse(m[0]); }
   }
   const rank = String(value?.danger_rank || value?.rank || "").trim().toUpperCase().replace(/\s+/g, "-");
   if (!/^(F|D|C|B|A|S|SS|SSS)-(LOW|MID|HIGH)$/.test(rank)) throw new Error("Model returned an invalid danger_rank: " + rank);

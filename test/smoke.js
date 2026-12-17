@@ -330,6 +330,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnExportCard") ? ok("printable card export button present") : fail("card export button missing");
   $("btnSaveSlots") ? ok("Save Slots menu entry present") : fail("Save Slots menu entry missing");
   $("dropOverlay") ? ok("drag-and-drop import overlay present") : fail("drop overlay missing");
+  const dropEl = $("dropOverlay");
+  dropEl && dropEl.style.display !== "flex" ? ok("drop overlay hidden on launch (no forced import screen)") : fail("drop overlay visible on launch");
   $("btnDemoMode") ? ok("Demo Mode menu entry present") : fail("Demo Mode menu entry missing");
   if ($("btnDemoMode")) {
     $("btnDemoMode").click(); await sleep(30);

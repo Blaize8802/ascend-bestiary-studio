@@ -2377,7 +2377,7 @@ function initEvents() {
   dropOverlay.id = "dropOverlay";
   dropOverlay.className = "hidden";
   dropOverlay.setAttribute("aria-hidden", "true");
-  dropOverlay.style.cssText = "position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(9,11,16,.82);border:3px dashed rgba(251,191,36,.5);pointer-events:none;";
+  dropOverlay.style.cssText = "position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(9,11,16,.82);border:3px dashed rgba(251,191,36,.5);pointer-events:none;";
   dropOverlay.innerHTML = `<div class="text-center"><div class="text-amber-200 font-semibold text-lg">Drop JSON to import</div><div class="text-xs text-slate-400 mt-1">creatures / evolutions / skills / equipment / training definitions &mdash; or a full backup</div></div>`;
   document.body.appendChild(dropOverlay);
   const dropShow = v => { dropOverlay.classList.toggle("hidden", !v); dropOverlay.style.display = v ? "flex" : "none"; };

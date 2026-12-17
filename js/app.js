@@ -5718,7 +5718,8 @@ function tinderNormalize(c) {
   if (!Array.isArray(c.species_skills)) c.species_skills = [];
   if (!c.tool_use || typeof c.tool_use !== "object") c.tool_use = { capability: "None", max_complexity: "" };
   if (typeof c.flavor_bio !== "string" || !c.flavor_bio) c.flavor_bio = "An AI-drafted species awaiting lore.";
-  c.prime_example = false;
+  const prior = getCreature(c.species);
+  c.prime_example = prior ? isPrimeExample(prior) : false;
   c.images = []; c.variants = [];
   const _tprov = tinderSettings();
   c.stat_provenance = `${_tprov.provider === "web" ? "webai-tinder" : "ollama-tinder"} (${(_tprov.provider === "web" ? _tprov.webModel : _tprov.model) || "unknown"})`;
@@ -7142,6 +7143,7 @@ window.__rearrangeTest = {
   fieldGuideHtml: () => fieldGuideHtml(),
   shareSnapshotHtml: () => shareSnapshotHtml(),
   printableCardSvg: c => printableCardSvg(c),
-  rosterCsvText: () => rosterCsvText()
+  rosterCsvText: () => rosterCsvText(),
+  normalizeTinderCreature: c => tinderNormalizeCreature(c)
 };
 })();

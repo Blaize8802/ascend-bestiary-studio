@@ -5005,14 +5005,35 @@ function dietWebHtml(c) {
 }
 function zRadarSvg(c) {
   const peers = state.creatures.filter(x => x.tier === c.tier);
-  const keys = ALL_STAT_KEYS;
-  const mean = k => peers.reduce((a, x) => a + (Number((x.base_stats || {})[k]) || 0), 0) / Math.max(1, peers.length);
-  const sd = k => { const m = mean(k); return Math.sqrt(peers.reduce((a, x) => a + ((Number((x.base_stats || {})[k]) || 0) - m) ** 2, 0) / Math.max(1, peers.length)) || 1; };
-  const zs = keys.map(k => Math.max(-2.5, Math.min(2.5, ((Number((c.base_stats || {})[k]) || 0) - mean(k)) / sd(k))));
-  const size = 200, cx = size / 2, cy = size / 2, R = size / 2 - 26, n = keys.length;
-  const pt = (i, r) => `${cx + r * Math.cos(2 * Math.PI * i / n - Math.PI / 2)},${cy + r * Math.sin(2 * Math.PI * i / n - Math.PI / 2)}`;
-  const poly = zs.map((z, i) => pt(i, ((z + 2.5) / 5) * R)).join(" ");
-  return `<svg width="${size}" height="${size}" class="mx-auto"><polygon points="${[0,1,2,3].map(q => keys.map((_, i) => pt(i, R * (q + 1) / 4)).join(" ")).join('" fill="none" stroke="#243050" /><polygon points="')}" fill="none" stroke="#243050" /><polygon points="${poly}" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2" />${keys.map((k, i) => `<text x="${cx + (R + 14) * Math.cos(2 * Math.PI * i / n - Math.PI / 2)}" y="${cy + (R + 14) * Math.sin(2 * Math.PI * i / n - Math.PI / 2)}" fill="#64748b" font-size="8" text-anchor="middle">${k.replace("Max", "")}</text>`).join("")}</svg><div class="text-[10px] text-slate-500 text-center">Z-scored vs. Tier ${c.tier} peers (0 = average for the tier)</div>`;
+  const mean = k => peers.reduce((sum, x) => sum + (Number((x.base_stats || {})[k]) || 0), 0) / Math.max(1, peers.length);
+  const sd = k => { const m = mean(k); return Math.sqrt(peers.reduce((sum, x) => sum + ((Number((x.base_stats || {})[k]) || 0) - m) ** 2, 0) / Math.max(1, peers.length)) || 1; };
+  const charts = [];
+  RADAR_GROUPS.forEach(group => {
+    const keys = group.keys, n = keys.length, size = 126, cx = 63, cy = 63, R = 32;
+    const zs = keys.map(k => Math.max(-2.5, Math.min(2.5, ((Number((c.base_stats || {})[k]) || 0) - mean(k)) / sd(k))));
+    const scale = Math.max(1, ...zs.map(z => Math.abs(z)));
+    const pt = (i, z) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2, rr = (z + scale) / (2 * scale) * R;
+      return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+    };
+    const poly = zs.map((z, i) => pt(i, z).map(v => v.toFixed(1)).join(",")).join(" ");
+    const rings = [0.25, 0.5, 0.75, 1].map(f => '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * f).toFixed(1) + '" fill="none" stroke="#263249" stroke-width="0.8"/>').join("");
+    const axes = keys.map((k, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R).toFixed(1) + '" y2="' + (cy + Math.sin(ang) * R).toFixed(1) + '" stroke="#334155" stroke-width="0.8"/>';
+    }).join("");
+    const labels = keys.map((k, i) => {
+      const m = radarLabelMeta(i, n, cx, cy, R + 10);
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" fill="#94a3b8">' + label + '</text>';
+    }).join("");
+    const dots = zs.map((z, i) => {
+      const p = pt(i, z);
+      return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8" fill="#38bdf8"/>';
+    }).join("");
+    charts.push('<div class="rounded-lg border border-[#273046] bg-[#0a0f19] p-1 min-w-0"><div class="text-center text-[10px] font-bold uppercase tracking-wide text-slate-300">' + group.label + '</div><svg viewBox="0 0 ' + size + ' ' + size + '" class="w-full h-auto" role="img" aria-label="' + group.label + ' tier z-score radar">' + rings + axes + '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="#64748b"/><polygon points="' + poly + '" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>' + dots + labels + '</svg><div class="text-center text-[8px] text-slate-500">±' + scale.toFixed(1) + 'σ scale</div></div>');
+  });
+  return '<div class="space-y-1"><div class="text-[10px] text-slate-500">Deviation from tier peers · each group auto-scales independently</div><div class="grid grid-cols-3 gap-1.5">' + charts.join("") + '</div></div>';
 }
 function growthPreviewSvg(c) {
   const curves = { early: t => 1 - Math.pow(1 - t, 2), balanced: t => t, late: t => Math.pow(t, 2) };

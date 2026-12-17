@@ -12,7 +12,7 @@ and live LLM prompt templates — all driven by plain JSON data files.
 
 | Workflow | Runs | What it checks |
 |---|---|---|
-| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 51 rules tests, 113-check smoke test, 122-check UX crawl (crawl skipped for docs-only changes) |
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 68 rules tests, 209-check smoke test, 122-check UX crawl (crawl skipped for docs-only changes) |
 | [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
 | [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
 
@@ -64,7 +64,7 @@ data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data/ from data/
-test/smoke.js               jsdom smoke test (190 checks)
+test/smoke.js               jsdom smoke test (209 checks)
 test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)

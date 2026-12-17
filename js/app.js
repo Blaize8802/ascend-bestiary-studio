@@ -7140,6 +7140,6 @@ window.__rearrangeTest = {
   shareSnapshotHtml: () => shareSnapshotHtml(),
   printableCardSvg: c => printableCardSvg(c),
   rosterCsvText: () => rosterCsvText(),
-  normalizeTinderCreature: c => tinderNormalizeCreature(c)
+  normalizeTinderCreature: c => tinderNormalize(c)
 };
 })();

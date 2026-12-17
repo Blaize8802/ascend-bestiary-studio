@@ -175,9 +175,8 @@ mutually exclusive with balance): the model sees 10 random cards + the power lad
 approve path (side-by-side merge). Every resolved verdict is logged to
 `state.tinderOddLog` (kept in-session, exportable via Export session).
 Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
-treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SS × Low/Mid/High
-(21 options; F ships a fixed default power band in `powerBandsByDanger` until real F data
-exists), the editor rank select offers all 21
+treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SSS × Low/Mid/High
+(24 options; F and SSS ship fixed default power bands until real data exists), the editor rank select offers all 24
 options, and Data Health warns when a creature's power falls outside its band.
 Creature prompts carry the **skills catalogue + skill/equipment blueprints**
 (`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
@@ -246,6 +245,7 @@ Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
 - Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
+- Stat radars: `RADAR_GROUPS` partitions all `COMBAT_STAT_KEYS` into Body, Mind, and Pools; `renderRadarSvg()` is the shared three-chart renderer for the inspector, Tinder, Balance Lab, and simulator; `radarOverlaySvg()` powers compare; `zRadarSvg()` powers tier-relative z-scores; `printRadarHtml()` powers the field guide. Each axis uses its own roster maximum. Keep duel calculations in `js/battle.js` unchanged when editing these visualizations.
 - Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
   (columns F→SS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
   with 4 collision lanes), `layoutByRegion`,

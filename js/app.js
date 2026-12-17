@@ -48,7 +48,7 @@ let state = {
   searchQuery: "", filterTier: "all", filterRarity: "all", filterRoot: "all", filterRank: "all", timePreview: "all",
   skillSearch: "", filterSkillTag: "all", filterSkillRank: "all", filterSkillAct: "all",
   equipSearch: "", filterEquipSlot: "all",
-  nodePositions: {}, pan: { x: 40, y: 40 }, zoom: 0.9,
+  nodePositions: {}, skillMapPositions: {}, skillMapCamera: { x: 40, y: 40, zoom: 0.85 }, skillMapSelectedId: window.ASCEND_DATA.skills[0]?.skill_id || "swordsmanship", skillMapFilterTag: "all", skillMapFilterAct: "all", skillMapFilterRank: "all", pan: { x: 40, y: 40 }, zoom: 0.9,
   undoStack: [], redoStack: [],
   pinned: [], recent: [], selectedSet: [], focusLineage: false, theme: "dark",
   dirty: false, lastSavedAt: null,
@@ -119,6 +119,9 @@ try {
     if (Array.isArray(p.skills) && p.skills.length) state.skills = p.skills;
     if (Array.isArray(p.equipment) && p.equipment.length) state.equipment = p.equipment;
     if (p.nodePositions) state.nodePositions = p.nodePositions;
+    if (p.skillMapPositions) state.skillMapPositions = p.skillMapPositions;
+    if (p.skillMapCamera) state.skillMapCamera = p.skillMapCamera;
+    if (p.skillMapSelectedId) state.skillMapSelectedId = p.skillMapSelectedId;
     if (p.selectedSpecies) state.selectedSpecies = p.selectedSpecies;
     if (Array.isArray(p.pinned)) state.pinned = p.pinned;
     if (Array.isArray(p.recent)) state.recent = p.recent;
@@ -154,7 +157,7 @@ try {
 function buildSavePayload() {
   const payload = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
-    equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies,
+    equipment: state.equipment, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies,
     pinned: state.pinned, recent: state.recent, history: state.history,
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
@@ -197,7 +200,7 @@ function enterDemoMode() {
   if (state.demoMode) return;
   state._demoStash = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment,
-    trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions,
+    trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera,
     selectedSpecies: state.selectedSpecies, selectedSkillId: state.selectedSkillId, selectedEquipId: state.selectedEquipId,
     undoStack: state.undoStack, redoStack: state.redoStack
   };
@@ -1165,13 +1168,14 @@ function renderAll() {
   populateFilterDropdowns(); updateUndoButton();
   const v = state.viewMode;
   loader.$("viewWeb").classList.toggle("hidden", v !== "web");
-  loader.$("webInspector").classList.toggle("hidden", v !== "web");
+  loader.$("webInspector").classList.toggle("hidden", v !== "web" && v !== "skillmap");
+  loader.$("viewSkillMap").classList.toggle("hidden", v !== "skillmap");
   loader.$("viewCodex").classList.toggle("hidden", v !== "codex");
   loader.$("viewSkills").classList.toggle("hidden", v !== "skills");
   loader.$("viewEquip").classList.toggle("hidden", v !== "equip");
   loader.$("viewFallen").classList.toggle("hidden", v !== "fallen");
 
-  loader.$("monsterFiltersWrap").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen");
+  loader.$("monsterFiltersWrap").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen" || v === "skillmap");
   loader.$("skillFiltersWrap").classList.toggle("hidden", v !== "skills");
   loader.$("skillFiltersWrap").classList.toggle("flex", v === "skills");
   loader.$("equipFiltersWrap").classList.toggle("hidden", v !== "equip");
@@ -1188,6 +1192,7 @@ function renderAll() {
   loader.$("btnViewWeb").className = v==="web"?actCls:idlCls;
   loader.$("btnViewCodex").className = v==="codex"?actCls:idlCls;
   loader.$("btnViewSkills").className = v==="skills"?actCls:idlCls;
+  loader.$("btnViewSkillMap").className = v==="skillmap"?actCls:idlCls;
   loader.$("btnViewEquip").className = v==="equip"?actCls:idlCls;
   loader.$("btnViewFallen").className = v==="fallen"?actCls:idlCls;
 
@@ -1205,6 +1210,7 @@ function renderAll() {
     if (v === "web") { renderWeb(); renderInspector(); }
     else if (v === "codex") renderCodex();
     else if (v === "skills") renderSkillsPage();
+    else if (v === "skillmap") { renderSkillMap(); renderSkillMapInspector(); }
     else if (v === "fallen") renderFallenGallery();
     else renderEquipmentPage();
   } catch (e) {
@@ -2283,6 +2289,7 @@ function initEvents() {
   loader.$("btnViewWeb").addEventListener("click", () => { state.viewMode = "web"; syncHash(); renderAll(); });
   loader.$("btnViewCodex").addEventListener("click", () => { state.viewMode = "codex"; syncHash(); renderAll(); });
   loader.$("btnViewSkills").addEventListener("click", () => { state.viewMode = "skills"; syncHash(); renderAll(); });
+  loader.$("btnViewSkillMap").addEventListener("click", () => { state.viewMode = "skillmap"; syncHash(); renderAll(); });
   loader.$("btnViewEquip").addEventListener("click", () => { state.viewMode = "equip"; syncHash(); renderAll(); });
 
   // Choose Random Card Button
@@ -2290,7 +2297,7 @@ function initEvents() {
     const pool = state.creatures.filter(c => !shouldHideSecret(c));
     if (!pool.length) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (state.viewMode === "skills" || state.viewMode === "equip") state.viewMode = "codex";
+    if (state.viewMode === "skills" || state.viewMode === "equip" || state.viewMode === "skillmap") state.viewMode = "codex";
     selectSpecies(pick.species);
     showToast(`Randomly selected: ${pick.species} (Tier ${pick.tier})`, "info");
   });
@@ -2460,7 +2467,7 @@ function syncHash() {
 function applyHash() {
   const m = (location.hash || "").match(/s=([^&]+)(&v=([a-z]+))?/);
   if (!m) return;
-  if (m[3] && ["web", "codex", "skills", "equip", "fallen"].includes(m[3])) state.viewMode = m[3];
+  if (m[3] && ["web", "codex", "skills", "skillmap", "equip", "fallen"].includes(m[3])) state.viewMode = m[3];
   const sp = decodeURIComponent(m[1]);
   if (sp && getCreature(sp)) selectSpecies(sp); else renderAll();
 }
@@ -2491,7 +2498,7 @@ function snapshotCurrent() {
 }
 function restoreSnapshot(s) {
   state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
-  state.nodePositions = s.nodePositions; state.selectedSpecies = s.selectedSpecies;
+  state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || state.skillMapPositions; state.skillMapCamera = s.skillMapCamera || state.skillMapCamera; state.selectedSpecies = s.selectedSpecies;
   saveStateLocal(); renderAll();
 }
 function undoAction() {

@@ -18,10 +18,10 @@ jobs:
         run: npm run build
       - name: Fail if generated files drifted from data/*.json / index.html
         run: |
-          git diff --exit-code -- js/data.js css/tailwind.css || {
-            echo "::error::js/data.js or css/tailwind.css does not match the current sources."
+          git diff --exit-code -- js/data css/tailwind.css || {
+            echo "::error::js/data/ or css/tailwind.css does not match the current sources."
             echo "Run 'npm run build' locally and commit the regenerated files."
-            git diff --stat -- js/data.js css/tailwind.css
+            git diff --stat -- js/data css/tailwind.css
             exit 1
           }
       - name: Syntax check

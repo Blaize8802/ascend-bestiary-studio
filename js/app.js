@@ -1011,8 +1011,12 @@ function renderEquipmentPage() {
   const be = pane.querySelector("#btnEditEquip"); if (be) be.addEventListener("click", () => openEquipModal(eq));
 }
 
+let _inspectorKey = null;
 function renderInspector() {
   const insp = loader.$("inspectorContent"), cur = getCreature(state.selectedSpecies) || state.creatures[0];
+  const key = cur ? JSON.stringify([cur, state.selectedPathIndex, state.playerPreview, state.showPortraits, state.defDrawerOpen, state.regions.length, state.skills.length, state.evolutions.map(e => e.node_id).join("|")]) : "empty";
+  if (key === _inspectorKey) return;
+  _inspectorKey = key;
   insp.innerHTML = buildBestiaryEntryHtml(cur, false) + (cur ? speciesIntelHtml(cur) : "");
   if (cur) { const inc = getIncomingPaths(cur.species); bindEntryButtons(insp, cur, inc, inc[Math.min(state.selectedPathIndex, Math.max(0, inc.length-1))]||null); }
   if (cur) bindSpeciesIntel(insp, cur);

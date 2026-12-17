@@ -10,6 +10,7 @@ const dom = new JSDOM(html, {
   resources: "usable",
   pretendToBeVisual: true,
   beforeParse(window) {
+    window.HTMLElement.prototype.scrollIntoView = function() {};
     const store = new Map();
     Object.defineProperty(window, "localStorage", { configurable: true, value: {
       getItem: key => store.has(String(key)) ? store.get(String(key)) : null,

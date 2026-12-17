@@ -330,7 +330,7 @@ function creatureId(c) { return (c && c.id) || creatureSlug(c && c.species); }
 function getCreature(sp) { return state.creatures.find(c => c.species === sp || c.id === sp); }
 // Display form of the danger rank: bare "C" shows as "C-Mid" (bare = Mid rule).
 function dangerLabel(rank) { return window.ASCEND_RULES.dangerBandKey(rank); }
-function dangerRankBadgeHtml(rank) { return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 bg-rose-500/10 text-rose-200 border border-rose-400/30" title="Danger rank and power band">${escapeHtml(dangerLabel(rank || "F-Low"))}</span>`; }
+function dangerRankBadgeHtml(rank, prefix = "") { const key = dangerLabel(rank || "F-Low"), tone = key.startsWith("SSS-") ? "bg-amber-500/15 text-amber-200 border border-amber-400/50" : "bg-rose-500/10 text-rose-200 border border-rose-400/30"; return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${tone}" title="Danger rank and power band">${escapeHtml(prefix + key)}</span>`; }
 function getSkill(id) { return state.skills.find(s => s.skill_id === id); }
 function getEquip(id) { return state.equipment.find(e => e.equip_id === id); }
 function getIncomingPaths(sp) { return state.evolutions.filter(e => e.target_species === sp); }
@@ -852,7 +852,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               <h2 class="font-display text-lg sm:text-xl font-bold text-amber-100">${escapeHtml(creature.species)}</h2>
               <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Tier ${creature.tier}</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold badge-${creature.rarity}">${creature.rarity}</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#1c2436] text-rose-300 border border-rose-500/30">Rank ${escapeHtml(dangerLabel(creature.danger_rank))}</span>
+              ${dangerRankBadgeHtml(creature.danger_rank, "Rank ")}
               ${isCreatureSecret(creature) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">SECRET</span>` : ""}
             </div>
             <div class="flex flex-wrap gap-1 mt-2">${(creature.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>

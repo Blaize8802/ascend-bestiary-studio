@@ -24,7 +24,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -189,7 +190,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -346,7 +348,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -505,7 +508,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -670,7 +674,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -835,7 +840,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -992,7 +998,8 @@ window.ASCEND_DATA.creatures = [
    "CON": 5,
    "END": 5,
    "MaxHealth": 60,
-   "MaxStamina": 60
+   "MaxStamina": 60,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Endurance Drills",
@@ -1149,7 +1156,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "DEX": 8,
    "PER": 6,
-   "AGI": 4
+   "AGI": 4,
+   "MaxMana": 10
   },
   "recommended_training": [
    "Train Archery",
@@ -1316,7 +1324,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CHA": 8,
    "WIS": 4,
-   "END": 4
+   "END": 4,
+   "MaxMana": 17
   },
   "recommended_training": [
    "Train Beast Taming",
@@ -1482,7 +1491,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Overcoming an elite foe through coordinated hunting pushes a Goblin's frail frame into a taller, battle-hardened Hobgoblin.",
   "base_stats": {
    "STR": 10,
-   "CON": 8
+   "CON": 8,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Survival",
@@ -1641,7 +1651,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 10,
    "ARC": 8,
-   "INT": 6
+   "INT": 6,
+   "MaxMana": 33
   },
   "recommended_training": [
    "Train Blood Magic",
@@ -1826,7 +1837,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CON": 4,
    "STR": 4,
-   "ARC": 6
+   "ARC": 6,
+   "MaxMana": 21
   },
   "recommended_training": [
    "Train Rot Curse",
@@ -1993,7 +2005,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Relentless frontline brawling condenses a Hobgoblin's muscle and bone into the towering, high-impact physique of an Ogre.",
   "base_stats": {
    "STR": 20,
-   "CON": 16
+   "CON": 16,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Combat Mastery",
@@ -2144,7 +2157,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Years of subterranean mining and earth-shaping awaken elemental stone affinity, though incomplete mastery leaves it in a Half-Lord state.",
   "base_stats": {
    "CON": 14,
-   "WIL": 10
+   "WIL": 10,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Mining",
@@ -2312,7 +2326,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 24,
    "ARC": 20,
-   "CHA": 16
+   "CHA": 16,
+   "MaxMana": 46
   },
   "recommended_training": [
    "Train Blood Magic",
@@ -2482,7 +2497,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Hammering ore in volcanic heat until collapsing from exhaustion tempers an Orc's skin against fire and fatigue.",
   "base_stats": {
    "STR": 8,
-   "END": 10
+   "END": 10,
+   "MaxMana": 11
   },
   "recommended_training": [
    "Train Blacksmithing",
@@ -2643,7 +2659,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "A hundred victorious skirmishes weed out sluggish habits, elevating a standard Orc into a disciplined High Orc warrior.",
   "base_stats": {
    "STR": 16,
-   "CON": 14
+   "CON": 14,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Combat Mastery",
@@ -2806,7 +2823,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 4,
    "CON": 4,
-   "AGI": 4
+   "AGI": 4,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Survival",
@@ -2973,7 +2991,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 22,
    "CHA": 16,
-   "CON": 16
+   "CON": 16,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Leadership",
@@ -3127,7 +3146,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 32,
    "CON": 32,
-   "WIL": 20
+   "WIL": 20,
+   "MaxMana": 16
   },
   "recommended_training": [
    "Train Rot Curse",
@@ -3300,7 +3320,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 24,
    "ARC": 20,
-   "DEX": 16
+   "DEX": 16,
+   "MaxMana": 46
   },
   "recommended_training": [
    "Train Blood Magic",
@@ -3467,7 +3488,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 14,
    "AGI": 10,
-   "END": 8
+   "END": 8,
+   "MaxMana": 13
   },
   "recommended_training": [
    "Train Fist",
@@ -3639,7 +3661,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 44,
    "CON": 40,
-   "END": 30
+   "END": 30,
+   "MaxMana": 18
   },
   "recommended_training": [
    "Train Blacksmithing",
@@ -3811,7 +3834,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Scouting forest trails early on sharpens a Kobold's senses into a dedicated Tracker class.",
   "base_stats": {
    "PER": 8,
-   "AGI": 8
+   "AGI": 8,
+   "MaxMana": 11
   },
   "recommended_training": [
    "Train Walking",
@@ -3978,7 +4002,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 10,
    "CON": 10,
-   "DEX": 8
+   "DEX": 8,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Swordsmanship",
@@ -4136,7 +4161,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CON": 4,
    "CHA": 4,
-   "LCK": 4
+   "LCK": 4,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Dig",
@@ -4300,7 +4326,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 18,
    "AGI": 16,
-   "CON": 14
+   "CON": 14,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Spearmanship",
@@ -4469,7 +4496,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Mastering wind and lightning atop frozen peaks sprouts full wyvern wings on a Dragonewt.",
   "base_stats": {
    "AGI": 28,
-   "INT": 20
+   "INT": 20,
+   "MaxMana": 46
   },
   "recommended_training": [
    "Train Wind Magic",
@@ -4634,7 +4662,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "INT": 30,
    "ARC": 28,
-   "AGI": 24
+   "AGI": 24,
+   "MaxMana": 103
   },
   "recommended_training": [
    "Train Alchemy",
@@ -4802,7 +4831,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 16,
    "DEX": 14,
-   "PER": 10
+   "PER": 10,
+   "MaxMana": 13
   },
   "recommended_training": [
    "Train Stealth",
@@ -4970,7 +5000,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 40,
    "INT": 40,
-   "CON": 36
+   "CON": 36,
+   "MaxMana": 78
   },
   "recommended_training": [
    "Train Wind Magic",
@@ -5133,7 +5164,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "DEX": 8,
    "PER": 6,
-   "INT": 4
+   "INT": 4,
+   "MaxMana": 17
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -5300,7 +5332,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Hunting exclusively in pitch-black caverns darkens a spider's carapace into soundless shadow chitin.",
   "base_stats": {
    "AGI": 12,
-   "DEX": 12
+   "DEX": 12,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -5466,7 +5499,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 4,
    "CON": 4,
-   "ARC": 6
+   "ARC": 6,
+   "MaxMana": 21
   },
   "recommended_training": [
    "Train Poison Resistance",
@@ -5625,7 +5659,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "INT": 18,
    "CHA": 16,
-   "DEX": 20
+   "DEX": 20,
+   "MaxMana": 41
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -5790,7 +5825,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Burrowing through metallic veins until exhausted fuses iron ore directly into the spider's exoskeleton.",
   "base_stats": {
    "CON": 24,
-   "STR": 18
+   "STR": 18,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Mining",
@@ -5961,7 +5997,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 28,
    "INT": 28,
-   "CHA": 20
+   "CHA": 20,
+   "MaxMana": 58
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -6126,7 +6163,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "ARC": 32,
    "PER": 24,
-   "DEX": 24
+   "DEX": 24,
+   "MaxMana": 64
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -6299,7 +6337,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "ARC": 44,
    "INT": 36,
-   "AGI": 32
+   "AGI": 32,
+   "MaxMana": 138
   },
   "recommended_training": [
    "Train Web Weaving",
@@ -6466,7 +6505,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Drilling firearm aim with steady, unbreathing bone hands turns a Skeleton into a Bone Deadeye.",
   "base_stats": {
    "DEX": 10,
-   "PER": 8
+   "PER": 8,
+   "MaxMana": 11
   },
   "recommended_training": [
    "Train Pistol",
@@ -6635,7 +6675,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 12,
    "CON": 12,
-   "WIL": 8
+   "WIL": 8,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Swordsmanship",
@@ -6799,7 +6840,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CON": 4,
    "STR": 4,
-   "AGI": 4
+   "AGI": 4,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Self Healing",
@@ -6959,7 +7001,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 20,
    "AGI": 18,
-   "WIL": 16
+   "WIL": 16,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Spearmanship",
@@ -7121,7 +7164,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "INT": 28,
    "ARC": 24,
-   "WIS": 16
+   "WIS": 16,
+   "MaxMana": 116
   },
   "recommended_training": [
    "Train Necromancy",
@@ -7291,7 +7335,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "INT": 36,
    "ARC": 32,
-   "PER": 20
+   "PER": 20,
+   "MaxMana": 118
   },
   "recommended_training": [
    "Train Necromancy",
@@ -7454,7 +7499,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 28,
    "AGI": 28,
-   "ARC": 20
+   "ARC": 20,
+   "MaxMana": 45
   },
   "recommended_training": [
    "Train Swordsmanship",
@@ -7625,7 +7671,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "WIS": 44,
    "CHA": 36,
-   "WIL": 36
+   "WIL": 36,
+   "MaxMana": 84
   },
   "recommended_training": [
    "Train Self Healing",
@@ -7788,7 +7835,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "INT": 6,
    "ARC": 6,
-   "CON": 4
+   "CON": 4,
+   "MaxMana": 29
   },
   "recommended_training": [
    "Train Alchemy",
@@ -7950,7 +7998,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Simply enduring 100 days in the wild allows a Slime to steadily accumulate mass and resilience.",
   "base_stats": {
    "CON": 16,
-   "END": 12
+   "END": 12,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Self Healing",
@@ -8100,7 +8149,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CON": 4,
    "CHA": 4,
-   "AGI": 4
+   "AGI": 4,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Rot Curse",
@@ -8260,7 +8310,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "CON": 20,
    "AGI": 16,
-   "WIL": 12
+   "WIL": 12,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Blacksmithing",
@@ -8431,7 +8482,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Soaking in mana-rich waters lets a Giant Slime merge with oceanic currents and frost.",
   "base_stats": {
    "WIS": 18,
-   "CON": 18
+   "CON": 18,
+   "MaxMana": 41
   },
   "recommended_training": [
    "Train Walking",
@@ -8592,7 +8644,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "ARC": 32,
    "CON": 28,
-   "INT": 28
+   "INT": 28,
+   "MaxMana": 106
   },
   "recommended_training": [
    "Train Self Healing",
@@ -8762,7 +8815,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Befriending a human herbalist in an ancient forest lets moss and healing blossoms symbiotically root inside a Slime.",
   "base_stats": {
    "WIS": 14,
-   "CHA": 12
+   "CHA": 12,
+   "MaxMana": 34
   },
   "recommended_training": [
    "Train Cooking",
@@ -8928,7 +8982,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 20,
    "END": 20,
-   "WIL": 20
+   "WIL": 20,
+   "MaxMana": 12
   },
   "recommended_training": [
    "Train Breathing",
@@ -9098,7 +9153,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 30,
    "CON": 28,
-   "AGI": 24
+   "AGI": 24,
+   "MaxMana": 14
   },
   "recommended_training": [
    "Train Breathing",
@@ -9269,7 +9325,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 30,
    "ARC": 28,
-   "DEX": 24
+   "DEX": 24,
+   "MaxMana": 56
   },
   "recommended_training": [
    "Train Swordsmanship",
@@ -9437,7 +9494,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Ingesting vampire essence while honing blade work lets a Hobgoblin unlock an incomplete Half Blood Lord form.",
   "base_stats": {
    "STR": 16,
-   "ARC": 14
+   "ARC": 14,
+   "MaxMana": 35
   },
   "recommended_training": [
    "Train Blood Magic",
@@ -9605,7 +9663,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "AGI": 18,
    "ARC": 14,
-   "DEX": 12
+   "DEX": 12,
+   "MaxMana": 35
   },
   "recommended_training": [
    "Train Blood Magic",
@@ -9773,7 +9832,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Enduring volcanic heat until exhausted fuses obsidian plates into an Orc Warlord's hide.",
   "base_stats": {
    "CON": 32,
-   "STR": 28
+   "STR": 28,
+   "MaxMana": 16
   },
   "recommended_training": [
    "Train Blacksmithing",
@@ -9939,7 +9999,8 @@ window.ASCEND_DATA.creatures = [
   "flavor_bio": "Studying forbidden grimoires in a mana-dense crypt awakens spellcasting inside a Skeleton's ribcage.",
   "base_stats": {
    "INT": 14,
-   "ARC": 12
+   "ARC": 12,
+   "MaxMana": 51
   },
   "recommended_training": [
    "Train Necromancy",
@@ -10109,7 +10170,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "WIS": 30,
    "CHA": 24,
-   "INT": 24
+   "INT": 24,
+   "MaxMana": 97
   },
   "recommended_training": [
    "Train Self Healing",
@@ -10278,7 +10340,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "ARC": 20,
    "AGI": 16,
-   "CON": 16
+   "CON": 16,
+   "MaxMana": 44
   },
   "recommended_training": [
    "Train Stealth",
@@ -10449,7 +10512,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 57,
    "CON": 52,
-   "END": 39
+   "END": 39,
+   "MaxMana": 20
   },
   "recommended_training": [
    "Train Combat Mastery",
@@ -10613,7 +10677,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 52,
    "INT": 52,
-   "CON": 47
+   "CON": 47,
+   "MaxMana": 98
   },
   "recommended_training": [
    "Train Wind Magic",
@@ -10772,7 +10837,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "ARC": 57,
    "INT": 47,
-   "AGI": 42
+   "AGI": 42,
+   "MaxMana": 176
   },
   "recommended_training": [
    "Train Stealth",
@@ -10936,7 +11002,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "WIS": 57,
    "CHA": 47,
-   "WIL": 47
+   "WIL": 47,
+   "MaxMana": 106
   },
   "recommended_training": [
    "Train Necrotic Aura",
@@ -11095,7 +11162,8 @@ window.ASCEND_DATA.creatures = [
   "base_stats": {
    "STR": 68,
    "INT": 68,
-   "CON": 61
+   "CON": 61,
+   "MaxMana": 124
   },
   "recommended_training": [
    "Train Astral Resonance",

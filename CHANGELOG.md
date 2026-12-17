@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Mana pools for every species** — all 68 creatures now carry a `MaxMana` base stat (the key
+  was already wired through the power score, duel engine and prompts, but no data had it).
+  Values scale with tier plus the creature's arcane casters (ARC + WIS + INT): mundane beasts
+  sit around 10, archcasters range up to ~176. Shows up in the Stat Allocator, radar, stat
+  analytics, deep-duel mana tracking and the bulk-edit stat dropdown.
 - **Map & editor UX batch** — pointer/touch events for node drag, pan, link-drag and edge menus;
   hash deep-links (`#s=<species>&v=<view>`); undo depth raised to 100 with a redo-discard
   warning; edge fanning for species with 4+ incoming paths; edge hover tooltips (requirements +

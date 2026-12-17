@@ -346,6 +346,9 @@ const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER",
 const SAVE_KEY = "ascend_bestiary_v4";
 const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana"];
 const ALL_STAT_KEYS = [...COMBAT_STAT_KEYS, ...POOL_KEYS];
+const BODY_STAT_KEYS = ["STR", "DEX", "AGI", "CON", "END", "LCK"];
+const MIND_STAT_KEYS = ["INT", "WIS", "WIL", "PER", "CHA", "ARC"];
+const RADAR_GROUPS = [{ key: "body", label: "Body", keys: BODY_STAT_KEYS }, { key: "mind", label: "Mind", keys: MIND_STAT_KEYS }, { key: "pools", label: "Pools", keys: POOL_KEYS }];
 const POWER_COEFF = { statSum: 0.5, pools: 0.3, defMean: 3.5 };
 function getRankBadgeClass(r) { return r==="Innate Only"?"badge-Innate":r==="Uncommon"?"badge-Uncommon":r==="Rare"?"badge-Rare":r==="Mythic"?"badge-Mythic":"badge-Common"; }
 function getTagPalette(tags = []) {

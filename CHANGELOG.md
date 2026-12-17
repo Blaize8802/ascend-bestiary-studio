@@ -5,6 +5,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 
 ## [Unreleased]
 
+### Fixed
+- Restore missing arena archetype definitions used by Compare modal defense benchmark cards; add regression coverage.
+
 ### Added
 - **Skill Dependency Map** — a dedicated interactive graph for skill prerequisites and milestone evolutions, with labeled AND convergence nodes for multi-prerequisite skills, ghost nodes for missing references, tag/activation/danger-rank chips, selected-chain highlighting, draggable/relaxable nodes, its own saved camera and positions, and standalone SVG export.
 - **SSS danger rank** — extends the creature power ladder to F < D < C < B < A < S < SS < SSS, each with Low/Mid/High bands (24 steps). SSS has fixed starter power windows until enough real SSS creatures exist; observed SSS data takes precedence.

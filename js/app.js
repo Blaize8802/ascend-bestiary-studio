@@ -2534,14 +2534,8 @@ function openImportExportModal() {
     showToast(`Exported ${sel.length} filtered species.`, "success");
   });
   loader.$("expRosterCsv").addEventListener("click", () => {
-    const esc = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const header = ["species", "tier", "rarity", "danger_rank", "power", "habitat", "tags", "skills", "MaxHealth", "MaxStamina", "MaxMana", "STR", "DEX", "AGI", "CON", "END"];
-    const rows = state.creatures.map(c => {
-      const b = c.base_stats || {};
-      return [displayName(c), c.tier, c.rarity, c.danger_rank, powerScore(c), c.habitat, (c.tags || []).join("|"), (c.species_skills || []).map(e => (getSkill(e.skill_id) || {}).name || e.skill_id).join("|"), b.MaxHealth ?? "", b.MaxStamina ?? "", b.MaxMana ?? "", b.STR ?? "", b.DEX ?? "", b.AGI ?? "", b.CON ?? "", b.END ?? ""].map(esc).join(",");
-    });
-    downloadText("ascend_roster.csv", [header.join(","), ...rows].join("\n"));
-    showToast(`Roster CSV exported (${state.creatures.length} species).`, "success");
+    downloadText("ascend_roster.csv", rosterCsvText());
+    showToast("Roster CSV exported (" + state.creatures.length + " species).", "success");
   });
   loader.$("btnRestoreBackup").addEventListener("click", () => {
     try {

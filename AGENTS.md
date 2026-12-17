@@ -56,6 +56,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
+| `sw.js` | Service worker: network-first shell cache for offline Pages use (bump `CACHE` to drop old assets) | Edit with care |
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
 | `tools/build-data.js` | Regenerates `js/data/`; validates schemas, stat ranges (1-255 base / 0-255 defense / tier >= 1 / temp order) + cross-file references; writes `docs/coverage.json` | Yes |
@@ -63,7 +64,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (110 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (113 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (51 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |

@@ -15,12 +15,16 @@ const schemas = {
   evolutions: read("schemas/evolutions.schema.json"),
   skills: read("schemas/skills.schema.json"),
   equipment: read("schemas/equipment.schema.json"),
+  regions: read("schemas/regions.schema.json"),
+  trainingDefs: read("schemas/training_definitions.schema.json"),
 };
 const schemaErrors = Object.entries({
   creatures: data.creatures,
   evolutions: data.evolutions,
   skills: data.skills,
   equipment: data.equipment,
+  regions: data.regions,
+  trainingDefs: data.trainingDefs,
 }).flatMap(([k, arr]) => RULES.validateAgainstSchema(arr, schemas[k], `data/${k}.json`).map(m => ({ file: k, msg: m })));
 if (schemaErrors.length) {
   console.error(`SCHEMA VIOLATIONS (${schemaErrors.length}):`);

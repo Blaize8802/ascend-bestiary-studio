@@ -560,5 +560,151 @@ window.ASCEND_DATA.schemas = {
     }
    }
   }
+ },
+ "regions": {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND regions.json",
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "region_id",
+    "name",
+    "climate_zone",
+    "description"
+   ],
+   "properties": {
+    "region_id": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "^[a-z0-9_]+$"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "climate_zone": {
+     "type": "string",
+     "minLength": 1
+    },
+    "description": {
+     "type": "string"
+    },
+    "adjacent_zones": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   },
+   "additionalProperties": false
+  }
+ },
+ "trainingDefs": {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND training_definitions.json",
+  "type": "object",
+  "required": [
+   "tags",
+   "damage_types",
+   "defense_stats",
+   "rarity_weights"
+  ],
+  "properties": {
+   "tags": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "special_conditions": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "skills": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "skill_tags": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "blessing_patrons": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "environments": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "factions": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "roles": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "damage_types": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "stat_bonuses": {
+    "type": "object"
+   },
+   "item_required_examples": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "next_order_rules": {
+    "type": "object"
+   },
+   "world_lore_rules": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string"
+    }
+   },
+   "defense_stats": {
+    "type": "object"
+   },
+   "damage_affinities": {
+    "type": "object"
+   },
+   "rarity_weights": {
+    "type": "object"
+   },
+   "age_stages": {
+    "type": "object"
+   },
+   "faction_matrix": {
+    "type": "object"
+   }
+  },
+  "additionalProperties": false
  }
 };

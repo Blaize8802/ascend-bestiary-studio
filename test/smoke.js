@@ -332,6 +332,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("dropOverlay") ? ok("drag-and-drop import overlay present") : fail("drop overlay missing");
   const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
   appFile.includes("ascend_save_slot_") && appFile.includes('const SAVE_KEY = "ascend_bestiary_v4"') ? ok("save slots + drag-drop import wired in app bundle") : fail("save slots / drag-drop import missing from bundle");
+  appFile.includes("openFieldDiffModal") && appFile.includes("btnFieldDiff") ? ok("import field-diff drill-down wired") : fail("field-diff drill-down missing");
+  fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
+  const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];
+  ["creatures","evolutions","skills","equipment","regions","trainingDefs"].every(k => bundledSchemas.includes(k)) ? ok(`all 6 schemas bundled (${bundledSchemas.join(", ")})`) : fail("schemas incomplete: " + bundledSchemas.join(","));
   if (w.ASCEND_RULES) {
     const cyc = w.ASCEND_RULES.findEvolutionCycles(w.ASCEND_DATA.evolutions);
     const unreach = w.ASCEND_RULES.findUnreachableSpecies(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions);

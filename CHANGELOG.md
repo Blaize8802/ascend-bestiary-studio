@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Backlog round 2** — JSON Schemas now also cover `regions.json` and
+  `training_definitions.json` (build + editors validate all six data files); the import
+  preview's changed-record counts gain a **View changed fields** drill-down showing a
+  per-field side-by-side table (current vs incoming) for each changed record; a
+  network-first service worker (`sw.js`) caches the shell so the Pages site keeps working
+  offline (registered only on https/localhost, old caches drop on deploy).
 - **Deferred backlog round** — drag a `.json` file (or many) onto the window to import it
   (full-backup files dropped this way restore and reload); **Save Slots**: five named
   manual snapshots of the whole workspace under Studio ▸ Save Slots (save/restore/download/

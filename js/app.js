@@ -2815,6 +2815,33 @@ function diffArraySummary(oldArr, newArr, keyFn) {
   const changed = newArr.filter(x => { const o = oldMap.get(keyFn(x)); return o && JSON.stringify(o) !== JSON.stringify(x); });
   return { added, removed, changed, unchanged: newArr.length - added.length - changed.length };
 }
+function flatDiffObj(oldObj, newObj, prefix, out) {
+  out = out || []; prefix = prefix || "";
+  const isObj = v => v && typeof v === "object";
+  const o = isObj(oldObj) ? oldObj : {}, n = isObj(newObj) ? newObj : {};
+  new Set([...Object.keys(o), ...Object.keys(n)]).forEach(k => {
+    const p = prefix ? `${prefix}.${k}` : k;
+    const ov = o[k], nv = n[k];
+    if (JSON.stringify(ov) === JSON.stringify(nv)) return;
+    if (isObj(ov) && isObj(nv) && !Array.isArray(ov) && !Array.isArray(nv)) flatDiffObj(ov, nv, p, out);
+    else out.push({ path: p, old: ov, new: nv });
+  });
+  return out;
+}
+function openFieldDiffModal(kind, changedRecords, keyFn, keyOf) {
+  const blocks = changedRecords.slice(0, 20).map(rec => {
+    const key = keyOf(rec);
+    const old = (state[kind] || []).find(x => keyFn(x) === key);
+    const diffs = flatDiffObj(old, rec);
+    const rows = diffs.map(d => {
+      const fmt = v => escapeHtml(typeof v === "string" ? v : JSON.stringify(v) ?? "undefined");
+      return `<tr class="border-t border-[#1e2638]"><td class="py-0.5 pr-2 text-slate-300 align-top">${escapeHtml(d.path)}</td><td class="py-0.5 pr-2 text-rose-300 align-top break-words">${fmt(d.old)}</td><td class="py-0.5 text-emerald-300 align-top break-words">${fmt(d.new)}</td></tr>`;
+    }).join("");
+    return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 space-y-1"><div class="font-semibold text-amber-200">${escapeHtml(String(key))}</div>${rows ? `<table class="w-full text-[11px]"><thead><tr class="text-slate-500 text-left"><th class="pr-2 font-normal">field</th><th class="pr-2 font-normal">current</th><th class="font-normal">incoming</th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="text-[11px] text-slate-400">No scalar differences (structure-only change).</div>`}</div>`;
+  }).join("");
+  const more = changedRecords.length > 20 ? `<div class="text-[11px] text-slate-400">…and ${changedRecords.length - 20} more changed ${escapeHtml(kind)}.</div>` : "";
+  openModal(`Changed fields — ${kind}`, `<div class="space-y-2 text-xs">${blocks}${more}</div>`);
+}
 function detectImportPlan(d) {
   if (d && (d.schema === 2 || d.schema === 3) && Array.isArray(d.creatures)) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; return { plan: { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs } } };
   if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }).creatures } };
@@ -2849,9 +2876,11 @@ function openImportDiffModal(d) {
   if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment arrays, training definitions, or a schema-2/3 bundle.", "error"); return; }
   const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
   const schemaIssues = schemaIssueCounts(det.plan);
+  const changedByKind = {};
   const sections = Object.entries(det.plan).map(([k, v]) => {
     if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Replaces tag / condition / mechanic definitions.</div></div>`;
     const s = diffArraySummary(state[k], v, keyFns[k]);
+    changedByKind[k] = s.changed;
     const issues = k !== "trainingDefs" && k !== "equipment"
       ? validateDataset(k === "creatures" ? v : state.creatures, k === "evolutions" ? v : state.evolutions, k === "skills" ? v : state.skills, state.equipment, state.trainingDefs).filter(i => i.sev === "error")
       : [];
@@ -2866,6 +2895,7 @@ function openImportDiffModal(d) {
       </div>
       ${issues.length ? `<div class="text-rose-300">&#9888; ${issues.length} validation error(s) in incoming data (first 3): <ul class="list-disc ml-4">${issues.slice(0, 3).map(i => `<li>${escapeHtml(i.msg)}</li>`).join("")}</ul></div>` : ""}
       ${sch ? `<div class="text-amber-300">&#9888; ${sch.bad} record(s) violate the ${escapeHtml(k)} schema (first issues): ${escapeHtml(sch.first.join(" | "))}</div>` : ""}
+      ${s.changed.length ? `<button data-kind="${escapeHtml(k)}" class="btnFieldDiff text-[11px] text-sky-300 underline hover:text-sky-200">View changed fields (${s.changed.length})&hellip;</button>` : ""}
     </div>`;
   }).join("");
   const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-amber-300 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-1.5">Unrecognized top-level keys will be ignored: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
@@ -2876,6 +2906,10 @@ function openImportDiffModal(d) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 font-semibold text-xs">Apply Import</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  document.querySelectorAll(".btnFieldDiff").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.kind;
+    openFieldDiffModal(k, changedByKind[k] || [], keyFns[k], keyFns[k]);
+  }));
   loader.$("btnApplyImport").addEventListener("click", () => {
     storePreImportBackup();
     pushUndoSnapshot("Import");

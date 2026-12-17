@@ -222,7 +222,7 @@ function exitDemoMode() {
   confirmModal("Exit demo mode?", "Changes made in demo mode are not saved and will be discarded. Your saved workspace will be restored exactly as it was.", () => {
     const s = state._demoStash;
     state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
-    state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions;
+    state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || {}; state.skillMapCamera = s.skillMapCamera || { x: 40, y: 40, zoom: 0.85 };
     state.selectedSpecies = s.selectedSpecies; state.selectedSkillId = s.selectedSkillId; state.selectedEquipId = s.selectedEquipId;
     state.undoStack = s.undoStack; state.redoStack = s.redoStack;
     state._demoStash = null; state.demoMode = false;
@@ -1181,9 +1181,9 @@ function renderAll() {
   loader.$("equipFiltersWrap").classList.toggle("hidden", v !== "equip");
   loader.$("equipFiltersWrap").classList.toggle("flex", v === "equip");
 
-  loader.$("btnAddNewRoot").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen");
-  loader.$("btnAddPathExisting").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen");
-  loader.$("btnAddCreature").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen");
+  loader.$("btnAddNewRoot").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen" || v === "skillmap");
+  loader.$("btnAddPathExisting").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen" || v === "skillmap");
+  loader.$("btnAddCreature").classList.toggle("hidden", v === "skills" || v === "equip" || v === "fallen" || v === "skillmap");
   loader.$("btnAddSkill").classList.toggle("hidden", v !== "skills");
   loader.$("btnAddEquip").classList.toggle("hidden", v !== "equip");
 

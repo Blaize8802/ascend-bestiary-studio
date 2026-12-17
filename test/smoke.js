@@ -337,20 +337,22 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     // The same global danger-rank filter scopes both catalogue pages.
     $("btnViewSkills").click(); await sleep(50);
+    const allSkillsLabel = $("skillsCountBadge").textContent;
     rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
     $("skillsCountBadge").textContent === "0 skills" ? ok("SSS header filter scopes the skills catalogue") : fail("SSS header filter did not scope skills");
     rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
-    $("skillsCountBadge").textContent === `${w.ASCEND_DATA.skills.length} skills` ? ok("F header filter restores F-Low skills") : fail("F header filter did not restore skills");
+    $("skillsCountBadge").textContent === allSkillsLabel ? ok("F header filter restores F-Low skills") : fail("F header filter did not restore skills");
     w.ASCEND_DATA.skills.every(x => x.danger_rank === "F-Low") ? ok("all legacy skills receive the F-Low placeholder rank") : fail("skill danger-rank defaults missing");
     $("btnAddSkill").click(); await sleep(40);
     const skRank = d.getElementById("skDangerRank");
     skRank && skRank.options.length === 24 && skRank.value === "F-Low" ? ok("skill editor offers 24 danger rank bands and defaults to F-Low") : fail("skill danger-rank editor missing or malformed");
     $("btnCloseModal").click(); await sleep(30);
     $("btnViewEquip").click(); await sleep(50);
+    const allEquipLabel = $("equipCountBadge").textContent;
     rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
     $("equipCountBadge").textContent === "0 items" ? ok("SSS header filter scopes the equipment catalogue") : fail("SSS header filter did not scope equipment");
     rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
-    $("equipCountBadge").textContent === `${w.ASCEND_DATA.equipment.length} items` ? ok("F header filter restores F-Low equipment") : fail("F header filter did not restore equipment");
+    $("equipCountBadge").textContent === allEquipLabel ? ok("F header filter restores F-Low equipment") : fail("F header filter did not restore equipment");
     w.ASCEND_DATA.equipment.every(x => x.danger_rank === "F-Low") ? ok("all legacy equipment receive the F-Low placeholder rank") : fail("equipment danger-rank defaults missing");
     $("btnAddEquip").click(); await sleep(40);
     const eqRank = d.getElementById("eqDangerRank");

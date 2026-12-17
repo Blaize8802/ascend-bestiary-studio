@@ -20,7 +20,7 @@ General rules for all files:
 
 Identity & presentation: `species`, `tier` (≥1, decimals allowed), `tags[]`, `habitat`, `diet`,
 `behavior`, `size_height`, `combat_style`, `danger_rank`, `rarity` (Common/Rare/Mythic/Fallen),
-`discovery_status` (discovered/secret), `flavor_bio` (Species Bio), `images[]`, `variants[]`,
+`discovery_status` (discovered/secret), `prime_example` (boolean; user-curated Prime Example, defaults false), `flavor_bio` (Species Bio), `images[]`, `variants[]`,
 `names` (EN/JP display names), `origin_myth`, `rumors[]`, `named_specimens[]`.
 
 Stats: `base_stats` (core ASCEND keys; sparse allowed), `defense_stats` (all 14 keys),

@@ -8,7 +8,7 @@
 
   // Deterministic placeholder sigil: every imageless species gets a stable, unique-feeling
   // emblem derived from its name — same species, same sigil, everywhere it renders.
-  function placeholderSigil(name) {
+  function sigilShape(name) {
     const h = djb2(String(name || "??"));
     const shapes = [
       // horned skull-ring
@@ -25,7 +25,30 @@
       `<path d="M24 10h16l8 16-16 36-16-36z"/><path d="M24 24h16M22 34h20M26 44h12"/>`,
     ];
     const rings = h % 3;
-    return `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[h % shapes.length]}${rings === 1 ? '<circle cx="32" cy="32" r="28" opacity="0.4"/>' : rings === 2 ? '<path d="M32 3l7 7-7 7-7-7z" opacity="0.4"/>' : ""}</svg>`;
+    return { shape: shapes[h % shapes.length], ring: rings === 1 ? '<circle cx="32" cy="32" r="28" opacity="0.4"/>' : rings === 2 ? '<path d="M32 3l7 7-7 7-7-7z" opacity="0.4"/>' : "" };
+  }
+  function placeholderSigil(name) {
+    const { shape, ring } = sigilShape(name);
+    return `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shape}${ring}</svg>`;
+  }
+
+  // Deterministic placeholder portrait as an SVG data-URI: same species → same portrait,
+  // different species → different hue/pattern/emblem. Used when a creature has no images.
+  function placeholderPortraitDataUri(name, tier) {
+    const h = djb2(String(name || "??"));
+    const hue = h % 360, hue2 = (hue + 40 + ((h >> 4) % 80)) % 360;
+    const patterns = [
+      `<circle cx="14" cy="12" r="2" fill="rgba(255,255,255,0.25)"/><circle cx="50" cy="16" r="1.6" fill="rgba(255,255,255,0.2)"/><circle cx="12" cy="50" r="1.8" fill="rgba(255,255,255,0.2)"/><circle cx="54" cy="52" r="2.2" fill="rgba(255,255,255,0.25)"/>`,
+      `<path d="M0 52h64M0 56h64" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>`,
+      `<path d="M0 0l64 64M64 0L0 64" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>`,
+    ];
+    const stars = Array.from({ length: Math.min(3, Math.max(0, Math.ceil((Number(tier) || 1) / 2.4))) }, (_, i) => `<text x="${8 + i * 12}" y="58" font-size="9" fill="rgba(255,255,255,0.65)">★</text>`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
+      + `<defs><radialGradient id="g" cx="30%" cy="25%" r="90%"><stop offset="0%" stop-color="hsl(${hue},55%,26%)"/><stop offset="100%" stop-color="hsl(${hue2},60%,13%)"/></radialGradient></defs>`
+      + `<rect width="64" height="64" fill="url(#g)"/>`
+      + `<g transform="translate(16,12) scale(0.5)" fill="none" stroke="hsl(${hue},80%,72%)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">${sigilShape(name).shape}</g>`
+      + patterns[h % patterns.length] + stars + `</svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
   function evalSplit(c) { return djb2(c.species) % 10 === 0; }
 
@@ -244,7 +267,7 @@
     findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
     balanceReport, stripForLocal, payloadHasBase64,
-    placeholderSigil
+    placeholderSigil, placeholderPortraitDataUri
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;
   root.ASCEND_RULES = ASCEND_RULES;

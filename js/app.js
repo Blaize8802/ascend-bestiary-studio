@@ -227,8 +227,8 @@ function renderPortraitHtml(c, sizeClass = "w-14 h-14") {
   if (!state.showPortraits) return `<div class="${sizeClass} rounded-lg bg-[#0d111a] border border-[#2a344c] flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">${shouldHideSecret(c)?"???":escapeHtml(c.species.slice(0,2).toUpperCase())}</div>`;
   if (shouldHideSecret(c)) return `<div class="${sizeClass} rounded-lg bg-[#090b10] border border-slate-700 flex items-center justify-center shrink-0 relative overflow-hidden"><svg viewBox="0 0 64 64" class="w-4/5 h-4/5 text-slate-800" fill="currentColor"><path d="M32 8c-9 0-16 7-16 16 0 5 2 9 6 12l-4 18h28l-4-18c4-3 6-7 6-12 0-9-7-16-16-16z"/></svg><span class="absolute text-xs font-bold text-slate-400">???</span></div>`;
   if (c.images?.[0]) return `<img src="${escapeHtml(c.images[0])}" alt="${escapeHtml(c.species)}" class="${sizeClass} rounded-lg object-cover border border-[#334155] shrink-0" />`;
-  const [c1, c2] = getTagPalette(c.tags);
-  return `<div class="${sizeClass} rounded-lg flex items-center justify-center shrink-0 relative overflow-hidden border border-white/10" style="background: radial-gradient(circle at 30% 25%, ${c1}33, ${c2}cc);"><div class="w-full h-full opacity-45" style="color:${c1};">${(window.ASCEND_RULES.placeholderSigil || (() => ""))(shouldHideSecret(c) ? "???" : c.species)}</div><span class="absolute font-display font-bold text-sm tracking-wider" style="color:${c1}; text-shadow:0 1px 6px #000;">${escapeHtml(c.species.slice(0,2).toUpperCase())}</span></div>`;
+  const uri = (window.ASCEND_RULES.placeholderPortraitDataUri || (() => ""))(shouldHideSecret(c) ? "???" : c.species, c.tier);
+  return `<img src="${escapeHtml(uri)}" alt="${escapeHtml(c.species)}" class="${sizeClass} rounded-lg object-cover border border-[#334155] shrink-0" />`;
 }
 
 function getScaledBuffs(sk, lvl = 1) {
@@ -452,7 +452,7 @@ function renderWeb() {
     const diffCls = diffSet.has(c.species) ? "diff-halo" : "";
     const scale = state.nodePowerSize ? (0.85 + Math.min(0.4, powerScore(c) / 250)) : 1;
     return `
-      <div class="web-node absolute w-[164px] rounded-xl bg-[#151b29] border-2 ${hidden?"border-slate-700":`rarity-${c.rarity}`} ${tierCls} ${ring} ${dim} ${searchCls} ${diffCls} p-2 cursor-pointer transition-shadow hover:brightness-110 flex items-center gap-2.5"
+      <div class="web-node absolute w-[164px] rounded-xl bg-[#151b29] border-2 ${hidden?"border-slate-700":isCreatureSecret(c)?"node-secret":"rarity-"+c.rarity} ${tierCls} ${ring} ${dim} ${searchCls} ${diffCls} p-2 cursor-pointer transition-shadow hover:brightness-110 flex items-center gap-2.5"
            data-species="${escapeHtml(c.species)}" style="left:${pos.x}px; top:${pos.y}px; ${state.nodePowerSize ? `transform: scale(${scale.toFixed(2)}); transform-origin: top left;` : ""}">
         ${c.starred ? `<span class="node-star" title="Bookmarked — right-click to unstar">&#9733;</span>` : ""}
         ${c.notes ? `<span class="node-note" title="Has notes">&#9998;</span>` : ""}
@@ -708,7 +708,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <div>
             ${renderPortraitHtml(creature, isCodex ? "w-24 h-24" : "w-20 h-20")}
             ${!editDisabled ? `<button id="btnUploadPortrait" class="mt-1 w-full text-[10px] py-0.5 rounded bg-[#1b2336] border border-[#2e3a54] text-slate-300 hover:text-amber-200">Add Image</button>` : ""}
-            ${(creature.images||[]).length > 1 ? `<div class="mt-1 flex gap-1 flex-wrap max-w-[7rem]">${creature.images.map((img, i) => `<img src="${escapeHtml(img)}" data-gallery-idx="${i}" data-gallery-species="${escapeHtml(creature.species)}" class="gallery-thumb w-6 h-6 rounded object-cover border ${i === 0 ? "border-amber-400" : "border-[#334155]"} cursor-pointer" alt="portrait ${i+1}" />`).join("")}</div>` : ""}
+            ${(creature.images||[]).length > 1 ? `<div class="mt-1 flex gap-1 flex-wrap max-w-[10rem]">${creature.images.map((img, i) => `<span class="relative inline-block"><img src="${escapeHtml(img)}" data-gallery-idx="${i}" data-gallery-species="${escapeHtml(creature.species)}" class="gallery-thumb w-6 h-6 rounded object-cover border ${i === 0 ? "border-amber-400" : "border-[#334155]"} cursor-pointer" alt="portrait ${i+1}" title="${i === 0 ? "Main portrait" : "Click to set as main portrait"}" />${!editDisabled ? `<button class="gallery-remove absolute -top-1.5 -right-1.5 w-3.5 h-3.5 rounded-full bg-rose-600/80 border border-rose-300/60 text-white text-[8px] leading-none flex items-center justify-center" data-gallery-remove="${i}" data-gallery-species="${escapeHtml(creature.species)}" title="Remove this image">&times;</button>` : ""}</span>`).join("")}</div>` : ""}
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -863,6 +863,14 @@ function bindEntryButtons(container, creature, incoming, activePath) {
     const c = getCreature(t.dataset.gallerySpecies); if (!c) return;
     const idx = Number(t.dataset.galleryIdx), imgs = c.images || [];
     if (idx > 0) { const [im] = imgs.splice(idx, 1); imgs.unshift(im); pushUndoSnapshot("Reorder Image"); saveStateLocal(); renderAll(); showToast("Set main portrait.", "success"); }
+  }));
+  container.querySelectorAll(".gallery-remove").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const c = getCreature(b.dataset.gallerySpecies); if (!c) return;
+    const idx = Number(b.dataset.galleryRemove);
+    pushUndoSnapshot("Remove Image");
+    (c.images || []).splice(idx, 1);
+    saveStateLocal(); renderAll(); showToast("Image removed.", "success");
   }));
   bindInlineBio(container);
   const ep = container.querySelector("#btnEditPath"); if (ep && activePath) ep.addEventListener("click", () => openEditPathModal(activePath));
@@ -1597,10 +1605,22 @@ function openEditCreatureModal(c) {
       <div><label class="block text-slate-400 mb-1">Combat Style${ollamaMiniBtnHtml("ecCombatAi", "Write combat style with Ollama")}</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Stats (JSON)</label><textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea></div>
+    <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  const basePower = powerScore(c);
+  const updPowerPreview = () => {
+    const el = loader.$("ecPowerPreview"); if (!el) return;
+    const probe = JSON.parse(JSON.stringify(c));
+    probe.tier = Math.max(1, Number(loader.$("ecTier").value) || 1);
+    try { probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}"); } catch { el.innerHTML = `Power preview: <span class="text-rose-300">invalid defense JSON</span> · current P${basePower}`; return; }
+    const p = powerScore(probe), d = Math.round((p - basePower) * 10) / 10;
+    el.innerHTML = `Power preview: <b class="text-amber-200">P${p}</b> <span class="${d > 0 ? "text-emerald-300" : d < 0 ? "text-rose-300" : "text-slate-500"}">(${d >= 0 ? "+" : ""}${d})</span> · was P${basePower}`;
+  };
+  ["ecTier", "ecDefs"].forEach(id => loader.$(id).addEventListener("input", updPowerPreview));
+  updPowerPreview();
   const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
   bindOllamaField("ecBioAi", "ecBio", () => `Write a vivid 1-2 sentence bestiary species bio (max 40 words) for a creature: ${ecCtx()}. No name prefix, just the bio.`);
   bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
@@ -2257,7 +2277,7 @@ function linkifySpecies(text) {
   return out;
 }
 
-// --- Inline Species Bio editing ---
+// --- Inline Species field editing (bio + ecology tiles) ---
 function bindInlineBio(container) {
   container.querySelectorAll("[data-inline-bio]").forEach(el => {
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); el.blur(); } });
@@ -2266,6 +2286,22 @@ function bindInlineBio(container) {
       const txt = el.textContent.trim();
       if (txt && txt !== c.flavor_bio) { pushUndoSnapshot("Edit Bio"); c.flavor_bio = txt; saveStateLocal(); renderAll(); showToast("Species Bio updated.", "success"); }
       else if (!txt) { el.textContent = c.flavor_bio; }
+    });
+  });
+  container.querySelectorAll("[data-inline-field]").forEach(el => {
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); el.blur(); } });
+    el.addEventListener("blur", () => {
+      const c = getCreature(el.dataset.inlineSpecies); if (!c) return;
+      const field = el.dataset.inlineField;
+      const raw = el.textContent.trim();
+      const wasNum = typeof c[field] === "number";
+      let val = raw;
+      if (wasNum) { val = Number(raw); if (!Number.isFinite(val)) { el.textContent = String(c[field] ?? "?"); return; } }
+      else if (!raw) { el.textContent = String(c[field] ?? "—"); return; }
+      if (val === c[field]) return;
+      pushUndoSnapshot(`Edit ${field}`);
+      c[field] = val;
+      saveStateLocal(); renderAll(); showToast(`${field.replace(/_/g, " ")} updated.`, "success");
     });
   });
 }
@@ -3895,10 +3931,22 @@ function openBalanceLabModal() {
 function openVersionsModal(sp) {
   const c = getCreature(sp); if (!c) return;
   const versions = state.creatureVersions[sp] || [];
+  const statDeltaRows = (prev) => {
+    const keys = Array.from(new Set([...Object.keys(prev?.base_stats || {}), ...Object.keys(c.base_stats || {})]));
+    return keys.map(k => {
+      const a = Number((prev?.base_stats || {})[k]) || 0, b = Number((c.base_stats || {})[k]) || 0;
+      const d = b - a;
+      return `<span class="px-1.5 py-0.5 rounded ${d > 0 ? "text-emerald-300" : d < 0 ? "text-rose-300" : "text-slate-500"}">${k} ${a}&rarr;${b} (${d >= 0 ? "+" : ""}${d})</span>`;
+    }).join(" ");
+  };
   openModal(`Versions — ${escapeHtml(displayName(c))}`, `
     <div class="space-y-1.5 text-xs">
-      ${versions.length ? versions.slice().reverse().map(v => `<div class="flex items-center gap-2 bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5"><span class="text-amber-300 font-semibold">v${v.v}</span><span class="text-slate-500 text-[10px]">${new Date(v.at).toLocaleString()}</span><span class="flex-1 text-slate-300">P${v.power} &rarr; now P${powerScore(c)} (${v.power - powerScore(c) >= 0 ? "+" : ""}${powerScore(c) - v.power})</span><button data-vrestore="${v.v}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Restore</button></div>`).join("") : `<div class="text-slate-500">No versions saved. Use "Save Version" in the inspector to snapshot a species before big edits.</div>`}
+      ${versions.length ? versions.slice().reverse().map((v, i) => `<div class="bg-[#0b0e17] border border-[#273046] rounded-lg px-2.5 py-1.5"><div class="flex items-center gap-2"><span class="text-amber-300 font-semibold">v${v.v}</span><span class="text-slate-500 text-[10px]">${new Date(v.at).toLocaleString()}</span><span class="flex-1 text-slate-300">P${v.power} &rarr; now P${powerScore(c)} (${v.power - powerScore(c) >= 0 ? "+" : ""}${powerScore(c) - v.power})</span><button data-vdiff="${v.v}" class="px-2 py-0.5 rounded bg-violet-500/20 border border-violet-400/40 text-violet-200">Diff</button><button data-vrestore="${v.v}" class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200">Restore</button></div><div data-vdiffout="${v.v}" class="hidden mt-1.5 flex flex-wrap gap-1 text-[10px] font-mono">${statDeltaRows(i === versions.length - 1 ? { base_stats: {} } : versions[i + 1])}</div></div>`).join("") : `<div class="text-slate-500">No versions saved. Use "Save Version" in the inspector to snapshot a species before big edits.</div>`}
     </div>`);
+  loader.$("modalBody").querySelectorAll("[data-vdiff]").forEach(b => b.addEventListener("click", () => {
+    const out = loader.$("modalBody").querySelector(`[data-vdiffout="${b.dataset.vdiff}"]`);
+    if (out) out.classList.toggle("hidden");
+  }));
   loader.$("modalBody").querySelectorAll("[data-vrestore]").forEach(b => b.addEventListener("click", () => {
     const v = versions.find(x => x.v === Number(b.dataset.vrestore)); if (!v) return;
     pushUndoSnapshot("Restore Version");
@@ -4013,6 +4061,7 @@ function speciesIntelHtml(c) {
   const rep = c.reproduction || {}, tam = c.taming || {}, act = c.activity_budget || {}, voc = c.vocalization || {}, wthr = c.weather_affinity || {};
   const pop = Object.entries(c.population || {}).map(([r, v]) => `${escapeHtml((state.regions.find(x => x.region_id === r) || {}).name || r)}: ${v}`).join(", ") || "unknown";
   const tile = (label, val) => `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2"><div class="text-[9px] uppercase tracking-wider text-slate-500">${label}</div><div class="text-[11px] text-slate-200">${val}</div></div>`;
+  const iedit = (c, field, fallback = "?") => `<span contenteditable="true" data-inline-field="${field}" data-inline-species="${escapeHtml(c.species)}" title="Click to edit — saves on blur" class="cursor-text hover:bg-[#1a2233]/60 rounded px-0.5 -mx-0.5">${escapeHtml(String(c[field] ?? fallback))}</span>`;
   const chips = `<div class="flex flex-wrap gap-1.5 text-[10px]">
     <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Role: <b class="text-sky-200">${escapeHtml(c.role || "striker")}</b></span>
     <span class="px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-slate-300">Faction: <b class="text-violet-200">${escapeHtml(c.faction || "Unaligned")}</b></span>
@@ -4028,18 +4077,18 @@ function speciesIntelHtml(c) {
     ${chips}
     <details class="bg-[#0d111a] border border-[#273046] rounded-xl p-2.5"><summary class="text-xs font-semibold text-sky-200 cursor-pointer">Ecology &amp; Life History</summary>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mt-2">
-        ${tile("Lifespan", `${c.life_expectancy_years || "?"} yrs · matures ${c.maturity_days || "?"}d`)}
+        ${tile("Lifespan", `${iedit(c, "life_expectancy_years", "?")} yrs · matures ${iedit(c, "maturity_days", "?")}d`)}
         ${tile("Reproduction", `${escapeHtml(rep.season || "—")} · clutch ${rep.clutch_size ?? "?"} · ${rep.parental_care ? "parental" : "scatter"}`)}
         ${tile("Activity", `hunt ${act.hunt ?? "?"}% / rest ${act.rest ?? "?"}% · ${escapeHtml(act.active_hours || "—")}`)}
-        ${tile("Territory", `${c.territory_km2 ?? "?"} km² · ${escapeHtml(c.altitude_band || "—")}`)}
-        ${tile("Trainer difficulty", `${"\u2605".repeat(c.trainer_difficulty || 1)}${"\u2605".repeat(5 - (c.trainer_difficulty || 1))}`)}
+        ${tile("Territory", `${iedit(c, "territory_km2", "?")} km² · ${iedit(c, "altitude_band", "—")}`)}
+        ${tile("Trainer difficulty", `${"\u2605".repeat(c.trainer_difficulty || 1)}${"\u2605".repeat(5 - (c.trainer_difficulty || 1))} (${iedit(c, "trainer_difficulty", "1")})`)}
         ${tile("Taming", `${escapeHtml(tam.method || "—")} (${escapeHtml(tam.item || "—")})`)}
         ${tile("Population", pop)}
         ${tile("Weather", `thrives: ${escapeHtml((wthr.thrives || []).join("/") || "—")} · weak: ${escapeHtml((wthr.weakened || []).join("/") || "—")}`)}
-        ${tile("Stealth footprint", `${c.stealth_footprint ?? "?"}/10`)}
+        ${tile("Stealth footprint", `${iedit(c, "stealth_footprint", "?")}/10`)}
         ${tile("Anatomy", escapeHtml((c.anatomy || []).join(", ") || "—"))}
         ${tile("Vocalization", `${escapeHtml(voc.language || "—")}${voc.pack_coordination ? " · coordinates" : ""}`)}
-        ${tile("Pack size", c.pack_size || 1)}
+        ${tile("Pack size", iedit(c, "pack_size", "1"))}
         ${tile("Tool use", `${escapeHtml(c.tool_use?.capability || "—")} · <span title="${escapeHtml(c.tool_use?.notes || "")}">${escapeHtml(c.tool_use?.max_complexity || "—")}</span>`)}
       </div>
       <div class="mt-2 space-y-1 text-[11px] text-slate-400">

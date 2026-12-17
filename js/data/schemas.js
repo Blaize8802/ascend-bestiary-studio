@@ -13,7 +13,8 @@ window.ASCEND_DATA.schemas = {
     "base_stats",
     "defense_stats",
     "flavor_bio",
-    "prime_example"
+    "prime_example",
+    "appearance"
    ],
    "properties": {
     "species": {
@@ -327,6 +328,11 @@ window.ASCEND_DATA.schemas = {
      "type": "boolean",
      "default": false,
      "description": "User-curated Prime Example flag; only the user may mark a species."
+    },
+    "appearance": {
+     "type": "string",
+     "default": "",
+     "description": "Concise visual appearance description for bestiary display and image-generation prompts."
     }
    }
   }

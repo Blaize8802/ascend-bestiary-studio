@@ -3813,9 +3813,24 @@ function copyToClipboard(text, label) {
 
 // --- Roster-wide stat math ---
 function coreStatSum(c) { return COMBAT_STAT_KEYS.reduce((a, k) => a + (Number((c.base_stats || {})[k]) || 0), 0); }
+function printableRadarGroupSvg(c, group, x, y, size) {
+  const keys = group.keys, n = keys.length, cx = size / 2, cy = size / 2, R = size * 0.27;
+  const totals = computeCombinedStats(c.base_stats || {}, c.species_skills), maxByKey = {};
+  keys.forEach(k => { maxByKey[k] = Math.max(1, Number((c.base_stats || {})[k]) || 0, ...state.creatures.map(z => Number((z.base_stats || {})[k]) || 0)); });
+  const pt = (i, value, k) => {
+    const ang = (Math.PI * 2 * i / n) - Math.PI / 2, rr = Math.max(0.02, Math.min(1, (Number(value) || 0) / maxByKey[k])) * R;
+    return [cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr];
+  };
+  const base = keys.map((k, i) => pt(i, c.base_stats[k], k).map(v => v.toFixed(1)).join(",")).join(" ");
+  const total = keys.map((k, i) => pt(i, totals[k]?.total ?? c.base_stats[k], k).map(v => v.toFixed(1)).join(",")).join(" ");
+  const rings = [0.25, 0.5, 0.75, 1].map(f => '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * f) + '" fill="none" stroke="#2d3852" stroke-width="0.7"/>').join("");
+  const axes = keys.map((k, i) => { const ang = (Math.PI * 2 * i / n) - Math.PI / 2; return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R) + '" y2="' + (cy + Math.sin(ang) * R) + '" stroke="#334155" stroke-width="0.7"/>'; }).join("");
+  const labels = keys.map((k, i) => { const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k; return '<text x="' + m.x + '" y="' + (m.y + 2) + '" text-anchor="' + m.anchor + '" font-size="6.5" fill="#94a3b8">' + label + '</text>'; }).join("");
+  return '<g transform="translate(' + x + ' ' + y + ')"><text x="' + cx + '" y="8" text-anchor="middle" font-size="10" font-weight="bold" fill="#fbbf24" font-family="sans-serif">' + group.label + '</text><g transform="translate(0 10)">' + rings + axes + '<polygon points="' + base + '" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.2"/><polygon points="' + total + '" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.2"/>' + labels + '</g></g>';
+}
 function printableCardSvg(c) {
   const esc = escapeHtml;
-  const W = 440, H = 620;
+  const W = 440, H = 780;
   const stats = Object.entries(c.base_stats || {}).filter(([k]) => COMBAT_STAT_KEYS.includes(k));
   const maxStat = Math.max(60, ...stats.map(([, v]) => Number(v) || 0));
   const statBars = stats.map(([k, v], i) => {
@@ -3832,7 +3847,8 @@ function printableCardSvg(c) {
   const bio = String(c.flavor_bio || "");
   const bioLines = [];
   { let line = ""; bio.split(/\s+/).forEach(w => { if ((line + " " + w).trim().length > 52) { bioLines.push(line.trim()); line = w; } else line = (line + " " + w); }); if (line.trim()) bioLines.push(line.trim()); }
-  const bioSvg = bioLines.slice(0, 4).map((l, i) => `<text x="26" y="${510 + i * 15}" font-size="10.5" fill="#94a3b8" font-family="sans-serif">${esc(l)}${i === 3 && bioLines.length > 4 ? "…" : ""}</text>`).join("");
+  const bioSvg = bioLines.slice(0, 4).map((l, i) => `<text x="26" y="${700 + i * 15}" font-size="10.5" fill="#94a3b8" font-family="sans-serif">${esc(l)}${i === 3 && bioLines.length > 4 ? "…" : ""}</text>`).join("");
+  const radarCards = RADAR_GROUPS.map((g, i) => printableRadarGroupSvg(c, g, 16 + i * 136, 510, 126)).join("");
   const portrait = (c.images && c.images[0])
     ? `<clipPath id="cardClip"><rect x="286" y="40" width="128" height="128" rx="12"/></clipPath><image x="286" y="40" width="128" height="128" href="${esc(c.images[0])}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardClip)"/><rect x="286" y="40" width="128" height="128" rx="12" fill="none" stroke="#2e3a54"/>`
     : `<rect x="286" y="40" width="128" height="128" rx="12" fill="#1a2233" stroke="#2e3a54"/><text x="350" y="108" text-anchor="middle" font-size="12" fill="#64748b" font-family="sans-serif">No portrait</text>`;
@@ -3848,8 +3864,10 @@ function printableCardSvg(c) {
     `<text x="26" y="228" font-size="11" fill="#64748b" font-family="sans-serif">COMBAT STATS</text>` +
     `<text x="266" y="228" font-size="11" fill="#64748b" font-family="sans-serif">TOP DEFENSES</text>` +
     statBars + defRows +
-    `<text x="26" y="480" font-size="11" fill="#64748b" font-family="sans-serif">Defense mean ${defMean} · ${esc(c.combat_style || "")}</text>` +
-    `<text x="26" y="498" font-size="11" fill="#64748b" font-family="sans-serif">SPECIES BIO</text>` +
+    `<text x="26" y="492" font-size="11" fill="#64748b" font-family="sans-serif">BODY · MIND · POOLS — INDEPENDENT RADAR SCALES</text>` +
+    radarCards +
+    `<text x="26" y="670" font-size="11" fill="#64748b" font-family="sans-serif">Defense mean ${defMean} · ${esc(c.combat_style || "")}</text>` +
+    `<text x="26" y="688" font-size="11" fill="#64748b" font-family="sans-serif">SPECIES BIO</text>` +
     bioSvg +
     `<text x="26" y="${H - 18}" font-size="9" fill="#475569" font-family="sans-serif">ASCEND Bestiary — wild specimens rarely meet full evolution quotas; strong forms are raised.</text>` +
     `</svg>`;

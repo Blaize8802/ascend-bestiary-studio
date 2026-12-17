@@ -5750,7 +5750,7 @@ function tinderPrompt() {
     `- tool_use.capability is one of: None / Crude / Simple / Skilled / Expert / Master.`,
     `- Rarity is one of: ${RARITY_OPTIONS.join(" / ")}.`,
     "",
-    "=== SHAPE (same structure as this real entry; fill every key) ===",
+    exampleHeading,
     JSON.stringify(example),
     "",
     "=== SKILLS CATALOGUE (existing registry: skill_id | name | activation | tags — species_skills must prefer these ids) ===",

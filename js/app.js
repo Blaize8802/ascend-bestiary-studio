@@ -3464,6 +3464,7 @@ function openSimulatorModal() {
       <label class="text-slate-400">Total <input id="simBT" type="number" value="14" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
     </div>
     <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">${COMBAT_STAT_KEYS.map(statInput).join("")}</div>
+    <div id="simRadarPreview" class="mt-2"></div>
     <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">${[["care_mistakes", 2], ["weight", 25], ["discipline", 40], ["happiness", 70], ["bonds", 60]].map(([k, v]) => careInput(k, v)).join("")}</div>
     <details class="text-xs"><summary class="text-slate-400 cursor-pointer">Defense stats (prefilled from species)</summary><div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 mt-1.5">${Object.keys(cur.defense_stats || {}).map(k => `<div><label class="block text-[10px] text-slate-400">${escapeHtml(k)}</label><input id="simDef_${escapeHtml(k)}" type="number" value="${Number(cur.defense_stats[k]) || 0}" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>`).join("")}</div></details>
     <details class="text-xs"><summary class="text-slate-400 cursor-pointer">Skills known &amp; feats</summary>
@@ -3477,14 +3478,20 @@ function openSimulatorModal() {
     </div>
     <div id="simResults" class="space-y-2"></div>
   `);
-  const rerun = debounce(renderSimResults, 200);
+  const renderSimRadar = () => {
+    const selected = getCreature(loader.$("simSpecies").value) || cur;
+    const specimen = readSimSpecimen();
+    const preview = Object.assign({}, selected, { base_stats: Object.assign({}, selected.base_stats || {}, specimen.combat), species_skills: [] });
+    loader.$("simRadarPreview").innerHTML = renderRadarSvg(preview);
+  };
+  const rerun = debounce(() => { renderSimResults(); renderSimRadar(); }, 200);
   ["simSpecies","simLevel","simAge","simTime","simEnv","simItem","simBW","simBT"].forEach(id => loader.$(id).addEventListener("change", rerun));
   ["simLevel","simAge","simItem","simBW","simBT"].forEach(id => loader.$(id).addEventListener("input", rerun));
   document.querySelectorAll("#modalBody .simSkill, #modalBody .simCond").forEach(cb => cb.addEventListener("change", rerun));
   document.querySelectorAll("#modalBody input[id^='simStat_'], #modalBody input[id^='simDef_'], #modalBody input[id^='simCare_']").forEach(el => el.addEventListener("input", rerun));
   loader.$("btnSimLifecycle").addEventListener("click", runSimLifecycle);
   loader.$("btnSimChallenge").addEventListener("click", runSimChallenge);
-  renderSimResults();
+  renderSimResults(); renderSimRadar();
 }
 function runSimLifecycle() {
   const sp0 = readSimSpecimen(), src = loader.$("simSpecies").value, growth = Math.max(0, Number(loader.$("simGrowth").value) || 0);

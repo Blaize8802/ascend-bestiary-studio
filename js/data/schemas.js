@@ -495,6 +495,12 @@ window.ASCEND_DATA.schemas = {
     },
     "status_buildup": {
      "type": "object"
+    },
+    "danger_rank": {
+     "type": "string",
+     "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
+     "default": "F-Low",
+     "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
     }
    }
   }
@@ -558,6 +564,12 @@ window.ASCEND_DATA.schemas = {
     },
     "notes": {
      "type": "string"
+    },
+    "danger_rank": {
+     "type": "string",
+     "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
+     "default": "F-Low",
+     "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
     }
    }
   }

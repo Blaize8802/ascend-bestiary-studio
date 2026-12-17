@@ -150,7 +150,13 @@ eq("band: normalize object", JSON.stringify(R.normalizeDangerRank("b-low")), JSO
   const powerOf = c => ({ "D-Low": 100, "D-Mid": 200, "D-High": 300, "C-Mid": 500 }[R.dangerBandKey(c.danger_rank)]);
   const bands = R.powerBandsByDanger(roster, powerOf);
   eq("bands: all 18 keys present", Object.keys(bands).length, 18);
-  eq("bands: D-Low range", JSON.stringify([bands["D-Low"].lo, bands["D-Low"].hi]), JSON.stringify([100, 100]));
+  eq("bands: D-Low range keeps min width", JSON.stringify([bands["D-Low"].lo, bands["D-Low"].hi]), JSON.stringify([88, 112]));
+  {
+    // identical-power members must not collapse to a zero-width band (min ±12%)
+    const flat = [1, 2, 3, 4].map(i => ({ species: "f" + i, danger_rank: "B-Mid" }));
+    const fb = R.powerBandsByDanger(flat, () => 250);
+    eq("bands: identical power keeps min width", fb["B-Mid"].lo === 220 && fb["B-Mid"].hi === 280, true);
+  }
   eq("bands: empty band is null", bands["SS-High"], null);
   eq("band check: in-band creature not flagged", R.dangerBandCheck(roster, powerOf).length, 0);
   roster.push({ species: "overpower", danger_rank: "D-Low" });

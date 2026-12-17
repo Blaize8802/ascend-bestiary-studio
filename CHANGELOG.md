@@ -17,6 +17,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
   selected card (or a random species with the second checkbox) to the middle of its band,
   keeping species/tier/rank fixed and returning the full record through the existing
   side-by-side merge. Creatures schema: `danger_rank` now pattern-validated.
+- **Danger-band follow-ups** — power bands keep a minimum ±12% width (a band of
+  near-identical creatures no longer collapses to zero and flags everything); Data Health
+  gains a one-click **Queue balance drafts** button that feeds every out-of-band creature
+  into the balance tinder (resolving one auto-advances to the next); exiting Demo Mode now
+  asks for confirmation; **Save Slots** move to IndexedDB and now store portraits (legacy
+  localStorage slots migrate in on open); a service-worker update (new deploy) shows a
+  "Studio updated — reload" toast; the language select marks Japanese honestly as
+  `JP·chrome` (modals stay English).
+
 - **Final backlog round** — **Demo Mode** (Studio ▸ Demo Mode): browse and edit the factory
   dataset with autosave suspended and the saved workspace stashed untouched in memory
   until you exit or reload; **stable creature ids** (H94 groundwork): every species gets a

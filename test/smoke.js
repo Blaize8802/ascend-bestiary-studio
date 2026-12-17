@@ -359,6 +359,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const demoLoaded = $("codexCountBadge") && /entries/.test($("codexCountBadge").textContent);
     demoLoaded ? ok("demo mode loads factory dataset") : fail("demo mode dataset mismatch");
     $("btnDemoMode").click(); await sleep(30);
+    const confirmOk = $("#btnConfirmOk");
+    confirmOk ? ok("demo exit asks for confirmation (demo changes are discarded)") : fail("demo exit confirm missing");
+    if (confirmOk) { confirmOk.click(); await sleep(30); }
     (!$("modeLabel").textContent.includes("Demo")) ? ok("demo mode exits cleanly") : fail("demo mode did not exit");
   }
   if (w.ASCEND_I18N) {
@@ -372,6 +375,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
   appFile.includes("ascend_save_slot_") && appFile.includes('const SAVE_KEY = "ascend_bestiary_v4"') ? ok("save slots + drag-drop import wired in app bundle") : fail("save slots / drag-drop import missing from bundle");
   appFile.includes("openFieldDiffModal") && appFile.includes("btnFieldDiff") ? ok("import field-diff drill-down wired") : fail("field-diff drill-down missing");
+  appFile.includes("tinderBalanceQueueStart") && appFile.includes("btnLintBalanceQueue") ? ok("Data Health → balance queue wired") : fail("balance queue wiring missing");
+  appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];
   ["creatures","evolutions","skills","equipment","regions","trainingDefs"].every(k => bundledSchemas.includes(k)) ? ok(`all 6 schemas bundled (${bundledSchemas.join(", ")})`) : fail("schemas incomplete: " + bundledSchemas.join(","));

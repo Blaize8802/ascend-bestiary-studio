@@ -342,6 +342,10 @@
       } else {
         lo = Math.max(0, med * 0.5); hi = med * 1.5;
       }
+      // A band whose members have near-identical power would otherwise collapse to a
+      // zero-width range and flag every sibling — always keep ±12% around the median.
+      const floor = med * 0.88, ceil = med * 1.12;
+      lo = Math.min(lo, floor); hi = Math.max(hi, ceil);
       bands[key] = { count: n, median: Math.round(med), lo: Math.round(lo), hi: Math.round(hi), derivedFrom: n >= 3 ? "band" : "sparse-fallback" };
     });
     return bands;

@@ -215,14 +215,16 @@ function enterDemoMode() {
 }
 function exitDemoMode() {
   if (!state.demoMode || !state._demoStash) { state.demoMode = false; renderAll(); return; }
-  const s = state._demoStash;
-  state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
-  state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions;
-  state.selectedSpecies = s.selectedSpecies; state.selectedSkillId = s.selectedSkillId; state.selectedEquipId = s.selectedEquipId;
-  state.undoStack = s.undoStack; state.redoStack = s.redoStack;
-  state._demoStash = null; state.demoMode = false;
-  saveStateLocal(); renderAll();
-  showToast(window.ASCEND_I18N.t("toast_demo_exit"), "success");
+  confirmModal("Exit demo mode?", "Changes made in demo mode are not saved and will be discarded. Your saved workspace will be restored exactly as it was.", () => {
+    const s = state._demoStash;
+    state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
+    state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions;
+    state.selectedSpecies = s.selectedSpecies; state.selectedSkillId = s.selectedSkillId; state.selectedEquipId = s.selectedEquipId;
+    state.undoStack = s.undoStack; state.redoStack = s.redoStack;
+    state._demoStash = null; state.demoMode = false;
+    saveStateLocal(); renderAll();
+    showToast(window.ASCEND_I18N.t("toast_demo_exit"), "success");
+  });
 }
 
 function pushUndoSnapshot(label) {
@@ -2009,6 +2011,9 @@ function openPromptsModal() {
 
 const SAVE_SLOT_COUNT = 5;
 const saveSlotKey = n => `ascend_save_slot_${n}`;
+// Slots live in IndexedDB (no quota ceiling) WITH base64 portraits included —
+// restoring a slot brings the pictures back too. Legacy localStorage slots
+// (images stripped) migrate in on first open.
 function readSaveSlot(n) {
   try {
     const raw = localStorage.getItem(saveSlotKey(n));
@@ -2023,10 +2028,17 @@ function slotSummary(meta) {
   return `${when}${n}`;
 }
 function openSaveSlotsModal() {
-  const rows = [];
-  for (let i = 1; i <= SAVE_SLOT_COUNT; i++) {
-    const slot = readSaveSlot(i);
-    rows.push(`
+  const legacy = {};
+  for (let i = 1; i <= SAVE_SLOT_COUNT; i++) { const s = readSaveSlot(i); if (s) { legacy[i] = s.data; try { localStorage.removeItem(saveSlotKey(i)); } catch (e) {} } }
+  const loadSlot = (n, cb) => idbKvGet(`save_slot_${n}`, v => { if (v) return cb(v); if (legacy[n]) { idbKvPut(`save_slot_${n}`, legacy[n]); return cb(legacy[n]); } cb(null); });
+  openModal("Save Slots", `<div class="text-xs text-slate-400 py-4 text-center">Loading slots&hellip;</div>`);
+  const loaded = {}; let pending = SAVE_SLOT_COUNT;
+  const renderSlots = () => {
+    if (document.getElementById("modalTitle").textContent !== "Save Slots") return;
+    const rows = [];
+    for (let i = 1; i <= SAVE_SLOT_COUNT; i++) {
+      const slot = loaded[i] ? { data: loaded[i], meta: loaded[i].slot_meta || { at: loaded[i].exported_at || null, creatures: Array.isArray(loaded[i].creatures) ? loaded[i].creatures.length : null } } : null;
+      rows.push(`
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <div class="font-semibold ${slot ? "text-sky-200" : "text-slate-500"}">Slot ${i}</div>
@@ -2040,55 +2052,54 @@ function openSaveSlotsModal() {
           <button data-slot="${i}" class="slotDelete px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-200 text-xs" ${slot ? "" : "disabled"}>Delete</button>
         </div>
       </div>`);
-  }
-  openModal("Save Slots", `
-    <p class="text-xs text-slate-400 mb-3">Named snapshots of the whole workspace, stored in this browser (localStorage &mdash; portraits excluded). The auto-save keeps working independently; these slots are manual checkpoints you can jump back to.</p>
+    }
+    openModal("Save Slots", `
+    <p class="text-xs text-slate-400 mb-3">Named snapshots of the whole workspace &mdash; stored in this browser <b>with portraits</b> (IndexedDB, no size ceiling). The auto-save keeps working independently; these slots are manual checkpoints you can jump back to.</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">${rows.join("")}</div>
   `);
-  const nameFor = def => prompt("Name this snapshot (optional):", def || "") ?? "";
-  document.querySelectorAll(".slotSave").forEach(b => b.addEventListener("click", () => {
-    const n = Number(b.dataset.slot);
-    const existing = readSaveSlot(n);
-    const label = nameFor(existing && existing.meta && existing.meta.name ? existing.meta.name : "");
-    try {
-      const payload = window.ASCEND_RULES.stripForLocal(buildSavePayload());
+    const nameFor = def => prompt("Name this snapshot (optional):", def || "") ?? "";
+    document.querySelectorAll(".slotSave").forEach(b => b.addEventListener("click", () => {
+      const n = Number(b.dataset.slot);
+      const existing = loaded[n] ? { meta: loaded[n].slot_meta } : null;
+      const label = nameFor(existing && existing.meta && existing.meta.name ? existing.meta.name : "");
+      const payload = buildSavePayload();
       payload.slot_meta = { name: label, at: new Date().toISOString(), creatures: state.creatures.length };
-      localStorage.setItem(saveSlotKey(n), JSON.stringify(payload));
-      showToast(`Workspace saved to slot ${n}.`, "success");
-      openSaveSlotsModal();
-    } catch (e) { showToast(`Slot save failed (storage full?): ${e.message || e}`, "error"); }
-  }));
-  document.querySelectorAll(".slotLoad").forEach(b => b.addEventListener("click", () => {
-    const n = Number(b.dataset.slot);
-    const slot = readSaveSlot(n);
-    if (!slot) return;
-    confirmModal(`Restore slot ${n}?`, `Replaces the current workspace with the snapshot from ${escapeHtml(slotSummary(slot.meta))} (undoable).`, () => {
-      try {
-        const d = JSON.parse(JSON.stringify(slot.data));
-        delete d.slot_meta;
-        pushUndoSnapshot("Restore slot");
-        localStorage.setItem(SAVE_KEY, JSON.stringify(d));
-        showToast(`Slot ${n} restored — reloading the page.`, "success");
-        setTimeout(() => location.reload(), 600);
-      } catch (e) { showToast(`Restore failed: ${e.message || e}`, "error"); }
-    });
-  }));
-  document.querySelectorAll(".slotExport").forEach(b => b.addEventListener("click", () => {
-    const n = Number(b.dataset.slot);
-    const slot = readSaveSlot(n);
-    if (!slot) return;
-    downloadText(`ascend_slot_${n}.json`, JSON.stringify(slot.data, null, 2));
-  }));
-  document.querySelectorAll(".slotDelete").forEach(b => b.addEventListener("click", () => {
-    const n = Number(b.dataset.slot);
-    const slot = readSaveSlot(n);
-    if (!slot) return;
-    confirmModal(`Delete slot ${n}?`, `Removes the snapshot from ${escapeHtml(slotSummary(slot.meta))}. This cannot be undone.`, () => {
-      try { localStorage.removeItem(saveSlotKey(n)); } catch (e) {}
-      showToast(`Slot ${n} deleted.`, "info");
-      openSaveSlotsModal();
-    });
-  }));
+      idbKvPut(`save_slot_${n}`, payload, ok => {
+        if (ok) { showToast(`Workspace saved to slot ${n} (portraits included).`, "success"); openSaveSlotsModal(); }
+        else showToast(`Slot save failed (IndexedDB unavailable?): ${payload.creatures.length} creatures too large to store.`, "error");
+      });
+    }));
+    document.querySelectorAll(".slotLoad").forEach(b => b.addEventListener("click", () => {
+      const n = Number(b.dataset.slot);
+      const slot = loaded[n]; if (!slot) return;
+      const meta = slot.slot_meta || { at: slot.exported_at, creatures: Array.isArray(slot.creatures) ? slot.creatures.length : null };
+      confirmModal(`Restore slot ${n}?`, `Replaces the current workspace with the snapshot from ${escapeHtml(slotSummary(meta))} (undoable).`, () => {
+        try {
+          const d = JSON.parse(JSON.stringify(slot));
+          delete d.slot_meta;
+          pushUndoSnapshot("Restore slot");
+          idbSave(d);
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(window.ASCEND_RULES.stripForLocal(d))); } catch (e) { idbQuotaFallback(); }
+          showToast(`Slot ${n} restored — reloading the page.`, "success");
+          setTimeout(() => location.reload(), 600);
+        } catch (e) { showToast(`Restore failed: ${e.message || e}`, "error"); }
+      });
+    }));
+    document.querySelectorAll(".slotExport").forEach(b => b.addEventListener("click", () => {
+      const n = Number(b.dataset.slot);
+      if (!loaded[n]) return;
+      downloadText(`ascend_slot_${n}.json`, JSON.stringify(loaded[n], null, 2));
+    }));
+    document.querySelectorAll(".slotDelete").forEach(b => b.addEventListener("click", () => {
+      const n = Number(b.dataset.slot);
+      if (!loaded[n]) return;
+      const meta = loaded[n].slot_meta || { at: loaded[n].exported_at, creatures: Array.isArray(loaded[n].creatures) ? loaded[n].creatures.length : null };
+      confirmModal(`Delete slot ${n}?`, `Removes the snapshot from ${escapeHtml(slotSummary(meta))}. This cannot be undone.`, () => {
+        idbKvPut(`save_slot_${n}`, null, () => { showToast(`Slot ${n} deleted.`, "info"); openSaveSlotsModal(); });
+      });
+    }));
+  };
+  for (let i = 1; i <= SAVE_SLOT_COUNT; i++) loadSlot(i, v => { loaded[i] = v; if (--pending === 0) renderSlots(); });
 }
 
 function handleImportFiles(files) {
@@ -2852,6 +2863,7 @@ function autoFixLintIssues() {
 function openLintModal() {
   const issues = validateAll();
   const errs = issues.filter(i => i.sev === "error"), warns = issues.filter(i => i.sev === "warn");
+  const bandOffenders = [...new Set(window.ASCEND_RULES.dangerBandCheck(state.creatures, powerScore).map(w => w.species))];
   openModal("Data Health", `
     <div class="flex gap-2 text-xs">
       <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 font-semibold">${errs.length} errors</span>
@@ -2859,6 +2871,7 @@ function openLintModal() {
     </div>
     ${issues.length === 0 ? emptyStateHtml("All clear.", "No duplicates, dangling paths, orphan skills, or world-rule violations found.") :
     `<div class="space-y-1.5 max-h-[55vh] overflow-y-auto">${issues.map(i => `<div class="rounded-lg border px-3 py-2 text-xs ${i.sev === "error" ? "border-rose-500/40 bg-rose-500/10 text-rose-100" : "border-amber-500/40 bg-amber-500/10 text-amber-100"}"><b>${escapeHtml(i.area)}:</b> ${escapeHtml(i.msg)}</div>`).join("")}</div>`}
+    ${bandOffenders.length ? `<button id="btnLintBalanceQueue" class="w-full mt-2 px-3 py-2 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-100 text-xs font-semibold" title="Opens the Monster Tinder in balance mode and queues every out-of-band monster — approve or reject each card to advance to the next">&#9878; Queue balance drafts for ${bandOffenders.length} out-of-band monster${bandOffenders.length === 1 ? "" : "s"}&hellip;</button>` : ""}
     <div class="flex justify-end gap-2 mt-3"><button id="btnLintAutoFix" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold" title="Backfills missing names/regions/growth curves, adds starred flags, defaults rarity/danger/tool_use/climate, swaps inverted climate temps, strips unknown skill/region references. Undoable.">Auto-fix safe issues</button><button id="btnLintRecheck" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Re-run lint</button></div>
     <div id="storageUsage" class="text-[11px] text-slate-500 mt-2">Storage usage: checking&hellip;</div>
   `);
@@ -2874,6 +2887,8 @@ function openLintModal() {
     }
   } catch (e) {}
   loader.$("btnLintRecheck").addEventListener("click", () => { closeModal(); openLintModal(); });
+  const qBtn = loader.$("btnLintBalanceQueue");
+  if (qBtn) qBtn.addEventListener("click", () => tinderBalanceQueueStart(bandOffenders));
   loader.$("btnLintAutoFix").addEventListener("click", () => {
     pushUndoSnapshot("Auto-fix lint");
     const fixes = autoFixLintIssues();
@@ -3432,6 +3447,9 @@ function initExtraEvents() {
 
   window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
   window.addEventListener("storage", (e) => { if (e.key === "ascend_bestiary_v4") showToast("This dataset was just modified in another tab — reload there to pick up its changes, or keep working here (your next save overwrites the other tab).", "warn"); });
+  if (navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === "function") {
+    navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && e.data.type === "ascend-updated") showToast("Studio updated in the background — reload to get the new version.", "info"); });
+  }
   window.addEventListener("resize", () => { if (state.viewMode === "web") scheduleMinimap(); });
 }
 // =========================================================================
@@ -3705,6 +3723,32 @@ function idbSave(payload) {
     req.onupgradeneeded = () => req.result.createObjectStore("kv");
     req.onsuccess = () => { try { req.result.transaction("kv", "readwrite").objectStore("kv").put(payload, "autosave"); } catch (e) {} };
   } catch (e) {}
+}
+function idbKvPut(key, val, cb) {
+  try {
+    if (!window.indexedDB) { if (cb) cb(false); return; }
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      try { req.result.transaction("kv", "readwrite").objectStore("kv").put(val, key); if (cb) cb(true); } catch (e) { if (cb) cb(false); }
+    };
+    req.onerror = () => { if (cb) cb(false); };
+  } catch (e) { if (cb) cb(false); }
+}
+function idbKvGet(key, cb) {
+  try {
+    if (!window.indexedDB) { if (cb) cb(null); return; }
+    const req = indexedDB.open("ascend_studio", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      try {
+        const rq = req.result.transaction("kv", "readonly").objectStore("kv").get(key);
+        rq.onsuccess = () => cb(rq.result ?? null);
+        rq.onerror = () => cb(null);
+      } catch (e) { cb(null); }
+    };
+    req.onerror = () => cb(null);
+  } catch (e) { cb(null); }
 }
 function idbLoad(cb) {
   try {
@@ -5484,7 +5528,12 @@ function tinderPromptFor() {
   const tpls = tinderTemplates();
   const idx = Number.isInteger(s.templateIdx) && s.templateIdx >= 0 && s.templateIdx < tpls.length ? s.templateIdx : -1;
   if (s.balanceMode) {
-    const target = s.balanceRandom || !getCreature(state.selectedSpecies)
+    let target = null;
+    if (Array.isArray(state.balanceQueue) && state.balanceQueue.length) {
+      const qsp = state.balanceQueue.find(n => getCreature(n));
+      if (qsp) target = getCreature(qsp);
+    }
+    if (!target) target = s.balanceRandom || !getCreature(state.selectedSpecies)
       ? state.creatures[Math.floor(Math.random() * state.creatures.length)]
       : getCreature(state.selectedSpecies);
     if (!target) return { prompt: tinderPrompt(), tplName: "balance (no creatures — fell back to draft)" };
@@ -5823,10 +5872,34 @@ function tinderShow() {
   const exs = loader.$("btnTinderExportSession"); if (exs) exs.addEventListener("click", tinderExportSession);
 }
 function tinderAdvance() {
+  const out = (state.tinderBacklog || [])[0];
+  if (out && out.kind === "creature" && out.rec && out.rec.species) tinderBalanceResolve(out.rec.species);
   (state.tinderBacklog || []).shift();
   tinderStatus();
   tinderShow();
   tinderPump();
+}
+// Balance queue (Data Health → "queue balance drafts"): work through out-of-band
+// monsters one tinder card at a time; the next offender is auto-selected after each card.
+function tinderBalanceQueueStart(speciesList) {
+  state.balanceQueue = [...speciesList];
+  tinderCfg = tinderCfg || tinderSettings();
+  tinderCfg.balanceMode = true; tinderCfg.balanceRandom = false; tinderSaveSettings();
+  if (typeof loader !== "undefined" && loader.$("tinderBalance")) { loader.$("tinderBalance").checked = true; loader.$("tinderRandomTarget").checked = false; }
+  const first = state.balanceQueue.find(n => getCreature(n));
+  if (first) selectSpecies(first);
+  closeModal();
+  openTinderModal();
+  tinderEnsure();
+  showToast(`Balance queue: ${speciesList.length} out-of-band monster${speciesList.length === 1 ? "" : "s"} queued — approve or reject each card to advance.`, "info");
+}
+function tinderBalanceResolve(species) {
+  if (!tinderCfg || !tinderCfg.balanceMode || !Array.isArray(state.balanceQueue) || !state.balanceQueue.length) return;
+  const i = state.balanceQueue.indexOf(species);
+  if (i >= 0) state.balanceQueue.splice(i, 1);
+  const next = state.balanceQueue.find(n => getCreature(n));
+  if (next) selectSpecies(next);
+  if (!state.balanceQueue.length) { showToast("Balance queue finished — every offender reviewed.", "success"); state.balanceQueue = null; }
 }
 const TINDER_MERGE_KEEP = ["species", "images", "variants", "starred", "origin", "stat_provenance", "names"];
 function tinderMergeDefault(key, cur, draft) {

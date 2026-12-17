@@ -199,6 +199,26 @@
     return false;
   }
 
+  // Stat range rules shared by the live lint and the build: 1-255 base stats, 0-255 defense, tier >= 1.
+  function statRangeIssues(creatures) {
+    const out = [];
+    (creatures || []).forEach(c => {
+      Object.entries(c.base_stats || {}).forEach(([k, v]) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) out.push(`${c.species}: base stat ${k} is not a number (${JSON.stringify(v)})`);
+        else if (n < 1 || n > 255) out.push(`${c.species}: base stat ${k}=${n} outside the 1-255 range`);
+      });
+      Object.entries(c.defense_stats || {}).forEach(([k, v]) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) out.push(`${c.species}: defense stat ${k} is not a number (${JSON.stringify(v)})`);
+        else if (n < 0 || n > 255) out.push(`${c.species}: defense stat ${k}=${n} outside the 0-255 range`);
+      });
+      const t = Number(c.tier);
+      if (!Number.isFinite(t) || t < 1) out.push(`${c.species}: tier ${c.tier} is below the minimum of 1`);
+    });
+    return out;
+  }
+
   // Balance report: per-tier stat distribution + in/out degrees per species.
   function balanceReport(creatures, evolutions, powerOf) {
     const tiers = {}, indeg = {}, outdeg = {};
@@ -266,7 +286,7 @@
     djb2, evalSplit, condMet, evaluatePath,
     findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
-    balanceReport, stripForLocal, payloadHasBase64,
+    balanceReport, statRangeIssues, stripForLocal, payloadHasBase64,
     placeholderSigil, placeholderPortraitDataUri
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;

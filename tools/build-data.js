@@ -29,6 +29,16 @@ if (schemaErrors.length) {
 }
 data.schemas = schemas;
 
+// --- Stat range rules (1-255 base, 0-255 defense, tier >= 1, temp_min <= temp_max) ---
+const rangeErrors = RULES.statRangeIssues(data.creatures).concat(data.creatures
+  .filter(c => c.climate && Number.isFinite(Number(c.climate.temp_min_c)) && Number.isFinite(Number(c.climate.temp_max_c)) && Number(c.climate.temp_min_c) > Number(c.climate.temp_max_c))
+  .map(c => `${c.species}: climate temp_min_c (${c.climate.temp_min_c}) exceeds temp_max_c (${c.climate.temp_max_c})`));
+if (rangeErrors.length) {
+  console.error(`STAT RANGE VIOLATIONS (${rangeErrors.length}):`);
+  rangeErrors.slice(0, 25).forEach(m => console.error(`  ${m}`));
+  process.exit(1);
+}
+
 // --- Cross-file referential integrity (typo'd names/ids must not silently create phantoms) ---
 const refErrors = [];
 const speciesSet = new Set(data.creatures.map(c => c.species));

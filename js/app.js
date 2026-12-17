@@ -85,7 +85,9 @@ try {
   const saved = localStorage.getItem("ascend_bestiary_v4");
   if (saved) {
     const p = JSON.parse(saved);
+    const savedSchema = Number(p.schema) || 0;
     migrateDataset(p);
+    if (savedSchema && savedSchema < 3) setTimeout(() => showToast(`Saved workspace uses schema ${savedSchema} — migrated to schema 3. Use Export Center → Full Backup to snapshot the upgraded data.`, "info"), 800);
     const badCreatures = (Array.isArray(p.creatures) ? p.creatures : []).filter(c => !c || typeof c.species !== "string" || !(Number(c.tier) >= 1) || !c.base_stats).length;
     if (Array.isArray(p.creatures) && p.creatures.length && badCreatures < p.creatures.length) {
       state.creatures = p.creatures;
@@ -129,25 +131,29 @@ try {
   }
 } catch (e) {}
 
+function buildSavePayload() {
+  const payload = {
+    creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
+    equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies,
+    pinned: state.pinned, recent: state.recent, history: state.history,
+    lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
+    trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
+    dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens,
+    edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
+    ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
+      filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron, timePreview: state.timePreview,
+        skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
+        equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
+  };
+  pushHistoryRing();
+  payload.historyRing = state.historyRing;
+  payload.schema = 3;
+  payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
+  return payload;
+}
 function saveStateLocal() {
   try {
-    const payload = {
-      creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
-      equipment: state.equipment, nodePositions: state.nodePositions, selectedSpecies: state.selectedSpecies,
-      pinned: state.pinned, recent: state.recent, history: state.history,
-      lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
-      trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
-      dpoRejectedEdits: state.dpoRejectedEdits, goldenSet: state.goldenSet, specimens: state.specimens,
-      edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
-      ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
-        filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterPatron: state.filterPatron, timePreview: state.timePreview,
-          skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
-          equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot } }
-    };
-    pushHistoryRing();
-    payload.historyRing = state.historyRing;
-    payload.schema = 3;
-    payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
+    const payload = buildSavePayload();
     idbSaveImages(state.creatures);
     idbSave(payload);
     try { localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal(payload))); } catch (e) { idbQuotaFallback(); }
@@ -2324,6 +2330,7 @@ function cloneCreature(c) {
 function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
   const issues = [];
   const defKeys = Object.keys(tdefs?.defense_stats || {});
+  (window.ASCEND_RULES.statRangeIssues || (() => []))(creatures).forEach(msg => issues.push({ sev: "error", area: "Stats", msg }));
   const seenSp = new Set();
   const seenEn = new Map();
   const regionIds = new Set((state.regions || []).map(r => r.region_id));
@@ -2432,6 +2439,24 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
+function autoFixLintIssues() {
+  const fixes = [];
+  state.creatures.forEach(c => {
+    if (!c.names || typeof c.names !== "object") c.names = {};
+    if (!c.names.en) { c.names.en = c.species; fixes.push(`${c.species}: backfilled names.en`); }
+    if (!Array.isArray(c.region_ids) || !c.region_ids.length) { c.region_ids = ["everywhere"]; fixes.push(`${c.species}: region_ids set to ["everywhere"]`); }
+    if (!c.growth_curve) { c.growth_curve = "balanced"; fixes.push(`${c.species}: growth_curve defaulted to "balanced"`); }
+    if (c.starred === undefined) { c.starred = false; fixes.push(`${c.species}: starred flag added`); }
+    if (!c.danger_rank) { c.danger_rank = "C"; fixes.push(`${c.species}: danger_rank defaulted to "C"`); }
+    if (!RARITY_OPTIONS.includes(c.rarity)) { c.rarity = "Rare"; fixes.push(`${c.species}: rarity defaulted to "Rare"`); }
+    if (!c.tool_use || typeof c.tool_use !== "object") { c.tool_use = { capability: "None", max_complexity: "none observed" }; fixes.push(`${c.species}: tool_use block added`); }
+    else if (!c.tool_use.max_complexity) { c.tool_use.max_complexity = "none observed"; fixes.push(`${c.species}: tool_use.max_complexity filled`); }
+    if (!c.climate || typeof c.climate !== "object") { c.climate = { temp_min_c: -10, temp_max_c: 35, zone: "Any climate" }; fixes.push(`${c.species}: climate block defaulted`); }
+    else if (!(Number(c.climate.temp_min_c) <= Number(c.climate.temp_max_c))) { const t = c.climate.temp_min_c; c.climate.temp_min_c = c.climate.temp_max_c; c.climate.temp_max_c = t; fixes.push(`${c.species}: climate temps swapped into order`); }
+    if (!c.stat_provenance) { c.stat_provenance = "estimated"; fixes.push(`${c.species}: stat_provenance marked "estimated"`); }
+  });
+  return fixes;
+}
 function openLintModal() {
   const issues = validateAll();
   const errs = issues.filter(i => i.sev === "error"), warns = issues.filter(i => i.sev === "warn");
@@ -2442,7 +2467,15 @@ function openLintModal() {
     </div>
     ${issues.length === 0 ? emptyStateHtml("All clear.", "No duplicates, dangling paths, orphan skills, or world-rule violations found.") :
     `<div class="space-y-1.5 max-h-[55vh] overflow-y-auto">${issues.map(i => `<div class="rounded-lg border px-3 py-2 text-xs ${i.sev === "error" ? "border-rose-500/40 bg-rose-500/10 text-rose-100" : "border-amber-500/40 bg-amber-500/10 text-amber-100"}"><b>${escapeHtml(i.area)}:</b> ${escapeHtml(i.msg)}</div>`).join("")}</div>`}
+    <div class="flex justify-end gap-2 mt-3"><button id="btnLintAutoFix" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold" title="Backfills missing names/regions/growth curves, adds starred flags, defaults rarity/danger/tool_use/climate, swaps inverted climate temps. Undoable.">Auto-fix safe issues</button><button id="btnLintRecheck" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Re-run lint</button></div>
   `);
+  loader.$("btnLintRecheck").addEventListener("click", () => { closeModal(); openLintModal(); });
+  loader.$("btnLintAutoFix").addEventListener("click", () => {
+    pushUndoSnapshot("Auto-fix lint");
+    const fixes = autoFixLintIssues();
+    saveStateLocal(); closeModal(); renderAll();
+    showToast(fixes.length ? `Applied ${fixes.length} fix(es) — undo available.` : "Nothing to auto-fix — remaining issues need manual edits.", fixes.length ? "success" : "info");
+  });
 }
 
 // --- Import diff preview ---
@@ -4536,10 +4569,41 @@ function openExportCenterModal() {
           <button id="ecPoster" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold" title="High-res SVG of the whole web with region labels">Poster (SVG)</button>
         </div>
       </div>
+      <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
+        <div class="font-semibold text-amber-200 uppercase">Full Backup &amp; Restore</div>
+        <div class="text-[11px] text-slate-400">One JSON file with everything: creatures, paths, skills, equipment, regions, training defs, notes, history ring, tinder tally, node positions and saved specimens — plus the tinder settings. Restoring replaces the current workspace (undoable until reload).</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="ecFullBackup" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Download Full Backup</button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 cursor-pointer hover:border-amber-400/50 transition">Restore Backup&hellip;<input id="ecFullRestore" type="file" accept="application/json,.json" class="hidden" /></label>
+        </div>
+      </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 text-slate-400">
         LLM training exports (SFT, DPO, harness, model card) live in the <button id="ecToTraining" class="text-violet-300 underline">Training Data Studio</button>.
       </div>
     </div>`);
+  loader.$("ecFullBackup").addEventListener("click", () => {
+    const payload = buildSavePayload();
+    payload.ascend_tinder = (() => { try { return JSON.parse(localStorage.getItem("ascend_tinder") || "{}"); } catch (e) { return {}; } })();
+    payload.backup_meta = { app: "ascend-bestiary-studio", exported_at: new Date().toISOString(), creatures: state.creatures.length };
+    downloadText("ascend_full_backup.json", JSON.stringify(payload, null, 2));
+    showToast("Full backup downloaded.", "success");
+  });
+  loader.$("ecFullRestore").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (!d || (!Array.isArray(d.creatures) && !Array.isArray(d.creatureRecords))) throw new Error("no creature records found");
+        pushUndoSnapshot("Restore Backup");
+        localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+        if (d.ascend_tinder) { try { localStorage.setItem("ascend_tinder", JSON.stringify(d.ascend_tinder)); } catch (err) {} }
+        showToast("Backup restored — reloading the page.", "success");
+        setTimeout(() => location.reload(), 600);
+      } catch (err) { showToast(`Restore failed: ${err.message || err}`, "error"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  });
   loader.$("ecBundle").addEventListener("click", () => loader.$("expBundle") ? loader.$("expBundle").click() : showToast("Open Import/Export for the bundle.", "info"));
   loader.$("ecChangelog").addEventListener("click", () => { downloadText("changelog.md", changelogMarkdown()); showToast("changelog.md downloaded.", "success"); });
   loader.$("ecGuide").addEventListener("click", () => { downloadText("field_guide.html", fieldGuideHtml()); showToast("field_guide.html downloaded — open it and print to PDF.", "success"); });
@@ -5253,12 +5317,23 @@ function tinderSkip() {
 }
 function openRegionAssignModal(enclosed) {
   const regions = state.regions || [];
+  const regionMeta = r => {
+    const count = state.creatures.filter(c => (c.region_ids || []).includes(r.region_id)).length;
+    const desc = r.description || r.climate_summary || r.lore || "";
+    return { count, desc: String(desc).slice(0, 140) };
+  };
+  const metaFor = rid => { const r = regions.find(x => x.region_id === rid); return r ? regionMeta(r) : { count: 0, desc: "" }; };
+  const metaLine = rid => { const m = metaFor(rid); return `${m.count} species resident${m.desc ? ` · ${m.desc}` : ""}`; };
   openModal(`Assign Region (${enclosed.length} species)`, `
     <div class="text-xs space-y-2">
       <div class="text-slate-400">Selection covers: <span class="text-slate-200">${escapeHtml(enclosed.slice(0, 12).join(", "))}${enclosed.length > 12 ? ` +${enclosed.length - 12} more` : ""}</span></div>
-      <div><label class="block text-slate-400 mb-1">Region</label><select id="raRegion" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.name || r.region_id)}</option>`).join("")}</select></div>
+      <div><label class="block text-slate-400 mb-1">Region</label><select id="raRegion" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${regions.map(r => `<option value="${escapeHtml(r.region_id)}">${escapeHtml(r.name || r.region_id)} — ${regionMeta(r).count} species</option>`).join("")}</select></div>
+      <div id="raRegionInfo" class="rounded-lg bg-[#0d111a] border border-[#273046] px-2.5 py-2 text-[11px] text-slate-400"></div>
       <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnRaApply" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-semibold text-xs">Assign</button></div>
     </div>`);
+  const updInfo = () => { const el = loader.$("raRegionInfo"); if (el) el.innerHTML = `<b class="text-slate-200">${escapeHtml((regions.find(x => x.region_id === loader.$("raRegion").value) || {}).name || loader.$("raRegion").value)}</b> · ${escapeHtml(metaLine(loader.$("raRegion").value))}`; };
+  loader.$("raRegion").addEventListener("change", updInfo);
+  updInfo();
   loader.$("btnRaApply").addEventListener("click", () => {
     const rid = loader.$("raRegion").value;
     if (!rid) return;

@@ -31,7 +31,7 @@ via the Edit Entry modal (name field present, duplicate blocked, map node + insp
 rename, rename back restores) plus an XSS fuzz round (a hostile species name must render as text,
 never markup), tool_use data completeness, danger-rank filter (F empties the web, C narrows it, clearing restores), rank-ladder + power-axis arrangements (nodes repositioned), odd-one-out tinder mode (10-card prompt with power ladder, verdict card with Apply fix, reject logs), web-AI provider switch (OpenAI-compatible /models +
 /chat/completions with Bearer key, provider toggle swaps field groups), and boot
-performance (< 14s; generous
+performance (< 18s; generous
 for shared CI runners).
 
 ## ux-crawl.js — 122 checks + error capture

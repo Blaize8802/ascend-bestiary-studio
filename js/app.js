@@ -7234,6 +7234,7 @@ function openTinderModal() {
     zoomBoundsTo(new Set([sp]));
     showToast(`${sp} highlighted on the Evolution Web.`, "info");
   });
+  renderTinderModelAdvice();
   tinderConnect();
 }
 function bindExtensionEvents() {
@@ -7384,6 +7385,7 @@ window.__rearrangeTest = {
   draftPowerEstimate: (species, fn) => draftPowerEstimate(getCreature(species), fn),
   parsePowerEstimate: raw => parsePowerEstimate(raw),
   recommendTinderModels: (models, provider) => recommendTinderModels(models, provider),
+  tinderOtherCardHtml: item => tinderOtherCardHtml(item),
   nearestCatalogRecords: (kind, record) => nearestCatalogRecords(kind, record),
   draftCatalogEstimate: (kind, record, fn) => draftCatalogEstimate(kind, record, fn),
   parseCatalogEstimate: (raw, kind, record) => parseCatalogEstimate(raw, kind, record),

@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Duel engine: real resource economy** — attacks now spend mana (fizzling at 0.6x when
+  empty, +2 regen/turn, MP shown per log line), statuses have durations (poison 3 turns,
+  burn/freeze 2, curse 3) instead of lasting forever, 30-turn fights are flagged as a
+  stalemate (winner by HP ratio, marked in the result), intimidation is relative (1.25x
+  STR, not a hardcoded 15), and the Deep Duel modal gains a home-turf toggle with an arena
+  climate picker. Log lines now carry a modifier breakdown ([pack, rival, home turf, …]).
+  Balance: the allocator's duel% now measures against a synthetic tier-mean creature,
+  Data Health flags per-tier power outliers, and the analytics Balance Report exports as
+  Markdown. Battle tests: 6 → 10.
 - **Core cleanup** — the 15 stat keys (`COMBAT_STAT_KEYS` + pools) and the power-score
   coefficients now live in one place at the top of `app.js` instead of ten inline copies
   and a mid-file definition; the power-score decomposition UI derives its numbers from the

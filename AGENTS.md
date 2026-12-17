@@ -65,7 +65,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
 | `test/smoke.js` | jsdom smoke test (107 checks) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (51 checks) | Yes |
-| `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (6 checks) | Yes |
+| `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |

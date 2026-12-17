@@ -11,7 +11,7 @@ reachability, schema validation, balance
 report math, stat-range rules, seeded PRNG, and storage pruning. Run alone with
 `npm run test:rules`.
 
-## battle.test.js — 6 checks (pure duel engine)
+## battle.test.js — 10 checks (pure duel engine)
 
 Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): winner
 resolution, populated combat log, deterministic reproduction with the same seed, modifier

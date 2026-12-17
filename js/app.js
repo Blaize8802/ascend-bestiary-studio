@@ -2603,6 +2603,17 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const sch = schemas[k];
     if (sch) arr.forEach((entry, i) => window.ASCEND_RULES.validateAgainstSchema(entry, sch.items, `${k}[${i}]`).forEach(m => issues.push({ sev: "error", area: "Schema", msg: m })));
   });
+  const tierGroups = {};
+  creatures.forEach(c => { const t = Math.round(Number(c.tier) || 1); (tierGroups[t] = tierGroups[t] || []).push(c); });
+  Object.entries(tierGroups).forEach(([t, group]) => {
+    if (group.length < 3) return;
+    const ps = group.map(powerScore);
+    const avg = ps.reduce((a, b) => a + b, 0) / ps.length;
+    group.forEach((c, i) => {
+      if (ps[i] > avg * 1.8) issues.push({ sev: "warn", area: "Balance", msg: `${c.species} (T${t}) power ${ps[i]} is far above the T${t} average of ${Math.round(avg)} — likely overtuned for its tier` });
+      if (ps[i] * 1.8 < avg) issues.push({ sev: "warn", area: "Balance", msg: `${c.species} (T${t}) power ${ps[i]} is far below the T${t} average of ${Math.round(avg)} — likely undertuned for its tier` });
+    });
+  });
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
@@ -3262,6 +3273,15 @@ function offensiveRating(atk, foe) {
   const agiA = Number((atk.base_stats || {}).AGI) || 5, agiD = Number((foe.base_stats || {}).AGI) || 5;
   return raw * (200 / (200 + mit)) * (1 + (agiA - agiD) / 100);
 }
+function tierMeanCreature(tier) {
+  const peers = state.creatures.filter(c => Number(c.tier) === Number(tier));
+  if (!peers.length) return null;
+  const meanOf = (get) => Math.round(peers.reduce((a, x) => a + (Number(get(x)) || 0), 0) / peers.length);
+  const base = {}; ALL_STAT_KEYS.forEach(k => { base[k] = meanOf(x => (x.base_stats || {})[k]); });
+  const dkeys = Object.keys(peers[0].defense_stats || {});
+  const defense = {}; dkeys.forEach(k => { defense[k] = meanOf(x => (x.defense_stats || {})[k]); });
+  return { species: `[Tier ${tier} mean]`, tier, base_stats: base, defense_stats: defense, species_skills: [], tags: [], rarity: "Common" };
+}
 function duelEstimate(a, b) {
   const pa = offensiveRating(a, b), pb = offensiveRating(b, a);
   const hpA = (Number((a.base_stats || {}).MaxHealth) || 60), hpB = (Number((b.base_stats || {}).MaxHealth) || 60);
@@ -3473,7 +3493,7 @@ function openAnalyticsModal() {
       <div><div class="font-semibold text-rose-200 uppercase mb-1.5">Near-Duplicate Species (cosine &gt; 0.995, same tier)</div>
         ${dupes.length ? `<div class="text-slate-300">${dupes.map(([a, b]) => `${escapeHtml(a)} &harr; ${escapeHtml(b)}`).join(" · ")}</div>` : `<div class="text-slate-500">None — roster is diverse.</div>`}</div>
       ${(() => { const rep = window.ASCEND_RULES.balanceReport(state.creatures, state.evolutions, powerScore); return `
-      <div><div class="font-semibold text-emerald-200 uppercase mb-1.5">Balance Report (stat distribution by tier + evolution flow)</div>
+      <div><div class="flex items-center justify-between font-semibold text-emerald-200 uppercase mb-1.5"><span>Balance Report (stat distribution by tier + evolution flow)</span><button id="btnExportBalance" class="px-2 py-0.5 rounded bg-[#161c2c] border border-[#2f3b56] text-slate-300 normal-case hover:border-emerald-400/50" title="Download this report as Markdown">Export .md</button></div>
         <div class="overflow-x-auto"><table class="w-full text-[11px]"><thead><tr class="text-slate-400 border-b border-[#273046]"><th class="text-left py-1">Tier</th><th>Species</th><th>Avg Power</th><th>Min</th><th>Max</th><th>Spread</th></tr></thead><tbody>
         ${rep.tiers.map(t => `<tr class="border-b border-[#1a2233]"><td class="py-1 text-amber-200 font-semibold">T${t.tier}</td><td class="text-center text-slate-300">${t.count}</td><td class="text-center text-amber-200">P${t.avg}</td><td class="text-center text-slate-400">P${t.min}</td><td class="text-center text-emerald-300">P${t.max}</td><td class="text-center ${t.max - t.min > t.avg * 0.6 ? "text-rose-300" : "text-slate-400"}">+${t.max - t.min}</td></tr>`).join("")}
         </tbody></table></div>
@@ -3496,6 +3516,20 @@ function openAnalyticsModal() {
   const upd = () => { loader.$("anaHistWrap").innerHTML = histSvg(loader.$("anaStat").value, 0); };
   loader.$("anaStat").addEventListener("change", upd);
   loader.$("modalBody").querySelectorAll(".ana-chain").forEach(b => b.addEventListener("click", () => { closeModal(); jumpToSkill(b.dataset.skill); }));
+  const expBal = loader.$("btnExportBalance");
+  if (expBal) expBal.addEventListener("click", () => {
+    const rep = window.ASCEND_RULES.balanceReport(state.creatures, state.evolutions, powerScore);
+    const lines = [
+      "# Balance Report", "",
+      "| Tier | Species | Avg Power | Min | Max | Spread |", "|---|---|---|---|---|---|",
+      ...rep.tiers.map(t => `| T${t.tier} | ${t.count} | P${t.avg} | P${t.min} | P${t.max} | +${t.max - t.min} |`), "",
+      "## Most targeted (paths in)", ...rep.mostTargeted.map(x => `- ${x.species} ← ${x.indeg}`), "",
+      `## Flow gaps`, `- non-root species with no way in: ${rep.noIncoming.length ? rep.noIncoming.join(", ") : "none"}`, `- dead-ends (no paths out): ${rep.leaves.length}`, "",
+      "## Rarity shape", ...rep.pyramid.map(p => `- ${p.rarity}: ${p.count} (${p.pct}%)`)
+    ];
+    downloadText("balance_report.md", lines.join("\n"));
+    showToast("Balance report exported as Markdown.", "success");
+  });
   upd();
 }
 
@@ -4451,14 +4485,17 @@ function openDeepDuelModal() {
     </div>
     <div class="flex flex-wrap gap-3 text-[11px] text-slate-300">
       ${["pack", "rivalry", "factions", "bond", "herd", "crossTier"].map(k => `<label class="flex items-center gap-1"><input type="checkbox" id="dd_${k}" checked/> ${k}</label>`).join("")}
+      <label class="flex items-center gap-1"><input type="checkbox" id="dd_homeTurf"/> home turf</label>
+      <select id="ddEnv" class="px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" title="Arena climate — home turf bonus goes to the fighter whose zone matches"><option value="">arena: none</option>${[...new Set(state.creatures.map(c => (c.climate || {}).zone).filter(Boolean))].map(z => `<option>${escapeHtml(z)}</option>`).join("")}</select>
     </div>
-    <pre id="ddOut" class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 whitespace-pre-wrap">Pick a foe and fight. Uses stamina economy, initiative, statuses (poison/burn/freeze/curse), soft-capped stats, pack/rival/faction/bond modifiers and a cross-tier underdog bonus.</pre>`);
+    <pre id="ddOut" class="bg-[#0b0d12] border border-[#273046] rounded-xl p-3 text-[11px] text-slate-200 whitespace-pre-wrap">Pick a foe and fight. Uses stamina + mana economy, initiative, statuses (poison/burn/freeze/curse, now with durations), soft-capped stats, pack/rival/faction/bond modifiers and a cross-tier underdog bonus.</pre>`);
   loader.$("btnDdRun").addEventListener("click", () => {
     const b = getCreature(loader.$("ddFoe").value); if (!b) return;
     const o = {}; ["pack", "rivalry", "factions", "bond", "herd", "crossTier"].forEach(k => o[k] = loader.$("dd_" + k).checked);
+    if (loader.$("dd_homeTurf").checked) { o.homeTurf = true; o.environment = loader.$("ddEnv").value; }
     const r = deepDuel(a, b, o);
     openDeepDuelModal.lastResult = { a, b, o, r };
-    loader.$("ddOut").textContent = `WINNER: ${r.winner}\n${a.species}: ${r.hpA} HP left\n${b.species}: ${r.hpB} HP left\n\nFast estimate says ${duelEstimate(a, b)}% for ${a.species}; deep duel adds stamina attrition, initiative, statuses and interaction modifiers.\n\n${r.log.join("\n")}`;
+    loader.$("ddOut").textContent = `WINNER: ${r.winner}${r.stalemate ? " (stalemate after 30 turns — resolved by HP ratio)" : ""}\n${a.species}: ${r.hpA} HP left\n${b.species}: ${r.hpB} HP left\n\nFast estimate says ${duelEstimate(a, b)}% for ${a.species}; deep duel adds stamina/mana attrition, initiative, statuses and interaction modifiers.\n\n${r.log.join("\n")}`;
   });
   loader.$("btnDdLog").addEventListener("click", () => {
     const last = openDeepDuelModal.lastResult;
@@ -4497,12 +4534,13 @@ function openAllocatorModal(c) {
   openModal(`Stat Allocator — ${escapeHtml(displayName(c))}`, `
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">${sliders}</div>
     <div id="alOut" class="text-xs text-slate-300 mt-2"></div>
+    <div class="text-[10px] text-slate-500 mt-1">Soft cap: any stat pushed past 2&times; the roster median counts at half value in deep duels — the slider max is 2&times; the current value.</div>
     <div class="flex justify-end gap-2 mt-2"><button id="btnAlApply" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Apply (undoable)</button></div>`);
   const upd = () => {
     const nb = {}; keys.forEach(k => { nb[k] = Number(loader.$("al_" + k).value); loader.$("al_" + k + "v").textContent = nb[k]; const num = loader.$("al_" + k + "n"); if (num && document.activeElement !== num) num.value = nb[k]; });
     const after = powerScore({ ...c, base_stats: nb });
     const z = tierZ({ ...c, base_stats: nb }) || { off: 0 };
-    loader.$("alOut").innerHTML = `Power: P${powerScore(c)} &rarr; <b class="text-amber-200">P${after}</b> · tier-Z offense: <b class="${(z.off || 0) > 1 ? "text-rose-300" : "text-emerald-200"}">${z.off ?? 0}</b> · duel% vs tier mean: ${duelEstimate({ ...c, base_stats: nb }, state.creatures.find(x => x.tier === c.tier && x.species !== c.species) || c)}%`;
+    loader.$("alOut").innerHTML = `Power: P${powerScore(c)} &rarr; <b class="text-amber-200">P${after}</b> · tier-Z offense: <b class="${(z.off || 0) > 1 ? "text-rose-300" : "text-emerald-200"}">${z.off ?? 0}</b> · duel% vs tier mean: ${duelEstimate({ ...c, base_stats: nb }, tierMeanCreature(c.tier) || c)}%`;
   };
   keys.forEach(k => {
     loader.$("al_" + k).addEventListener("input", upd);

@@ -35,5 +35,20 @@ rng.winner === strong.species ? ok("all modifiers on: battle completes with winn
 const fast = B.createDeepDuel(mkCtx(7))(mk("Blitz", 3, 50, 60), mk("Wall", 3, 10, 400), {});
 ["Blitz", "Wall"].includes(fast.winner) ? ok(`stat mismatch duel resolves (${fast.winner})`) : fail("no winner in stat-mismatch duel");
 
+const home = B.createDeepDuel(mkCtx(7));
+const tundra = mk("Frost Drake", 4, 30, 150); tundra.climate = { zone: "Frozen Wastes" };
+const desert = mk("Dune Stalker", 4, 30, 150); desert.climate = { zone: "Ashen Dunes" };
+const rh = home(tundra, desert, { homeTurf: true, environment: "Frozen Wastes" });
+rh.log.some(l => l.includes("[home turf]")) ? ok("home turf modifier appears in the log when the arena matches a zone") : fail("home turf modifier never applied");
+const rAllNeutral = B.createDeepDuel(mkCtx(7))(tundra, desert, { homeTurf: true, environment: "Frozen Wastes" });
+rAllNeutral.log.every(l => !l.includes("[home turf]") || l.startsWith(tundra.species)) ? ok("home turf only favors the zone-matching fighter") : fail("home turf applied to the wrong fighter");
+
+const manaFighter = mk("Arcanist", 2, 20, 80); manaFighter.base_stats.MaxMana = 8;
+const mR = B.createDeepDuel(mkCtx(7))(manaFighter, mk("Golem", 2, 20, 80), {});
+mR.log.some(l => l.includes("mana fizzled")) || mR.log.some(l => l.includes("MP")) ? ok("mana economy tracked in the combat log (MP readouts)") : fail("mana not represented in the log");
+
+const st = B.createDeepDuel(mkCtx(7))(mk("Fortress", 3, 4, 500), mk("Fortress2", 3, 4, 500), {});
+st.stalemate === true && st.log.some(l => l.includes("Stalemate")) ? ok("30-turn stalemate flagged and reported") : fail(`stalemate not flagged: ${st.stalemate}`);
+
 console.log(`\npassed: ${passed}`);
 if (!failed) console.log("ALL BATTLE TESTS PASSED");

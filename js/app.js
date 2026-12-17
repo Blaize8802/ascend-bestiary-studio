@@ -6215,8 +6215,9 @@ function tinderPromptFor() {
   }
   if (s.litePrompt) {
     const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
-    const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(state.creatures[0]))] }).creatures[0];
-    delete example.origin;
+    const exampleSource = pickTinderShapeExample();
+    const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(exampleSource))] }).creatures[0];
+    delete example.origin; example.prime_example = false;
     const prompt = [
       "=== TASK ===",
       "Draft ONE new monster species for this bestiary. Reply with a single JSON object ONLY — no markdown fences, no commentary.",
@@ -6227,7 +6228,7 @@ function tinderPromptFor() {
       `- All 14 defense_stats keys required (numbers): ${defKeys.join(", ")}.`,
       `- Rarity: one of ${RARITY_OPTIONS.join(" / ")}.`,
       "",
-      "=== SHAPE (same structure as this real entry; fill every key) ===",
+      isPrimeExample(exampleSource) ? "=== PRIME EXAMPLE (user-curated shape reference; match its structure and scale, never copy its identity) ===" : "=== SHAPE EXAMPLE (current selection fallback; match its structure and scale) ===",
       JSON.stringify(example),
       "",
       `=== EXISTING SPECIES (do not duplicate these names) ===`,

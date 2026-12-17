@@ -57,14 +57,14 @@ fonts/                      woff2 files (Cinzel 600-800, Inter 400-700)
 js/app.js                   all application logic (IIFE)
 js/data/                    GENERATED from data/*.json (one file per entity) — do not edit
 js/prompts.js               the LLM prompt pack (constant)
-data/creatures.json         source of truth: 63 species
+data/creatures.json         source of truth: 68 species
 data/evolutions.json        56 evolution paths
 data/skills.json            20 skills
 data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data/ from data/
-test/smoke.js               jsdom smoke test (44 checks)
+test/smoke.js               jsdom smoke test (188 checks)
 test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)
@@ -108,6 +108,7 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 
 **Visual**
 - Three side-by-side Body, Mind, and Pools stat radars on every entry; each stat uses its own roster-max scale, with base vs. skill-boosted overlays. The same groups appear in compare, tier z-score, Tinder, print/field guide, Balance Lab, and simulator previews.
+- Unlimited, user-curated Prime Examples: mark any species from its inspector, persist the flag in backups, and see badges in the web, Codex, pickers, pinned strip, Tinder, card/field-guide/snapshot exports, and roster CSV. Tinder prefers a randomly selected Prime Example as its shape reference.
 - Tier color accents on web nodes; legend panel; edge draw animation on layout/insert
 - Empty states for filtered lists; Fallen Gallery view; print stylesheet; experimental light theme
 
@@ -141,7 +142,7 @@ checks without asking the data owner.
 
 **Data model (schema 3, auto-migrating)**
 - `data/regions.json`: 9 regions mapped to climate zones, with adjacency for migration
-- Creatures: `names` (EN/JP with toolbar language switcher, EN fallback), `region_ids`, `growth_curve`, seasonal `migration`, `notes`, `starred` bookmarks
+- Creatures: `names` (EN/JP with toolbar language switcher, EN fallback), `region_ids`, `growth_curve`, seasonal `migration`, `notes`, `starred` bookmarks, `prime_example` (user-curated Prime Example flag)
 - Skills: `requires[]` prerequisites on 10 advanced skills; equipment: `set_bonus` (Obsidian Bulwark); trainingDefs: damage-affinity matrix, rarity weights, age-stage defaults
 - Importing a schema-2 bundle or old localStorage save auto-migrates; new bundles export as schema 3
 

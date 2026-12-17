@@ -4,16 +4,11 @@ on:
   push:
   pull_request:
 
-permissions:
-  contents: write
-
 jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -21,17 +16,6 @@ jobs:
       - run: npm ci
       - name: Build (data + css)
         run: npm run build
-      - name: Commit generated assets when build output changes
-        env:
-          PUSH_REF: ${{ github.head_ref || github.ref_name }}
-        run: |
-          if ! git diff --quiet -- js/data css/tailwind.css; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add js/data css/tailwind.css
-            git commit -m "build: regenerate generated data and CSS"
-            git push origin "HEAD:${PUSH_REF}"
-          fi
       - name: Fail if generated files drifted from data/*.json / index.html
         run: |
           git diff --exit-code -- js/data css/tailwind.css || {

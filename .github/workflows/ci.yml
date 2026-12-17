@@ -16,6 +16,11 @@ jobs:
       - run: npm ci
       - name: Build (data + css)
         run: npm run build
+      - name: Upload generated Tailwind CSS for reproducible drift recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-tailwind-css
+          path: css/tailwind.css
       - name: Fail if generated files drifted from data/*.json / index.html
         run: |
           git diff --exit-code -- js/data css/tailwind.css || {

@@ -7090,6 +7090,9 @@ window.__rearrangeTest = {
   evoCount: () => state.evolutions.length,
   getSpSkills: name => { const c = getCreature(name); return JSON.parse(JSON.stringify((c && c.species_skills) || [])); },
   skillCount: () => state.skills.length,
-  graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph")
+  graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph"),
+  radarGroups: () => RADAR_GROUPS.map(g => ({ label: g.label, keys: g.keys.slice() })),
+  allStatKeys: () => ALL_STAT_KEYS.slice(),
+  printRadarHtml: c => printRadarHtml(c)
 };
 })();

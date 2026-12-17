@@ -4218,58 +4218,15 @@ function bindSpeciesIntel(container, c) {
   const dd = container.querySelector("#btnDeepDuel"); if (dd) dd.addEventListener("click", openDeepDuelModal);
 }
 // --- deep duel (stamina, mana, initiative, status, soft caps, interactions) ---
-function deepDuel(a, b, opts = {}) {
-  const eff = (c, k) => effStat(k, Math.round((Number((c.base_stats || {})[k]) || 0) * ((state.specimens || {})[c.species]?.[k] || 1)));
-  let hpA = eff(a, "MaxHealth") || 60, hpB = eff(b, "MaxHealth") || 60;
-  let stA = eff(a, "MaxStamina") || 40, stB = eff(b, "MaxStamina") || 40;
-  const manaA = eff(a, "MaxMana") || 20, manaB = eff(b, "MaxMana") || 20;
-  const log = [];
-  const packBoost = c => 1 + (c.pack_size > 1 && opts.pack ? 0.08 : 0);
-  const rivalBoost = (x, y) => (x.rivals || []).includes(y.species) && opts.rivalry ? 1.1 : 1;
-  const factionStance = (state.trainingDefs.faction_matrix || {})[a.faction]?.[b.faction];
-  const facMod = opts.factions && factionStance === "hostile" ? 1.1 : 1;
-  const bond = opts.bond && a.pair_bond === b.species && b.pair_bond === a.species ? 1.08 : 1;
-  const herd = c => opts.herd && (c.pack_size || 1) > 1 ? 0.92 : 1;
-  const initA = derivedStats(a).initiative, initB = derivedStats(b).initiative;
-  const firstA = initA >= initB;
-  const tierGap = Math.abs((Number(a.tier) || 1) - (Number(b.tier) || 1));
-  const underdog = opts.crossTier && tierGap >= 2 ? 1.15 : 1;
-  const intimidate = c => (Number((c.base_stats || {}).STR) || 0) >= 15 ? 0.95 : 1;
-  let offA = intimidate(b), offB = intimidate(a);
-  let statusA = null, statusB = null;
-  const applyStatus = (atk, dfn) => {
-    const types = (atk.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat();
-    if (types.includes("Poison") && Math.random() < 0.3) return "poison";
-    if (types.includes("Fire") && Math.random() < 0.25) return "burn";
-    if (types.includes("Ice") && Math.random() < 0.2) return "freeze";
-    if (types.includes("Void") && Math.random() < 0.2) return "curse";
-    return null;
-  };
-  for (let turn = 1; turn <= 30 && hpA > 0 && hpB > 0; turn++) {
-    const order = firstA ? [a, b] : [b, a];
-    log.push(`--- Turn ${turn} ---`);
-    for (const atk of order) {
-      const dfn = atk === a ? b : a;
-      const hpBefore = dfn === a ? hpA : hpB;
-      let off = offensiveRating(atk, dfn) * packBoost(atk) * rivalBoost(atk, dfn) * facMod * bond * (atk === a ? offA : offB);
-      if (atk === a) off *= underdog * (tierGap >= 2 && (Number(a.tier) || 1) < (Number(b.tier) || 1) ? 1 : 1);
-      const stOk = (atk === a ? stA : stB) >= 8, manaOk = ((atk === a ? manaA : manaB)) >= 6;
-      const dmg = stOk ? off * 0.22 : off * 0.08;
-      if (atk === a) { stA = Math.max(0, stA - (stOk ? 8 : 0)); stA = Math.min(eff(a, "MaxStamina") || 40, stA + 3); if (!stOk && manaOk) stA += 5; }
-      else { stB = Math.max(0, stB - (stOk ? 8 : 0)); stB = Math.min(eff(b, "MaxStamina") || 40, stB + 3); }
-      let d = dmg * herd(dfn);
-      if ((atk === a ? statusA : statusB) === "freeze") d *= 0.6;
-      if (dfn === a) hpA -= d; else hpB -= d;
-      log.push(`${atk.species} hits ${dfn.species} for ${Math.round(d)}${(atk === a ? statusA : statusB) === "freeze" ? " (frozen)" : ""}${!stOk ? " (exhausted)" : ""} — ${dfn.species} at ${Math.max(0, Math.round(hpBefore - d))} HP`);
-      if (turn === 1 && Math.random() < 0.35) { const s = applyStatus(atk, dfn); if (atk === a) statusB = s; else statusA = s; if (s) log.push(`${dfn.species} is ${s}ed!`); }
-      if (hpA <= 0 || hpB <= 0) break;
-    }
-    if (statusA === "poison") { hpA -= (eff(a, "MaxHealth") || 60) * 0.03; log.push(`${a.species} takes poison damage`); }
-    if (statusB === "poison") { hpB -= (eff(b, "MaxHealth") || 60) * 0.03; log.push(`${b.species} takes poison damage`); }
-  }
-  const winner = hpA <= 0 && hpB <= 0 ? (hpA < hpB ? b : a) : hpA <= 0 ? b : hpB <= 0 ? a : (hpA / Math.max(1, eff(a, "MaxHealth") || 60)) > (hpB / Math.max(1, eff(b, "MaxHealth") || 60)) ? a : b;
-  return { winner: winner.species, hpA: Math.max(0, Math.round(hpA)), hpB: Math.max(0, Math.round(hpB)), log };
-}
+const deepDuelCore = (window.ASCEND_BATTLE && window.ASCEND_BATTLE.createDeepDuel) ? window.ASCEND_BATTLE.createDeepDuel({
+  effStat: (c, k) => effStat(k, Math.round((Number((c.base_stats || {})[k]) || 0) * ((state.specimens || {})[c.species]?.[k] || 1))),
+  initiativeOf: c => derivedStats(c).initiative,
+  offensiveRating,
+  skillDamageTypes: c => (c.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat(),
+  factionStance: (fa, fb) => (state.trainingDefs.faction_matrix || {})[fa]?.[fb],
+  random: Math.random
+}) : null;
+function deepDuel(a, b, opts = {}) { return deepDuelCore(a, b, opts); }
 function openDeepDuelModal() {
   const a = getCreature(state.selectedSpecies) || state.creatures[0];
   const opts = state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${escapeHtml(displayName(c))}</option>`).join("");

@@ -6030,11 +6030,12 @@ function tinderAutoAttach(targetFile) {
   const skillTags = keyList(state.trainingDefs.skill_tags);
   const conditions = keyList(state.trainingDefs.special_conditions);
   const skillRegistry = state.skills.map(s => `${s.skill_id} | ${s.name} | ${s.activation} | ${(s.tags || []).join("/")}`).join("\n");
-  const creatureExample = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(getCreature(state.selectedSpecies) || state.creatures[0]))] }).creatures[0];
-  delete creatureExample.origin;
+  const shapeSource = pickTinderShapeExample();
+  const creatureExample = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(shapeSource))] }).creatures[0];
+  delete creatureExample.origin; creatureExample.prime_example = false;
   if (!t || t.includes("creatures")) {
     sections.push(["data/creatures.json — ALL existing species names (do not duplicate any)", names.join(", ")]);
-    sections.push(["data/creatures.json — LIVE example entry (current selection; copy this structure and stat scale)", JSON.stringify(creatureExample)]);
+    sections.push([isPrimeExample(shapeSource) ? "data/creatures.json — PRIME EXAMPLE (user-curated shape and stat-scale reference; do not copy species identity)" : "data/creatures.json — LIVE shape example (current selection fallback)", JSON.stringify(creatureExample)]);
     sections.push(["data/skills.json — LIVE skill registry (skill_id | name | activation | tags) — species_skills must prefer these ids", skillRegistry]);
     sections.push(["COMPANION RECORDS — the creature may attach new skills/equipment via top-level new_skills / new_equipment arrays (blueprints + reply shape below)", tinderCompanionRules()]);
     sections.push(["data/training_definitions.json — LIVE monster tags", monsterTags.join(", ")]);

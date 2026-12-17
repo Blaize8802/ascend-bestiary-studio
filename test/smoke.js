@@ -131,6 +131,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   nearestSkills.length === 3 ? ok("skill estimate selects the three nearest catalogue peers") : fail("skill estimate did not select three peers");
   const tinderCompanionHtml = w.__rearrangeTest.tinderOtherCardHtml({kind:"skill",rec:w.ASCEND_DATA.skills[0],companionOf:"Goblin"});
   tinderCompanionHtml.includes("btnTinderEstimate") && tinderCompanionHtml.includes("companion record for") ? ok("Tinder companion cards offer the same review-first AI estimate") : fail("Tinder companion estimate action missing");
+  $("btnTinder").click(); await sleep(40);
+  $("#tinderModelAdvice").textContent.includes("ollama pull qwen3:8b") ? ok("local model advice includes optional Ollama pull hints") : fail("Ollama pull hints missing from Tinder advice");
+  $("btnCloseModal").click(); await sleep(30);
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");

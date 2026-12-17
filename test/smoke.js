@@ -466,7 +466,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   appFile.includes("oddverdict") && appFile.includes("tinderOddLog") ? ok("odd-one-out mode + verdict log wired") : fail("odd-one-out wiring missing");
   appFile.includes("tinderCompanionRejects") && appFile.includes("REJECTED ABILITIES") && appFile.includes("tinderSyncCompanionCreature") ? ok("companion reject→re-draft + approve→re-sync wired") : fail("companion-first wiring missing");
   appFile.includes("layoutRankLadder") && appFile.includes("layoutPowerAxis") ? ok("rank ladder + power axis layouts wired") : fail("layout wiring missing");
-  appFile.includes('["F", "D", "C", "B", "A", "S", "SS"]') ? ok("F rank added to the danger ladder") : fail("F rank missing");
+  appFile.includes('["F", "D", "C", "B", "A", "S", "SS", "SSS"]') ? ok("SSS rank added above SS in the danger ladder") : fail("SSS rank missing");
   appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];

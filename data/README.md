@@ -42,7 +42,7 @@ Tool use: `tool_use` = `{capability, max_complexity, notes}` where `capability` 
 tool it can use or fashion; `notes` ties it to the Wild-vs-Raised rule.
 
 Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised_note`,
-`starred`, `notes`, `stat_provenance`.
+`starred`, `prime_example` (required boolean, defaults false; only user-curated species are true), `notes`, `stat_provenance`.
 
 ## Other files (shape summaries)
 

@@ -164,7 +164,8 @@
       "max_complexity": "traps, snares, stolen weapon kits",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc",
@@ -323,7 +324,8 @@
       "max_complexity": "clubs and stolen blades",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold",
@@ -484,7 +486,8 @@
       "max_complexity": "trap lines, snares, pit covers",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cave Spider",
@@ -651,7 +654,8 @@
       "max_complexity": "silk rigging and debris bridges",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Skeleton",
@@ -818,7 +822,8 @@
       "max_complexity": "uses weapons by rote, never maintains them",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Slime",
@@ -978,7 +983,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Human",
@@ -1140,7 +1146,8 @@
       "max_complexity": "full craft: mechanisms, alchemy, enchanted apparatus",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Archer",
@@ -1308,7 +1315,8 @@
       "max_complexity": "bows, arrows, fletching kits",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Beast Tamer",
@@ -1478,7 +1486,8 @@
       "max_complexity": "taming apparatus, pens, prods, cages",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Hobgoblin",
@@ -1636,7 +1645,8 @@
       "max_complexity": "maintained arms, shields, camp fortification",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Vampire",
@@ -1824,7 +1834,8 @@
       "max_complexity": "ritual implements, bloodletting tools",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Rotting Goblin",
@@ -1994,7 +2005,8 @@
       "max_complexity": "flings filth and broken debris",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ogre",
@@ -2148,7 +2160,8 @@
       "max_complexity": "uprooted trees and boulders",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Earth Lord",
@@ -2315,7 +2328,8 @@
       "max_complexity": "earthworks, shaped stone, water channels",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blood Lord",
@@ -2490,7 +2504,8 @@
       "max_complexity": "blood-forged mechanisms, altars, chalices",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Forgeguard",
@@ -2652,7 +2667,8 @@
       "max_complexity": "forges, maintains its own harness",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "High Orc",
@@ -2816,7 +2832,8 @@
       "max_complexity": "war gear, banners, signal drums",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Gaunt Orc",
@@ -2985,7 +3002,8 @@
       "max_complexity": "scavenged weapons, bone clubs",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Warlord",
@@ -3140,7 +3158,8 @@
       "max_complexity": "siege craft and command apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Disaster",
@@ -3315,7 +3334,8 @@
       "max_complexity": "weaponized siege engines, war altars",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blood Raid Empress",
@@ -3485,7 +3505,8 @@
       "max_complexity": "war machinery and blood-rite engines",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Boar",
@@ -3659,7 +3680,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ashen Titan",
@@ -3834,7 +3856,8 @@
       "max_complexity": "tears up terrain, hurls burning debris",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold Tracker",
@@ -4003,7 +4026,8 @@
       "max_complexity": "snares, tracking kits, marker maps",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold Knight",
@@ -4162,7 +4186,8 @@
       "max_complexity": "full harness upkeep, lance and shield",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Scrapyard Kobold",
@@ -4328,7 +4353,8 @@
       "max_complexity": "salvaged mechanisms and scrap traps",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Dragonewt",
@@ -4499,7 +4525,8 @@
       "max_complexity": "spears, rudimentary forging",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Storm Wyvern",
@@ -4665,7 +4692,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Fairy Dragon",
@@ -4836,7 +4864,8 @@
       "max_complexity": "fey glamours, woven charm-craft",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Kobold",
@@ -5006,7 +5035,8 @@
       "max_complexity": "shadow snares, tripwires",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Apex Sky Dragon",
@@ -5172,7 +5202,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Trap Weaver",
@@ -5341,7 +5372,8 @@
       "max_complexity": "elaborate multi-stage trap webs",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Arachnid",
@@ -5507,7 +5539,8 @@
       "max_complexity": "silk lines and drop-weights",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blighted Mite",
@@ -5669,7 +5702,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Arachne Matriarch",
@@ -5837,7 +5871,8 @@
       "max_complexity": "loom-craft, silk mechanisms",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ironclad Tarantula",
@@ -6009,7 +6044,8 @@
       "max_complexity": "burrow bracing, debris armor",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Gossamer Fae",
@@ -6176,7 +6212,8 @@
       "max_complexity": "thread glamours, snares of light",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Rift Weaver",
@@ -6351,7 +6388,8 @@
       "max_complexity": "stitched spatial apparatus, anchor looms",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Abyssal Silk Empress",
@@ -6522,7 +6560,8 @@
       "max_complexity": "pressure-woven abyssal looms",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Bone Deadeye",
@@ -6691,7 +6730,8 @@
       "max_complexity": "bone bows, bolts, sight markers",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Skeleton Knight",
@@ -6857,7 +6897,8 @@
       "max_complexity": "full arms maintenance by rote",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cracked Rattler",
@@ -7018,7 +7059,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Dullahan",
@@ -7183,7 +7225,8 @@
       "max_complexity": "blade upkeep and steed tack",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Elder Lich",
@@ -7355,7 +7398,8 @@
       "max_complexity": "arcane apparatus, phylactery craft",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Astral Archlich",
@@ -7520,7 +7564,8 @@
       "max_complexity": "planar instruments, star engines",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ashen Reaper",
@@ -7693,7 +7738,8 @@
       "max_complexity": "scythe upkeep, ash-rite implements",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ossuary Seraph",
@@ -7859,7 +7905,8 @@
       "max_complexity": "ossuary architecture, relic apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Alchemical Slime",
@@ -8023,7 +8070,8 @@
       "max_complexity": "absorbs and reshapes matter crudely",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Giant Slime",
@@ -8174,7 +8222,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Foul Sludge",
@@ -8336,7 +8385,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Quicksilver Ooze",
@@ -8510,7 +8560,8 @@
       "max_complexity": "pseudopod handling of loose objects",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Tidal Ooze",
@@ -8672,7 +8723,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Abyssal Slime",
@@ -8845,7 +8897,8 @@
       "max_complexity": "deep-pressure shaping of soft material",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Sapling Slime",
@@ -9013,7 +9066,8 @@
       "max_complexity": "shapes living wood growth",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ascended Vanguard",
@@ -9184,7 +9238,8 @@
       "max_complexity": "holy war-gear, reliquary apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Dragon Ascetic",
@@ -9356,7 +9411,8 @@
       "max_complexity": "staff, prayer beads",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Apostle",
@@ -9528,7 +9584,8 @@
       "max_complexity": "ritual blood apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Blood Lord",
@@ -9697,7 +9754,8 @@
       "max_complexity": "inherited mechanism aptitude",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Valkyrie",
@@ -9868,7 +9926,8 @@
       "max_complexity": "weapon maintenance, wing-harness",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Obsidian Colossus",
@@ -10036,7 +10095,8 @@
       "max_complexity": "obsidian limbs as improvised tools",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Bone Acolyte",
@@ -10207,7 +10267,8 @@
       "max_complexity": "bone charms, candle rites",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Hallowed Lich",
@@ -10378,7 +10439,8 @@
       "max_complexity": "sacred arcana and reliquary engines",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Ooze",
@@ -10551,7 +10613,8 @@
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Worldshaker Titan",
@@ -10717,7 +10780,8 @@
       "capability": "Crude",
       "max_complexity": "tears up terrain, hurls burning debris"
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Empyrean Dragon Sovereign",
@@ -10878,7 +10942,8 @@
       "capability": "None",
       "max_complexity": "—"
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Voidlace Matriarch",
@@ -11044,7 +11109,8 @@
       "capability": "Expert",
       "max_complexity": "pressure-woven abyssal looms"
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Sepulcher Archon",
@@ -11205,7 +11271,8 @@
       "capability": "Expert",
       "max_complexity": "ossuary architecture, relic apparatus"
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cataclysm Sovereign",
@@ -11366,6 +11433,7 @@
       "capability": "None",
       "max_complexity": "—"
     },
-    "prime_example": false
+    "prime_example": false,
+    "appearance": ""
   }
 ]

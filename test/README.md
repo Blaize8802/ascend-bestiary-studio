@@ -3,7 +3,7 @@
 Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
 `npm test` (smoke + rules + battle unit tests) and `node test/ux-crawl.js` (crawl).
 
-## rules.test.js — 51 checks (pure logic)
+## rules.test.js — 66 checks (pure logic)
 
 Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
 evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire guards,
@@ -17,7 +17,7 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
-## smoke.js — 120 checks
+## smoke.js — 124 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar, breadcrumbs,
@@ -59,7 +59,7 @@ jsdom caveats (already handled — don't "fix" them in app code):
 
 ---
 
-Rules tests: 51 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
+Rules tests: 66 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
 coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:

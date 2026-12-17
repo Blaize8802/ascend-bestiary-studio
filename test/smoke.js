@@ -264,6 +264,25 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     if (locBtn) { locBtn.click(); await sleep(60); }
     d.getElementById("modalBackdrop").classList.contains("hidden") ? ok("show-on-map closes the tinder modal") : fail("locate did not close modal");
     d.getElementById("breadcrumbs").textContent.includes(globalThis.__updSpecies) && d.getElementById("webStage").style.transform ? ok("show-on-map selects the species and centers the web") : fail("locate did not select species");
+
+    // balance mode: checkbox targets the selected card, prompt asks for a band-fitting rebalance
+    $("btnTinder").click(); await sleep(30);
+    $("btnCloseModal").click(); await sleep(30);
+    (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
+    const balBox = $("#tinderBalance"), rndBox = $("#tinderRandomTarget");
+    balBox && rndBox ? ok("tinder has balance mode + random-target checkboxes") : fail("balance checkboxes missing");
+    if (balBox) {
+      balBox.checked = true; balBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+      await sleep(150);
+      tinderLastPrompt.includes("Rebalance the ONE existing monster") && tinderLastPrompt.includes("=== TARGET BAND") && tinderLastPrompt.includes("POWER LADDER")
+        ? ok("balance prompt carries band target + derived power ladder") : fail("balance prompt malformed: " + tinderLastPrompt.slice(0, 120));
+      $("btnTinderReject").click(); await sleep(60);
+      rndBox.checked = true; rndBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+      await sleep(150);
+      tinderLastPrompt.includes("=== CREATURE TO REBALANCE ===") ? ok("random-target balance draft generated") : fail("random target balance draft missing");
+      balBox.checked = false; balBox.dispatchEvent(new w.Event("change", { bubbles: true }));
+      await sleep(80);
+    }
     w.fetch = undefined;
     $("btnCloseModal").click(); await sleep(30);
 

@@ -294,12 +294,80 @@
     return (payload.creatures || []).some(c => (c.images || []).some(src => typeof src === "string" && src.startsWith("data:")));
   }
 
+  // --- Danger rank + sub-band system (H: similar rank = similar power) ---
+  // Each of the six danger ranks (D…SS) splits into Low / Mid / High, giving an
+  // 18-step power ladder. Tier stays evolution progress; the rank+band carries power.
+  const DANGER_RANKS = ["D", "C", "B", "A", "S", "SS"];
+  const DANGER_BANDS = ["Low", "Mid", "High"];
+  // "C" → { rank: "C", band: "Mid" }; "C-High" → { rank: "C", band: "High" }
+  function normalizeDangerRank(rank) {
+    const s = String(rank || "").trim();
+    const m = s.match(/^(D|C|B|A|S|SS)(?:[-_ ]?(Low|Mid|High))?$/i);
+    if (!m) return { rank: "C", band: "Mid" };
+    return { rank: m[1].toUpperCase(), band: m[2] ? m[2][0].toUpperCase() + m[2].slice(1).toLowerCase() : "Mid" };
+  }
+  function dangerBandKey(rank) {
+    const n = normalizeDangerRank(rank);
+    return `${n.rank}-${n.band}`;
+  }
+  function dangerLabel(rank) { return dangerBandKey(rank); }
+
+  // Expected power range per rank+band, derived from the live dataset:
+  // n >= 3 → IQR whiskers (p25 − 1.5·IQR … p75 + 1.5·IQR);
+  // n < 3 → generous ±50% window around the band's own median (too little data
+  // to judge — we would rather under-flag than nag).
+  function powerBandsByDanger(creatures, powerOf) {
+    const groups = new Map();
+    (creatures || []).forEach(c => {
+      const key = dangerBandKey(c && c.danger_rank);
+      const p = Number(powerOf(c));
+      if (!Number.isFinite(p)) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+    const q = (arr, f) => {
+      const s = [...arr].sort((a, b) => a - b);
+      const i = (s.length - 1) * f, lo = Math.floor(i), hi = Math.ceil(i);
+      return s.length ? s[lo] + (s[hi] - s[lo]) * (i - lo) : 0;
+    };
+    const medianOf = arr => q(arr, 0.5);
+    const bands = {};
+    DANGER_RANKS.forEach(r => DANGER_BANDS.forEach(b => { bands[`${r}-${b}`] = null; }));
+    groups.forEach((vals, key) => {
+      const n = vals.length, med = medianOf(vals);
+      let lo, hi;
+      if (n >= 3) {
+        const p25 = q(vals, 0.25), p75 = q(vals, 0.75), iqr = p75 - p25;
+        lo = Math.max(0, p25 - 1.5 * iqr); hi = p75 + 1.5 * iqr;
+      } else {
+        lo = Math.max(0, med * 0.5); hi = med * 1.5;
+      }
+      bands[key] = { count: n, median: Math.round(med), lo: Math.round(lo), hi: Math.round(hi), derivedFrom: n >= 3 ? "band" : "sparse-fallback" };
+    });
+    return bands;
+  }
+  function dangerBandCheck(creatures, powerOf) {
+    const bands = powerBandsByDanger(creatures, powerOf);
+    const out = [];
+    (creatures || []).forEach(c => {
+      const b = bands[dangerBandKey(c && c.danger_rank)];
+      if (!b) return;
+      const p = Number(powerOf(c));
+      if (!Number.isFinite(p)) return;
+      if (p > b.hi) out.push({ species: c.species, danger_rank: dangerBandKey(c.danger_rank), power: Math.round(p), expected: [b.lo, b.hi], direction: "over" });
+      else if (p < b.lo) out.push({ species: c.species, danger_rank: dangerBandKey(c.danger_rank), power: Math.round(p), expected: [b.lo, b.hi], direction: "under" });
+    });
+    return out;
+  }
+
   const ASCEND_RULES = {
     djb2, evalSplit, condMet, evaluatePath,
     findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
     balanceReport, statRangeIssues, seededRandom, stripForLocal, payloadHasBase64,
-    placeholderSigil, placeholderPortraitDataUri
+    placeholderSigil, placeholderPortraitDataUri,
+    DANGER_RANKS, DANGER_BANDS, normalizeDangerRank, dangerBandKey, dangerLabel,
+    powerBandsByDanger, dangerBandCheck
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;
   root.ASCEND_RULES = ASCEND_RULES;

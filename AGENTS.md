@@ -47,7 +47,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/app.js` | ALL application logic (one IIFE, ~4800 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
 | `js/i18n.js` | UI-chrome string tables (`ASCEND_I18N`: en/jp) + `t()` + `applyChrome()`; extend tables to cover more UI | Yes |
-| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, stat-range rules, seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
+| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
 | `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
@@ -65,8 +65,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (120 checks) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (51 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (124 checks) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
@@ -158,6 +158,14 @@ review `backlog[0]` — approve/reject/skip advance to the next card automatical
 line shows deck depth + session tally. Two prompt sources: the built-in one-species prompt
 (`tinderPrompt()`), or any AI-Prompts-pack template (`tinderPromptFor()` reuses
 `promptTemplates()`'s filled sandwich; changing the template clears the deck and regenerates).
+A third source is **balance mode** (`tinderCfg.balanceMode`, checkbox in the modal): instead
+of drafting new species it rebalances an existing monster so its power fits its danger-rank
+band — target is the selected card, or a random species with the `tinderRandomTarget`
+checkbox; the prompt carries the derived power ladder (`ASCEND_RULES.powerBandsByDanger`)
+and a same-band peer. Approving a balance draft routes through the normal duplicate →
+side-by-side merge flow. Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
+treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the editor rank select offers all 18
+options, and Data Health warns when a creature's power falls outside its band.
 Creature prompts carry the **skills catalogue + skill/equipment blueprints**
 (`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
 `tinderSplitCompanions()` splits the reply so companion records queue behind the creature,

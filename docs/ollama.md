@@ -64,6 +64,13 @@ Pick by machine (see the model table below).
   failure the button turns into **Retry**.
 - The **AI Prompts** modal hosts the full prompt-pack; its templates also run through the
   Tinder template picker.
+- **Balance mode** (checkbox in the Tinder): instead of drafting new species, the model
+  rebalances an existing monster so its power fits its danger-rank band. Every rank
+  (D…SS) has **Low / Mid / High** sub-bands — similar rank means similar power, while
+  Tier only tracks evolution progress. The prompt carries the power ladder derived from
+  your own data plus a same-band reference monster. With **random target** unchecked it
+  balances the currently selected card; checked, it picks a random species each draft.
+  Approving opens the usual side-by-side merge so you choose what to keep.
 - **lite prompt** skips the skills catalogue and blueprints for small-context models.
 
 ## 6. Models on a 16GB Mac

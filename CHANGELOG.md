@@ -6,6 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Danger-rank power bands + Balance tinder** — every danger rank (D…SS) now has
+  **Low / Mid / High** sub-bands: an 18-step power ladder where similar rank means similar
+  power, letting Tier act as pure evolution progress. Bare ranks ("C") are treated as
+  "-Mid" everywhere (editor select offers all 18 options; badges show the resolved band).
+  Expected power ranges derive from the live dataset (IQR whiskers per band; generous
+  windows for sparse bands) via `ASCEND_RULES.powerBandsByDanger` / `dangerBandCheck` —
+  Data Health now warns when a creature sits outside its band. The **Monster Tinder** gains
+  a **balance mode** checkbox: instead of drafting new species, Ollama rebalances the
+  selected card (or a random species with the second checkbox) to the middle of its band,
+  keeping species/tier/rank fixed and returning the full record through the existing
+  side-by-side merge. Creatures schema: `danger_rank` now pattern-validated.
 - **Final backlog round** — **Demo Mode** (Studio ▸ Demo Mode): browse and edit the factory
   dataset with autosave suspended and the saved workspace stashed untouched in memory
   until you exit or reload; **stable creature ids** (H94 groundwork): every species gets a

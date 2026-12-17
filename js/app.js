@@ -325,6 +325,8 @@ function creatureSlug(name) {
 }
 function creatureId(c) { return (c && c.id) || creatureSlug(c && c.species); }
 function getCreature(sp) { return state.creatures.find(c => c.species === sp || c.id === sp); }
+// Display form of the danger rank: bare "C" shows as "C-Mid" (bare = Mid rule).
+function dangerLabel(rank) { return window.ASCEND_RULES.dangerBandKey(rank); }
 function getSkill(id) { return state.skills.find(s => s.skill_id === id); }
 function getEquip(id) { return state.equipment.find(e => e.equip_id === id); }
 function getIncomingPaths(sp) { return state.evolutions.filter(e => e.target_species === sp); }
@@ -843,7 +845,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               <h2 class="font-display text-lg sm:text-xl font-bold text-amber-100">${escapeHtml(creature.species)}</h2>
               <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Tier ${creature.tier}</span>
               <span class="px-2 py-0.5 rounded text-[11px] font-semibold badge-${creature.rarity}">${creature.rarity}</span>
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#1c2436] text-rose-300 border border-rose-500/30">Rank ${escapeHtml(creature.danger_rank)}</span>
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-[#1c2436] text-rose-300 border border-rose-500/30">Rank ${escapeHtml(dangerLabel(creature.danger_rank))}</span>
               ${isCreatureSecret(creature) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">SECRET</span>` : ""}
             </div>
             <div class="flex flex-wrap gap-1 mt-2">${(creature.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>
@@ -1743,7 +1745,7 @@ function openEditCreatureModal(c) {
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Danger Rank</label><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${(() => { const ranks = ["D", "C", "B", "A", "S", "SS"]; const cur = String(c.danger_rank || "D").trim(); return [...new Set([...ranks, cur])].map(r => `<option ${r === cur ? "selected" : ""}>${escapeHtml(r)}</option>`).join(""); })()}</select></div>
+      <div><label class="block text-slate-400 mb-1">Danger Rank</label><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -1786,7 +1788,7 @@ function openEditCreatureModal(c) {
       pushUndoSnapshot("Edit Creature");
       if (newName && newName !== c.species) applySpeciesRename(c, newName);
       c.tier = Math.max(1, Number(loader.$("ecTier").value)||1);
-      c.rarity = loader.$("ecRarity").value; c.danger_rank = loader.$("ecRank").value.trim();
+      c.rarity = loader.$("ecRarity").value; c.danger_rank = loader.$("ecRank").value.trim() || "C-Mid";
       c.discovery_status = loader.$("ecDisc").value; c.tags = loader.$("ecTags").value.split(",").map(s=>s.trim()).filter(Boolean);
       c.habitat = loader.$("ecHabitat").value.trim(); c.diet = loader.$("ecDiet").value.trim();
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
@@ -2517,7 +2519,7 @@ function bindTooltips(nodesLayer) {
     const c = getCreature(node.dataset.species);
     if (!c) return;
     if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "web-tooltip"; document.body.appendChild(tipEl); }
-    tipEl.innerHTML = `<b>${shouldHideSecret(c) ? "???" : escapeHtml(c.species)}</b><br/>Tier ${escapeHtml(String(c.tier))} · ${escapeHtml(c.rarity)} · Rank ${escapeHtml(c.danger_rank)}<br/><span class="text-slate-400">${escapeHtml(c.habitat)}</span>`;
+    tipEl.innerHTML = `<b>${shouldHideSecret(c) ? "???" : escapeHtml(c.species)}</b><br/>Tier ${escapeHtml(String(c.tier))} · ${escapeHtml(c.rarity)} · Rank ${escapeHtml(dangerLabel(c.danger_rank))}<br/><span class="text-slate-400">${escapeHtml(c.habitat)}</span>`;
     tipEl.style.display = "block";
     tipEl.style.left = Math.min(window.innerWidth - 230, e.clientX + 14) + "px";
     tipEl.style.top = (e.clientY + 16) + "px";
@@ -2814,6 +2816,9 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
       if (ps[i] * 1.8 < avg) issues.push({ sev: "warn", area: "Balance", msg: `${c.species} (T${t}) power ${ps[i]} is far below the T${t} average of ${Math.round(avg)} — likely undertuned for its tier` });
     });
   });
+  window.ASCEND_RULES.dangerBandCheck(creatures, powerScore).forEach(w => {
+    issues.push({ sev: "warn", area: "Balance", msg: `${w.species} is ${w.direction === "over" ? "above" : "below"} its ${w.danger_rank} power band (power ${w.power}, expected ${w.expected[0]}–${w.expected[1]}) — same-rank monsters should be similar power. Try the Tinder's Balance mode.` });
+  });
   return issues;
 }
 function validateAll() { return validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs); }
@@ -3012,7 +3017,7 @@ function renderFallenGallery() {
     <button class="fallen-card text-left rounded-xl border border-rose-500/30 bg-[#160f14] p-3 hover:border-rose-400/60 transition" data-species="${escapeHtml(c.species)}">
       <div class="flex items-center gap-2.5">${renderPortraitHtml(c, "w-12 h-12")}
         <div class="min-w-0"><div class="text-sm font-semibold text-rose-100 truncate">${shouldHideSecret(c) ? "???" : escapeHtml(c.species)}</div>
-        <div class="text-[10px] text-slate-400">Tier ${escapeHtml(String(c.tier))} · ${escapeHtml(c.rarity)} · Rank ${escapeHtml(c.danger_rank)}</div></div>
+        <div class="text-[10px] text-slate-400">Tier ${escapeHtml(String(c.tier))} · ${escapeHtml(c.rarity)} · Rank ${escapeHtml(dangerLabel(c.danger_rank))}</div></div>
       </div>
       <p class="text-[11px] text-slate-400 mt-2">${escapeHtml(c.flavor_bio)}</p>
     </button>`).join("");
@@ -3465,7 +3470,7 @@ function printableCardSvg(c) {
     ? `<clipPath id="cardClip"><rect x="286" y="40" width="128" height="128" rx="12"/></clipPath><image x="286" y="40" width="128" height="128" href="${esc(c.images[0])}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardClip)"/><rect x="286" y="40" width="128" height="128" rx="12" fill="none" stroke="#2e3a54"/>`
     : `<rect x="286" y="40" width="128" height="128" rx="12" fill="#1a2233" stroke="#2e3a54"/><text x="350" y="108" text-anchor="middle" font-size="12" fill="#64748b" font-family="sans-serif">No portrait</text>`;
   const chips = [
-    `Tier ${c.tier}`, c.rarity || "", `Danger ${c.danger_rank || "?"}`, `Power P${powerScore(c)}`, `${c.tool_use?.capability || "—"} tool use`
+    `Tier ${c.tier}`, c.rarity || "", `Danger ${dangerLabel(c.danger_rank)}`, `Power P${powerScore(c)}`, `${c.tool_use?.capability || "—"} tool use`
   ].filter(Boolean);
   const chipSvg = (() => { let x = 26; return chips.map(t => { const w = 12 + t.length * 6.2; const s = `<rect x="${x}" y="178" width="${Math.round(w)}" height="20" rx="10" fill="#182135" stroke="#2d3b59"/><text x="${x + Math.round(w) / 2}" y="192" text-anchor="middle" font-size="10.5" fill="#fbbf24" font-family="sans-serif">${esc(t)}</text>`; x += Math.round(w) + 6; return s; }).join(""); })();
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
@@ -3825,7 +3830,7 @@ function openPlayToolsModal() {
     </div>`);
   loader.$("btnRollEnc").addEventListener("click", () => {
     const env = loader.$("encEnv").value.toLowerCase(), maxRank = loader.$("encRank").value;
-    const pool = state.creatures.filter(c => !shouldHideSecret(c) && RANK_ORDER.indexOf(c.danger_rank || "D") <= RANK_ORDER.indexOf(maxRank))
+    const pool = state.creatures.filter(c => !shouldHideSecret(c) && RANK_ORDER.indexOf(window.ASCEND_RULES.normalizeDangerRank(c.danger_rank).rank) <= RANK_ORDER.indexOf(maxRank))
       .filter(c => env === "any" || (c.habitat || "").toLowerCase().includes(env.split("_")[0]) || ((c.climate?.zone || "").toLowerCase().includes(env.split("_")[0])));
     const weights = { Common: 5, Rare: 3, Mythic: 2, Fallen: 2 };
     const bag = [];
@@ -3937,7 +3942,7 @@ function wikiPageHtml(c, fullDoc = false) {
   const statsRows = Object.entries(c.base_stats || {}).map(([k, v]) => `<tr><td class="pr-3 text-slate-400">${escapeHtml(k)}</td><td class="font-bold text-amber-200">${v}</td><td class="text-slate-500 text-[10px]">${statPercentile(k, Number(v))}th pct</td></tr>`).join("");
   const defRows = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td class="pr-3 text-slate-400">${escapeHtml(k)}</td><td class="font-bold text-sky-200">${v}</td></tr>`).join("");
   return `<div class="bg-[#0d111a] border border-[#273046] rounded-xl p-4 space-y-2 text-xs">
-    <div class="flex items-center gap-3">${renderPortraitHtml(c, "w-14 h-14")}<div><div class="font-display text-lg font-bold text-amber-100">${escapeHtml(c.species)}</div><div class="text-slate-400">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(c.danger_rank || "-")} · Power ${powerScore(c)} · ${escapeHtml(defenseProfile(c))}</div></div></div>
+    <div class="flex items-center gap-3">${renderPortraitHtml(c, "w-14 h-14")}<div><div class="font-display text-lg font-bold text-amber-100">${escapeHtml(c.species)}</div><div class="text-slate-400">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · Power ${powerScore(c)} · ${escapeHtml(defenseProfile(c))}</div></div></div>
     <div class="text-slate-300 italic">${escapeHtml(c.flavor_bio || "")}</div>
     <div class="grid grid-cols-2 gap-2 text-[11px]">
       <div><span class="text-slate-400">Habitat:</span> ${escapeHtml(c.habitat || "-")}</div>
@@ -5049,7 +5054,7 @@ function fieldGuideHtml() {
   const pages = state.creatures.map(c => {
     const stats = COMBAT_STAT_KEYS.map(k => `<tr><td>${k}</td><td>${Number((c.base_stats || {})[k]) || 0}</td></tr>`).join("");
     const defs = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
-    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(c.danger_rank || "—")} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table><p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
+    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table><p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
   }).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
 }
@@ -5164,7 +5169,7 @@ function openExportCenterModal() {
 let tinderCfg = null;
 function tinderSettings() {
   if (!tinderCfg) {
-    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2 };
+    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2, balanceMode: false, balanceRandom: false };
     try { Object.assign(tinderCfg, JSON.parse(localStorage.getItem("ascend_tinder") || "{}")); } catch (e) {}
   }
   return tinderCfg;
@@ -5478,6 +5483,49 @@ function tinderPromptFor() {
   const s = tinderSettings();
   const tpls = tinderTemplates();
   const idx = Number.isInteger(s.templateIdx) && s.templateIdx >= 0 && s.templateIdx < tpls.length ? s.templateIdx : -1;
+  if (s.balanceMode) {
+    const target = s.balanceRandom || !getCreature(state.selectedSpecies)
+      ? state.creatures[Math.floor(Math.random() * state.creatures.length)]
+      : getCreature(state.selectedSpecies);
+    if (!target) return { prompt: tinderPrompt(), tplName: "balance (no creatures — fell back to draft)" };
+    const R = window.ASCEND_RULES;
+    const key = R.dangerBandKey(target.danger_rank);
+    const bands = R.powerBandsByDanger(state.creatures, powerScore);
+    const band = bands[key] || { lo: null, hi: null, count: 0 };
+    const peers = state.creatures.filter(c => c.species !== target.species && R.dangerBandKey(c.danger_rank) === key)
+      .sort((a, b) => powerScore(a) - powerScore(b));
+    const midPeer = peers.length ? peers[Math.floor(peers.length / 2)] : null;
+    const strip = c => { const x = JSON.parse(JSON.stringify(c)); delete x.origin; delete x.notes; delete x.stat_provenance; return x; };
+    const ladder = R.DANGER_RANKS.map(r => `${r}: ${R.DANGER_BANDS.map(b => { const bb = bands[`${r}-${b}`]; return `${b} ${bb ? `${bb.lo}–${bb.hi} (n=${bb.count})` : "(no data)"}`; }).join(", ")}`).join("\n");
+    const prompt = [
+      "=== TASK ===",
+      `Rebalance the ONE existing monster below so its power fits its danger rank band ${key}. Reply with the FULL updated creature JSON object ONLY — no markdown fences, no commentary.`,
+      "",
+      "=== BALANCE RULE ===",
+      "Similar danger rank = similar power. The Low / Mid / High sub-bands under each rank carry the power scale; Tier only tracks evolution progress and must NOT be used to justify stronger stats.",
+      "",
+      `=== TARGET BAND: ${key} ===`,
+      band.lo != null ? `Expected power range: ${band.lo}–${band.hi} (from ${band.count} same-band monsters; band median shown in the ladder below)` : `No same-band data yet — match the closest band in the ladder.`,
+      `Current power of the target: ${powerScore(target)}`,
+      "",
+      "=== POWER LADDER (power ranges derived from this dataset) ===",
+      ladder,
+      "",
+      midPeer ? `=== SAME-BAND REFERENCE (median-powered peer: ${midPeer.species}) ===` : "=== SAME-BAND REFERENCE ===",
+      midPeer ? JSON.stringify(strip(midPeer)) : "(none)",
+      "",
+      "=== CREATURE TO REBALANCE ===",
+      JSON.stringify(strip(target)),
+      "",
+      "=== HARD CONSTRAINTS ===",
+      `- Keep unchanged: species, id, tier, danger_rank (stays ${key}), rarity, tags, names, images.`,
+      "- You MAY change: base_stats, defense_stats, species_skills (swap skills or adjust entries), climate, habitat, flavor_bio, ecology fields.",
+      "- Aim the result at the MIDDLE of the expected power range, not the edge.",
+      "- Keep the creature's identity: do not turn a pack ambusher into a fortress unless the band demands it; adjust rather than redesign.",
+      `- All 15 stat keys required: ${ALL_STAT_KEYS.join(", ")}. All defense_stats keys required (numbers).`
+    ].join("\n");
+    return { prompt, tplName: `balance: ${target.species} → ${key}` };
+  }
   if (s.litePrompt) {
     const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
     const example = window.ASCEND_RULES.stripForLocal({ creatures: [JSON.parse(JSON.stringify(state.creatures[0]))] }).creatures[0];
@@ -6025,6 +6073,8 @@ function openTinderModal() {
       </select></div>
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
       <button id="btnTinderRefresh" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Save the host and re-query /api/tags for the model list">&#10227;</button>
+      <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Balance mode: instead of drafting new species, ask the model to rebalance a monster so its power fits its danger-rank band (Low/Mid/High). Approving opens the usual side-by-side merge."><input id="tinderBalance" type="checkbox" ${s.balanceMode ? "checked" : ""} class="accent-amber-400" /> balance mode</label>
+      <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Balance mode only: unchecked = balance the currently selected monster card; checked = balance a random species each draft"><input id="tinderRandomTarget" type="checkbox" ${s.balanceRandom ? "checked" : ""} class="accent-amber-400" /> random target</label>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Short prompt: task + core rules + shape example only. For small-context models; skips the skills catalogue and blueprints."><input id="tinderLite" type="checkbox" ${s.litePrompt ? "checked" : ""} class="accent-amber-400" /> lite prompt</label>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="How many drafts to keep ready in the deck while you review (1-10)"><input id="tinderDeck" type="number" min="1" max="10" value="${Math.round(Number(s.deckSize)) || 2}" class="w-12 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /> in deck</label>
       <button id="btnTinderPing" class="px-2.5 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-emerald-400/50 transition" title="Time a tiny request to the model and report the Ollama version">Ping</button>
@@ -6045,6 +6095,8 @@ function openTinderModal() {
     tinderSaveSettings(); tinderConnect(true);
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); fetchTinderContextLength(); });
+  loader.$("tinderBalance").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceMode = loader.$("tinderBalance").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
+  loader.$("tinderRandomTarget").addEventListener("change", () => { const ns = tinderSettings(); ns.balanceRandom = loader.$("tinderRandomTarget").checked; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
   loader.$("tinderDeck").addEventListener("change", () => { const ns = tinderSettings(); ns.deckSize = Math.min(10, Math.max(1, Math.round(Number(loader.$("tinderDeck").value)) || 2)); tinderSaveSettings(); tinderStatus(); tinderEnsure(); });
   loader.$("btnTinderPing").addEventListener("click", async () => {

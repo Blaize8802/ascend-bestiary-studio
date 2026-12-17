@@ -405,7 +405,8 @@ window.ASCEND_DATA.schemas = {
     "skill_id",
     "name",
     "activation",
-    "stat_buffs"
+    "stat_buffs",
+    "danger_rank"
    ],
    "properties": {
     "skill_id": {
@@ -514,7 +515,8 @@ window.ASCEND_DATA.schemas = {
    "required": [
     "equip_id",
     "name",
-    "slot"
+    "slot",
+    "danger_rank"
    ],
    "properties": {
     "equip_id": {

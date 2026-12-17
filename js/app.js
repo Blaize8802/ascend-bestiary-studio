@@ -372,10 +372,10 @@ function powerEstimatePrompt(c) {
 function parsePowerEstimate(raw) {
   let value = raw;
   if (typeof raw === "string") {
-    const clean = raw.replace(/^```[a-z]*\\s*/i, "").replace(/\\s*```$/, "").trim();
-    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a JSON rank estimate"); value = JSON.parse(m[0]); }
+    const clean = raw.replace(/^```[a-z]*\s*/i, "").replace(/\s*```$/, "").trim();
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\{[\s\\S]*\}/); if (!m) throw new Error("Model did not return a JSON rank estimate"); value = JSON.parse(m[0]); }
   }
-  const rank = String(value?.danger_rank || value?.rank || "").trim().toUpperCase().replace(/\\s+/g, "-");
+  const rank = String(value?.danger_rank || value?.rank || "").trim().toUpperCase().replace(/\s+/g, "-");
   if (!/^(F|D|C|B|A|S|SS|SSS)-(LOW|MID|HIGH)$/.test(rank)) throw new Error("Model returned an invalid danger_rank: " + rank);
   const rationale = String(value.rationale || value.reason || "").trim().slice(0, 500);
   const confidence = ["low","medium","high"].includes(String(value.confidence || "").toLowerCase()) ? String(value.confidence).toLowerCase() : "medium";
@@ -6906,6 +6906,36 @@ function applyTinderModelList(models, s, key = "model") {
   if (!list) return;
   list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s[key] ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
   if (!s[key] || !models.includes(s[key])) { s[key] = models[0]; tinderSaveSettings(); }
+  renderTinderModelAdvice();
+}
+function scoreTinderModel(name, provider) {
+  const n = String(name || "").toLowerCase();
+  if (provider === "web") {
+    if (/gpt-4\.1|gpt-4o|claude.*sonnet|gemini-2\.5-pro/.test(n)) return { score:100, label:"strong all-rounder", reason:"Recognized high-capability family; a good first try for coherent species drafts and structured output." };
+    if (/deepseek-chat|deepseek-v3|gemini-2\.5-flash|mistral-large|llama-3\.3-70b/.test(n)) return { score:88, label:"balanced option", reason:"Recognized capable general model family; worth trying for the draft-and-review workflow." };
+    if (/mini|flash|haiku|small|instant/.test(n)) return { score:76, label:"speed-oriented", reason:"Likely optimized for latency/cost; useful for quick field fills and lighter drafts." };
+    return { score:55, label:"available model", reason:"No family-specific heuristic; test it with one draft and keep it if results are good." };
+  }
+  if (/llama3\.3.*70b|llama-3\.3.*70b|qwen3.*32b|qwen2\.5.*32b|mistral-small.*24b/.test(n)) return { score:100, label:"strong local candidate", reason:"Larger local family/size; a good candidate for multi-field drafts and JSON-heavy reviews if your hardware can run it comfortably." };
+  if (/qwen3|qwen2\.5|llama3\.1|llama3\.2|gemma3|mistral-small|deepseek-r1/.test(n)) return { score:86, label:"balanced local candidate", reason:"Recognized instruction/chat family; a practical starting point for structured bestiary drafts." };
+  if (/1b|1\.5b|3b|4b|7b|8b/.test(n)) return { score:72, label:"lighter / faster", reason:"Smaller parameter tier; useful on modest hardware, but review JSON and long-form lore more carefully." };
+  return { score:55, label:"available model", reason:"No family-specific heuristic; test it with one draft and keep it if results are good." };
+}
+function recommendTinderModels(models, provider) {
+  return (models || []).map(name => ({ name, ...scoreTinderModel(name, provider) })).sort((a,b) => b.score-a.score || a.name.localeCompare(b.name)).slice(0,2);
+}
+function renderTinderModelAdvice() {
+  const el = loader.$("tinderModelAdvice"); if (!el) return;
+  const s = tinderSettings(), models = tinderModelCache.models || [];
+  const picks = recommendTinderModels(models, s.provider);
+  if (!picks.length) { el.innerHTML = `<span class="text-slate-500">Connect to list available models and get suggestions.</span>`; return; }
+  el.innerHTML = `<div class="text-[10px] text-slate-500 mb-1">Model suggestions · family-name heuristic, not a benchmark</div><div class="flex flex-wrap gap-2">${picks.map((p,i) => `<div class="min-w-48 flex-1 rounded-lg border ${i===0 ? "border-amber-400/30 bg-amber-500/5" : "border-[#29354d] bg-[#0d111a]"} p-2"><div class="flex items-center justify-between gap-2"><b class="text-[11px] text-slate-200">${i===0 ? "Balanced pick" : "Alternative"} · ${escapeHtml(p.name)}</b><button data-tinder-use-model="${escapeHtml(p.name)}" class="text-[10px] px-2 py-0.5 rounded border border-[#394760] text-slate-300 hover:border-amber-400/50">Use</button></div><div class="text-[10px] text-amber-200 mt-0.5">${escapeHtml(p.label)}</div><p class="text-[10px] text-slate-500 mt-1">${escapeHtml(p.reason)}</p></div>`).join("")}</div>`;
+  el.querySelectorAll("[data-tinder-use-model]").forEach(btn => btn.addEventListener("click", () => {
+    const model = btn.getAttribute("data-tinder-use-model");
+    if (s.provider === "web") s.webModel = model; else s.model = model;
+    const select = loader.$("tinderModel"); if (select) select.value = model;
+    tinderSaveSettings(); showToast(`Selected ${model}.`, "success");
+  }));
 }
 function tinderIsWeb() { return tinderSettings().provider === "web"; }
 let tinderModelCache = { at: 0, models: [] };
@@ -6926,7 +6956,7 @@ async function tinderConnect(force = false) {
       const data = await res.json();
       const models = ((data && (data.data || data.models)) || []).map(m => m.id || m.name || m.model).filter(Boolean).sort();
       tinderModelCache = { at: Date.now(), models };
-      if (!models.length) { dot.textContent = "connected · model list empty — type a model id"; dot.className = "text-[11px] text-emerald-300"; tinderEnsure(); return; }
+      if (!models.length) { renderTinderModelAdvice(); dot.textContent = "connected · model list empty — type a model id"; dot.className = "text-[11px] text-emerald-300"; tinderEnsure(); return; }
       applyTinderModelList(models, s, "webModel");
       dot.textContent = `connected · ${models.length} model${models.length === 1 ? "" : "s"}`; dot.className = "text-[11px] text-emerald-300";
       tinderEnsure();
@@ -7011,6 +7041,7 @@ function openTinderModal() {
       <button id="btnTinderPing" class="px-2.5 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-emerald-400/50 transition" title="Time a tiny request to the model and report the Ollama version">Ping</button>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
+    <div id="tinderModelAdvice" class="mb-2 rounded-lg border border-[#29354d] bg-[#0d111a] p-2 text-xs"><span class="text-slate-500">Connect to list available models and get suggestions.</span></div>
     <div class="text-[11px] text-slate-500 mb-1">${s.provider === "web"
       ? `Runs against <b>${escapeHtml(tinderWebBase() || "your web endpoint")}</b> via the OpenAI-compatible chat API — requests go straight from your browser to the provider. The API key stays in this browser (localStorage) and is stripped from backups/exports. Same review flow as the local tinder: templates, merge-on-approve, arrow keys.`
       : `Runs fully against your local Ollama — no cloud calls.`} Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
@@ -7241,6 +7272,7 @@ window.__rearrangeTest = {
   powerEstimatePrompt: species => powerEstimatePrompt(getCreature(species)),
   draftPowerEstimate: (species, fn) => draftPowerEstimate(getCreature(species), fn),
   parsePowerEstimate: raw => parsePowerEstimate(raw),
+  recommendTinderModels: (models, provider) => recommendTinderModels(models, provider),
   normalizeTinderCreature: c => tinderNormalize(c)
 };
 })();

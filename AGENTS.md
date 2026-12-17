@@ -69,6 +69,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
+| `docs/ollama.md` | User guide for the Ollama direct connect (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
 
 Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (code tour),

@@ -1136,11 +1136,18 @@ function renderAll() {
 
   updateChrome();
 
-  if (v === "web") { renderWeb(); renderInspector(); }
-  else if (v === "codex") renderCodex();
-  else if (v === "skills") renderSkillsPage();
-  else if (v === "fallen") renderFallenGallery();
-  else renderEquipmentPage();
+  try {
+    if (v === "web") { renderWeb(); renderInspector(); }
+    else if (v === "codex") renderCodex();
+    else if (v === "skills") renderSkillsPage();
+    else if (v === "fallen") renderFallenGallery();
+    else renderEquipmentPage();
+  } catch (e) {
+    const pane = loader.$("inspectorContent");
+    if (pane) pane.innerHTML = `<div class="empty-state"><div class="text-rose-300 font-semibold mb-1">Render error</div><div class="text-xs">A view failed to draw: ${escapeHtml(String(e && e.message || e))}</div><div class="text-[11px] text-slate-500 mt-2">Your data is safe — use Ctrl/Cmd+Z or the Autosave History to roll back, then try the view again.</div></div>`;
+    if (typeof console !== "undefined") console.error("renderAll failed:", e);
+    showToast(`Render error: ${String(e && e.message || e)}`, "error");
+  }
 }
 
 // =========================================================================
@@ -2654,8 +2661,20 @@ function openLintModal() {
     </div>
     ${issues.length === 0 ? emptyStateHtml("All clear.", "No duplicates, dangling paths, orphan skills, or world-rule violations found.") :
     `<div class="space-y-1.5 max-h-[55vh] overflow-y-auto">${issues.map(i => `<div class="rounded-lg border px-3 py-2 text-xs ${i.sev === "error" ? "border-rose-500/40 bg-rose-500/10 text-rose-100" : "border-amber-500/40 bg-amber-500/10 text-amber-100"}"><b>${escapeHtml(i.area)}:</b> ${escapeHtml(i.msg)}</div>`).join("")}</div>`}
-    <div class="flex justify-end gap-2 mt-3"><button id="btnLintAutoFix" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold" title="Backfills missing names/regions/growth curves, adds starred flags, defaults rarity/danger/tool_use/climate, swaps inverted climate temps. Undoable.">Auto-fix safe issues</button><button id="btnLintRecheck" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Re-run lint</button></div>
+    <div class="flex justify-end gap-2 mt-3"><button id="btnLintAutoFix" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 text-xs font-semibold" title="Backfills missing names/regions/growth curves, adds starred flags, defaults rarity/danger/tool_use/climate, swaps inverted climate temps, strips unknown skill/region references. Undoable.">Auto-fix safe issues</button><button id="btnLintRecheck" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Re-run lint</button></div>
+    <div id="storageUsage" class="text-[11px] text-slate-500 mt-2">Storage usage: checking&hellip;</div>
   `);
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(est => {
+        const el = loader.$("storageUsage");
+        if (el && est) el.textContent = `Storage usage: ~${(est.usage / 1048576).toFixed(1)} MB used of ~${Math.round((est.quota || 0) / 1048576)} MB available (includes portraits in IndexedDB).`;
+      }).catch(() => {});
+    } else {
+      const el = loader.$("storageUsage");
+      if (el) el.textContent = "Storage usage: not reportable in this browser.";
+    }
+  } catch (e) {}
   loader.$("btnLintRecheck").addEventListener("click", () => { closeModal(); openLintModal(); });
   loader.$("btnLintAutoFix").addEventListener("click", () => {
     pushUndoSnapshot("Auto-fix lint");
@@ -3180,6 +3199,7 @@ function initExtraEvents() {
   });
 
   window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("storage", (e) => { if (e.key === "ascend_bestiary_v4") showToast("This dataset was just modified in another tab — reload there to pick up its changes, or keep working here (your next save overwrites the other tab).", "warn"); });
   window.addEventListener("resize", () => { if (state.viewMode === "web") scheduleMinimap(); });
 }
 // =========================================================================

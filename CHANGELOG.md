@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Robustness + Ollama docs** — a crash in any view's render now shows an inline error
+  panel instead of a blank screen (data stays safe; undo still works); editing the same
+  dataset in two browser tabs warns you before one save clobbers the other; the Data
+  Health modal shows a live localStorage/IDB storage-usage readout; `docs/ollama.md` is a
+  full user guide for the Ollama connect (install on mac/win/linux, the CORS
+  `OLLAMA_ORIGINS` fix, tinder + field buttons, and model picks for a 16GB Mac).
 - **Tooling upgrades** — Data Health's auto-fix now also strips unknown skill_id and
   region_id references; `npm run lint` syntax-checks every JS file (CI uses it); build-data
   writes its full violation list to /tmp/build-data-errors.json when it exceeds the 25-line

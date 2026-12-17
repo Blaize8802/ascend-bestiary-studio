@@ -17,7 +17,7 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
-## smoke.js — 188 checks
+## smoke.js — 189 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar partition (Body/Mind/Pools), inspector and tier z-score groups, compare/Tinder/print/Balance Lab/simulator radar parity, compare arena benchmark rendering, Prime Example toggle/undo persistence, unlimited multi-marking, UI badges, CSV/JSON/print/snapshot exports, Tinder exemplar selection and AI-flag reset, breadcrumbs,

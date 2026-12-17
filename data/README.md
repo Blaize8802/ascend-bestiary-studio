@@ -1,7 +1,7 @@
 # data/ — World Data (source of truth)
 
-Plain JSON, loaded by the app through the **generated** `js/data.js`. Edit these files, then run
-`node tools/build-data.js` (or `npm run build:data`). Never edit `js/data.js` by hand.
+Plain JSON, loaded by the app through the **generated** `js/data/` parts. Edit these files, then
+run `node tools/build-data.js` (or `npm run build:data`). Never edit `js/data/` by hand.
 
 General rules for all files:
 
@@ -13,7 +13,8 @@ General rules for all files:
   them exactly (see `AGENTS.md` §2).
 - Every file here has a JSON Schema in `data/schemas/` (draft-07). The build fails if a file
   violates its schema, editors autocomplete against it (`.vscode/settings.json`), and the app's
-  boot lint reuses it. Update the schema in the same commit as any shape change.
+  boot lint reuses it. The build also enforces stat ranges (1–255 base, 0–255 defense, tier ≥ 1,
+  temp order). Update the schema in the same commit as any shape change.
 
 ## creatures.json — field dictionary
 

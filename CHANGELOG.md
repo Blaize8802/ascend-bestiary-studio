@@ -6,6 +6,60 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Map & editor UX batch** — pointer/touch events for node drag, pan, link-drag and edge menus;
+  hash deep-links (`#s=<species>&v=<view>`); undo depth raised to 100 with a redo-discard
+  warning; edge fanning for species with 4+ incoming paths; edge hover tooltips (requirements +
+  lore, right-click hint); minimap click/drag navigation; Ctrl/Cmd-drag marquee select with
+  region assignment; skill-aware map search.
+- **Placeholder portraits** — species without images get a deterministic SVG data-URI portrait
+  (hashed hue gradient, sigil shape, pattern, tier stars), replacing the two-letter tiles.
+- **Inline ecology editing** — scalar Species Intel tiles (lifespan, maturity, territory,
+  altitude band, trainer difficulty, stealth, pack size) are click-to-edit and save on blur,
+  each as its own undo step.
+- **Live power preview** in the Edit Entry modal — tier and defense-stat edits show the
+  resulting power score delta before you save.
+- **Version diffs** — the Versions modal gains a per-version Diff toggle showing per-stat
+  deltas against the previous snapshot.
+- **Image gallery strip** — thumbnails with set-as-main reordering and a per-image remove
+  button (both undoable).
+- **Secret node styling** — secret species render with a dashed violet node border and glow
+  (plus the existing SECRET chip).
+- **Monster Tinder upgrades** — streamed generation with a live token preview box; a Stop
+  button (AbortController) in the deck line; a health row (host, model, tok/s, latency, last
+  error); a model-list refresh button; a context-length check that warns when the prompt
+  estimate approaches or exceeds the model's `/api/show` context; and auto-retry at temp 0.2
+  with a raw-snippet error message for field fills.
+- **Data integrity batch** — stat-range rules (1–255 base, 0–255 defense, tier ≥ 1, climate
+  temp order) shared by the live Data Health lint and the build (`statRangeIssues`); an
+  "Auto-fix safe issues" button in Data Health (backfills names/regions/growth curves, adds
+  starred flags, defaults rarity/danger/tool-use/climate, swaps inverted temps — undoable);
+  a full backup/restore pair in the Export Center (one JSON with everything + tinder settings,
+  restore = write + reload); a schema-version migration banner on boot.
+- **Region context in the assign modal** — region options show resident species counts and the
+  info line updates as you change the selection.
+- **Simulator & balance batch** — the Random Evolution Challenge chain now levels from the
+  simulator's Level input (scaled per tier) instead of a hard-coded `tier * 8`; the deep duel
+  produces a real turn-by-turn combat log with a "Download log" button; species names in
+  Balance Lab tables (Monte Carlo, food chain, threat budget) are jump-to-species buttons via
+  a document-level delegated handler; a per-lineage power table groups species by evolution
+  root; the Monte Carlo season accepts a seed (mulberry32 via `ASCEND_RULES.seededRandom`) for
+  reproducible runs.
+- **Generated data split** — `js/data.js` (17k lines) is replaced by per-entity files in
+  `js/data/` (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`,
+  `training_definitions.js`, `regions.js`, `schemas.js`), making diffs reviewable; CI and the
+  nightly integrity job drift-check the whole `js/data/` directory.
+- **Pure duel engine** — the deep-duel loop moved to `js/battle.js`
+  (`ASCEND_BATTLE.createDeepDuel`) with injected stat helpers; `app.js` wires it to live state.
+- **Render/perf batch** — the inspector re-render is memoized (skipped when nothing it shows
+  changed); the web viewport cull threshold dropped from 200 to 80 species; stale IndexedDB
+  image entries are pruned on boot.
+- **Release tooling** — `npm run release -- X.Y.Z` stamps the CHANGELOG and bumps the version.
+- **Battle unit tests** — `test/battle.test.js` (6 checks, seeded): winner resolution, combat
+  log, deterministic reproduction, modifiers. `npm test` runs smoke + rules + battle.
+- **Crawl hardening** — the UX crawl gains render-size/CSS assertions and a hand-rolled
+  a11y lint (inputs labeled, buttons named, images alt'd, modal dialog role); search and
+  import inputs got aria-labels (crawl now 122 checks).
+
 - **Species Skills editor** — every bestiary card's "Species Skills (Gained Upon Evolving)"
   panel now has an ✎ Edit Skills button opening a full-catalogue checklist with type-to-search,
   a per-skill level stepper (level scales stat buffs, capped at the skill's max level), removal

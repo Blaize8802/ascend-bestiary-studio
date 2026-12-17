@@ -46,8 +46,9 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
 | `js/app.js` | ALL application logic (one IIFE, ~4800 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
-| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report (+ rarity shape), storage pruning, placeholder sigils — no DOM access; also CommonJS for tests | Yes |
-| `js/data.js` | **GENERATED** from `data/*.json` — never hand-edit | No |
+| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, stat-range rules, seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
+| `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
+| `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
 | `data/skills.json` | 30 skills | Yes |
@@ -57,14 +58,15 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
-| `tools/build-data.js` | Regenerates `js/data.js`; validates schemas + cross-file references; bundles schemas; writes `docs/coverage.json` | Yes |
+| `tools/build-data.js` | Regenerates `js/data/`; validates schemas, stat ranges (1-255 base / 0-255 defense / tier >= 1 / temp order) + cross-file references; writes `docs/coverage.json` | Yes |
 | `tools/backfill-data.js` | Idempotent data-gap backfill (region_ids, equipment effects) + apex-band expansion; safe to re-run | Yes |
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (79 checks) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (45 checks) | Yes |
-| `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (103 checks) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (51 checks) | Yes |
+| `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (6 checks) | Yes |
+| `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
@@ -76,16 +78,18 @@ Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (cod
 
 ```bash
 npm install
-npm run build:data   # data/*.json -> js/data.js  (REQUIRED after any data/*.json edit)
+npm run build:data   # data/*.json -> js/data/  (REQUIRED after any data/*.json edit)
 npm run build:css    # rebuild css/tailwind.css   (REQUIRED after index.html / class-list changes)
-npm test             # smoke test + rules unit tests; must stay green
+npm test             # smoke test + rules + battle unit tests; must stay green
 npm run test:rules   # unit tests for js/rules.js only
+npm run test:battle  # unit tests for js/battle.js only
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
+npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version
 ```
 
 CI (`.github/workflows/ci.yml`) runs the build, the drift check
-(`git diff --exit-code -- js/data.js css/tailwind.css` — commit generated files or CI fails),
+(`git diff --exit-code -- js/data css/tailwind.css` — commit generated files or CI fails),
 all tests, and the UX crawl on every push. If CI fails on the drift check, run
 `npm run build:data` and/or `npm run build:css` and commit the regenerated files.
 
@@ -104,7 +108,7 @@ migrates every reference in one place. Duplicate names are blocked before the un
 
 ### Add a brand-new creature field (end-to-end checklist)
 1. Add the field to every entry in the relevant `data/*.json`.
-2. `node tools/build-data.js` (regenerates `js/data.js`).
+2. `node tools/build-data.js` (regenerates `js/data/`).
 3. Display it: inspector tiles live in `speciesIntelHtml()` / `buildBestiaryEntryHtml()` in `js/app.js`.
 4. Validate it: add a check in `validateDataset()`.
 5. Teach the prompts: mention it in the file descriptions inside `promptRulesBlock()` (and in the

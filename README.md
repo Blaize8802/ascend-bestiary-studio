@@ -42,7 +42,7 @@ css/fonts.css               self-hosted Cinzel + Inter @font-face
 css/styles.css              custom styles (rarity/tier accents, minimap, print, light theme)
 fonts/                      woff2 files (Cinzel 600-800, Inter 400-700)
 js/app.js                   all application logic (IIFE)
-js/data.js                  GENERATED from data/*.json — do not edit
+js/data/                    GENERATED from data/*.json (one file per entity) — do not edit
 js/prompts.js               the LLM prompt pack (constant)
 data/creatures.json         source of truth: 63 species
 data/evolutions.json        56 evolution paths
@@ -50,7 +50,7 @@ data/skills.json            20 skills
 data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
-tools/build-data.js         regenerates js/data.js from data/
+tools/build-data.js         regenerates js/data/ from data/
 test/smoke.js               jsdom smoke test (44 checks)
 test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
@@ -61,7 +61,7 @@ AGENTS.md                   guide for LLM coding assistants (read first)
 
 ```bash
 npm install          # dev deps: tailwindcss, jsdom
-npm run build        # regenerate js/data.js + css/tailwind.css
+npm run build        # regenerate js/data/ + css/tailwind.css
 npm test             # jsdom smoke test (boots the app, clicks through the UI)
 ```
 

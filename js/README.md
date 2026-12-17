@@ -1,12 +1,15 @@
 # js/ — Application Code
 
-Four files, loaded in order by `index.html`: `data.js` → `prompts.js` → `rules.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `rules.js` → `battle.js` → `app.js`.
 
-## data.js — GENERATED, never hand-edit
+## data/ — GENERATED, never hand-edit
 
-`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions, schemas }`,
-written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run build:data`.
-`schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint + Data Health).
+One file per entity in `js/data/` (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`,
+`training_definitions.js`, `regions.js`, `schemas.js`), each assigning its slice of
+`window.ASCEND_DATA`, written by `tools/build-data.js` from `data/*.json`. Regenerate with
+`npm run build:data`. Splitting keeps diffs reviewable (a skill tweak no longer rewrites a
+17k-line blob). `schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint +
+Data Health).
 
 ## rules.js — pure logic (`window.ASCEND_RULES`)
 

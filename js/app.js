@@ -6648,6 +6648,8 @@ function tinderOtherCardHtml(item) {
   const dup = tinderDup(item);
   const kindName = { skill: "Skill", equipment: "Equipment", evolution: "Evolution path", trainingdef: "Tag / condition", unknown: "Record" }[item.kind] || "Record";
   const companion = item.companionOf ? `<div class="text-[10px] text-violet-300">companion record for <b>${escapeHtml(item.companionOf)}</b> — approve it so its references resolve</div>` : "";
+  const canEstimate = item.kind === "skill" || item.kind === "equipment";
+  const estimateHtml = !canEstimate ? "" : item.estimate ? `<div class="rounded-lg border border-amber-400/30 bg-amber-500/5 p-2 space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><b class="text-[11px] text-amber-200">AI proposal · ${escapeHtml(item.estimate.record.danger_rank)}</b><span class="text-[10px] text-slate-500">${escapeHtml(item.estimate.confidence)} confidence · ${item.estimate.peers.length} nearest peers</span></div><p class="text-[11px] text-slate-400">${escapeHtml(item.estimate.rationale || "No rationale supplied.")}</p><pre class="max-h-40 overflow-auto whitespace-pre-wrap break-words text-[10px] text-slate-300 bg-[#0b0d12] rounded p-2">${escapeHtml(JSON.stringify(item.estimate.record,null,2))}</pre><div class="flex justify-end gap-2"><button id="btnTinderEstimateDiscard" class="px-2 py-1 rounded border border-[#394760] text-slate-300 text-[10px]">Discard</button><button id="btnTinderEstimateApply" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Apply to draft</button></div><div class="text-[10px] text-slate-500">Applying changes this review card only; Approve is still a separate action.</div></div>` : `<div class="flex justify-end"><button id="btnTinderEstimate" ${item.estimateBusy ? "disabled" : ""} class="px-2 py-1 rounded border border-amber-400/35 bg-amber-500/10 text-amber-200 text-[10px] disabled:opacity-35">${item.estimateBusy ? "Estimating…" : "✦ AI estimate full record"}</button></div>`;
   const rich = item.kind === "evolution" ? tinderEvolutionBody(item.rec) : item.kind === "skill" ? tinderSkillBody(item.rec) : item.kind === "equipment" ? tinderEquipmentBody(item.rec) : item.kind === "trainingdef" ? `<div class="space-y-1"><div class="text-sm font-bold text-amber-100">${escapeHtml(Object.keys(item.rec)[0] || "?")}</div><p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(String(Object.values(item.rec)[0] ?? ""))}</p></div>` : null;
   const title = item.kind === "evolution" && item.rec.source_species ? `${item.rec.source_species} → ${item.rec.target_species}` : tinderLabel(item);
   return `
@@ -6658,6 +6660,7 @@ function tinderOtherCardHtml(item) {
         ${dup ? `<span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px]">duplicate ${escapeHtml(dup)}!</span>` : `<span class="px-2 py-0.5 rounded bg-violet-500/15 border border-violet-400/40 text-violet-200 text-[10px]">AI draft</span>`}
       </div>
       ${rich ? `<div class="max-h-[58vh] overflow-y-auto bg-[#0b0e14] border border-[#273046] rounded-xl p-3">${rich}</div>` : `<pre class="text-[10px] text-slate-300 bg-[#0b0d12] border border-[#273046] rounded p-2 overflow-x-auto max-h-64 whitespace-pre-wrap">${escapeHtml(JSON.stringify(item.rec, null, 2))}</pre>`}
+      ${estimateHtml}
     </div>`;
 }
 function tinderOddCardHtml(item) {
@@ -6745,6 +6748,18 @@ function tinderShow() {
   const bb = loader.$("btnTinderBatch"); if (bb) bb.addEventListener("click", () => tinderBatchRun(10));
   const bs = loader.$("btnTinderBatchStop"); if (bs) bs.addEventListener("click", () => tinderBatchStop());
   const exs = loader.$("btnTinderExportSession"); if (exs) exs.addEventListener("click", tinderExportSession);
+  const estimateBtn = loader.$("btnTinderEstimate"); if (estimateBtn) estimateBtn.addEventListener("click", async () => {
+    item.estimateBusy = true; tinderShow();
+    try { item.estimate = await draftCatalogEstimate(item.kind, item.rec); }
+    catch(err) { showToast("AI estimate failed: " + (err.message || err), "error"); }
+    finally { item.estimateBusy = false; tinderShow(); }
+  });
+  const applyEstimate = loader.$("btnTinderEstimateApply"); if (applyEstimate) applyEstimate.addEventListener("click", () => {
+    if (!item.estimate) return;
+    item.rec = JSON.parse(JSON.stringify(item.estimate.record)); delete item.estimate;
+    tinderShow(); showToast("AI estimate applied to this draft for review. Approve separately to save.", "success");
+  });
+  const discardEstimate = loader.$("btnTinderEstimateDiscard"); if (discardEstimate) discardEstimate.addEventListener("click", () => { delete item.estimate; tinderShow(); });
 }
 function tinderAdvance() {
   const out = (state.tinderBacklog || [])[0];

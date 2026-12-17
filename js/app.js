@@ -1073,9 +1073,9 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
     if (!field) return;
     btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Consulting model…";
     try {
-      const out = await ollamaChat(`${buildPrompt()} Respond as JSON: {"text": "..."}`);
-      if (out && typeof out.text === "string" && out.text.trim()) field.value = out.text.trim();
-      else throw new Error("model returned no text");
+      const out = await ollamaChatText(`${buildPrompt()} Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.`);
+      if (out) field.value = out;
+      else throw new Error("model returned an empty response");
     } catch (err) { showToast(`Ollama field failed: ${err.message}`, "error"); }
     btn.disabled = false; btn.innerHTML = old;
   });
@@ -1349,9 +1349,9 @@ function openRewireModal(idx, newSrc, newTgt) {
     const btn = loader.$("rwOllama");
     btn.disabled = true; btn.textContent = "Consulting model…";
     try {
-      const out = await ollamaChat(`Write a single evocative sentence (max 30 words) of evolution lore for a creature bestiary: "${newSrc}" evolves into "${newTgt}". Respond as JSON: {"lore": "..."}`);
-      if (out && typeof out.lore === "string" && out.lore.trim()) loader.$("rwLore").value = out.lore.trim();
-      else throw new Error("Model returned no lore");
+      const out = await ollamaChatText(`Write a single evocative sentence (max 30 words) of evolution lore for a creature bestiary: "${newSrc}" evolves into "${newTgt}". Reply with ONLY that sentence — no quotes, no markdown.`);
+      if (out) loader.$("rwLore").value = out;
+      else throw new Error("model returned an empty response");
     } catch (err) { showToast(`Ollama lore failed: ${err.message}`, "error"); }
     btn.disabled = false; btn.innerHTML = "&#10022; Regenerate lore with Ollama";
   });
@@ -4460,6 +4460,23 @@ async function ollamaChat(prompt) {
   }
   if (!out || typeof out !== "object" || Array.isArray(out)) throw new Error("Model did not return a JSON object");
   return out;
+}
+// Plain-text chat for field fills: no JSON format contract — small models are far more
+// reliable at returning raw text. Strips code fences, quotes and "Label:" prefixes.
+async function ollamaChatText(prompt) {
+  const s = tinderSettings();
+  const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: s.model, stream: false, options: { temperature: s.temperature || 0.9 }, messages: [{ role: "user", content: prompt }] })
+  });
+  if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
+  const data = await res.json();
+  let text = String((data && data.message && data.message.content) || "").trim();
+  text = text.replace(/^```[a-z]*\n?/i, "").replace(/```\s*$/, "").trim();
+  text = text.replace(/^(?:text|bio|lore|notes|effect|answer)\s*[:：]\s*/i, "").trim();
+  if (/^["“'](.*)["”']$/s.test(text)) text = text.replace(/^["“'](.*)["”']$/s, "$1").trim();
+  return text;
 }
 function tinderTally() { if (!state.tinderTally) state.tinderTally = { approved: [], rejected: [] }; return state.tinderTally; }
 function tinderSkillBlueprints() {

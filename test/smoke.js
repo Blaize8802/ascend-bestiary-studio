@@ -420,7 +420,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   w.fetch = async (url, opts) => {
     const p = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
-    return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ text: p.includes("bio") ? "AI-BIO: wrought by the local model." : "AI-FIELD-TEXT" }) } }) };
+    if (p.includes("species bio")) return { ok: true, status: 200, json: async () => ({ message: { content: "```text\nAI-BIO: wrought by the local model.\n```" } }) };
+    return { ok: true, status: 200, json: async () => ({ message: { content: "AI-FIELD-TEXT" } }) };
   };
   const gobNode2 = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
   gobNode2.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));

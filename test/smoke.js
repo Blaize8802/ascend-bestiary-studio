@@ -82,6 +82,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const multiplePrimes = w.__rearrangeTest.primeExamples();
   w.__rearrangeTest.setPrimeExample("Goblin", false);
   multiplePrimes.includes("Rotting Goblin") && multiplePrimes.includes("Goblin") ? ok("multiple Prime Examples are supported without a cap") : fail("Prime Example marking appears limited to one species");
+  const rebalanceCopy = w.__rearrangeTest.normalizeTinderCreature(JSON.parse(JSON.stringify(primeCreature)));
+  rebalanceCopy.prime_example === true ? ok("Tinder rebalance preserves an existing manual Prime mark") : fail("Tinder rebalance cleared the manual Prime mark");
   const pinBtn = $("inspectorContent").querySelector("#btnPinCreature");
   if (pinBtn) { pinBtn.click(); await sleep(40); }
   $("#pinnedStrip").querySelector(".prime-example-badge") ? ok("pinned species strip displays the Prime badge") : fail("pinned strip Prime badge missing");

@@ -90,6 +90,22 @@
     return cycles;
   }
 
+  // Would adding an edge src→tgt create a cycle? True iff tgt can already reach src (or src===tgt).
+  function wouldCreateCycle(evolutions, src, tgt) {
+    if (src === tgt) return true;
+    const adj = new Map();
+    evolutions.forEach(p => { if (!adj.has(p.source_species)) adj.set(p.source_species, []); adj.get(p.source_species).push(p.target_species); });
+    const seen = new Set(), queue = [tgt];
+    while (queue.length) {
+      const n = queue.shift();
+      if (n === src) return true;
+      if (seen.has(n)) continue;
+      seen.add(n);
+      (adj.get(n) || []).forEach(m => { if (!seen.has(m)) queue.push(m); });
+    }
+    return false;
+  }
+
   // Species that can never be reached by evolving: not Tier 1 and no path chain back to one.
   function findUnreachableSpecies(creatures, evolutions) {
     const out = new Map(), tier1 = new Set();
@@ -225,7 +241,7 @@
 
   const ASCEND_RULES = {
     djb2, evalSplit, condMet, evaluatePath,
-    findEvolutionCycles, findUnreachableSpecies,
+    findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
     balanceReport, stripForLocal, payloadHasBase64,
     placeholderSigil

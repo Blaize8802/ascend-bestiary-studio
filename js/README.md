@@ -42,7 +42,9 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
   key must set `names: { en: <new key>, jp: "" }` (see AGENTS.md).
 - **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
   `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),
-  context menu (`openNodeContextMenu()`).
+  context menu (`openNodeContextMenu()`), edge rearranging (`openEdgeMenu()` right-click:
+  rewire / move species into path / insert / delete — cycle-guarded via
+  `ASCEND_RULES.wouldCreateCycle`, confirm dialog with lore + Ollama lore + tier shift).
 - **Inspector**: `buildBestiaryEntryHtml()` (the Bestiary entry), `speciesIntelHtml()` +
   `bindSpeciesIntel()` (ecology tiles, tool-use tile, intel buttons), allocator/bond/deep-duel
   modals.

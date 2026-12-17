@@ -212,7 +212,10 @@ Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
 - Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutByRegion`,
-  `layoutRadial`, `relaxLayout`), `fitToScreen()`
+  `layoutRadial`, `relaxLayout`), `fitToScreen()`; edge interactions (click = insert between,
+  right-click = `openEdgeMenu` → rewire / move species / insert / delete; picking mode
+  `state.rewireCtx` + `rewirePickNode()` dims cycle-creating targets via
+  `ASCEND_RULES.wouldCreateCycle`)
 - Inspector: `buildBestiaryEntryHtml()`, `speciesIntelHtml()` + `bindSpeciesIntel()`,
   `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`
 - Modals/tools: `openAnalyticsModal`, `openBalanceLabModal`, `openEcosystemLab`,

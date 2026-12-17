@@ -137,6 +137,9 @@ html.light img, html.light video, html.light .web-node img, html.light .gallery-
 .web-node.search-dim { opacity: 0.3; }
 .web-node.diff-halo { outline: 2px dashed #fbbf24; outline-offset: 3px; animation: diffPulse 1.6s ease-in-out infinite; }
 @keyframes diffPulse { 0%, 100% { outline-color: #fbbf24; } 50% { outline-color: rgba(251,191,36,0.25); } }
+.web-node.rewire-pick { outline: 2px solid #34d399; outline-offset: 2px; cursor: crosshair; }
+.web-node.rewire-dim { opacity: 0.25; pointer-events: auto; filter: grayscale(0.8); }
+.evo-edge-group { cursor: context-menu; }
 .node-star, .node-note { position: absolute; top: -8px; right: -6px; z-index: 6; font-size: 12px; line-height: 1; padding: 2px 4px; border-radius: 6px; background: #0b0e17; border: 1px solid #2d3852; }
 .node-star { color: #fbbf24; }
 .node-note { color: #7dd3fc; right: auto; left: -6px; }

@@ -3,20 +3,21 @@
 Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
 `npm test` (smoke + rules unit tests) and `node test/ux-crawl.js` (crawl).
 
-## rules.test.js — 37 checks (pure logic)
+## rules.test.js — 51 checks (pure logic)
 
 Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
-evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
+evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire guards,
+reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 79 checks
+## smoke.js — 92 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
 all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
 output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
-bundled schemas, play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
+bundled schemas, evolution rearranging (edge context menu, `wouldCreateCycle` guards, functional rewire + undo, picking-mode highlight, Esc cancel), play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
 place without adding a species, evolution drafts render rich path cards instead of raw JSON), species rename
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the
@@ -49,7 +50,7 @@ jsdom caveats (already handled — don't "fix" them in app code):
 
 ---
 
-Rules tests: 45 checks (path eval, cycles, schema, balance report incl. rarity pyramid + per-tier
+Rules tests: 51 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
 coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:

@@ -6,6 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Evolution web: rearrange evolutions** — right-click any path arrow on the map for a menu:
+  **Rewire Path** (pick a new source or target by clicking highlighted nodes; species that would
+  create a cycle are dimmed and refused), **Move Species Into Path** (moves an existing species —
+  e.g. Ogre — between two others, removing its old paths), **Insert NEW Species** (the existing
+  insert-between flow), and **Delete Path**. Every operation opens a confirm dialog with a
+  before → after summary, an editable lore box (with a "Regenerate lore with Ollama" button when
+  a Tinder config exists), a tier-shift toggle (default OFF), and automatic tier-inversion fix
+  (target tier bumped). Requirements carry over; `alternative_evolutions` stay in sync; each
+  operation is one undo snapshot and is recorded in the trajectory journal.
+- **Data Health: hand-edit lints** — new Graph warnings for tier inversions
+  (source tier ≥ target tier) and orphan species (Tier > 1 with no incoming path).
 - **World expansion: apex band + backfilled gaps** — the coverage audit found 8 species with no
   region, equipment without effects, and nothing above Tier 5. All species now sit in a region,
   every item has an `effect`, and a new Tier 6-7 apex band completes each Tier 5 line

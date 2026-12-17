@@ -395,6 +395,12 @@ function renderWeb() {
       if (state.playerPreview) selectSpecies(evo.target_species);
       else openInsertBetweenModal(evo);
     });
+    g.addEventListener("contextmenu", (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      if (state.playerPreview) return;
+      const evo = state.evolutions[Number(g.dataset.evoIdx)];
+      if (evo) openEdgeMenu(ev, evo);
+    });
   });
 
   const lineageSet = computeLineageSetCached(state.selectedSpecies);
@@ -476,11 +482,14 @@ function renderWeb() {
     });
     window.addEventListener("mouseup", () => {
       if (!dragging) return; dragging = false;
-      if (moved) { markDirty(); saveStateLocal(); renderWeb(); } else selectSpecies(sp);
+      if (moved) { markDirty(); saveStateLocal(); renderWeb(); }
+      else if (state.rewireCtx) { if (!moved) rewirePickNode(sp); }
+      else selectSpecies(sp);
     });
   });
   bindTooltips(nodesLayer);
   updateMinimap();
+  if (state.rewireCtx) { applyRewireDim(); showRewireCancelChip(); }
 }
 
 function selectSpecies(sp) { state.selectedSpecies = sp; state.selectedPathIndex = 0; state.selectedSet = []; saveStateLocal(); renderAll(); }
@@ -1143,6 +1152,233 @@ function openInsertBetweenModal(evo) {
     state.nodePositions[newName] = { x: Math.round((p1.x+p2.x)/2), y: Math.round((p1.y+p2.y)/2) };
     state.edgeAnimate = true;
     closeModal(); selectSpecies(newName); showToast(`Inserted ${newName}. Review ${oldTgt}'s requirements.`, "warn");
+  });
+}
+
+// --- Rearrange evolutions: right-click an edge to rewire / move a species in / delete ---
+function uniquePathNodeId(src, tgt) {
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+  let id = `${slug(src)}_to_${slug(tgt)}`, n = 2;
+  while (state.evolutions.some(e => e.node_id === id)) id = `${slug(src)}_to_${slug(tgt)}_${n++}`;
+  return id;
+}
+function syncAlternativesOnRemove(removed) {
+  state.evolutions.forEach(e => {
+    if (e !== removed && e.source_species === removed.source_species && Array.isArray(e.alternative_evolutions)) {
+      e.alternative_evolutions = e.alternative_evolutions.filter(a => a !== removed.target_species);
+    }
+  });
+}
+function syncAlternativesOnAdd(added) {
+  state.evolutions.forEach(e => {
+    if (e !== added && e.source_species === added.source_species && Array.isArray(e.alternative_evolutions) && !e.alternative_evolutions.includes(added.target_species)) {
+      e.alternative_evolutions.push(added.target_species);
+    }
+  });
+}
+function shiftLineageTiers(rootSp) {
+  const q = [rootSp], seen = new Set();
+  while (q.length) {
+    const s = q.shift(); if (seen.has(s)) continue; seen.add(s);
+    const c = getCreature(s);
+    if (c) c.tier = Number((Number(c.tier) + 1).toFixed(1));
+    getOutgoingPaths(s).forEach(p => q.push(p.target_species));
+  }
+}
+function openEdgeMenu(ev, evo) {
+  closeEdgeMenu();
+  const idx = state.evolutions.indexOf(evo);
+  const menu = document.createElement("div");
+  menu.id = "edgeMenu";
+  menu.className = "fixed z-50 min-w-44 rounded-xl bg-[#151b29] border border-[#2f3b56] shadow-2xl p-1.5 space-y-1";
+  menu.style.left = Math.min(ev.clientX, window.innerWidth - 200) + "px";
+  menu.style.top = Math.min(ev.clientY, window.innerHeight - 150) + "px";
+  const items = [
+    { label: "&#8646; Rewire Path&hellip;", fn: () => startRewirePick(idx, "source") },
+    { label: "&#11014; Move Species Into Path&hellip;", fn: () => openMoveSpeciesIntoPathModal(idx) },
+    { label: "&#10010; Insert NEW Species&hellip;", fn: () => openInsertBetweenModal(evo) },
+    { label: "&#128465; Delete Path", fn: () => openDeletePathModal(idx) }
+  ];
+  menu.innerHTML = `<div class="px-2 py-1 text-[10px] uppercase tracking-wider text-slate-500 truncate">${escapeHtml(evo.source_species)} &rarr; ${escapeHtml(evo.target_species)}</div>` +
+    items.map((a, i) => `<button class="edge-menu-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-[#1d2740]" data-i="${i}">${a.label}</button>`).join("");
+  document.body.appendChild(menu);
+  menu.querySelectorAll(".edge-menu-item").forEach(btn => btn.addEventListener("click", () => { closeEdgeMenu(); items[Number(btn.dataset.i)].fn(); }));
+  setTimeout(() => document.addEventListener("mousedown", edgeMenuOutside, { once: true }), 0);
+}
+function edgeMenuOutside(e) { if (!e.target.closest("#edgeMenu")) closeEdgeMenu(); }
+function closeEdgeMenu() { const m = document.getElementById("edgeMenu"); if (m) m.remove(); }
+
+function startRewirePick(idx, stage) {
+  const evo = state.evolutions[idx];
+  if (!evo) return;
+  state.rewireCtx = { idx, stage, src: null, tgt: null, fixed: stage === "source" ? evo.target_species : evo.source_species };
+  applyRewireDim();
+  showRewireCancelChip();
+  showToast(stage === "source" ? `Rewire: click the NEW SOURCE for the path into ${evo.target_species} (Esc cancels).` : `Rewire: click the NEW TARGET for the path from ${evo.source_species} (Esc cancels).`, "info");
+}
+function rewireCycleCandidates() {
+  const ctx = state.rewireCtx;
+  return new Set(state.creatures.map(c => c.species).filter(sp => window.ASCEND_RULES.wouldCreateCycle(state.evolutions, ctx.stage === "source" ? sp : ctx.fixed, ctx.stage === "source" ? ctx.fixed : sp)));
+}
+function applyRewireDim() {
+  const bad = rewireCycleCandidates();
+  document.querySelectorAll("#nodesLayer .web-node").forEach(el => {
+    const sp = el.dataset.species;
+    el.classList.toggle("rewire-dim", state.rewireCtx && bad.has(sp));
+    el.classList.toggle("rewire-pick", !!state.rewireCtx && !bad.has(sp));
+  });
+}
+function clearRewireCtx() {
+  state.rewireCtx = null;
+  document.querySelectorAll("#nodesLayer .web-node").forEach(el => el.classList.remove("rewire-dim", "rewire-pick"));
+  const chip = document.getElementById("rewireCancelChip");
+  if (chip) chip.remove();
+}
+function rewirePickNode(sp) {
+  const ctx = state.rewireCtx;
+  if (!ctx) return;
+  if (rewireCycleCandidates().has(sp)) { showToast("That target would create an evolution cycle — pick another species.", "error"); return; }
+  if (ctx.stage === "source") {
+    if (sp === ctx.fixed) { showToast("Source and target must differ.", "warn"); return; }
+    ctx.src = sp; ctx.stage = "target"; ctx.fixed = sp;
+    applyRewireDim();
+    showToast(`New source: ${sp}. Now click the TARGET species (Esc cancels).`, "info");
+    return;
+  }
+  if (sp === ctx.fixed) { showToast("Source and target must differ.", "warn"); return; }
+  const tgt = sp;
+  clearRewireCtx();
+  openRewireModal(ctx.idx, ctx.src, tgt);
+}
+function showRewireCancelChip() {
+  if (document.getElementById("rewireCancelChip")) return;
+  const chip = document.createElement("button");
+  chip.id = "rewireCancelChip";
+  chip.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs";
+  chip.textContent = "Cancel rewire (Esc)";
+  chip.addEventListener("click", () => { clearRewireCtx(); showToast("Rewire cancelled.", "info"); });
+  document.body.appendChild(chip);
+}
+
+function openRewireModal(idx, newSrc, newTgt) {
+  const evo = state.evolutions[idx];
+  if (!evo) return;
+  const src = getCreature(newSrc), tgt = getCreature(newTgt);
+  if (!src || !tgt) { showToast("Species not found.", "error"); return; }
+  if (window.ASCEND_RULES.wouldCreateCycle(state.evolutions, newSrc, newTgt)) { showToast("That rewiring would create an evolution cycle — cancelled.", "error"); return; }
+  const inversion = Number(src.tier) >= Number(tgt.tier);
+  const fixedTier = Number((Number(src.tier) + 1).toFixed(1));
+  const req = evo.requirements ? JSON.stringify(evo.requirements) : "";
+  openModal(`Rewire Path: ${evo.source_species} &rarr; ${evo.target_species}`, `
+    <div class="text-xs space-y-1 rounded-lg bg-[#101624] border border-[#2d3852] p-3">
+      <div class="text-slate-400">Before: <b class="text-slate-200">${escapeHtml(evo.source_species)} &rarr; ${escapeHtml(evo.target_species)}</b> (Tier ${src ? getCreature(evo.source_species)?.tier ?? "?" : "?"} &rarr; ${getCreature(evo.target_species)?.tier ?? "?"})</div>
+      <div class="text-emerald-300">After: <b>${escapeHtml(newSrc)} &rarr; ${escapeHtml(newTgt)}</b> (Tier ${src.tier} &rarr; <span id="rwTierPreview">${tgt.tier}</span>)</div>
+      ${req ? `<div class="text-slate-500">Requirements carried over: <code class="text-[10px]">${escapeHtml(req)}</code></div>` : ""}
+    </div>
+    ${inversion ? `<div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-2.5 text-xs text-amber-200">Tier inversion detected (${src.tier} &rarr; ${tgt.tier}). Auto-fix: target tier bumped to ${fixedTier} &mdash; adjust below if needed.</div>` : ""}
+    <div class="grid grid-cols-2 gap-3 text-xs">
+      <div><label class="block text-slate-400 mb-1">Target tier</label><input id="rwTier" type="number" step="0.5" min="1" value="${inversion ? fixedTier : tgt.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div class="flex items-end"><label class="flex items-center gap-2 text-slate-200"><input id="rwShift" type="checkbox" /> Shift target lineage +1</label></div>
+    </div>
+    <div><label class="block text-xs text-slate-400 mb-1">Evolution lore</label><textarea id="rwLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${escapeHtml(`${newSrc} matures into ${newTgt}.`)}</textarea></div>
+    <div class="flex flex-wrap justify-end gap-2">
+      <button id="rwOllama" class="px-3 py-1.5 rounded-lg border border-purple-400/40 bg-purple-500/10 text-purple-200 text-xs">&#10022; Regenerate lore with Ollama</button>
+      <button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button>
+      <button id="btnConfirmRewire" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-semibold text-xs">Apply Rewire</button>
+    </div>
+  `);
+  showRewireCancelChip();
+  loader.$("btnCancelModal").addEventListener("click", () => { closeModal(); });
+  loader.$("rwTier").addEventListener("input", () => { const p = loader.$("rwTierPreview"); if (p) p.textContent = loader.$("rwTier").value; });
+  loader.$("rwOllama").addEventListener("click", async () => {
+    const btn = loader.$("rwOllama");
+    btn.disabled = true; btn.textContent = "Consulting model…";
+    try {
+      const out = await ollamaChat(`Write a single evocative sentence (max 30 words) of evolution lore for a creature bestiary: "${newSrc}" evolves into "${newTgt}". Respond as JSON: {"lore": "..."}`);
+      if (out && typeof out.lore === "string" && out.lore.trim()) loader.$("rwLore").value = out.lore.trim();
+      else throw new Error("Model returned no lore");
+    } catch (err) { showToast(`Ollama lore failed: ${err.message}`, "error"); }
+    btn.disabled = false; btn.innerHTML = "&#10022; Regenerate lore with Ollama";
+  });
+  loader.$("btnConfirmRewire").addEventListener("click", () => {
+    const e2 = state.evolutions[idx];
+    if (!e2) { closeModal(); return; }
+    pushUndoSnapshot("Rewire Path");
+    const oldSrc = e2.source_species, oldTgt = e2.target_species;
+    syncAlternativesOnRemove(e2);
+    e2.source_species = newSrc; e2.target_species = newTgt;
+    e2.node_id = uniquePathNodeId(newSrc, newTgt);
+    e2.evolution_lore = loader.$("rwLore").value.trim() || `${newSrc} matures into ${newTgt}.`;
+    const newTier = Number(loader.$("rwTier").value);
+    if (newTier >= 1 && newTier !== Number(tgt.tier)) tgt.tier = Number(newTier.toFixed(1));
+    if (loader.$("rwShift").checked) shiftLineageTiers(newTgt);
+    syncAlternativesOnAdd(e2);
+    state.trajectories.push({ t: new Date().toISOString(), label: "Rewire Path", detail: `${oldSrc}→${oldTgt} became ${newSrc}→${newTgt}` });
+    state.edgeAnimate = true;
+    if (lineageCache instanceof Map) lineageCache.clear();
+    saveStateLocal(); closeModal(); renderAll();
+    showToast(`Path rewired: ${newSrc} → ${newTgt}.`, "success");
+  });
+}
+
+function openMoveSpeciesIntoPathModal(idx) {
+  const evo = state.evolutions[idx];
+  if (!evo) return;
+  const candidates = state.creatures.map(c => c.species).filter(s => s !== evo.source_species && s !== evo.target_species);
+  openModal(`Move Species Into Path: ${evo.source_species} &rarr; ${evo.target_species}`, `
+    <div class="text-xs text-slate-400 rounded-lg bg-[#101624] border border-[#2d3852] p-3">The chosen species is <b>moved</b>: its current incoming/outgoing paths are removed and it is wired <b class="text-slate-200">${escapeHtml(evo.source_species)} &rarr; SPECIES &rarr; ${escapeHtml(evo.target_species)}</b>.</div>
+    <div><label class="block text-xs text-slate-400 mb-1">Species to move</label><select id="mvSpecies" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${candidates.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)} (Tier ${getCreature(s).tier})</option>`).join("")}</select></div>
+    <label class="flex items-center gap-2 text-xs text-slate-200"><input id="mvShift" type="checkbox" /> Shift ${escapeHtml(evo.target_species)}'s lineage +1</label>
+    <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmMove" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-semibold text-xs">Move Species</button></div>
+  `);
+  loader.$("btnCancelModal").addEventListener("click", closeModal);
+  loader.$("btnConfirmMove").addEventListener("click", () => {
+    const m = loader.$("mvSpecies").value;
+    const mv = getCreature(m);
+    if (!mv) { showToast("Species not found.", "error"); return; }
+    const e2 = state.evolutions[idx];
+    if (!e2) { closeModal(); return; }
+    if (window.ASCEND_RULES.wouldCreateCycle(state.evolutions.filter(x => x !== e2), e2.source_species, m) || window.ASCEND_RULES.wouldCreateCycle(state.evolutions.filter(x => x !== e2), m, e2.target_species)) {
+      showToast("That move would create an evolution cycle — cancelled.", "error"); return;
+    }
+    pushUndoSnapshot("Move Species Into Path");
+    const a = e2.source_species, b = e2.target_species;
+    syncAlternativesOnRemove(e2);
+    state.evolutions = state.evolutions.filter(x => x !== e2);
+    state.evolutions.filter(x => x.source_species === m || x.target_species === m).forEach(x => syncAlternativesOnRemove(x));
+    state.evolutions = state.evolutions.filter(x => x.source_species !== m && x.target_species !== m);
+    const e1 = { ...JSON.parse(JSON.stringify(e2)), node_id: uniquePathNodeId(a, m), source_species: a, target_species: m, evolution_lore: `${a} matures into ${m}.`, alternative_evolutions: [] };
+    const e2n = { ...JSON.parse(JSON.stringify(e2)), node_id: uniquePathNodeId(m, b), source_species: m, target_species: b, evolution_lore: `${m} evolves into ${b}.`, alternative_evolutions: [] };
+    state.evolutions.push(e1, e2n);
+    syncAlternativesOnAdd(e1); syncAlternativesOnAdd(e2n);
+    if (loader.$("mvShift").checked) shiftLineageTiers(b);
+    const p1 = state.nodePositions[a] || { x: 100, y: 100 }, p2 = state.nodePositions[b] || { x: 350, y: 100 };
+    state.nodePositions[m] = { x: Math.round((p1.x + p2.x) / 2), y: Math.round((p1.y + p2.y) / 2) };
+    state.trajectories.push({ t: new Date().toISOString(), label: "Move Species Into Path", detail: `${m} moved between ${a}→${b}` });
+    state.edgeAnimate = true;
+    if (lineageCache instanceof Map) lineageCache.clear();
+    saveStateLocal(); closeModal(); renderAll(); selectSpecies(m);
+    showToast(`${m} now sits between ${a} and ${b}. Review requirements.`, "success");
+  });
+}
+
+function openDeletePathModal(idx) {
+  const evo = state.evolutions[idx];
+  if (!evo) return;
+  openModal(`Delete Path: ${evo.source_species} &rarr; ${evo.target_species}`, `
+    <div class="text-xs text-slate-300 rounded-lg bg-rose-500/10 border border-rose-400/40 p-3">Remove the evolution path <b>${escapeHtml(evo.source_species)} &rarr; ${escapeHtml(evo.target_species)}</b>? The species themselves stay; ${escapeHtml(evo.target_species)} may become unreachable (Data Health will flag it).</div>
+    <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmDeletePath" class="px-4 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/50 text-rose-100 font-semibold text-xs">Delete Path</button></div>
+  `);
+  loader.$("btnCancelModal").addEventListener("click", closeModal);
+  loader.$("btnConfirmDeletePath").addEventListener("click", () => {
+    pushUndoSnapshot("Delete Path");
+    syncAlternativesOnRemove(evo);
+    state.evolutions = state.evolutions.filter(x => x !== evo);
+    state.trajectories.push({ t: new Date().toISOString(), label: "Delete Path", detail: `${evo.source_species}→${evo.target_species} removed` });
+    state.edgeAnimate = true;
+    if (lineageCache instanceof Map) lineageCache.clear();
+    saveStateLocal(); closeModal(); renderAll();
+    showToast("Path deleted (undoable).", "success");
   });
 }
 
@@ -1950,6 +2186,13 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
   });
   window.ASCEND_RULES.findEvolutionCycles(evolutions).forEach(cy => issues.push({ sev: "error", area: "Graph", msg: `Evolution cycle detected: ${cy.join(" -> ")}` }));
   window.ASCEND_RULES.findUnreachableSpecies(creatures, evolutions).forEach(sp => issues.push({ sev: "warn", area: "Graph", msg: `${sp}: unreachable from any Tier 1 root — nothing evolves into it` }));
+  const tierOf = new Map(creatures.map(c => [c.species, Number(c.tier) || 1]));
+  evolutions.forEach(p => {
+    const st = tierOf.get(p.source_species), tt = tierOf.get(p.target_species);
+    if (st !== undefined && tt !== undefined && st >= tt) issues.push({ sev: "warn", area: "Graph", msg: `Tier inversion: ${p.source_species} (T${st}) evolves into ${p.target_species} (T${tt})` });
+  });
+  const hasIncoming = new Set(evolutions.map(p => p.target_species));
+  creatures.forEach(c => { if ((Number(c.tier) || 1) > 1 && !hasIncoming.has(c.species)) issues.push({ sev: "warn", area: "Graph", msg: `${c.species}: orphan species (Tier > 1, nothing evolves into it)` }); });
   const schemas = (window.ASCEND_DATA || {}).schemas || {};
   [["creatures", creatures], ["evolutions", evolutions], ["skills", skills], ["equipment", equipment]].forEach(([k, arr]) => {
     const sch = schemas[k];
@@ -2412,7 +2655,7 @@ function initExtraEvents() {
   document.addEventListener("keydown", (e) => {
     const t = e.target;
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-    if (e.key === "Escape") { closeModal(); return; }
+    if (e.key === "Escape") { if (state.rewireCtx) { clearRewireCtx(); showToast("Rewire cancelled.", "info"); } closeModal(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redoAction() : undoAction(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redoAction(); return; }
     if (typing || e.ctrlKey || e.metaKey) return;
@@ -4882,4 +5125,10 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.migrateDatasetForTest = migrateDataset;
+window.__rearrangeTest = {
+  startRewirePick, rewirePickNode, clearRewireCtx, openRewireModal, openMoveSpeciesIntoPathModal, openDeletePathModal,
+  getEvoByIdx: i => JSON.parse(JSON.stringify(state.evolutions[i])),
+  evoCount: () => state.evolutions.length,
+  graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph")
+};
 })();

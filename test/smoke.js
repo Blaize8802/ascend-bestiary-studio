@@ -327,6 +327,58 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const schemas = w.ASCEND_DATA?.schemas || {};
   schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
 
+  // evolution rearranging: cycle guard, edge context menu, functional rewire (undone after)
+  const R = w.ASCEND_RULES;
+  if (R && typeof R.wouldCreateCycle === "function") {
+    const chain = [{ source_species: "A", target_species: "B" }, { source_species: "B", target_species: "C" }];
+    (!R.wouldCreateCycle(chain, "A", "C") && R.wouldCreateCycle(chain, "C", "A") && R.wouldCreateCycle([], "X", "X"))
+      ? ok("wouldCreateCycle guards rewires (shortcut ok, closing edge + self-loop blocked)")
+      : fail("wouldCreateCycle logic broken");
+  } else fail("wouldCreateCycle not exposed");
+  const firstEdge = d.querySelector("#edgesLayer .evo-edge-group");
+  if (firstEdge) {
+    firstEdge.dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    await sleep(30);
+    const menu = d.getElementById("edgeMenu");
+    menu && menu.querySelectorAll(".edge-menu-item").length === 4 ? ok("edge right-click menu (rewire / move species / insert / delete)") : fail("edge context menu broken");
+    d.body.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true }));
+    await sleep(20);
+    !d.getElementById("edgeMenu") ? ok("edge menu dismisses on outside click") : fail("edge menu does not dismiss");
+  } else fail("no edge groups rendered");
+
+  if (typeof w.__rearrangeTest === "object" && w.__rearrangeTest) {
+    const t = w.__rearrangeTest;
+    const gi = t.graphIssues();
+    (!gi.some(i => i.msg.startsWith("Tier inversion")) && !gi.some(i => i.msg.startsWith("orphan species")))
+      ? ok("Data Health graph lints clean on live data (no inversions/orphans)")
+      : fail("graph lints flag live data: " + gi.slice(0, 3).map(i => i.msg).join(" | "));
+    const evoCountBefore = t.evoCount();
+    const edge = t.getEvoByIdx(0);
+    const altSrc = w.ASCEND_DATA.creatures.map(c => c.species).find(s => s !== edge.source_species && s !== edge.target_species && !R.wouldCreateCycle(w.ASCEND_DATA.evolutions, s, edge.target_species));
+    if (altSrc) {
+      t.openRewireModal(0, altSrc, edge.target_species);
+      await sleep(30);
+      const loreVal = d.getElementById("rwLore");
+      loreVal ? ok("rewire confirm dialog opens with lore + tier controls") : fail("rewire modal did not render");
+      d.getElementById("btnConfirmRewire").click();
+      await sleep(50);
+      const after = t.getEvoByIdx(0);
+      (t.evoCount() === evoCountBefore && after.source_species === altSrc && after.target_species === edge.target_species)
+        ? ok(`functional rewire applied (${edge.source_species}→${altSrc} as new source)`)
+        : fail("rewire apply broken: " + JSON.stringify({ a: after.source_species, b: after.target_species, n: t.evoCount() }));
+      d.getElementById("btnUndoShift").click();
+      await sleep(50);
+      t.getEvoByIdx(0).source_species === edge.source_species ? ok("rewire undone cleanly") : fail("undo after rewire broken");
+    } else fail("no safe rewire candidate found");
+    // picking mode: start + Esc cancel
+    t.startRewirePick(0, "source");
+    await sleep(30);
+    d.querySelectorAll("#nodesLayer .web-node.rewire-pick").length > 0 ? ok("rewire picking mode highlights valid nodes") : fail("picking mode dim/highlight broken");
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await sleep(30);
+    !d.querySelector("#nodesLayer .web-node.rewire-pick") ? ok("Esc cancels rewire picking") : fail("Esc cancel broken");
+  } else fail("__rearrangeTest helpers not exposed");
+
   // clone-artifact display-name repair (map node showing another species' name)
   if (typeof w.migrateDatasetForTest === "function") {
     const mig = w.migrateDatasetForTest({ creatures: [

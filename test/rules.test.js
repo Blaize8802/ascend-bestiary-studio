@@ -128,6 +128,15 @@ eq("strip: detects remaining base64", R.payloadHasBase64(pruned), false);
 eq("strip: detects base64 when present", R.payloadHasBase64(payload), true);
 eq("strip: does not mutate input", payload.creatures[0].images.length, 2);
 
+// --- wouldCreateCycle
+const chainEvo = [{ source_species: "A", target_species: "B" }, { source_species: "B", target_species: "C" }];
+eq("cycle: shortcut edge is fine", R.wouldCreateCycle(chainEvo, "A", "C"), false);
+eq("cycle: closing edge blocked", R.wouldCreateCycle(chainEvo, "C", "A"), true);
+eq("cycle: transitive closing edge blocked", R.wouldCreateCycle(chainEvo, "B", "A"), true);
+eq("cycle: self-loop blocked", R.wouldCreateCycle([], "X", "X"), true);
+eq("cycle: disjoint edge fine", R.wouldCreateCycle(chainEvo, "C", "D"), false);
+eq("cycle: reverse of existing edge blocked", R.wouldCreateCycle(chainEvo, "B", "A"), true);
+
 console.log(`\n=== RULES UNIT TESTS ===`);
 console.log(`passed: ${pass}`);
 if (fails.length) { console.log(`FAILURES (${fails.length}):`); fails.forEach(f => console.log("  ✗ " + f)); process.exit(1); }

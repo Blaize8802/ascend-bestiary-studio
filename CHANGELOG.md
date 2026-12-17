@@ -7,7 +7,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 
 ### Added
 - **SSS danger rank** — extends the creature power ladder to F < D < C < B < A < S < SS < SSS, each with Low/Mid/High bands (24 steps). SSS has fixed starter power windows until enough real SSS creatures exist; observed SSS data takes precedence.
-- **Skill and equipment danger ranks** — skills and equipment now carry `danger_rank` (`F-Low` through `SSS-High`). Legacy and newly created catalogue entries default to `F-Low` until reviewed. Their lists and detail panes show rank badges; editors can set the rank; the header rank filter scopes creature, skill, and equipment views.
+- **Skill and equipment danger ranks** — skills and equipment now require `danger_rank` (`F-Low` through `SSS-High`). Legacy and newly created catalogue entries default to `F-Low` until reviewed. Their lists and detail panes show rank badges; editors can set the rank; the header rank filter scopes creature, skill, and equipment views. Tinder and prompt-pack templates now require ranks on newly generated companion records.
 - **F danger rank** — the ladder is now F < D < C < B < A < S < SS, each with Low/Mid/High
   (21 steps). Existing creatures keep their ranks; F ships a fixed default power band
   (just below the observed D band) in `powerBandsByDanger` until real F creatures exist,

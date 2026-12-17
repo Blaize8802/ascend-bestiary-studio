@@ -2163,30 +2163,37 @@ function openEditPathModal(evo) {
 
 // Q3: Compare Two Monsters (Base Stats + Defense Stats)
 function radarOverlaySvg(a, b) {
-  const keys = ALL_STAT_KEYS;
-  const axisMax = {};
-  keys.forEach(k => { axisMax[k] = Math.max(1, ...state.creatures.map(c => Number((c.base_stats || {})[k]) || 0)); });
-  const size = 280, cx = size / 2, cy = size / 2, R = size / 2 - 44;
-  const n = keys.length;
-  const pt = (i, r) => { const ang = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]; };
-  const norm = (c, k) => Math.max(0.02, Math.min(1, (Number((c.base_stats || {})[k]) || 0) / axisMax[k]));
-  const poly = c => keys.map((k, i) => pt(i, R * norm(c, k)).map(v => v.toFixed(1)).join(",")).join(" ");
-  const dotsFor = (c, color, r) => keys.map((k, i) => ((Number((c.base_stats || {})[k]) || 0) > 0 ? `<circle cx="${pt(i, R * norm(c, k))[0].toFixed(1)}" cy="${pt(i, R * norm(c, k))[1].toFixed(1)}" r="${r}" fill="${color}"/>` : "")).join("");
-  const short = k => k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
-  const rings = [0.25, 0.5, 0.75, 1].map(f => `<polygon points="${keys.map((_, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${f === 1 ? "#2d3852" : "#232c42"}" stroke-width="1"/>`).join("");
-  const axes = keys.map((k, i) => { const [x, y] = pt(i, R); const has = (Number((a.base_stats || {})[k]) || 0) > 0 || (Number((b.base_stats || {})[k]) || 0) > 0; return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${has ? "#2d3852" : "#222b41"}" stroke-width="1"${has ? "" : ' stroke-dasharray="2 3"'}/>`; }).join("");
-  const labels = keys.map((k, i) => {
-    const m = radarLabelMeta(i, n, cx, cy, R + 12);
-    const va = Number((a.base_stats || {})[k]) || 0, vb = Number((b.base_stats || {})[k]) || 0;
-    return `<text x="${m.x.toFixed(1)}" y="${(m.y + 3).toFixed(1)}" text-anchor="${m.anchor}" font-size="9.5" font-weight="${va > 0 || vb > 0 ? 600 : 400}" fill="${va > 0 || vb > 0 ? "#cbd5e1" : "#5b6b8c"}"><title>${escapeHtml(k)}: ${escapeHtml(a.species)} ${va} vs ${escapeHtml(b.species)} ${vb} (roster max ${axisMax[k]})</title>${escapeHtml(short(k))}</text>`;
-  }).join("");
-  return `<svg width="${size}" height="${size}">${rings}${axes}${radarRingTicks(cx, cy, R)}<polygon points="${poly(a)}" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(a, "#f59e0b", 2)}<polygon points="${poly(b)}" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/>${dotsFor(b, "#38bdf8", 2.2)}${labels}</svg>`;
+  const charts = [];
+  RADAR_GROUPS.forEach(group => {
+    const keys = group.keys, n = keys.length, size = 126, cx = 63, cy = 63, R = 34, axisMax = {};
+    keys.forEach(k => { axisMax[k] = Math.max(1, ...state.creatures.map(c => Number((c.base_stats || {})[k]) || 0)); });
+    const pt = (i, c, k) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      const value = Math.max(0.02, Math.min(1, (Number((c.base_stats || {})[k]) || 0) / axisMax[k]));
+      return [cx + Math.cos(ang) * R * value, cy + Math.sin(ang) * R * value];
+    };
+    const poly = c => keys.map((k, i) => pt(i, c, k).map(v => v.toFixed(1)).join(",")).join(" ");
+    const rings = [0.25, 0.5, 0.75, 1].map(f => '<polygon points="' + keys.map((_, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return (cx + Math.cos(ang) * R * f).toFixed(1) + "," + (cy + Math.sin(ang) * R * f).toFixed(1);
+    }).join(" ") + '" fill="none" stroke="#263249" stroke-width="0.8"/>').join("");
+    const axes = keys.map((k, i) => {
+      const ang = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R).toFixed(1) + '" y2="' + (cy + Math.sin(ang) * R).toFixed(1) + '" stroke="#334155" stroke-width="0.8"/>';
+    }).join("");
+    const labels = keys.map((k, i) => {
+      const m = radarLabelMeta(i, n, cx, cy, R + 10);
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" fill="#94a3b8">' + label + '</text>';
+    }).join("");
+    const dots = (c, color) => keys.map((k, i) => {
+      const v = Number((c.base_stats || {})[k]) || 0, p = pt(i, c, k);
+      return v > 0 ? '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8" fill="' + color + '"/>' : "";
+    }).join("");
+    charts.push('<div class="rounded-lg border border-[#273046] bg-[#0a0f19] p-1 min-w-0"><div class="text-center text-[10px] font-bold uppercase tracking-wide text-slate-300">' + group.label + '</div><svg viewBox="0 0 ' + size + ' ' + size + '" class="w-full h-auto" role="img" aria-label="' + group.label + ' comparison radar">' + rings + radarRingTicks(cx, cy, R) + axes + '<polygon points="' + poly(a) + '" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.4"/>' + dots(a, "#f59e0b") + '<polygon points="' + poly(b) + '" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.4"/>' + dots(b, "#38bdf8") + labels + '</svg></div>');
+  });
+  return '<div class="space-y-1"><div class="grid grid-cols-3 gap-1.5">' + charts.join("") + '</div><div class="flex justify-center gap-4 text-[9px] text-slate-500"><span><i class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1"></i>' + escapeHtml(displayName(a)) + '</span><span><i class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1"></i>' + escapeHtml(displayName(b)) + '</span></div></div>';
 }
-const ARENA_ARCHETYPES = [
-  { name: "Raid Boss", mix: { "Physical - Strike": 60, "Fire": 40 } },
-  { name: "Duelist", mix: { "Physical - Slash": 50, "Physical - Thrust": 30 } },
-  { name: "Coven", mix: { "Magic": 45, "Void": 30, "Curse": 25 } },
-];
 function arenaGrade(c) {
   return ARENA_ARCHETYPES.map(a => {
     const total = Object.values(a.mix).reduce((x, y) => x + y, 0);

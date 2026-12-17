@@ -72,7 +72,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnViewWeb").click(); await sleep(30);
 
   // Data Health lint
+  $("btnToolsMenu").click(); await sleep(20);
+  !$("#toolsMenuPanel").classList.contains("hidden") ? ok("Tools menu opens with tool buttons") : fail("Tools menu did not open");
   $("btnLint").click(); await sleep(30);
+  $("#toolsMenuPanel").classList.contains("hidden") ? ok("menu closes after picking a tool") : fail("menu stayed open after tool click");
   const lintTxt = $("modalBody").textContent;
   if (lintTxt.includes("errors") || lintTxt.includes("All clear")) ok("Data Health modal opens"); else fail("lint modal missing");
   $("btnCloseModal").click();

@@ -11,8 +11,8 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-30 bg-[#10141f]/95 backdrop-blur border-b border-[#273046] px-3 py-2.5">
-    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 bg-[#10141f]/95 backdrop-blur border-b border-[#273046] px-4 py-3">
+    <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 font-display font-bold text-sm">A</div>
         <div>
@@ -39,49 +39,67 @@
           Mode: <span id="modeLabel" class="text-emerald-300 font-semibold">Editor</span>
         </button>
 
-        <button id="btnCompare" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition">Compare Two</button>
-        <button id="btnToggleImages" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition">Portraits: <span id="imgToggleLabel" class="text-amber-300">ON</span></button>
-        <button id="btnNextOrderGuide" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">World &amp; Rules</button>
-        <button id="btnPrompts" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition hidden md:inline-flex">AI Prompts</button>
-        <button id="btnImportExport" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">Import / Export</button>
-        <button id="btnExportCenter" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Field guide, shareable snapshot, change log, wiki">Export</button>
-        <button id="btnTour" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition" title="Guided tour of the studio">?</button>
-        <button id="btnCompact" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Shrink header/panes to fit small windows">Compact: OFF</button>
-        <button id="btnSimulator" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 transition" title="Check which evolution paths a specimen qualifies for">Simulator</button>
-        <button id="btnLint" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Validate data against world rules">Data Health</button>
-        <button id="btnAnalytics" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" title="Roster-wide stat analytics">Stat Analytics</button>
-        <button id="btnPlayTools" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50 transition" title="Encounter generator, variant forge, team builder">Play Tools</button>
-        <button id="btnTinder" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-rose-400/50 transition" title="Swipe through AI-drafted species via a local Ollama server">Monster Tinder</button>
-        <button id="btnTrainingData" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-violet-400/50 transition" title="Export LLM training datasets">Training Data</button>
-        <button id="btnThemeToggle" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-violet-400/50 transition">Theme: <span id="themeLabel" class="text-violet-300">Dark</span></button>
+        <button id="btnTinder" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-rose-400/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 transition" title="Swipe through AI-drafted species via a local Ollama server">Monster Tinder</button>
+
+        <div class="hdr-menu relative">
+          <button id="btnToolsMenu" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-sky-400/50 transition" aria-expanded="false" aria-haspopup="true">Tools &#9662;</button>
+          <div id="toolsMenuPanel" class="hdr-menu-panel hidden" role="menu" aria-label="Analysis and simulation tools">
+            <button id="btnSimulator" class="hdr-menu-item" title="Check which evolution paths a specimen qualifies for">Simulator</button>
+            <button id="btnCompare" class="hdr-menu-item">Compare Two</button>
+            <button id="btnLint" class="hdr-menu-item" title="Validate data against world rules">Data Health</button>
+            <button id="btnAnalytics" class="hdr-menu-item" title="Roster-wide stat analytics">Stat Analytics</button>
+            <button id="btnPlayTools" class="hdr-menu-item" title="Encounter generator, variant forge, team builder">Play Tools</button>
+            <button id="btnBalanceLab" class="hdr-menu-item" title="Auto-balance, Monte Carlo, food chain, what-if, routes, teams, biomes">Balance Lab</button>
+            <button id="btnEcoLab" class="hdr-menu-item" title="Keystone species, ecosystem pressure, migration collisions, champions, invasion sandbox">Ecosystem</button>
+            <button id="btnInterMatrix" class="hdr-menu-item" title="Full interaction table for the selected species: duels, rivals, symbiosis, combos, factions">Interactions</button>
+            <button id="btnTrainingData" class="hdr-menu-item" title="Export LLM training datasets">Training Data</button>
+          </div>
+        </div>
+
+        <div class="hdr-menu relative">
+          <button id="btnStudioMenu" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[#2e3a54] bg-[#161c2c] text-slate-200 hover:border-amber-400/50 transition" aria-expanded="false" aria-haspopup="true">Studio &#9662;</button>
+          <div id="studioMenuPanel" class="hdr-menu-panel hidden" role="menu" aria-label="Studio data, docs and settings">
+            <button id="btnImportExport" class="hdr-menu-item">Import / Export</button>
+            <button id="btnExportCenter" class="hdr-menu-item" title="Field guide, shareable snapshot, change log, wiki">Export Center</button>
+            <button id="btnPrompts" class="hdr-menu-item">AI Prompts</button>
+            <button id="btnNextOrderGuide" class="hdr-menu-item">World &amp; Rules</button>
+            <button id="btnBookmarks" class="hdr-menu-item" title="Starred species">Bookmarks</button>
+            <button id="btnTour" class="hdr-menu-item" title="Guided tour of the studio">Guided Tour</button>
+            <button id="btnThemeToggle" class="hdr-menu-item">Theme: <span id="themeLabel" class="text-violet-300">Dark</span></button>
+            <button id="btnCompact" class="hdr-menu-item" title="Shrink header/panes to fit small windows">Compact: OFF</button>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Filter & Action Strip -->
     <div id="editorToolbar" class="max-w-[1680px] mx-auto mt-2 pt-2 border-t border-[#1e2638] flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div id="monsterFiltersWrap" class="flex flex-wrap items-center gap-1.5">
-        <input id="searchInput" type="text" aria-label="Search species, tag, habitat" placeholder="Search species, tag, habitat..." class="w-44 sm:w-56 px-2.5 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-        <select id="filterTier" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Tiers</option></select>
-        <select id="filterRarity" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
+      <div id="monsterFiltersWrap" class="flex flex-wrap items-center gap-2">
+        <input id="searchInput" type="text" aria-label="Search species, tag, habitat" placeholder="Search species, tag, habitat..." list="recentSearchesDl" class="w-44 sm:w-56 px-2.5 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        <datalist id="recentSearchesDl"></datalist>
+        <select id="filterTier" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Tiers</option></select>
+        <select id="filterRarity" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200">
           <option value="all">All Rarities</option><option value="Common">Common</option><option value="Rare">Rare</option><option value="Mythic">Mythic</option><option value="Fallen">Fallen</option>
         </select>
-        <select id="filterPatron" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Filter the web by blessing patron"><option value="all">All Blessings</option></select>
-        <button id="btnEnvOverlay" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Color edges by required time of day">Env: OFF</button>
-        <select id="langSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Display language for species names (falls back to English when a translation is missing)"><option value="en">EN</option><option value="jp">JP</option></select>
-        <select id="seasonSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Season — affects migration zones and encounter generation"><option>spring</option><option>summer</option><option>autumn</option><option>winter</option></select>
-        <select id="timePreviewSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Preview which evolution paths are active at this time of day"><option value="all">Any Time</option><option>Morning</option><option>Daytime</option><option>Evening</option><option>Midnight</option></select>
-        <button id="btnCameras" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Save and jump between named camera positions">Cameras</button>
-        <button id="btnDiffView" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-amber-400/50" title="Highlight species changed since the last import/baseline">Diff: OFF</button>
-        <button id="btnBalanceLab" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-emerald-400/50" title="Auto-balance, Monte Carlo, food chain, what-if, routes, teams, biomes">Balance Lab</button>
-        <button id="btnEcoLab" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-amber-400/50" title="Keystone species, ecosystem pressure, migration collisions, champions, invasion sandbox">Ecosystem</button>
-        <button id="btnInterMatrix" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-rose-400/50" title="Full interaction table for the selected species: duels, rivals, symbiosis, combos, factions">Interactions</button>
-        <button id="btnBookmarks" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-amber-400/50" title="Starred species">Bookmarks</button>
-        <select id="layoutSelect" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Apply an automatic layout"><option value="manual">Layout: Manual</option><option value="relax">Relax (physics)</option><option value="shelves">Tier shelves</option><option value="regions">Region clusters</option><option value="radial">Radial lineages</option></select>
-        <button id="btnEdgeLabels" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Show requirement summaries on evolution arrows">Labels: OFF</button>
-        <button id="btnNodePower" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" title="Scale node size by power score">Node size: FIXED</button>
-        <button id="btnDensity" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-rose-400/50" title="Shade dense areas of the map">Density: OFF</button>
-        <button id="btnLayoutLock" class="px-2 py-1 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-rose-400/50" title="Freeze node positions against accidental drags">Lock: OFF</button>
-        <select id="filterRoot" class="px-2 py-1 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Lineages</option></select>
+        <select id="filterPatron" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Filter the web by blessing patron"><option value="all">All Blessings</option></select>
+        <select id="filterRoot" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200"><option value="all">All Lineages</option></select>
+        <select id="layoutSelect" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Apply an automatic layout"><option value="manual">Layout: Manual</option><option value="relax">Relax (physics)</option><option value="shelves">Tier shelves</option><option value="regions">Region clusters</option><option value="radial">Radial lineages</option></select>
+        <select id="seasonSelect" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Season — affects migration zones and encounter generation"><option>spring</option><option>summer</option><option>autumn</option><option>winter</option></select>
+        <select id="timePreviewSelect" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Preview which evolution paths are active at this time of day"><option value="all">Any Time</option><option>Morning</option><option>Daytime</option><option>Evening</option><option>Midnight</option></select>
+        <select id="langSelect" class="px-2 py-1.5 rounded-md bg-[#0b0d12] border border-[#2a344c] text-slate-200" title="Display language for species names (falls back to English when a translation is missing)"><option value="en">EN</option><option value="jp">JP</option></select>
+        <div class="hdr-menu relative">
+          <button id="btnMapMenu" class="px-2.5 py-1.5 rounded-md border border-[#2a344c] bg-[#0b0d12] text-slate-300 hover:border-sky-400/50" aria-expanded="false" aria-haspopup="true" title="Map display options">Map &#9662;</button>
+          <div id="mapMenuPanel" class="hdr-menu-panel hidden" role="menu" aria-label="Map display options">
+            <button id="btnToggleImages" class="hdr-menu-item">Portraits: <span id="imgToggleLabel" class="text-amber-300">ON</span></button>
+            <button id="btnEnvOverlay" class="hdr-menu-item" title="Color edges by required time of day">Env: OFF</button>
+            <button id="btnEdgeLabels" class="hdr-menu-item" title="Show requirement summaries on evolution arrows">Labels: OFF</button>
+            <button id="btnNodePower" class="hdr-menu-item" title="Scale node size by power score">Node size: FIXED</button>
+            <button id="btnDensity" class="hdr-menu-item" title="Shade dense areas of the map">Density: OFF</button>
+            <button id="btnDiffView" class="hdr-menu-item" title="Highlight species changed since the last import/baseline">Diff: OFF</button>
+            <button id="btnLayoutLock" class="hdr-menu-item" title="Freeze node positions against accidental drags">Lock: OFF</button>
+            <button id="btnCameras" class="hdr-menu-item" title="Save and jump between named camera positions">Cameras</button>
+          </div>
+        </div>
       </div>
 
       <div id="skillFiltersWrap" class="hidden flex-wrap items-center gap-1.5">
@@ -172,6 +190,7 @@
         <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-4 codex-page rounded-xl p-4 flex flex-col max-h-[780px]">
             <div class="flex items-center justify-between border-b border-[#2a344c] pb-2.5 mb-3"><h2 class="font-display text-base font-bold text-amber-200">Bestiary Index</h2><span id="codexCountBadge" class="text-xs text-slate-400">63 entries</span></div>
+            <div id="codexFacets" class="flex flex-wrap gap-1 mb-2.5"></div>
             <div id="codexIndexList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
           <div class="lg:col-span-8 codex-page rounded-xl p-4 sm:p-6 overflow-y-auto max-h-[780px]" id="codexDetailPane"></div>

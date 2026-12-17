@@ -36,7 +36,8 @@
   // different species → different hue/pattern/emblem. Used when a creature has no images.
   function placeholderPortraitDataUri(name, tier) {
     const h = djb2(String(name || "??"));
-    const hue = h % 360, hue2 = (hue + 40 + ((h >> 4) % 80)) % 360;
+    const salt = (h >> 7) + (Number(tier) || 1) * 37;
+    const hue = (h + salt) % 360, hue2 = (hue + 40 + ((h >> 4) % 80)) % 360;
     const patterns = [
       `<circle cx="14" cy="12" r="2" fill="rgba(255,255,255,0.25)"/><circle cx="50" cy="16" r="1.6" fill="rgba(255,255,255,0.2)"/><circle cx="12" cy="50" r="1.8" fill="rgba(255,255,255,0.2)"/><circle cx="54" cy="52" r="2.2" fill="rgba(255,255,255,0.25)"/>`,
       `<path d="M0 52h64M0 56h64" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>`,

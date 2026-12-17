@@ -205,7 +205,61 @@ function showToast(msg, type = "info") {
   const colors = { info: "bg-[#1a2234] border-sky-400/50 text-sky-100", success: "bg-[#132620] border-emerald-400/50 text-emerald-100", warn: "bg-[#2a1f12] border-amber-400/60 text-amber-100", error: "bg-[#2c1518] border-rose-400/60 text-rose-100" };
   el.className = `px-3.5 py-2.5 rounded-xl border text-xs shadow-xl transition-opacity duration-300 ${colors[type] || colors.info}`;
   el.textContent = msg; c.appendChild(el);
+  while (c.children.length > 4) c.firstChild.remove();
   setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 320); }, 4200);
+}
+
+function closeHeaderMenus() {
+  document.querySelectorAll(".hdr-menu-panel").forEach(p => p.classList.add("hidden"));
+  document.querySelectorAll(".hdr-menu > button").forEach(b => b.setAttribute("aria-expanded", "false"));
+}
+
+const RECENT_SEARCH_KEY = "ascend_recent_searches";
+function recentSearches() { try { return JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY)) || []; } catch (e) { return []; } }
+function bindRecentSearches(input) {
+  if (!input) return;
+  const dl = document.getElementById("recentSearchesDl");
+  const paint = () => { if (dl) dl.innerHTML = recentSearches().slice(0, 6).map(q => `<option value="${escapeHtml(q)}"></option>`).join(""); };
+  paint();
+  input.addEventListener("change", () => {
+    const q = input.value.trim();
+    if (q.length < 2) return;
+    const list = [q, ...recentSearches().filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+    try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(list)); } catch (e) {}
+    paint();
+  });
+}
+
+function trapModalFocus(e) {
+  if (e.key !== "Tab") return;
+  const bd = document.getElementById("modalBackdrop");
+  if (!bd || bd.classList.contains("hidden")) return;
+  const focusables = [...bd.querySelectorAll("button, input, select, textarea, a[href], [tabindex]:not([tabindex='-1'])")].filter(el => !el.disabled && el.offsetParent !== null);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+}
+
+function jumpNearestNode(cur, dir) {
+  const from = state.nodePositions[cur.species];
+  if (!from) return false;
+  const dx = { right: 1, left: -1, up: 0, down: 0 }[dir], dy = { right: 0, left: 0, up: -1, down: 1 }[dir];
+  let best = null, bestScore = Infinity;
+  state.creatures.forEach(c => {
+    if (c.species === cur.species) return;
+    const p = state.nodePositions[c.species];
+    if (!p) return;
+    const vx = p.x - from.x, vy = p.y - from.y;
+    const along = vx * dx + vy * dy;
+    if (along <= 0) return;
+    const off = Math.abs(vx * dy) + Math.abs(vy * dx);
+    const score = along + off * 2.5;
+    if (score < bestScore) { bestScore = score; best = c; }
+  });
+  if (!best) return false;
+  selectSpecies(best.species);
+  return true;
 }
 
 function getCreature(sp) { return state.creatures.find(c => c.species === sp); }
@@ -425,7 +479,8 @@ function renderWeb() {
 
   const lineageSet = computeLineageSetCached(state.selectedSpecies);
   const q = state.searchQuery.trim().toLowerCase();
-  const matchesQ = c => !q || c.species.toLowerCase().includes(q) || (c.tags || []).some(t => String(t).toLowerCase().includes(q)) || String(c.habitat || "").toLowerCase().includes(q) || (c.species_skills || []).some(e => { const s = getSkill(e.skill_id); return s && (s.name.toLowerCase().includes(q) || (s.damage_types || []).some(dt => String(dt).toLowerCase().includes(q)) || (s.tags || []).some(t => String(t).toLowerCase().includes(q))); });
+  const fuzzySubseq = (needle, hay) => { let i = 0; for (const ch of hay) { if (ch === needle[i]) i++; if (i >= needle.length) return true; } return false; };
+  const matchesQ = c => !q || c.species.toLowerCase().includes(q) || (c.tags || []).some(t => String(t).toLowerCase().includes(q)) || String(c.habitat || "").toLowerCase().includes(q) || (c.species_skills || []).some(e => { const s = getSkill(e.skill_id); return s && (s.name.toLowerCase().includes(q) || (s.damage_types || []).some(dt => String(dt).toLowerCase().includes(q)) || (s.tags || []).some(t => String(t).toLowerCase().includes(q))); }) || fuzzySubseq(q, c.species.toLowerCase());
   const diffSet = getDiffChangedSet();
   const regLayer = loader.$("regionsLayer");
   if (regLayer) {
@@ -744,6 +799,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <button id="btnWikiCurrent" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-sky-400/50">Wiki</button>
           <button id="btnExportRadar" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-emerald-400/50">Radar SVG</button>
           <button id="btnExportCard" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Download a printable card for this species (SVG — opens in any browser or print dialog)">Card SVG</button>
+          <button id="btnExportCardPng" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Download the printable card as a PNG image">Card PNG</button>
           <button id="btnQuestLine" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Quest</button>
           <button id="btnTrainingPlan" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50">Plan</button>
           <button id="btnStatHistory" class="px-2.5 py-1 rounded-lg text-xs border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-violet-400/50">History</button>
@@ -856,6 +912,7 @@ function bindEntryButtons(container, creature, incoming, activePath) {
     downloadText(`card_${creature.species.replace(/\s+/g, "_")}.svg`, printableCardSvg(creature));
     showToast("Printable card SVG downloaded.", "success");
   });
+  const ecp = container.querySelector("#btnExportCardPng"); if (ecp) ecp.addEventListener("click", () => downloadCardPng(creature));
   const ql = container.querySelector("#btnQuestLine"); if (ql) ql.addEventListener("click", () => exportQuestLine(creature.species));
   const tp = container.querySelector("#btnTrainingPlan"); if (tp) tp.addEventListener("click", () => openTrainingPlanModal(creature.species));
   const sh = container.querySelector("#btnStatHistory"); if (sh) sh.addEventListener("click", () => openHistoryModal(creature.species));
@@ -885,7 +942,16 @@ function bindEntryButtons(container, creature, incoming, activePath) {
 }
 
 function renderCodex() {
-  const filtered = getFilteredCreatures();
+  const facet = state.codexFacet || "all";
+  const facetsEl = loader.$("codexFacets");
+  if (facetsEl) {
+    const base = getFilteredCreatures();
+    const counts = { all: base.length, Common: 0, Rare: 0, Mythic: 0, Fallen: 0, secret: 0 };
+    base.forEach(c => { if (counts[c.rarity] != null) counts[c.rarity]++; if (isCreatureSecret(c)) counts.secret++; });
+    facetsEl.innerHTML = [["all", "All"], ["Common", "Common"], ["Rare", "Rare"], ["Mythic", "Mythic"], ["Fallen", "Fallen"], ["secret", "Secret"]].map(([k, label]) => `<button class="codex-facet px-2 py-0.5 rounded-full text-[11px] border transition ${facet === k ? "bg-amber-500/20 border-amber-400/50 text-amber-200" : "bg-[#121725] border-[#222c42] text-slate-300 hover:border-[#39496b]"} data-facet="${k}">${label} (${counts[k]})</button>`).join("");
+    facetsEl.querySelectorAll(".codex-facet").forEach(b => b.addEventListener("click", () => { state.codexFacet = b.dataset.facet; renderCodex(); }));
+  }
+  const filtered = (facet === "all" ? getFilteredCreatures() : getFilteredCreatures().filter(c => facet === "secret" ? isCreatureSecret(c) : c.rarity === facet));
   loader.$("codexCountBadge").textContent = `${filtered.length} entries`;
   const listEl = loader.$("codexIndexList");
   listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No creatures match your filters.", "Try clearing the search box or the tier / rarity / lineage filters.") : capSlice(filtered, state, "showAllCodex").map(c => `<button class="codex-idx-btn w-full flex items-center gap-2.5 p-2 rounded-lg text-left border transition ${c.species===state.selectedSpecies?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-species="${escapeHtml(c.species)}">${renderPortraitHtml(c,"w-9 h-9")}<div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${shouldHideSecret(c)?"???":escapeHtml(displayName(c))}</div><div class="text-[10px] text-slate-400">Tier ${c.tier} · ${shouldHideSecret(c)?"Secret":escapeHtml(c.rarity)} · <span class="text-violet-300">P${shouldHideSecret(c)?"?":powerScore(c)}</span>${c.starred?' <span class="text-amber-300">★</span>':""}</div></div></button>`).join("");
@@ -1069,7 +1135,7 @@ function renderAll() {
 // =========================================================================
 // MODALS
 // =========================================================================
-function openModal(t, html) { const bd = document.getElementById("modalBackdrop"); document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; bd.classList.remove("hidden"); bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "modalTitle"); state._lastFocus = document.activeElement; enhanceSelects(document.getElementById("modalBody")); const f = bd.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 0); }
+function openModal(t, html) { const bd = document.getElementById("modalBackdrop"); document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; bd.classList.remove("hidden"); bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "modalTitle"); state._lastFocus = document.activeElement; enhanceSelects(document.getElementById("modalBody")); const f = bd.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 0); if (!bd._trapBound) { bd.addEventListener("keydown", trapModalFocus); bd._trapBound = true; } }
 
 // Wrap long <select> lists with a search box that filters options as you type.
 function enhanceSelects(root) {
@@ -1903,6 +1969,33 @@ function downloadText(fn, content) {
   a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
 }
 
+function downloadCardPng(c) {
+  let url;
+  try { url = URL.createObjectURL(new Blob([printableCardSvg(c)], { type: "image/svg+xml;charset=utf-8" })); }
+  catch (e) { showToast("PNG export failed — use Card SVG instead.", "warn"); return; }
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = 880; cv.height = 1240;
+      const ctx = cv.getContext("2d");
+      if (!ctx) throw new Error("no 2d context");
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob(b => {
+        if (!b) { showToast("PNG encoding failed — use Card SVG instead.", "warn"); return; }
+        const u = URL.createObjectURL(b), a = document.createElement("a");
+        a.href = u; a.download = `card_${c.species.replace(/\s+/g, "_")}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
+        showToast("Printable card PNG downloaded.", "success");
+      }, "image/png");
+    } catch (e) { showToast("PNG export not supported here — use Card SVG instead.", "warn"); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); showToast("PNG export failed — use Card SVG instead.", "warn"); };
+  img.src = url;
+}
+
 function zoomAroundPoint(newZoom, cx, cy) {
   const vw = loader.$("viewWeb"), r = vw.getBoundingClientRect(), mx = cx - r.left, my = cy - r.top;
   const clamped = Math.max(0.25, Math.min(2.2, Number(newZoom.toFixed(3))));
@@ -1937,6 +2030,21 @@ function initEvents() {
   loader.$("btnImportExport").addEventListener("click", openImportExportModal);
   loader.$("btnCloseModal").addEventListener("click", closeModal);
   loader.$("modalBackdrop").addEventListener("click", (e) => { if (e.target.id === "modalBackdrop") closeModal(); });
+
+  [["btnToolsMenu", "toolsMenuPanel"], ["btnStudioMenu", "studioMenuPanel"], ["btnMapMenu", "mapMenuPanel"]].forEach(([btnId, panelId]) => {
+    const btn = loader.$(btnId), panel = loader.$(panelId);
+    if (!btn || !panel) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = !panel.classList.contains("hidden");
+      closeHeaderMenus();
+      if (!wasOpen) { panel.classList.remove("hidden"); btn.setAttribute("aria-expanded", "true"); }
+    });
+    panel.addEventListener("click", (e) => { if (e.target.closest("button")) closeHeaderMenus(); });
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
+
+  bindRecentSearches(loader.$("searchInput"));
 
   loader.$("btnAddNewRoot").addEventListener("click", openAddRootModal);
   loader.$("btnAddPathExisting").addEventListener("click", openAddPathExistingModal);
@@ -2116,7 +2224,7 @@ function redoAction() {
   state.undoStack.push(snapshotCurrent());
   restoreSnapshot(s);
   updateUndoButton(); updateRedoButton();
-  showToast("Redone.", "info");
+  showToast(`Redone: ${s.label}`, "info");
 }
 function updateRedoButton() {
   const b = loader.$("btnRedoShift");
@@ -2567,8 +2675,21 @@ function openBulkEditModal() {
       <div><label class="block text-slate-400 mb-1">Set Danger Rank</label><input id="beRank" type="text" placeholder="e.g. B" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyBulk" class="px-4 py-1.5 rounded-lg bg-violet-500/25 border border-violet-400/50 text-violet-100 font-semibold text-xs">Apply to ${targets.length}</button></div>
+    <div id="bePreview" class="text-[11px] text-slate-400 rounded-lg bg-[#0d111a] border border-[#273046] px-2.5 py-1.5"></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  const updPreview = () => {
+    const stat = loader.$("beStat").value, delta = Number(loader.$("beDelta").value) || 0;
+    const parts = [`Will touch <b class="text-slate-200">${targets.length}</b> species.`];
+    if (loader.$("beAddTags").value.trim()) parts.push(`Add tags: ${escapeHtml(loader.$("beAddTags").value.trim())}`);
+    if (loader.$("beRemoveTag").value) parts.push(`Remove tag: <b class="text-rose-300">${escapeHtml(loader.$("beRemoveTag").value)}</b>`);
+    if (delta) parts.push(`<b class="text-amber-200">${delta > 0 ? "+" : ""}${delta} ${escapeHtml(stat)}</b> to every base_stats block`);
+    if (loader.$("beRarity").value) parts.push(`Set rarity: ${escapeHtml(loader.$("beRarity").value)}`);
+    if (loader.$("beRank").value.trim()) parts.push(`Set danger rank: ${escapeHtml(loader.$("beRank").value.trim())}`);
+    loader.$("bePreview").innerHTML = parts.join(" · ");
+  };
+  ["beAddTags", "beRemoveTag", "beStat", "beDelta", "beRarity", "beRank"].forEach(id => loader.$(id).addEventListener("input", updPreview));
+  updPreview();
   loader.$("btnApplyBulk").addEventListener("click", () => {
     pushUndoSnapshot("Bulk Edit");
     const addTags = loader.$("beAddTags").value.split(",").map(s => s.trim()).filter(Boolean);
@@ -2924,7 +3045,7 @@ function initExtraEvents() {
   document.addEventListener("keydown", (e) => {
     const t = e.target;
     const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
-    if (e.key === "Escape") { if (state.rewireCtx) { clearRewireCtx(); showToast("Rewire cancelled.", "info"); } closeModal(); return; }
+    if (e.key === "Escape") { closeHeaderMenus(); if (state.rewireCtx) { clearRewireCtx(); showToast("Rewire cancelled.", "info"); } closeModal(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redoAction() : undoAction(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); redoAction(); return; }
     if (typing || e.ctrlKey || e.metaKey) return;
@@ -2935,11 +3056,12 @@ function initExtraEvents() {
     if (state.viewMode === "web") {
       const cur = getCreature(state.selectedSpecies);
       if (!cur) return;
-      if (e.key === "ArrowUp") { const inc = getIncomingPaths(cur.species); if (inc.length) { e.preventDefault(); selectSpecies(inc[0].source_species); } }
-      else if (e.key === "ArrowDown") { const out = getOutgoingPaths(cur.species); if (out.length) { e.preventDefault(); selectSpecies(out[0].target_species); } }
+      if (e.key === "ArrowUp") { const inc = getIncomingPaths(cur.species); if (inc.length) { e.preventDefault(); selectSpecies(inc[0].source_species); } else if (jumpNearestNode(cur, "up")) e.preventDefault(); }
+      else if (e.key === "ArrowDown") { const out = getOutgoingPaths(cur.species); if (out.length) { e.preventDefault(); selectSpecies(out[0].target_species); } else if (jumpNearestNode(cur, "down")) e.preventDefault(); }
       else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         const inc = getIncomingPaths(cur.species), dir = e.key === "ArrowRight" ? 1 : -1;
         if (inc.length) { e.preventDefault(); state.selectedPathIndex = Math.max(0, Math.min(inc.length - 1, state.selectedPathIndex + dir)); renderAll(); }
+        else if (jumpNearestNode(cur, e.key === "ArrowRight" ? "right" : "left")) e.preventDefault();
       }
     }
   });
@@ -4278,18 +4400,27 @@ function openBondModal() {
 }
 function openAllocatorModal(c) {
   const keys = Object.keys(c.base_stats || {});
-  const sliders = keys.map(k => `<div><label class="block text-[10px] text-slate-400">${k}: <span id="al_${k}v">${c.base_stats[k]}</span></label><input id="al_${k}" type="range" min="0" max="${Math.max(60, Math.ceil((Number(c.base_stats[k]) || 0) * 2))}" value="${Number(c.base_stats[k]) || 0}" class="w-full" /></div>`).join("");
+  const sliders = keys.map(k => `<div><label class="block text-[10px] text-slate-400">${k}: <span id="al_${k}v">${c.base_stats[k]}</span></label><div class="flex items-center gap-1.5"><input id="al_${k}" type="range" min="0" max="${Math.max(60, Math.ceil((Number(c.base_stats[k]) || 0) * 2))}" value="${Number(c.base_stats[k]) || 0}" class="w-full" /><input id="al_${k}n" type="number" min="0" max="255" value="${Number(c.base_stats[k]) || 0}" class="w-16 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="${k} exact value" /></div></div>`).join("");
   openModal(`Stat Allocator — ${escapeHtml(displayName(c))}`, `
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">${sliders}</div>
     <div id="alOut" class="text-xs text-slate-300 mt-2"></div>
     <div class="flex justify-end gap-2 mt-2"><button id="btnAlApply" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Apply (undoable)</button></div>`);
   const upd = () => {
-    const nb = {}; keys.forEach(k => { nb[k] = Number(loader.$("al_" + k).value); loader.$("al_" + k + "v").textContent = nb[k]; });
+    const nb = {}; keys.forEach(k => { nb[k] = Number(loader.$("al_" + k).value); loader.$("al_" + k + "v").textContent = nb[k]; const num = loader.$("al_" + k + "n"); if (num && document.activeElement !== num) num.value = nb[k]; });
     const after = powerScore({ ...c, base_stats: nb });
     const z = tierZ({ ...c, base_stats: nb }) || { off: 0 };
     loader.$("alOut").innerHTML = `Power: P${powerScore(c)} &rarr; <b class="text-amber-200">P${after}</b> · tier-Z offense: <b class="${(z.off || 0) > 1 ? "text-rose-300" : "text-emerald-200"}">${z.off ?? 0}</b> · duel% vs tier mean: ${duelEstimate({ ...c, base_stats: nb }, state.creatures.find(x => x.tier === c.tier && x.species !== c.species) || c)}%`;
   };
-  keys.forEach(k => loader.$("al_" + k).addEventListener("input", upd));
+  keys.forEach(k => {
+    loader.$("al_" + k).addEventListener("input", upd);
+    loader.$("al_" + k + "n").addEventListener("input", () => {
+      const v = Math.min(255, Math.max(0, Number(loader.$("al_" + k + "n").value) || 0));
+      const slider = loader.$("al_" + k);
+      slider.value = v;
+      if (Number(slider.max) < v) slider.max = v;
+      upd();
+    });
+  });
   upd();
   loader.$("btnAlApply").addEventListener("click", () => {
     pushUndoSnapshot("Allocate Stats");

@@ -470,6 +470,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   (await openTool("btnQuickCompare", () => { const a = $("#cmpAnalysis"); return !!a && a.textContent.includes("Duel Estimate"); }))
     ? ok("compare duel estimate + radar overlay render") : fail("compare analysis missing");
   $("#modalBody").querySelectorAll(".radar-compare-set .radar-group-chart").length === 3 ? ok("compare overlay renders Body/Mind/Pools") : fail("compare radar groups incomplete");
+  $("#cmpAnalysis").textContent.includes("Arena Benchmarks") ? ok("compare modal renders physical/elemental/arcane/status benchmarks") : fail("compare arena benchmarks did not render");
   $("btnCloseModal").click(); await sleep(30);
 
   // simulator extras

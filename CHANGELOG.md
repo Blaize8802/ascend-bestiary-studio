@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Searchable dropdowns** — every modal `<select>` with 12+ options (species pickers in Add
+  Path, Move Species, Compare, Simulator, Balance Lab, Deep Duel, Interpolation Sampler, …)
+  now has a type-to-search box above it that filters options as you type.
+- **✦ Ollama buttons on editable fields** — the "Regenerate lore with Ollama" pattern is now a
+  reusable mini-button next to editable text fields: Edit Entry (species bio, tags, habitat,
+  diet, behavior, combat style), Notes, Skill editor (name, tags, effect, effort trigger),
+  Equipment editor (name, notes), Edit Path (origin lore), and the Rewire confirm dialog
+  (lore). Each fills the field from the local model using the other fields as context.
 - **Evolution web: rearrange evolutions** — right-click any path arrow on the map for a menu:
   **Rewire Path** (pick a new source or target by clicking highlighted nodes; species that would
   create a cycle are dimmed and refused), **Move Species Into Path** (moves an existing species —

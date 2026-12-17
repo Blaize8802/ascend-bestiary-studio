@@ -405,6 +405,35 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("export center lists documents") : fail("export center broken");
   $("btnCloseModal").click(); await sleep(30);
 
+  // searchable dropdowns + Ollama field buttons
+  $("btnAddPathExisting").click(); await sleep(40);
+  const selSearch = d.querySelector("#modalBody .sel-search");
+  if (selSearch) {
+    const totalOpts = d.querySelectorAll("#apSource option").length;
+    selSearch.value = "gob";
+    selSearch.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    const visible = [...d.querySelectorAll("#apSource option")].filter(o => !o.hidden).length;
+    visible > 0 && visible < totalOpts ? ok(`select search filters (${visible}/${totalOpts} visible for "gob")`) : fail("select search filter broken");
+  } else fail("big dropdown missing search box");
+  $("btnCloseModal").click(); await sleep(30);
+
+  w.fetch = async (url, opts) => {
+    const p = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+    return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ text: p.includes("bio") ? "AI-BIO: wrought by the local model." : "AI-FIELD-TEXT" }) } }) };
+  };
+  const gobNode2 = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
+  gobNode2.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
+  gobNode2.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+  await sleep(50);
+  d.getElementById("btnEditCreature").click(); await sleep(40);
+  const aiBtns = ["ecBioAi", "ecTagsAi", "ecHabitatAi", "ecDietAi", "ecBehavAi", "ecCombatAi"].filter(id => d.getElementById(id)).length;
+  aiBtns === 6 ? ok("edit entry modal has 6 Ollama field buttons") : fail("edit entry Ollama buttons missing: " + aiBtns);
+  d.getElementById("ecBioAi").click(); await sleep(60);
+  String(d.getElementById("ecBio").value).startsWith("AI-BIO") ? ok("Ollama bio button fills the species bio field") : fail("Ollama field fill broken: " + d.getElementById("ecBio").value);
+  $("btnCloseModal").click(); await sleep(30);
+  w.fetch = undefined;
+
   const bootMs = Date.now() - w.__BOOT_T0__;
   bootMs < 8000 ? ok(`perf: full boot + render in ${bootMs}ms (< 8000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 

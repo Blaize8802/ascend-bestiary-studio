@@ -565,8 +565,10 @@ function openNodeContextMenu(cx, cy, sp) {
 function openNotesModal(sp) {
   const c = getCreature(sp); if (!c) return;
   openModal(`Notes — ${escapeHtml(displayName(c))}`, `
+    <label class="block text-xs text-slate-400 mb-1">Notes${ollamaMiniBtnHtml("spNotesAi", "Draft curation notes with Ollama")}</label>
     <textarea id="spNotes" rows="6" class="w-full px-3 py-2 rounded-lg bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" placeholder="Curation notes, to-do, playtest observations...">${escapeHtml(c.notes || "")}</textarea>
     <div class="flex justify-end gap-2 mt-2"><button id="btnSaveNotes" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 text-xs font-semibold">Save Notes</button></div>`);
+  bindOllamaField("spNotesAi", "spNotes", () => `Draft 2-3 short curation notes (to-do, playtest observations, balance watchpoints) for bestiary species "${c.species}", Tier ${c.tier}, ${c.rarity}, one note per line starting with "- ".`);
   loader.$("btnSaveNotes").addEventListener("click", () => {
     pushUndoSnapshot("Notes");
     c.notes = loader.$("spNotes").value;
@@ -1031,7 +1033,53 @@ function renderAll() {
 // =========================================================================
 // MODALS
 // =========================================================================
-function openModal(t, html) { const bd = document.getElementById("modalBackdrop"); document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; bd.classList.remove("hidden"); bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "modalTitle"); state._lastFocus = document.activeElement; const f = bd.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 0); }
+function openModal(t, html) { const bd = document.getElementById("modalBackdrop"); document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = html; bd.classList.remove("hidden"); bd.setAttribute("role", "dialog"); bd.setAttribute("aria-modal", "true"); bd.setAttribute("aria-labelledby", "modalTitle"); state._lastFocus = document.activeElement; enhanceSelects(document.getElementById("modalBody")); const f = bd.querySelector("input, select, textarea, button"); if (f) setTimeout(() => f.focus(), 0); }
+
+// Wrap long <select> lists with a search box that filters options as you type.
+function enhanceSelects(root) {
+  if (!root) return;
+  root.querySelectorAll("select").forEach(sel => {
+    if (sel.options.length < 12 || sel.dataset.searchBound) return;
+    sel.dataset.searchBound = "1";
+    const wrap = document.createElement("div");
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = `Type to search ${sel.options.length} options…`;
+    inp.className = "sel-search w-full px-2.5 py-1.5 mb-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs";
+    inp.setAttribute("aria-label", "Filter dropdown options");
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(inp); wrap.appendChild(sel);
+    inp.addEventListener("input", () => {
+      const qv = inp.value.trim().toLowerCase();
+      [...sel.options].forEach(o => { o.hidden = !!qv && !o.textContent.toLowerCase().includes(qv); });
+      if (qv && (!sel.selectedOptions[0] || sel.selectedOptions[0].hidden)) {
+        const first = [...sel.options].find(o => !o.hidden);
+        if (first) sel.value = first.value;
+      }
+    });
+  });
+}
+
+// ✦ Ollama mini-button + binder for editable text fields.
+function ollamaMiniBtnHtml(id, title) {
+  return `<button id="${id}" type="button" title="${title}" class="ml-1.5 px-1.5 py-0.5 rounded bg-purple-500/10 border border-purple-400/40 text-purple-200 text-[10px] hover:bg-purple-500/25 align-middle">&#10022; Ollama</button>`;
+}
+function bindOllamaField(btnId, fieldId, buildPrompt) {
+  const btn = loader.$(btnId);
+  if (!btn || btn.dataset.ollamaBound) return;
+  btn.dataset.ollamaBound = "1";
+  btn.addEventListener("click", async () => {
+    const field = loader.$(fieldId);
+    if (!field) return;
+    btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Consulting model…";
+    try {
+      const out = await ollamaChat(`${buildPrompt()} Respond as JSON: {"text": "..."}`);
+      if (out && typeof out.text === "string" && out.text.trim()) field.value = out.text.trim();
+      else throw new Error("model returned no text");
+    } catch (err) { showToast(`Ollama field failed: ${err.message}`, "error"); }
+    btn.disabled = false; btn.innerHTML = old;
+  });
+}
 function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
 
 function openSkillModal(existing = null) {
@@ -1039,12 +1087,12 @@ function openSkillModal(existing = null) {
   const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
   openModal(isNew ? "+ Create New Skill" : `Edit Skill: ${sk.name}`, `
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Skill Name</label><input id="skName" type="text" value="${escapeHtml(sk.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Skill Name${ollamaMiniBtnHtml("skNameAi", "Invent a skill name with Ollama")}</label><input id="skName" type="text" value="${escapeHtml(sk.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Activation</label><select id="skAct" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${SKILL_ACT_OPTIONS.map(a=>`<option value="${a}" ${sk.activation===a?"selected":""}>${a}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Learning Rank</label><select id="skRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${SKILL_RANK_OPTIONS.map(r=>`<option value="${r}" ${sk.learning_rank===r?"selected":""}>${r}</option>`).join("")}</select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Skill Tags (comma-sep)</label><input id="skTags" type="text" value="${escapeHtml((sk.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Skill Tags (comma-sep)${ollamaMiniBtnHtml("skTagsAi", "Suggest skill tags with Ollama")}</label><input id="skTags" type="text" value="${escapeHtml((sk.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Max Level</label><input id="skMaxLvl" type="number" min="1" value="${sk.max_level||5}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Milestone Upgrade</label><input id="skMilestone" type="text" value="${escapeHtml(sk.milestone_evolution?.evolves_to||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
@@ -1057,8 +1105,8 @@ function openSkillModal(existing = null) {
       <div><label class="block text-slate-400 mb-1">Flat Stat/Def Buffs per Level (JSON)</label><textarea id="skFlat" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(sk.stat_buffs?.flat||{}))}</textarea></div>
       <div><label class="block text-slate-400 mb-1">% Buffs per Level (JSON)</label><textarea id="skPct" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(sk.stat_buffs?.percent||{}))}</textarea></div>
     </div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Effort Trigger</label><input id="skTrigger" type="text" value="${escapeHtml(sk.effort_trigger||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Effect</label><textarea id="skEffect" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(sk.effect)}</textarea></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Effort Trigger${ollamaMiniBtnHtml("skTriggerAi", "Write effort trigger with Ollama")}</label><input id="skTrigger" type="text" value="${escapeHtml(sk.effort_trigger||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Effect${ollamaMiniBtnHtml("skEffectAi", "Write skill effect with Ollama")}</label><textarea id="skEffect" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(sk.effect)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSkill" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skill</button></div>
   `);
   function syncActVisibility() {
@@ -1069,6 +1117,11 @@ function openSkillModal(existing = null) {
   syncActVisibility();
   loader.$("skAct").addEventListener("change", syncActVisibility);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  const skCtx = () => `skill "${loader.$("skName").value.trim()}", activation ${loader.$("skAct").value}, learning rank ${loader.$("skRank").value}, tags "${loader.$("skTags").value}", damage types "${loader.$("skDmgTypes").value}", base power ${loader.$("skPower").value}, cost "${loader.$("skCost").value}"`;
+  bindOllamaField("skNameAi", "skName", () => `Invent ONE short evocative skill name (2-4 words) for a creature bestiary skill with activation ${loader.$("skAct").value} and tags "${loader.$("skTags").value}". Reply with the name only as text.`);
+  bindOllamaField("skTagsAi", "skTags", () => `Suggest 2-4 comma-separated tags for a creature bestiary skill: ${skCtx()}. No numbering.`);
+  bindOllamaField("skEffectAi", "skEffect", () => `Write a concise skill effect description (1-2 sentences) for a creature bestiary skill: ${skCtx()}.`);
+  bindOllamaField("skTriggerAi", "skTrigger", () => `Write a short effort trigger condition (max 12 words, starts with a verb) for a creature bestiary skill: ${skCtx()}.`);
   loader.$("btnSaveSkill").addEventListener("click", () => {
     const name = loader.$("skName").value.trim(); if (!name) { showToast("Enter a skill name.", "warn"); return; }
     try {
@@ -1101,7 +1154,7 @@ function openEquipModal(existing = null) {
   const eq = existing || { equip_id: "", name: "", slot: "Weapon", damage_types: ["Physical - Slash"], physical_damage: 25, elemental_damage: {}, status_buildup: {}, defense_bonuses: {}, notes: "" };
   openModal(isNew ? "+ New Equipment" : `Edit Equipment: ${eq.name}`, `
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Item Name</label><input id="eqName" type="text" value="${escapeHtml(eq.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Item Name${ollamaMiniBtnHtml("eqNameAi", "Invent an item name with Ollama")}</label><input id="eqName" type="text" value="${escapeHtml(eq.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Slot</label><select id="eqSlot" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${EQUIP_SLOTS.map(s=>`<option value="${s}" ${eq.slot===s?"selected":""}>${s}</option>`).join("")}</select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -1109,10 +1162,12 @@ function openEquipModal(existing = null) {
       <div><label class="block text-slate-400 mb-1">Physical Damage</label><input id="eqPhy" type="number" value="${eq.physical_damage||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Bonuses (JSON)</label><textarea id="eqDef" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(eq.defense_bonuses||{}))}</textarea></div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Notes</label><textarea id="eqNotes" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(eq.notes)}</textarea></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Notes${ollamaMiniBtnHtml("eqNotesAi", "Write item notes with Ollama")}</label><textarea id="eqNotes" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(eq.notes)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveEquip" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Item</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  bindOllamaField("eqNameAi", "eqName", () => `Invent ONE short evocative equipment item name (2-4 words) for a creature bestiary item in slot "${loader.$("eqSlot").value}" with damage types "${loader.$("eqDmg").value}". Reply with the name only as text.`);
+  bindOllamaField("eqNotesAi", "eqNotes", () => `Write concise bestiary equipment notes (1-2 sentences, practical + flavorful) for item "${loader.$("eqName").value.trim()}", slot "${loader.$("eqSlot").value}", damage types "${loader.$("eqDmg").value}", physical damage ${loader.$("eqPhy").value}, defense bonuses "${loader.$("eqDef").value.slice(0,120)}".`);
   loader.$("btnSaveEquip").addEventListener("click", () => {
     const name = loader.$("eqName").value.trim(); if (!name) return;
     try {
@@ -1461,18 +1516,25 @@ function openEditCreatureModal(c) {
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Tags</label><input id="ecTags" type="text" value="${escapeHtml((c.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Habitat</label><input id="ecHabitat" type="text" value="${escapeHtml(c.habitat)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Diet</label><input id="ecDiet" type="text" value="${escapeHtml(c.diet)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Behavior</label><input id="ecBehav" type="text" value="${escapeHtml(c.behavior)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Tags${ollamaMiniBtnHtml("ecTagsAi", "Suggest tags with Ollama")}</label><input id="ecTags" type="text" value="${escapeHtml((c.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Habitat${ollamaMiniBtnHtml("ecHabitatAi", "Write habitat with Ollama")}</label><input id="ecHabitat" type="text" value="${escapeHtml(c.habitat)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Diet${ollamaMiniBtnHtml("ecDietAi", "Write diet with Ollama")}</label><input id="ecDiet" type="text" value="${escapeHtml(c.diet)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Behavior${ollamaMiniBtnHtml("ecBehavAi", "Write behavior with Ollama")}</label><input id="ecBehav" type="text" value="${escapeHtml(c.behavior)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Size / Height</label><input id="ecSize" type="text" value="${escapeHtml(c.size_height)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Combat Style</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Combat Style${ollamaMiniBtnHtml("ecCombatAi", "Write combat style with Ollama")}</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Stats (JSON)</label><textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea></div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Species Bio</label><textarea id="ecBio" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
+  bindOllamaField("ecBioAi", "ecBio", () => `Write a vivid 1-2 sentence bestiary species bio (max 40 words) for a creature: ${ecCtx()}. No name prefix, just the bio.`);
+  bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
+  bindOllamaField("ecHabitatAi", "ecHabitat", () => `Write a short habitat description (max 10 words) for: ${ecCtx()}.`);
+  bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
+  bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
+  bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
       const newName = loader.$("ecName").value.trim();
@@ -1504,10 +1566,11 @@ function openEditPathModal(evo) {
       <div><label class="block text-slate-400 mb-1">Combat Stats (JSON)</label><textarea id="epCombat" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(req.combat_stats||{}))}</textarea></div>
       <div><label class="block text-slate-400 mb-1">Defense Stats Reqs (JSON)</label><textarea id="epDef" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(req.defense_stats||{}))}</textarea></div>
     </div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">How ${escapeHtml(evo.source_species)} Becomes ${escapeHtml(evo.target_species)} (Origin Bio)</label><textarea id="epLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(evo.evolution_lore||"")}</textarea></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">How ${escapeHtml(evo.source_species)} Becomes ${escapeHtml(evo.target_species)} (Origin Bio)${ollamaMiniBtnHtml("epLoreAi", "Write origin lore with Ollama")}</label><textarea id="epLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(evo.evolution_lore||"")}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSavePath" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Path</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {
     try {
       evo.requirements.combat_stats = JSON.parse(loader.$("epCombat").value||"{}");

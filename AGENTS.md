@@ -220,7 +220,10 @@ Find by function name (line numbers drift — grep instead):
   `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`
 - Modals/tools: `openAnalyticsModal`, `openBalanceLabModal`, `openEcosystemLab`,
   `interactionMatrixModal`, `openPlayToolsModal`, `openSimulatorModal`, `openTrainingDataModal`,
-  `openExportCenterModal`, `openPromptsModal`, `openLintModal`
+  `openExportCenterModal`, `openPromptsModal`, `openLintModal`. `openModal()` auto-wraps
+  long `<select>`s with a search box (`enhanceSelects()`); `bindOllamaField()` +
+  `ollamaMiniBtnHtml()` add ✦ Ollama fill buttons to editable text fields (edit entry,
+  notes, skill/equipment editors, path lore).
 - Training data: `sftRecords()`, `dpoPairs()`, `negativeExamples()`, `critiquePrompt()`,
   `evalSplit()`, `promptHash()`
 - Prompts: `promptRulesBlock()`, `outputContract()`, `promptTemplates()`, `TEMPLATE_USES`,

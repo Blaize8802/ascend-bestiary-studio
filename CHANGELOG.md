@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Import safety net** — the import preview now shows per-record JSON-schema violation
+  counts (with the first issues), warns about unrecognized top-level keys, always runs
+  dataset migration, and stores an automatic pre-import backup in IndexedDB before applying;
+  Import / Export gains a "Restore pre-import backup" button. Multi-file import now dedupes
+  by species / node_id / skill_id / equip_id instead of creating duplicates. New exports:
+  filtered-selection JSON and a spreadsheet-friendly roster CSV.
 - **Ollama client hardening** — all Ollama calls now share one client with a 120s timeout
   (a hung model can no longer block the UI), one automatic retry for transient failures,
   malformed-stream-chunk counting, a rolling last-10 error log in the tinder health line,

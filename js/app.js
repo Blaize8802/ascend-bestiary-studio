@@ -1949,6 +1949,9 @@ function openImportExportModal() {
         <button id="expEquip" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download equipment.json (${state.equipment.length})</button>
         <button id="expTrainDefs" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download training_definitions.json</button>
         <button id="expBundle" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Download full bundle (schema 3)</button>
+        <button id="expFilteredJson" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100" title="Export only the species matching the current search + tier/rarity/lineage filters">Download filtered selection (JSON)</button>
+        <button id="expRosterCsv" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100" title="Spreadsheet-friendly CSV of the roster">Download roster CSV</button>
+        <button id="btnRestoreBackup" class="w-full py-2 rounded-lg bg-sky-500/10 border border-sky-400/30 text-sky-200" title="Restore the automatic snapshot taken before the last import">Restore pre-import backup</button>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3.5 space-y-2.5">
         <div class="font-semibold text-sky-200">Import JSON</div>
@@ -1964,6 +1967,45 @@ function openImportExportModal() {
   loader.$("expEquip").addEventListener("click", () => downloadText("equipment.json", JSON.stringify(state.equipment, null, 2)));
   loader.$("expTrainDefs").addEventListener("click", () => downloadText("training_definitions.json", JSON.stringify(state.trainingDefs, null, 2)));
   loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 3, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions }, null, 2)));
+  loader.$("expFilteredJson").addEventListener("click", () => {
+    const sel = getFilteredCreatures();
+    if (!sel.length) { showToast("No species match the current filters.", "warn"); return; }
+    downloadText("ascend_filtered_selection.json", JSON.stringify({ schema: 3, exported_at: new Date().toISOString(), creatures: cloneDeep(sel) }, null, 2));
+    showToast(`Exported ${sel.length} filtered species.`, "success");
+  });
+  loader.$("expRosterCsv").addEventListener("click", () => {
+    const esc = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const header = ["species", "tier", "rarity", "danger_rank", "power", "habitat", "tags", "skills", "MaxHealth", "MaxStamina", "MaxMana", "STR", "DEX", "AGI", "CON", "END"];
+    const rows = state.creatures.map(c => {
+      const b = c.base_stats || {};
+      return [displayName(c), c.tier, c.rarity, c.danger_rank, powerScore(c), c.habitat, (c.tags || []).join("|"), (c.species_skills || []).map(e => (getSkill(e.skill_id) || {}).name || e.skill_id).join("|"), b.MaxHealth ?? "", b.MaxStamina ?? "", b.MaxMana ?? "", b.STR ?? "", b.DEX ?? "", b.AGI ?? "", b.CON ?? "", b.END ?? ""].map(esc).join(",");
+    });
+    downloadText("ascend_roster.csv", [header.join(","), ...rows].join("\n"));
+    showToast(`Roster CSV exported (${state.creatures.length} species).`, "success");
+  });
+  loader.$("btnRestoreBackup").addEventListener("click", () => {
+    try {
+      const open = indexedDB.open("ascend_images", 1);
+      open.onupgradeneeded = () => { const db = open.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
+      open.onsuccess = () => {
+        const db = open.result;
+        const rq = db.transaction("kv", "readonly").objectStore("kv").get("pre_import_backup");
+        rq.onsuccess = () => {
+          const snap = rq.result;
+          if (!snap) { showToast("No pre-import backup stored yet.", "warn"); return; }
+          confirmModal("Restore pre-import backup?", `Snapshot taken ${new Date(snap.at).toLocaleString()} — replaces the current dataset (undoable).`, () => {
+            pushUndoSnapshot("Restore backup");
+            state.creatures = snap.creatures; state.evolutions = snap.evolutions; state.skills = snap.skills; state.equipment = snap.equipment;
+            if (snap.trainingDefs) state.trainingDefs = snap.trainingDefs;
+            if (Array.isArray(snap.regions)) state.regions = snap.regions;
+            state.nodePositions = {}; computeAutoLayout();
+            saveStateLocal(); closeModal(); renderAll();
+            showToast("Pre-import backup restored.", "success");
+          });
+        };
+      };
+    } catch (e) { showToast("Backup restore unavailable in this browser.", "warn"); }
+  });
   loader.$("btnTriggerImport").addEventListener("click", () => loader.$("fileImportInput").click());
   loader.$("btnResetDefaults").addEventListener("click", () => confirmModal("Reset to factory data?", "This replaces all current creatures, paths, skills and equipment with the bundled defaults. You can undo afterwards.", () => {
     pushUndoSnapshot("Reset");
@@ -2141,16 +2183,18 @@ function initEvents() {
     }
     let done = 0;
     const merged = { creatures: [], evolutions: [], skills: [], equipment: [] };
+    const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set() };
+    const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
     files.forEach(f => {
       const r = new FileReader();
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
           migrateDataset(d);
-          if (Array.isArray(d.creatures)) merged.creatures.push(...d.creatures);
-          if (Array.isArray(d.evolutions)) merged.evolutions.push(...d.evolutions);
-          if (Array.isArray(d.skills)) merged.skills.push(...d.skills);
-          if (Array.isArray(d.equipment)) merged.equipment.push(...d.equipment);
+          if (Array.isArray(d.creatures)) d.creatures.forEach(c => { const k = keyOf.creatures(c); if (k && !seen.creatures.has(k)) { seen.creatures.add(k); merged.creatures.push(c); } });
+          if (Array.isArray(d.evolutions)) d.evolutions.forEach(e => { const k = keyOf.evolutions(e); if (k && !seen.evolutions.has(k)) { seen.evolutions.add(k); merged.evolutions.push(e); } });
+          if (Array.isArray(d.skills)) d.skills.forEach(s => { const k = keyOf.skills(s); if (k && !seen.skills.has(k)) { seen.skills.add(k); merged.skills.push(s); } });
+          if (Array.isArray(d.equipment)) d.equipment.forEach(eq => { const k = keyOf.equipment(eq); if (k && !seen.equipment.has(k)) { seen.equipment.add(k); merged.equipment.push(eq); } });
           if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
         } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
         if (++done === files.length) {
@@ -2615,16 +2659,38 @@ function detectImportPlan(d) {
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }
+function schemaIssueCounts(plan) {
+  const schemas = (window.ASCEND_DATA && window.ASCEND_DATA.schemas) || {};
+  const map = { creatures: "creatures", evolutions: "evolutions", skills: "skills", equipment: "equipment" };
+  const out = {};
+  Object.entries(map).forEach(([k, f]) => {
+    const fileSchema = schemas[f], entry = fileSchema && fileSchema.items;
+    if (!entry || !Array.isArray(plan[k])) return;
+    let bad = 0, first = [];
+    plan[k].forEach(rec => {
+      const v = window.ASCEND_RULES.validateAgainstSchema(rec, entry, k);
+      if (v.length) { bad++; if (first.length < 2) first = first.concat(v.slice(0, 2)); }
+    });
+    if (bad) out[k] = { bad, first };
+  });
+  return out;
+}
 function openImportDiffModal(d) {
+  migrateDataset(d);
+  const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
+    ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "next_order_rules", "nodePositions"].includes(k))
+    : [];
   const det = detectImportPlan(d);
   if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment arrays, training definitions, or a schema-2/3 bundle.", "error"); return; }
   const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
+  const schemaIssues = schemaIssueCounts(det.plan);
   const sections = Object.entries(det.plan).map(([k, v]) => {
     if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Replaces tag / condition / mechanic definitions.</div></div>`;
     const s = diffArraySummary(state[k], v, keyFns[k]);
     const issues = k !== "trainingDefs" && k !== "equipment"
       ? validateDataset(k === "creatures" ? v : state.creatures, k === "evolutions" ? v : state.evolutions, k === "skills" ? v : state.skills, state.equipment, state.trainingDefs).filter(i => i.sev === "error")
       : [];
+    const sch = schemaIssues[k];
     return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs space-y-1">
       <div class="font-semibold text-slate-100">${escapeHtml(k)} (${v.length})</div>
       <div class="flex gap-2 flex-wrap text-[11px]">
@@ -2634,22 +2700,37 @@ function openImportDiffModal(d) {
         <span class="text-slate-500">${s.unchanged} unchanged</span>
       </div>
       ${issues.length ? `<div class="text-rose-300">&#9888; ${issues.length} validation error(s) in incoming data (first 3): <ul class="list-disc ml-4">${issues.slice(0, 3).map(i => `<li>${escapeHtml(i.msg)}</li>`).join("")}</ul></div>` : ""}
+      ${sch ? `<div class="text-amber-300">&#9888; ${sch.bad} record(s) violate the ${escapeHtml(k)} schema (first issues): ${escapeHtml(sch.first.join(" | "))}</div>` : ""}
     </div>`;
   }).join("");
+  const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-amber-300 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-1.5">Unrecognized top-level keys will be ignored: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
   openModal("Import Preview", `
-    <p class="text-xs text-slate-400">Nothing is applied until you confirm. You can undo afterwards.</p>
+    <p class="text-xs text-slate-400">Nothing is applied until you confirm. A safety backup of the current dataset is stored before applying — you can restore it from Import / Export. You can also undo afterwards.</p>
+    ${unknownNote}
     <div class="space-y-2">${sections}</div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 font-semibold text-xs">Apply Import</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnApplyImport").addEventListener("click", () => {
+    storePreImportBackup();
     pushUndoSnapshot("Import");
     Object.entries(det.plan).forEach(([k, v]) => { state[k] = v; });
     if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
     setImportBaseline();
     saveStateLocal(); closeModal(); renderAll();
-    showToast("Import applied.", "success");
+    showToast("Import applied — a backup of the previous dataset was stored (Import / Export → restore).", "success");
   });
+}
+function storePreImportBackup() {
+  try {
+    const snapshot = { at: new Date().toISOString(), creatures: cloneDeep(state.creatures), evolutions: cloneDeep(state.evolutions), skills: cloneDeep(state.skills), equipment: cloneDeep(state.equipment), trainingDefs: cloneDeep(state.trainingDefs), regions: cloneDeep(state.regions) };
+    const open = indexedDB.open("ascend_images", 1);
+    open.onupgradeneeded = () => { const db = open.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
+    open.onsuccess = () => {
+      const db = open.result;
+      try { db.transaction("kv", "readwrite").objectStore("kv").put(snapshot, "pre_import_backup"); } catch (e) {}
+    };
+  } catch (e) {}
 }
 
 // --- Fallen gallery ---

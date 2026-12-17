@@ -353,6 +353,39 @@ function appearanceImagePrompt(c) {
   const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
   return ("Full-body concept art of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Single creature, anatomically coherent silhouette, full subject visible, centered composition, simple neutral background, no text, no labels, no watermark.").replace(/\s+/g, " ").trim();
 }
+function powerEstimatePrompt(c) {
+  const R = window.ASCEND_RULES;
+  const probe = JSON.parse(JSON.stringify(c || {}));
+  const currentPower = powerScore(probe);
+  const bands = R.powerBandsByDanger(state.creatures, powerScore);
+  const ladder = R.DANGER_RANKS.map(r => `${r}: ${R.DANGER_BANDS.map(b => { const x = bands[`${r}-${b}`]; return `${b} ${x ? `${x.lo}-${x.hi} (n=${x.count})` : "no roster sample"}`; }).join(" | ")}`).join("\n");
+  const peers = state.creatures.filter(x => x.species !== probe.species).map(x => ({ species:x.species, danger_rank:R.dangerBandKey(x.danger_rank), power:powerScore(x), tier:x.tier, role:x.combat_style, tags:(x.tags || []).slice(0,5) })).sort((a,b) => Math.abs(a.power-currentPower)-Math.abs(b.power-currentPower)).slice(0,8);
+  return [
+    "Estimate the best danger rank + band for this creature. Return JSON only: {\"danger_rank\":\"C-Mid\",\"rationale\":\"brief evidence\",\"confidence\":\"low|medium|high\"}.",
+    "Use the bestiary\'s own calibration. Similar danger rank means similar combat power; tier is evolution progress, not strength. The deterministic power score is supplied as context, not as the only criterion. Consider stats, defenses, combat style, tags, and abilities.",
+    `Current calculated power: ${currentPower}. Current rank: ${R.dangerBandKey(probe.danger_rank)}.`,
+    "Roster-derived power ranges (rank + band):", ladder,
+    "Nearest roster examples by calculated power:", JSON.stringify(peers),
+    "Creature to assess:", JSON.stringify({ species:probe.species, tier:probe.tier, danger_rank:probe.danger_rank, rarity:probe.rarity, base_stats:probe.base_stats, defense_stats:probe.defense_stats, species_skills:probe.species_skills, combat_style:probe.combat_style, tags:probe.tags, habitat:probe.habitat, tool_use:probe.tool_use })
+  ].join("\n\n");
+}
+function parsePowerEstimate(raw) {
+  let value = raw;
+  if (typeof raw === "string") {
+    const clean = raw.replace(/^```[a-z]*\\s*/i, "").replace(/\\s*```$/, "").trim();
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a JSON rank estimate"); value = JSON.parse(m[0]); }
+  }
+  const rank = String(value?.danger_rank || value?.rank || "").trim().toUpperCase().replace(/\\s+/g, "-");
+  if (!/^(F|D|C|B|A|S|SS|SSS)-(LOW|MID|HIGH)$/.test(rank)) throw new Error("Model returned an invalid danger_rank: " + rank);
+  const rationale = String(value.rationale || value.reason || "").trim().slice(0, 500);
+  const confidence = ["low","medium","high"].includes(String(value.confidence || "").toLowerCase()) ? String(value.confidence).toLowerCase() : "medium";
+  return { danger_rank: rank.replace(/-(LOW|MID|HIGH)$/, (_, b) => "-" + b[0] + b.slice(1).toLowerCase()), rationale, confidence };
+}
+async function draftPowerEstimate(c, providerFn = tinderProviderText) {
+  if (!c) throw new Error("Creature not found");
+  const raw = await providerFn(powerEstimatePrompt(c));
+  return parsePowerEstimate(raw);
+}
 async function draftAppearanceText(c, providerFn = tinderProviderText) {
   if (!c) throw new Error("Creature not found");
   const prompt = "Write one vivid, biologically coherent appearance paragraph (55-90 words) for this bestiary creature. Describe silhouette, anatomy, surface/texture, color palette, eyes, distinctive visual traits, and scale. Keep it visual, concrete, and consistent with its habitat and behavior. Do not mention stats, game mechanics, art style, text, labels, or image prompts. Return only the paragraph.\n\n" + JSON.stringify({ species:c.species, tier:c.tier, rarity:c.rarity, habitat:c.habitat, size_height:c.size_height, tags:c.tags, behavior:c.behavior, combat_style:c.combat_style, existing_appearance:c.appearance || "" });
@@ -2122,7 +2155,7 @@ function openEditCreatureModal(c) {
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Danger Rank</label><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
+      <div><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-slate-400">Danger Rank</label><button id="btnPowerEstimateAi" class="px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Ask the selected AI provider to estimate the danger rank using the roster power ladder">✦ AI estimate</button></div><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -2135,6 +2168,7 @@ function openEditCreatureModal(c) {
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Stats (JSON)</label><textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea></div>
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
+    <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
       <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-400">Appearance</label><div class="flex gap-1"><button id="btnAppearanceAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Draft using the provider and model selected in Monster Tinder">✦ AI draft</button><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]" title="Copy a ready-to-use image-generation prompt">Copy image prompt</button></div></div><textarea id="ecAppearance" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Silhouette, anatomy, textures, colors, distinctive features...">${escapeHtml(c.appearance || "")}</textarea></div>
@@ -2153,6 +2187,25 @@ function openEditCreatureModal(c) {
   };
   ["ecTier", "ecDefs"].forEach(id => loader.$(id).addEventListener("input", updPowerPreview));
   updPowerPreview();
+  loader.$("btnPowerEstimateAi").addEventListener("click", async () => {
+    const button = loader.$("btnPowerEstimateAi"), panel = loader.$("ecPowerEstimate");
+    button.disabled = true; button.textContent = "Estimating…"; panel.classList.remove("hidden"); panel.textContent = "Comparing this creature with the roster power ladder…";
+    try {
+      const probe = JSON.parse(JSON.stringify(c));
+      probe.species = loader.$("ecName").value.trim() || c.species;
+      probe.tier = Math.max(1, Number(loader.$("ecTier").value) || 1);
+      probe.danger_rank = loader.$("ecRank").value;
+      probe.tags = loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean);
+      probe.habitat = loader.$("ecHabitat").value;
+      probe.combat_style = loader.$("ecCombat").value;
+      probe.appearance = loader.$("ecAppearance").value;
+      probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}");
+      const estimate = await draftPowerEstimate(probe);
+      panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion: <b class="text-amber-200">${escapeHtml(estimate.danger_rank)}</b> · confidence ${escapeHtml(estimate.confidence)}</span><button id="btnApplyPowerEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">AI-assisted estimate; compare with the deterministic power preview and review before saving.</p>`;
+      loader.$("btnApplyPowerEstimate").addEventListener("click", () => { loader.$("ecRank").value = estimate.danger_rank; updPowerPreview(); showToast("Suggested danger rank applied to the editor. Save to persist.", "success"); });
+    } catch (err) { panel.textContent = "AI estimate failed: " + (err.message || err); }
+    finally { button.disabled = false; button.textContent = "✦ AI estimate"; }
+  });
   const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
   bindOllamaField("ecBioAi", "ecBio", () => `Write a vivid 1-2 sentence bestiary species bio (max 40 words) for a creature: ${ecCtx()}. No name prefix, just the bio.`);
   bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
@@ -7185,6 +7238,9 @@ window.__rearrangeTest = {
   rosterCsvText: () => rosterCsvText(),
   appearanceImagePrompt: species => appearanceImagePrompt(getCreature(species)),
   draftAppearanceText: (species, fn) => draftAppearanceText(getCreature(species), fn),
+  powerEstimatePrompt: species => powerEstimatePrompt(getCreature(species)),
+  draftPowerEstimate: (species, fn) => draftPowerEstimate(getCreature(species), fn),
+  parsePowerEstimate: raw => parsePowerEstimate(raw),
   normalizeTinderCreature: c => tinderNormalize(c)
 };
 })();

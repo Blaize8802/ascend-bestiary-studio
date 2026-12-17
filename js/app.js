@@ -2130,7 +2130,10 @@ function openEditCreatureModal(c) {
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Stats (JSON)</label><textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea></div>
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+      <div><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
+      <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-400">Appearance</label><div class="flex gap-1"><button id="btnAppearanceAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Draft using the provider and model selected in Monster Tinder">✦ AI draft</button><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]" title="Copy a ready-to-use image-generation prompt">Copy image prompt</button></div></div><textarea id="ecAppearance" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Silhouette, anatomy, textures, colors, distinctive features...">${escapeHtml(c.appearance || "")}</textarea></div>
+    </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
@@ -2152,6 +2155,19 @@ function openEditCreatureModal(c) {
   bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
+  loader.$("btnAppearanceAi").addEventListener("click", async () => {
+    const b = loader.$("btnAppearanceAi"); b.disabled = true; b.textContent = "Drafting…";
+    try {
+      const ctx = { ...c, species: loader.$("ecName").value.trim(), habitat: loader.$("ecHabitat").value, size_height: loader.$("ecSize").value, tags: loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean), appearance: loader.$("ecAppearance").value };
+      loader.$("ecAppearance").value = await draftAppearanceText(ctx);
+      showToast("Appearance draft filled for review. Save the entry to persist it.", "success");
+    } catch (err) { showToast("Appearance draft failed: " + (err.message || err), "error"); }
+    finally { b.disabled = false; b.textContent = "✦ AI draft"; }
+  });
+  loader.$("btnAppearanceCopy").addEventListener("click", () => {
+    const ctx = { ...c, species: loader.$("ecName").value.trim(), habitat: loader.$("ecHabitat").value, size_height: loader.$("ecSize").value, tags: loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean), appearance: loader.$("ecAppearance").value };
+    copyToClipboard(appearanceImagePrompt(ctx), "image-generation prompt");
+  });
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
       const newName = loader.$("ecName").value.trim();
@@ -2165,7 +2181,7 @@ function openEditCreatureModal(c) {
       c.habitat = loader.$("ecHabitat").value.trim(); c.diet = loader.$("ecDiet").value.trim();
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
       c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
-      c.flavor_bio = loader.$("ecBio").value.trim();
+      c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
     } catch (e) { showToast("Invalid JSON in Defense Stats.", "error"); }
   });

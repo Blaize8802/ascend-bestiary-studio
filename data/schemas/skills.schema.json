@@ -8,7 +8,8 @@
       "skill_id",
       "name",
       "activation",
-      "stat_buffs"
+      "stat_buffs",
+      "danger_rank"
     ],
     "properties": {
       "skill_id": {

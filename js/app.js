@@ -7132,6 +7132,16 @@ window.__rearrangeTest = {
   graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph"),
   radarGroups: () => RADAR_GROUPS.map(g => ({ label: g.label, keys: g.keys.slice() })),
   allStatKeys: () => ALL_STAT_KEYS.slice(),
-  printRadarHtml: c => printRadarHtml(c)
+  printRadarHtml: c => printRadarHtml(c),
+  primeExamples: () => state.creatures.filter(isPrimeExample).map(c => c.species),
+  getCreature: species => getCreature(species),
+  setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
+  buildSavePayload: () => buildSavePayload(),
+  tinderPrompt: () => tinderPrompt(),
+  tinderAutoAttach: target => tinderAutoAttach(target),
+  fieldGuideHtml: () => fieldGuideHtml(),
+  shareSnapshotHtml: () => shareSnapshotHtml(),
+  printableCardSvg: c => printableCardSvg(c),
+  rosterCsvText: () => rosterCsvText()
 };
 })();

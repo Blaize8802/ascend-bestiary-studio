@@ -76,7 +76,14 @@ function migrateDataset(p) {
       if (c.names.en !== c.species && speciesKeys.has(c.names.en.toLowerCase())) c.names.en = c.species;
     });
   }
-  if (Array.isArray(p.skills)) p.skills.forEach(s => { if (!s.requires) s.requires = []; });
+  if (Array.isArray(p.skills)) p.skills.forEach(s => {
+    if (!s.requires) s.requires = [];
+    if (s.cost && typeof s.cost === "object" && !Array.isArray(s.cost)) s.cost = Object.entries(s.cost).map(([k, v]) => `${v} ${k.replace(/^num_/, "")}`).join(", ") || "";
+    else if (typeof s.cost !== "string") s.cost = "";
+    if (!Array.isArray(s.damage_types)) s.damage_types = s.damage_types ? [String(s.damage_types)] : [];
+    if (typeof s.effect !== "string") s.effect = "";
+    if (!s.stat_buffs || typeof s.stat_buffs !== "object" || Array.isArray(s.stat_buffs)) s.stat_buffs = { flat: {}, percent: {} };
+  });
   if (Array.isArray(p.equipment)) p.equipment.forEach(e => { if (!e.set_bonus) e.set_bonus = null; });
   return p;
 }
@@ -1170,16 +1177,18 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
   const btn = loader.$(btnId);
   if (!btn || btn.dataset.ollamaBound) return;
   btn.dataset.ollamaBound = "1";
+  if (!btn.dataset.ollamaLabel) btn.dataset.ollamaLabel = btn.innerHTML;
   btn.addEventListener("click", async () => {
     const field = loader.$(fieldId);
     if (!field) return;
-    btn.disabled = true; const old = btn.innerHTML; btn.textContent = "Consulting model…";
+    btn.disabled = true; btn.innerHTML = btn.dataset.ollamaLabel; btn.textContent = "Consulting model…";
     try {
       const out = await ollamaChatText(`${buildPrompt()} Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.`);
       if (out) field.value = out;
       else throw new Error("model returned an empty response");
-    } catch (err) { showToast(`Ollama field failed: ${err.message}`, "error"); }
-    btn.disabled = false; btn.innerHTML = old;
+      btn.innerHTML = btn.dataset.ollamaLabel;
+    } catch (err) { showToast(`Ollama field failed: ${err.message} — click the button to retry.`, "error"); btn.textContent = "Retry ⟳"; }
+    btn.disabled = false;
   });
 }
 function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
@@ -4770,7 +4779,7 @@ function openExportCenterModal() {
 let tinderCfg = null;
 function tinderSettings() {
   if (!tinderCfg) {
-    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9 };
+    tinderCfg = { host: "http://localhost:11434", model: "", temperature: 0.9, deckSize: 2 };
     try { Object.assign(tinderCfg, JSON.parse(localStorage.getItem("ascend_tinder") || "{}")); } catch (e) {}
   }
   return tinderCfg;
@@ -4839,22 +4848,54 @@ function tinderStreamPreview(text) {
   const t = String(text).replace(/\s+/g, " ").trim();
   return t.length > 480 ? "\u2026" + t.slice(-480) : t;
 }
-async function ollamaChat(prompt, opts = {}) {
-  const s = tinderSettings();
-  const t0 = Date.now();
-  let text = "";
-  const noteHealth = (extra = {}) => { state.tinderHealth = { host: s.host, model: s.model, ms: Date.now() - t0, error: null, ...extra }; };
+const OLLAMA_TIMEOUT_MS = 120000;
+async function ollamaFetch(host, path, body, opts = {}) {
+  const timeoutMs = opts.timeoutMs || OLLAMA_TIMEOUT_MS;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(new DOMException("Ollama request timed out after " + Math.round(timeoutMs / 1000) + "s", "TimeoutError")), timeoutMs);
+  const onOuterAbort = () => ctrl.abort();
+  if (opts.signal) { if (opts.signal.aborted) ctrl.abort(); else opts.signal.addEventListener("abort", onOuterAbort, { once: true }); }
   try {
-    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: s.model, stream: !!opts.streamEl, format: "json", options: { temperature: s.temperature || 0.9 }, messages: [{ role: "user", content: prompt }] }),
-      signal: opts.signal
+    const res = await fetch(`${(host || "").replace(/\/+$/, "")}${path}`, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal
     });
     if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
+    return res;
+  } finally { clearTimeout(timer); if (opts.signal) opts.signal.removeEventListener("abort", onOuterAbort); }
+}
+function noteTinderError(msg) {
+  state.tinderErrors = state.tinderErrors || [];
+  state.tinderErrors.unshift({ at: new Date().toISOString(), msg: String(msg).slice(0, 200) });
+  state.tinderErrors = state.tinderErrors.slice(0, 10);
+}
+async function ollamaChat(prompt, opts = {}) {
+  const s = tinderSettings();
+  const model = opts.model || s.model;
+  const temperature = opts.temperature != null ? opts.temperature : (s.temperature || 0.9);
+  const t0 = Date.now();
+  let text = "";
+  const noteHealth = (extra = {}) => { state.tinderHealth = { host: s.host, model, ms: Date.now() - t0, error: null, ...extra }; };
+  const attempt = async () => ollamaFetch(s.host, "/api/chat", {
+    model, stream: !!opts.streamEl,
+    ...(opts.jsonFormat !== false ? { format: "json" } : {}),
+    options: { temperature },
+    messages: [{ role: "user", content: prompt }]
+  }, { signal: opts.signal });
+  let res;
+  try {
+    try { res = await attempt(); }
+    catch (err) {
+      const transient = err.name !== "AbortError" && !/timed out/i.test(err.message || "");
+      if (!transient || !opts.allowRetry) throw err;
+      await new Promise(r => setTimeout(r, 1200));
+      res = await attempt();
+    }
     if (opts.streamEl && res.body && res.body.getReader) {
       const reader = res.body.getReader(), dec = new TextDecoder();
-      let buf = "", evalCount = 0, evalDur = 0;
+      let buf = "", evalCount = 0, evalDur = 0, droppedChunks = 0;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -4867,29 +4908,32 @@ async function ollamaChat(prompt, opts = {}) {
             const piece = (j.message && j.message.content) || "";
             if (piece) { text += piece; opts.streamEl.hidden = false; opts.streamEl.textContent = tinderStreamPreview(text); }
             if (j.eval_count != null && j.eval_duration != null) { evalCount = j.eval_count; evalDur = j.eval_duration; }
-          } catch (e) {}
+          } catch (e) { droppedChunks++; }
         });
       }
-      noteHealth(evalCount && evalDur ? { tps: Math.round(evalCount / (evalDur / 1e9) * 10) / 10 } : {});
+      noteHealth({ ...(evalCount && evalDur ? { tps: Math.round(evalCount / (evalDur / 1e9) * 10) / 10 } : {}), ...(droppedChunks ? { droppedChunks } : {}) });
     } else {
       const data = await res.json();
       text = (data && data.message && data.message.content) || "";
       noteHealth(data && data.eval_count != null && data.eval_duration != null ? { tps: Math.round(data.eval_count / (data.eval_duration / 1e9) * 10) / 10 } : {});
     }
   } catch (err) {
-    state.tinderHealth = { host: s.host, model: s.model, error: String(err.name === "AbortError" ? "stopped by user" : (err.message || err)) };
+    const msg = String(err.name === "AbortError" ? "stopped by user" : (err.message || err));
+    state.tinderHealth = { host: s.host, model, error: msg };
+    noteTinderError(msg);
     throw err;
   }
   let out;
   try { out = JSON.parse(text); }
   catch (e) {
-    const repair = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: s.model, stream: false, format: "json", options: { temperature: 0 }, messages: [{ role: "user", content: "The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object \u2014 no commentary, no markdown fences.\n\n" + text.slice(0, 12000) }] })
-    });
-    if (!repair.ok) throw new Error(`Ollama responded HTTP ${res.status} (repair HTTP ${repair.status})`);
-    const rd = await repair.json();
-    out = JSON.parse(((rd && rd.message && rd.message.content) || "").trim() || text);
+    try {
+      const repair = await ollamaFetch(s.host, "/api/chat", {
+        model, stream: false, format: "json", options: { temperature: 0 },
+        messages: [{ role: "user", content: "The following text was meant to be a single JSON object but is malformed. Return ONLY the corrected JSON object \u2014 no commentary, no markdown fences.\n\n" + text.slice(0, 12000) }]
+      }, { signal: opts.signal });
+      const rd = await repair.json();
+      out = JSON.parse(((rd && rd.message && rd.message.content) || "").trim() || text);
+    } catch (err2) { throw new Error(`Model reply was not valid JSON and repair failed (${err2.message}). First 120 chars: ${text.slice(0, 120)}`); }
   }
   if (!out || typeof out !== "object" || Array.isArray(out)) throw new Error("Model did not return a JSON object");
   return out;
@@ -4899,12 +4943,7 @@ async function ollamaChat(prompt, opts = {}) {
 async function ollamaChatText(prompt) {
   const s = tinderSettings();
   const call = async (temperature) => {
-    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: s.model, stream: false, options: { temperature }, messages: [{ role: "user", content: prompt }] })
-    });
-    if (!res.ok) throw new Error(`Ollama responded HTTP ${res.status}`);
+    const res = await ollamaFetch(s.host, "/api/chat", { model: s.model, stream: false, options: { temperature }, messages: [{ role: "user", content: prompt }] });
     const data = await res.json();
     return String((data && data.message && data.message.content) || "").trim();
   };
@@ -5048,7 +5087,7 @@ function tinderLabel(item) {
 function tinderTargetFile(kind) {
   return { creature: "data/creatures.json", skill: "data/skills.json", equipment: "data/equipment.json", evolution: "data/evolutions.json", trainingdef: "data/training_definitions.json", unknown: "review only" }[kind] || "review only";
 }
-const TINDER_BACKLOG_TARGET = 2;
+function tinderBacklogTarget() { const s = tinderSettings(); const n = Math.round(Number(s.deckSize)); return Number.isFinite(n) ? Math.min(10, Math.max(1, n)) : 2; }
 function tinderCurrent() { return (state.tinderBacklog || [])[0] || null; }
 function tinderPromptFor() {
   const s = tinderSettings();
@@ -5087,7 +5126,10 @@ function tinderHealthHtml() {
   if (h.model) bits.push(`model <b class="text-slate-300">${escapeHtml(h.model)}</b>`);
   if (h.tps) bits.push(`<span class="text-emerald-300">${h.tps} tok/s</span>`);
   if (h.ms) bits.push(`${(h.ms / 1000).toFixed(1)}s`);
+  if (h.droppedChunks) bits.push(`<span class="text-amber-300">${h.droppedChunks} malformed stream chunks dropped</span>`);
   if (h.error) bits.push(`<span class="text-rose-300">last error: ${escapeHtml(h.error)}</span>`);
+  const errs = state.tinderErrors || [];
+  if (errs.length > 1) bits.push(`<span title="${escapeHtml(errs.slice(0, 5).map(e => `${e.at.slice(11, 19)} ${e.msg}`).join("\n"))}" class="text-slate-500 cursor-help">${errs.length} recent errors</span>`);
   return bits.length ? `<span class="text-[10px] text-slate-500"> · ${bits.join(" · ")}</span>` : "";
 }
 function tinderContextWarning() {
@@ -5110,7 +5152,7 @@ function tinderStatus() {
 }
 function tinderPump() {
   if (state.tinderBusy || state.tinderPaused) return;
-  if ((state.tinderBacklog || []).length >= TINDER_BACKLOG_TARGET) return;
+  if ((state.tinderBacklog || []).length >= tinderBacklogTarget()) return;
   const s = tinderSettings();
   if (!s.model) { state.tinderPaused = true; state.tinderLastError = "pick a model and click Connect"; tinderStatus(); tinderShow(); return; }
   state.tinderBusy = true;
@@ -5119,7 +5161,7 @@ function tinderPump() {
   state.tinderLastTplName = tplName;
   state.tinderAbort = new AbortController();
   tinderStatus(); tinderShow();
-  ollamaChat(prompt, { streamEl: loader.$("tinderStream"), signal: state.tinderAbort.signal }).then(raw => {
+  ollamaChat(prompt, { streamEl: loader.$("tinderStream"), signal: state.tinderAbort.signal, allowRetry: true }).then(raw => {
     state.tinderBusy = false; state.tinderAbort = null;
     const parts = (Array.isArray(raw) ? raw.map(r => ({ raw: r })) : tinderSplitCompanions(raw))
       .filter(p => p.raw && typeof p.raw === "object" && !Array.isArray(p.raw));
@@ -5434,6 +5476,29 @@ function freeNodePosition() {
   taken.push(p);
   return p;
 }
+function tinderSchemaIssues(item) {
+  const schemas = (window.ASCEND_DATA && window.ASCEND_DATA.schemas) || {};
+  const fileMap = { creature: "creatures", skill: "skills", equipment: "equipment", evolution: "evolutions" };
+  const fileSchema = schemas[fileMap[item.kind]];
+  const schema = fileSchema && fileSchema.items ? fileSchema.items : null;
+  if (!schema || !item.rec || typeof item.rec !== "object") return [];
+  return window.ASCEND_RULES.validateAgainstSchema(item.rec, schema, tinderLabel(item));
+}
+function tinderSimilarSkillName(rec) {
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const target = norm(rec.name || rec.skill_id);
+  if (!target) return null;
+  const exact = state.skills.find(s => norm(s.name) === target || s.skill_id === rec.skill_id);
+  if (exact) return { skill: exact, exact: true };
+  const close = state.skills.find(s => {
+    const n = norm(s.name);
+    if (!n || Math.abs(n.length - target.length) > 4) return false;
+    let hits = 0;
+    for (let i = 0; i < Math.min(n.length, target.length); i++) if (n[i] === target[i]) hits++;
+    return hits / Math.max(n.length, target.length) >= 0.82;
+  });
+  return close ? { skill: close, exact: false } : null;
+}
 function tinderApprove() {
   const item = tinderCurrent();
   if (!item) return;
@@ -5443,6 +5508,13 @@ function tinderApprove() {
     showToast(`Duplicate ${dup} — reject or skip.`, "warn");
     return;
   }
+  if (item.kind === "skill") {
+    const sim = tinderSimilarSkillName(item.rec);
+    if (sim && sim.exact) { showToast(`A skill named "${sim.skill.name}" (${sim.skill.skill_id}) already exists — reject or skip.`, "warn"); return; }
+    if (sim) showToast(`Heads up: similar skill exists ("${sim.skill.name}") — approving will add a near-duplicate.`, "warn");
+  }
+  const issues = tinderSchemaIssues(item);
+  if (issues.length) { showToast(`Blocked — ${issues.length} schema violation${issues.length === 1 ? "" : "s"}: ${issues.slice(0, 3).join(" | ")}`, "error"); return; }
   const label = tinderLabel(item);
   pushUndoSnapshot(`Tinder Approve (${item.kind})`);
   if (item.kind === "creature") {
@@ -5508,19 +5580,31 @@ async function fetchTinderContextLength() {
     if (len) { s.contextLength = len; tinderSaveSettings(); tinderStatus(); }
   } catch (e) {}
 }
-async function tinderConnect() {
+function applyTinderModelList(models, s) {
+  const list = loader.$("tinderModel");
+  if (!list) return;
+  list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s.model ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
+  if (!s.model || !models.includes(s.model)) { s.model = models[0]; tinderSaveSettings(); }
+}
+let tinderModelCache = { at: 0, models: [] };
+async function tinderConnect(force = false) {
   const dot = loader.$("tinderDot"), list = loader.$("tinderModel");
   if (!dot || !list) return;
   dot.textContent = "connecting…"; dot.className = "text-[11px] text-amber-300";
   const s = tinderSettings();
   try {
-    const res = await fetch(`${(s.host || "").replace(/\/+$/, "")}/api/tags`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!force && tinderModelCache.models.length && Date.now() - tinderModelCache.at < 30000) {
+      applyTinderModelList(tinderModelCache.models, s);
+      dot.textContent = `connected · ${tinderModelCache.models.length} model${tinderModelCache.models.length === 1 ? "" : "s"} (cached)`; dot.className = "text-[11px] text-emerald-300";
+      tinderEnsure();
+      return;
+    }
+    const res = await ollamaFetch(s.host, "/api/tags");
     const data = await res.json();
     const models = (data.models || []).map(m => m.name || m.model).filter(Boolean);
+    tinderModelCache = { at: Date.now(), models };
     if (!models.length) { dot.textContent = "no models pulled"; dot.className = "text-[11px] text-rose-300"; return; }
-    list.innerHTML = models.map(m => `<option value="${escapeHtml(m)}" ${m === s.model ? "selected" : ""}>${escapeHtml(m)}</option>`).join("") || `<option value="">(none)</option>`;
-    if (!s.model || !models.includes(s.model)) { s.model = models[0]; tinderSaveSettings(); }
+    applyTinderModelList(models, s);
     dot.textContent = `connected · ${models.length} model${models.length === 1 ? "" : "s"}`; dot.className = "text-[11px] text-emerald-300";
     fetchTinderContextLength();
     tinderEnsure();
@@ -5556,6 +5640,8 @@ function openTinderModal() {
       <button id="btnTinderConnect" class="px-3 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-200 hover:border-amber-400/50 transition">Connect</button>
       <button id="btnTinderRefresh" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-amber-400/50 transition" title="Save the host and re-query /api/tags for the model list">&#10227;</button>
       <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="Short prompt: task + core rules + shape example only. For small-context models; skips the skills catalogue and blueprints."><input id="tinderLite" type="checkbox" ${s.litePrompt ? "checked" : ""} class="accent-amber-400" /> lite prompt</label>
+      <label class="flex items-center gap-1 pb-1.5 text-[11px] text-slate-400" title="How many drafts to keep ready in the deck while you review (1-10)"><input id="tinderDeck" type="number" min="1" max="10" value="${Math.round(Number(s.deckSize)) || 2}" class="w-12 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /> in deck</label>
+      <button id="btnTinderPing" class="px-2.5 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-emerald-400/50 transition" title="Time a tiny request to the model and report the Ollama version">Ping</button>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
     <div class="text-[11px] text-slate-500 mb-1">Runs fully against your local Ollama — no cloud calls. Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>
@@ -5570,10 +5656,30 @@ function openTinderModal() {
   loader.$("btnTinderRefresh").addEventListener("click", () => {
     const ns = tinderSettings();
     ns.host = loader.$("tinderHost").value.trim() || ns.host;
-    tinderSaveSettings(); tinderConnect();
+    tinderSaveSettings(); tinderConnect(true);
   });
   loader.$("tinderModel").addEventListener("change", () => { const ns = tinderSettings(); ns.model = loader.$("tinderModel").value; tinderSaveSettings(); fetchTinderContextLength(); });
   loader.$("tinderLite").addEventListener("change", () => { const ns = tinderSettings(); ns.litePrompt = loader.$("tinderLite").checked; tinderSaveSettings(); showToast(ns.litePrompt ? "Lite prompt on — smaller context, skips catalogue/blueprints." : "Full prompt sandwich restored.", "info"); });
+  loader.$("tinderDeck").addEventListener("change", () => { const ns = tinderSettings(); ns.deckSize = Math.min(10, Math.max(1, Math.round(Number(loader.$("tinderDeck").value)) || 2)); tinderSaveSettings(); tinderStatus(); tinderEnsure(); });
+  loader.$("btnTinderPing").addEventListener("click", async () => {
+    const ns = tinderSettings();
+    const dot = loader.$("tinderDot");
+    if (!ns.model) { showToast("Pick a model first.", "warn"); return; }
+    if (dot) { dot.textContent = "pinging…"; dot.className = "text-[11px] text-amber-300"; }
+    const t0 = Date.now();
+    try {
+      const vRes = await ollamaFetch(ns.host, "/api/version");
+      const vj = await vRes.json();
+      const show = await ollamaFetch(ns.host, "/api/show", { model: ns.model });
+      const sj = await show.json();
+      const ms = Date.now() - t0;
+      if (dot) { dot.textContent = `ping ok · ${ms}ms · v${escapeHtml(String(vj.version || "?"))} · ctx ${sj.context_length || "?"}`; dot.className = "text-[11px] text-emerald-300"; }
+      ns.contextLength = Number(sj.context_length) || ns.contextLength; tinderSaveSettings();
+    } catch (err) {
+      if (dot) { dot.textContent = `ping failed: ${err.message}`; dot.className = "text-[11px] text-rose-300"; }
+      noteTinderError("ping: " + err.message);
+    }
+  });
   loader.$("tinderTpl").addEventListener("change", () => { const ns = tinderSettings(); const v = Number(loader.$("tinderTpl").value); ns.templateIdx = Number.isInteger(v) && v >= 0 ? v : -1; tinderSaveSettings(); state.tinderBacklog = []; tinderStatus(); tinderShow(); tinderEnsure(); });
   loader.$("tinderBacklogLine").addEventListener("click", e => {
     if (e.target.id === "btnTinderStop") { if (state.tinderAbort) { try { state.tinderAbort.abort(); } catch (err) {} } return; }

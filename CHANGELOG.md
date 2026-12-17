@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Ollama client hardening** — all Ollama calls now share one client with a 120s timeout
+  (a hung model can no longer block the UI), one automatic retry for transient failures,
+  malformed-stream-chunk counting, a rolling last-10 error log in the tinder health line,
+  a 30s model-list cache (refresh button bypasses), and a **Ping** button that reports
+  latency, Ollama version and context length. Per-call temperature/model overrides; field
+  buttons show a busy state and turn into "Retry" after a failure.
+- **Tinder quality gates** — approvals are validated against the JSON schemas (violations
+  block the approve with the reasons), near-duplicate skill names warn before merging, and
+  the deck size ("in deck") is now a setting (1–10). Skill records from models that return
+  `cost` as an object are normalized to the expected string form.
 - **Mana pools for every species** — all 68 creatures now carry a `MaxMana` base stat (the key
   was already wired through the power score, duel engine and prompts, but no data had it).
   Values scale with tier plus the creature's arcane casters (ARC + WIS + INT): mundane beasts

@@ -175,7 +175,8 @@ function pushUndoSnapshot(label) {
     nodePositions: cloneDeep(state.nodePositions),
     selectedSpecies: state.selectedSpecies
   });
-  if (state.undoStack.length > 30) state.undoStack.shift();
+  if (state.undoStack.length > 100) state.undoStack.shift();
+  if (state.redoStack.length) showToast("New edit — redo history discarded.", "warn");
   state.redoStack = [];
   if (state.selectedSpecies && !state.recent.includes(state.selectedSpecies)) { state.recent.unshift(state.selectedSpecies); state.recent = state.recent.slice(0, 8); }
   recordHistory(label);
@@ -367,13 +368,23 @@ function renderWeb() {
 
   const ENV_COLORS = { Morning: "#f59e0b", Daytime: "#38bdf8", Evening: "#a78bfa", Midnight: "#818cf8" };
   let edgesHtml = "";
+  const incTotal = {}, incSlot = {};
+  state.evolutions.forEach(evo => {
+    if (!visibleSet.has(evo.source_species) || !visibleSet.has(evo.target_species)) return;
+    incTotal[evo.target_species] = (incTotal[evo.target_species] || 0) + 1;
+  });
   state.evolutions.forEach((evo, idx) => {
     if (!visibleSet.has(evo.source_species) || !visibleSet.has(evo.target_species)) return;
     if (cull && !inView(evo.source_species) && !inView(evo.target_species)) return;
     if (state.timePreview !== "all") { const t = (evo.requirements && evo.requirements.time_of_day) || "any"; if (t !== "any" && t !== state.timePreview) return; }
     const p1 = state.nodePositions[evo.source_species], p2 = state.nodePositions[evo.target_species];
     if (!p1 || !p2) return;
-    const x1 = p1.x + 164, y1 = p1.y + 37, x2 = p2.x, y2 = p2.y + 37, dx = Math.max(45, Math.abs(x2 - x1) * 0.5);
+    let slot = 0, fan = 0;
+    if ((incTotal[evo.target_species] || 0) >= 4) {
+      slot = incSlot[evo.target_species] || 0; incSlot[evo.target_species] = slot + 1;
+      fan = Math.max(-20, Math.min(20, (slot - (incTotal[evo.target_species] - 1) / 2) * 9));
+    }
+    const x1 = p1.x + 164, y1 = p1.y + 37, x2 = p2.x, y2 = p2.y + 37 + fan, dx = Math.max(45, Math.abs(x2 - x1) * 0.5);
     const d = `M ${x1} ${y1} C ${x1+dx} ${y1}, ${x2-dx} ${y2}, ${x2} ${y2}`;
     const tc = getCreature(evo.target_species);
     let stroke = "#64748b", marker = "url(#arrowNormal)";
@@ -384,7 +395,9 @@ function renderWeb() {
     const req = evo.requirements || {};
     const glyphs = [req.time_of_day && req.time_of_day !== "any" ? "\u2600" : "", req.item_trigger ? "\u2692" : "", (req.skills || []).length ? "\u2726" : "", req.environment && req.environment !== "any" ? "\u26f0" : "", req.co_evo ? "\u21c4" : ""].filter(Boolean).join("");
     const label = state.edgeLabels ? `<text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 6}" fill="#94a3b8" font-size="10" text-anchor="middle">${escapeHtml(`${req.level ? "LV" + req.level : ""} ${glyphs}`.trim())}</text>` : "";
-    edgesHtml += `<g class="evo-edge-group" data-evo-idx="${idx}"><path class="evo-edge-hit" d="${d}" /><path class="evo-edge-visible" d="${d}" stroke="${stroke}" stroke-width="2.2" marker-end="${marker}" />${label}</g>`;
+    const tipBits = [req.level ? `Level ${req.level}+` : "", (req.skills || []).length ? `Skills: ${req.skills.join(", ")}` : "", req.environment && req.environment !== "any" ? `Env: ${req.environment}` : "", req.time_of_day && req.time_of_day !== "any" ? `Time: ${req.time_of_day}` : "", req.co_evo ? `Co-evo: ${req.co_evo}` : "", (req.catalyst_item ? `Item: ${req.catalyst_item}` : "")].filter(Boolean);
+    const tip = `${evo.source_species} → ${evo.target_species}${tipBits.length ? `\n${tipBits.join(" · ")}` : ""}${evo.evolution_lore ? `\n${evo.evolution_lore}` : ""}\n\nRight-click for rearrange options.`;
+    edgesHtml += `<g class="evo-edge-group" data-evo-idx="${idx}"><title>${escapeHtml(tip)}</title><path class="evo-edge-hit" d="${d}" /><path class="evo-edge-visible" d="${d}" stroke="${stroke}" stroke-width="2.2" marker-end="${marker}" />${label}</g>`;
   });
   edgesLayer.innerHTML = edgesHtml;
   if (state.edgeAnimate) { edgesLayer.classList.add("evo-edge-animate"); state.edgeAnimate = false; setTimeout(() => edgesLayer.classList.remove("evo-edge-animate"), 950); }
@@ -406,7 +419,7 @@ function renderWeb() {
 
   const lineageSet = computeLineageSetCached(state.selectedSpecies);
   const q = state.searchQuery.trim().toLowerCase();
-  const matchesQ = c => !q || c.species.toLowerCase().includes(q) || (c.tags || []).some(t => String(t).toLowerCase().includes(q)) || String(c.habitat || "").toLowerCase().includes(q);
+  const matchesQ = c => !q || c.species.toLowerCase().includes(q) || (c.tags || []).some(t => String(t).toLowerCase().includes(q)) || String(c.habitat || "").toLowerCase().includes(q) || (c.species_skills || []).some(e => { const s = getSkill(e.skill_id); return s && (s.name.toLowerCase().includes(q) || (s.damage_types || []).some(dt => String(dt).toLowerCase().includes(q)) || (s.tags || []).some(t => String(t).toLowerCase().includes(q))); });
   const diffSet = getDiffChangedSet();
   const regLayer = loader.$("regionsLayer");
   if (regLayer) {
@@ -457,7 +470,7 @@ function renderWeb() {
   nodesLayer.querySelectorAll(".web-node").forEach(nodeEl => {
     let dragging = false, moved = false, sx = 0, sy = 0, origins = {};
     const sp = nodeEl.dataset.species;
-    nodeEl.addEventListener("mousedown", (e) => {
+    nodeEl.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return; e.stopPropagation();
       if (state.layoutLock && !e.altKey) { selectSpecies(sp); return; }
       if (e.altKey) { startLinkDrag(sp, e); return; }
@@ -470,7 +483,7 @@ function renderWeb() {
       const group = state.selectedSet.includes(sp) ? state.selectedSet : [sp];
       origins = {}; group.forEach(s => { origins[s] = { ...(state.nodePositions[s] || { x: 0, y: 0 }) }; });
     });
-    window.addEventListener("mousemove", (e) => {
+    window.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const dx = (e.clientX - sx) / state.zoom, dy = (e.clientY - sy) / state.zoom;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
@@ -481,7 +494,7 @@ function renderWeb() {
       });
       if (moved) scheduleMinimap();
     });
-    window.addEventListener("mouseup", () => {
+    window.addEventListener("pointerup", () => {
       if (!dragging) return; dragging = false;
       if (moved) { markDirty(); saveStateLocal(); renderWeb(); }
       else if (state.rewireCtx) { if (!moved) rewirePickNode(sp); }
@@ -493,7 +506,7 @@ function renderWeb() {
   if (state.rewireCtx) { applyRewireDim(); showRewireCancelChip(); }
 }
 
-function selectSpecies(sp) { state.selectedSpecies = sp; state.selectedPathIndex = 0; state.selectedSet = []; saveStateLocal(); renderAll(); }
+function selectSpecies(sp) { state.selectedSpecies = sp; state.selectedPathIndex = 0; state.selectedSet = []; saveStateLocal(); syncHash(); renderAll(); }
 
 function startLinkDrag(srcSp, e) {
   const svg = loader.$("webEdgesSvg");
@@ -515,7 +528,7 @@ function startLinkDrag(srcSp, e) {
     if (tgt && tgt !== srcSp) openAddPathExistingModal(srcSp, tgt);
     else showToast("Alt-drag dropped on empty space — release over a species card to link.", "info");
   };
-  window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   move(e);
 }
 
@@ -1318,7 +1331,7 @@ function openEdgeMenu(ev, evo) {
     items.map((a, i) => `<button class="edge-menu-item w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-200 hover:bg-[#1d2740]" data-i="${i}">${a.label}</button>`).join("");
   document.body.appendChild(menu);
   menu.querySelectorAll(".edge-menu-item").forEach(btn => btn.addEventListener("click", () => { closeEdgeMenu(); items[Number(btn.dataset.i)].fn(); }));
-  setTimeout(() => document.addEventListener("mousedown", edgeMenuOutside, { once: true }), 0);
+  setTimeout(() => document.addEventListener("pointerdown", edgeMenuOutside, { once: true }), 0);
 }
 function edgeMenuOutside(e) { if (!e.target.closest("#edgeMenu")) closeEdgeMenu(); }
 function closeEdgeMenu() { const m = document.getElementById("edgeMenu"); if (m) m.remove(); }
@@ -1873,10 +1886,10 @@ function zoomAroundPoint(newZoom, cx, cy) {
 }
 
 function initEvents() {
-  loader.$("btnViewWeb").addEventListener("click", () => { state.viewMode = "web"; renderAll(); });
-  loader.$("btnViewCodex").addEventListener("click", () => { state.viewMode = "codex"; renderAll(); });
-  loader.$("btnViewSkills").addEventListener("click", () => { state.viewMode = "skills"; renderAll(); });
-  loader.$("btnViewEquip").addEventListener("click", () => { state.viewMode = "equip"; renderAll(); });
+  loader.$("btnViewWeb").addEventListener("click", () => { state.viewMode = "web"; syncHash(); renderAll(); });
+  loader.$("btnViewCodex").addEventListener("click", () => { state.viewMode = "codex"; syncHash(); renderAll(); });
+  loader.$("btnViewSkills").addEventListener("click", () => { state.viewMode = "skills"; syncHash(); renderAll(); });
+  loader.$("btnViewEquip").addEventListener("click", () => { state.viewMode = "equip"; syncHash(); renderAll(); });
 
   // Choose Random Card Button
   loader.$("btnRandomCard").addEventListener("click", () => {
@@ -1917,15 +1930,60 @@ function initEvents() {
   loader.$("equipSearchInput").addEventListener("input", debounce(e => { state.equipSearch = e.target.value; scheduleRender(); }, 150));
   loader.$("filterEquipSlot").addEventListener("change", e => { state.filterEquipSlot = e.target.value; renderEquipmentPage(); });
 
+  // Ctrl/Cmd-drag on the background = marquee multi-select (A6)
+  function startMarqueeSelect(ev) {
+    const vw = loader.$("viewWeb");
+    const rect = document.createElement("div");
+    rect.id = "marqueeRect";
+    rect.style.cssText = "position:fixed;z-index:40;border:1px solid #38bdf8;background:rgba(56,189,248,0.12);pointer-events:none;";
+    document.body.appendChild(rect);
+    const sxp = ev.clientX, syp = ev.clientY;
+    const move = e => {
+      const x = Math.min(sxp, e.clientX), y = Math.min(syp, e.clientY);
+      rect.style.left = x + "px"; rect.style.top = y + "px";
+      rect.style.width = Math.abs(e.clientX - sxp) + "px"; rect.style.height = Math.abs(e.clientY - syp) + "px";
+    };
+    const up = e => {
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up);
+      rect.remove();
+      const x0 = (Math.min(sxp, e.clientX) - state.pan.x) / state.zoom, y0 = (Math.min(syp, e.clientY) - state.pan.y) / state.zoom;
+      const x1 = (Math.max(sxp, e.clientX) - state.pan.x) / state.zoom, y1 = (Math.max(syp, e.clientY) - state.pan.y) / state.zoom;
+      if (x1 - x0 < 6 && y1 - y0 < 6) return;
+      const hits = state.creatures.filter(c => { const p = state.nodePositions[c.species]; return p && p.x + 164 >= x0 && p.x <= x1 && p.y + 60 >= y0 && p.y <= y1; }).map(c => c.species);
+      if (e.shiftKey) hits.forEach(s => { if (!state.selectedSet.includes(s)) state.selectedSet.push(s); });
+      else state.selectedSet = hits;
+      renderWeb();
+      showToast(hits.length ? `${hits.length} species selected — drag to move, or use Bulk Edit.` : "Marquee selected no species.", hits.length ? "info" : "warn");
+    };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+  }
+
+  // Minimap click/drag navigates the viewport (A5)
+  const mmEl = loader.$("minimap");
+  if (mmEl && !mmEl.dataset.navBound) {
+    mmEl.dataset.navBound = "1";
+    const mmJump = e => {
+      const r = mmEl.getBoundingClientRect();
+      const fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      const vw = loader.$("viewWeb");
+      state.pan.x = vw.clientWidth / 2 - fx * 4000 * state.zoom;
+      state.pan.y = vw.clientHeight / 2 - fy * 3000 * state.zoom;
+      loader.$("webStage").style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`;
+      updateMinimap();
+    };
+    mmEl.addEventListener("pointerdown", e => { e.preventDefault(); mmEl.setPointerCapture && mmEl.setPointerCapture(e.pointerId); mmJump(e); const mv = ev => mmJump(ev); const up = () => { mmEl.removeEventListener("pointermove", mv); mmEl.removeEventListener("pointerup", up); }; mmEl.addEventListener("pointermove", mv); mmEl.addEventListener("pointerup", up); });
+  }
+
   loader.$("btnZoomIn").addEventListener("click", () => { const r = loader.$("viewWeb").getBoundingClientRect(); zoomAroundPoint(state.zoom * 1.1, r.left + r.width/2, r.top + r.height/2); });
   loader.$("btnZoomOut").addEventListener("click", () => { const r = loader.$("viewWeb").getBoundingClientRect(); zoomAroundPoint(state.zoom / 1.1, r.left + r.width/2, r.top + r.height/2); });
   loader.$("btnResetLayout").addEventListener("click", () => { computeAutoLayout(); state.edgeAnimate = true; state.pan = { x: 40, y: 40 }; state.zoom = 0.9; renderWeb(); });
 
   const vw = loader.$("viewWeb");
   let pan = false, sx = 0, sy = 0, ox = 0, oy = 0;
-  vw.addEventListener("mousedown", e => { if (e.target.closest(".web-node") || e.target.closest(".evo-edge-group")) return; pan = true; sx = e.clientX; sy = e.clientY; ox = state.pan.x; oy = state.pan.y; });
-  window.addEventListener("mousemove", e => { if (!pan) return; state.pan.x = ox + (e.clientX - sx); state.pan.y = oy + (e.clientY - sy); loader.$("webStage").style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`; updateMinimap(); });
-  window.addEventListener("mouseup", () => { pan = false; });
+  vw.addEventListener("pointerdown", e => { if (e.target.closest(".web-node") || e.target.closest(".evo-edge-group")) return; if ((e.ctrlKey || e.metaKey) && !e.altKey) { startMarqueeSelect(e); return; } pan = true; sx = e.clientX; sy = e.clientY; ox = state.pan.x; oy = state.pan.y; });
+  window.addEventListener("pointermove", e => { if (!pan) return; state.pan.x = ox + (e.clientX - sx); state.pan.y = oy + (e.clientY - sy); loader.$("webStage").style.transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${state.zoom})`; updateMinimap(); });
+  window.addEventListener("pointerup", () => { pan = false; });
   vw.addEventListener("wheel", e => { e.preventDefault(); zoomAroundPoint(state.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX, e.clientY); }, { passive: false });
   vw.addEventListener("dblclick", e => { if (e.target.closest(".web-node") || e.target.closest(".evo-edge-group") || e.target.closest(".region-blob") || e.target.closest(".minimap")) return; fitToScreen(); showToast("Fit all species to screen.", "info"); });
 
@@ -1972,8 +2030,22 @@ document.addEventListener("DOMContentLoaded", () => {
   initExtraEvents();
   applyTheme(state.theme);
   renderAll();
+  applyHash();
   setImportBaseline();
 });
+
+// URL hash deep-links: #s=<species>&v=<view> restores selection + view (A2)
+function syncHash() {
+  const h = `#s=${encodeURIComponent(state.selectedSpecies || "")}&v=${state.viewMode || "web"}`;
+  if (location.hash !== h) { try { history.replaceState(null, "", h); } catch (e) { location.hash = h; } }
+}
+function applyHash() {
+  const m = (location.hash || "").match(/s=([^&]+)(&v=([a-z]+))?/);
+  if (!m) return;
+  if (m[3] && ["web", "codex", "skills", "equip", "fallen"].includes(m[3])) state.viewMode = m[3];
+  const sp = decodeURIComponent(m[1]);
+  if (sp && getCreature(sp)) selectSpecies(sp); else renderAll();
+}
 
 // =========================================================================
 // NEW FEATURES: undo/redo, chrome, minimap, tooltips, radar, validation,
@@ -2733,7 +2805,7 @@ function initExtraEvents() {
   });
   loader.$("btnBulkEdit").addEventListener("click", openBulkEditModal);
   loader.$("btnRedoShift").addEventListener("click", redoAction);
-  loader.$("btnViewFallen").addEventListener("click", () => { state.viewMode = "fallen"; renderAll(); });
+  loader.$("btnViewFallen").addEventListener("click", () => { state.viewMode = "fallen"; syncHash(); renderAll(); });
   loader.$("recentSelect").addEventListener("change", e => { if (e.target.value) selectSpecies(e.target.value); });
   const langSel = loader.$("langSelect"); if (langSel) langSel.addEventListener("change", e => { state.lang = e.target.value; renderAll(); });
   const seasonSel = loader.$("seasonSelect"); if (seasonSel) seasonSel.addEventListener("change", e => { state.season = e.target.value; renderAll(); showToast(`Season set to ${e.target.value} — migration zones updated.`, "info"); });
@@ -2758,7 +2830,7 @@ function initExtraEvents() {
     e.stopPropagation(); mmNav(e);
     const move = ev => mmNav(ev);
     const up = () => { window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
-    window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   });
 
   const insp = loader.$("webInspector"), rz = loader.$("inspectorResize");
@@ -2767,7 +2839,7 @@ function initExtraEvents() {
     const sw = insp.getBoundingClientRect().width, sx0 = e.clientX;
     const move = ev => { const w = Math.min(720, Math.max(320, sw - (ev.clientX - sx0))); insp.style.width = w + "px"; };
     const up = () => { try { localStorage.setItem("ascend_inspector_w", insp.style.width); } catch (e2) {} window.removeEventListener("mousemove", move); window.removeEventListener("mouseup", up); };
-    window.addEventListener("mousemove", move); window.addEventListener("mouseup", up);
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   });
   try { const w = localStorage.getItem("ascend_inspector_w"); if (w) insp.style.width = w; } catch (e) {}
   loader.$("btnCollapseInspector").addEventListener("click", () => {

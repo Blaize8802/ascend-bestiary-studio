@@ -116,7 +116,7 @@ function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.c
   // 6. view switching + species navigation
   for (const id of ["btnViewWeb", "btnViewCodex", "btnViewSkills", "btnViewEquip", "btnViewFallen", "btnViewWeb"]) await clickBtn(id, id, { wait: 40 });
   const node0 = [...d.querySelectorAll(".web-node")][0];
-  if (node0) { node0.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 })); node0.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true })); await sleep(60); }
+  if (node0) { node0.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 })); node0.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true })); await sleep(60); }
   const node = d.querySelector(".web-node");
   if (node) {
     try { node.dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true })); await sleep(40); ok("context menu opened: " + !!d.querySelector("#nodeCtxMenu")); const items = d.querySelectorAll(".ctx-item"); if (items.length) items[0].click(); await sleep(30); } catch (e) { fail("context menu threw: " + e.message); }

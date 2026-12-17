@@ -44,8 +44,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   // select a node
   const rot = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Rotting Goblin");
-  rot.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
-  rot.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+  rot.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+  rot.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
   await sleep(50);
   if (!$("inspectorContent").textContent.includes("Rotting Goblin")) fail("clicking node did not select Rotting Goblin");
   else ok("node click selects species + inspector renders");
@@ -261,8 +261,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     // species rename via edit modal
     const goblinNode = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
-    goblinNode.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
-    goblinNode.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+    goblinNode.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    goblinNode.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
     await sleep(50);
     d.querySelector("#inspectorContent #btnEditCreature").click(); await sleep(30);
     d.getElementById("ecName") ? ok("edit modal has a species name field") : fail("no species name field in edit modal");
@@ -347,7 +347,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     await sleep(30);
     const menu = d.getElementById("edgeMenu");
     menu && menu.querySelectorAll(".edge-menu-item").length === 4 ? ok("edge right-click menu (rewire / move species / insert / delete)") : fail("edge context menu broken");
-    d.body.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true }));
+    d.body.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true }));
     await sleep(20);
     !d.getElementById("edgeMenu") ? ok("edge menu dismisses on outside click") : fail("edge menu does not dismiss");
   } else fail("no edge groups rendered");
@@ -430,8 +430,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     return { ok: true, status: 200, json: async () => ({ message: { content: "AI-FIELD-TEXT" } }) };
   };
   const gobNode2 = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Goblin");
-  gobNode2.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 }));
-  gobNode2.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true }));
+  gobNode2.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+  gobNode2.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
   await sleep(50);
   d.getElementById("btnEditCreature").click(); await sleep(40);
   const aiBtns = ["ecBioAi", "ecTagsAi", "ecHabitatAi", "ecDietAi", "ecBehavAi", "ecCombatAi"].filter(id => d.getElementById(id)).length;

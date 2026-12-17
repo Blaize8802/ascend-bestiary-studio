@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/); dates are round
 ## [Unreleased]
 
 ### Added
+- **Species Skills editor** — every bestiary card's "Species Skills (Gained Upon Evolving)"
+  panel now has an ✎ Edit Skills button opening a full-catalogue checklist with type-to-search,
+  a per-skill level stepper (level scales stat buffs, capped at the skill's max level), removal
+  of unknown/broken skill_ids on save, one undo snapshot per save, and a trajectory-journal entry.
 - **Searchable dropdowns** — every modal `<select>` with 12+ options (species pickers in Add
   Path, Move Species, Compare, Simulator, Balance Lab, Deep Duel, Interpolation Sampler, …)
   now has a type-to-search box above it that filters options as you type.

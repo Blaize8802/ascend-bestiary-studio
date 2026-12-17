@@ -441,6 +441,36 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnCloseModal").click(); await sleep(30);
   w.fetch = undefined;
 
+  // species skills editor: open, search, assign a skill with level, apply, undo
+  const editSpBtn = d.getElementById("btnEditSpSkills");
+  if (editSpBtn) {
+    editSpBtn.click(); await sleep(40);
+    const rows = [...d.querySelectorAll("#spSkillList .sp-skill-row")];
+    const search = d.getElementById("spSkillSearch");
+    rows.length === w.__rearrangeTest.skillCount() && search ? ok(`species skills editor lists all ${rows.length} live skills with search`) : fail("skills editor list broken");
+    search.value = "ambush";
+    search.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    const visible = rows.filter(r => r.style.display !== "none").length;
+    visible > 0 && visible < rows.length ? ok(`skills editor search filters (${visible}/${rows.length} visible)`) : fail("skills editor search broken");
+    search.value = ""; search.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    const target = rows.find(r => !r.querySelector(".sp-skill-check").checked);
+    const targetId = target.dataset.skillId;
+    target.querySelector(".sp-skill-check").checked = true;
+    target.querySelector(".sp-skill-check").dispatchEvent(new w.Event("change", { bubbles: true }));
+    const lvl = target.querySelector(".sp-skill-lvl");
+    !lvl.disabled && lvl.value === "1" ? ok("level stepper enables when a skill is checked") : fail("level stepper broken");
+    lvl.value = "2";
+    const before = JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin"));
+    d.getElementById("btnSaveSpSkills").click(); await sleep(60);
+    const after = w.__rearrangeTest.getSpSkills("Goblin");
+    const added = after.find(e => e.skill_id === targetId);
+    after.length === after.length && added && added.level === 2 ? ok(`assigned skill saved (${(w.ASCEND_DATA.skills.find(s => s.skill_id === targetId) || {}).name} Lv.2)`) : fail("assigned skill missing after save: " + JSON.stringify(after));
+    d.getElementById("btnUndoShift").click(); await sleep(50);
+    JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin")) === before ? ok("skills edit undone cleanly") : fail("undo after skills edit broken");
+  } else fail("no Edit Skills button in inspector");
+
   const bootMs = Date.now() - w.__BOOT_T0__;
   bootMs < 10000 ? ok(`perf: full boot + render in ${bootMs}ms (< 10000ms budget)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 

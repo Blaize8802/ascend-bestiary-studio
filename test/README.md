@@ -10,14 +10,14 @@ evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire g
 reachability, schema validation, balance
 report math, and storage pruning. Run alone with `npm run test:rules`.
 
-## smoke.js — 96 checks
+## smoke.js — 101 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar, breadcrumbs,
 all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
 output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
-bundled schemas, evolution rearranging (edge context menu, `wouldCreateCycle` guards, functional rewire + undo, picking-mode highlight, Esc cancel), searchable dropdown filtering + Ollama field buttons (select search narrows a 69-option species list, ✦ buttons fill bio from mocked model), play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
+bundled schemas, evolution rearranging (edge context menu, `wouldCreateCycle` guards, functional rewire + undo, picking-mode highlight, Esc cancel), species skills editor (full-catalogue checklist with search, level stepper, apply + undo), searchable dropdown filtering + Ollama field buttons (select search narrows a 69-option species list, ✦ buttons fill bio from mocked model), play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
 place without adding a species, evolution drafts render rich path cards instead of raw JSON), species rename
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the

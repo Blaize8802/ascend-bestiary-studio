@@ -645,9 +645,12 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
   const spSkills = creature.species_skills || [];
   const speciesSkillsHtml = `
     <div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 space-y-2">
-      <div class="flex items-center justify-between">
+      <div class="flex items-center justify-between gap-2">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Species Skills (Gained Upon Evolving)</div>
-        <span class="text-[10px] text-slate-400">Skills count toward evo reqs; Armor does not</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] text-slate-400">Skills count toward evo reqs; Armor does not</span>
+          ${!editDisabled ? `<button id="btnEditSpSkills" class="px-2 py-0.5 rounded-lg text-[10px] border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Assign catalogue skills to this species and set their levels">&#9998; Edit Skills</button>` : ""}
+        </div>
       </div>
       ${spSkills.length === 0 ? `<div class="text-xs text-slate-500">None assigned.</div>` : `
         <div class="space-y-1.5">
@@ -841,6 +844,7 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const vl = container.querySelector("#btnVersionList"); if (vl) vl.addEventListener("click", () => openVersionsModal(creature.species));
   const ec = container.querySelector("#btnEditCreature"); if (ec) ec.addEventListener("click", () => openEditCreatureModal(creature));
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
+  const es = container.querySelector("#btnEditSpSkills"); if (es) es.addEventListener("click", () => openSpeciesSkillsModal(creature.species));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
   container.querySelectorAll(".gallery-thumb").forEach(t => t.addEventListener("click", () => {
     const c = getCreature(t.dataset.gallerySpecies); if (!c) return;
@@ -1082,6 +1086,61 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
   });
 }
 function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
+
+function openSpeciesSkillsModal(spName) {
+  const c = getCreature(spName);
+  if (!c) return;
+  const assigned = new Map((c.species_skills || []).filter(e => getSkill(e.skill_id)).map(e => [e.skill_id, Number(e.level) || 1]));
+  const maxLv = sk => Math.max(1, Number(sk.max_level) || 5);
+  openModal(`Edit Species Skills — ${c.species}`, `
+    <div class="text-xs text-slate-400 rounded-lg bg-[#101624] border border-[#2d3852] p-3">Checked skills are gained upon evolving into <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements. Level scales the stat buffs (cap = the skill's max level).</div>
+    <input id="spSkillSearch" type="text" placeholder="Type to search ${state.skills.length} skills…" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter skills" />
+    <div id="spSkillList" class="max-h-[45vh] overflow-y-auto space-y-1.5 pr-1">${state.skills.map(sk => {
+      const lv = assigned.get(sk.skill_id);
+      return `<label class="sp-skill-row flex items-center gap-2 bg-[#131928] border border-[#27324b] rounded-lg p-2 cursor-pointer" data-skill-id="${escapeHtml(sk.skill_id)}">
+        <input type="checkbox" class="sp-skill-check accent-amber-400" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "checked" : ""} />
+        <span class="min-w-0 flex-1"><span class="text-xs font-semibold text-slate-100">${escapeHtml(sk.name)}</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>
+          <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span>
+          <span class="block text-[11px] text-slate-500 truncate">${escapeHtml(sk.effect || "")}</span></span>
+        <span class="flex items-center gap-1 text-[10px] text-slate-400">Lv<input type="number" class="sp-skill-lvl w-14 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" min="1" max="${maxLv(sk)}" value="${lv || 1}" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "" : "disabled"} /></span>
+      </label>`;
+    }).join("")}</div>
+    ${(c.species_skills || []).filter(e => !getSkill(e.skill_id)).map(e => `<div class="bg-rose-500/10 border border-rose-500/40 rounded-lg p-2 text-xs text-rose-200 flex items-center justify-between"><span>Unknown skill_id "${escapeHtml(e.skill_id)}" will be removed on save.</span></div>`).join("")}
+    <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills</button></div>
+  `);
+  const rows = [...loader.$("spSkillList").querySelectorAll(".sp-skill-row")];
+  loader.$("spSkillSearch").addEventListener("input", () => {
+    const q = loader.$("spSkillSearch").value.trim().toLowerCase();
+    rows.forEach(r => {
+      const sk = getSkill(r.dataset.skillId);
+      r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none";
+    });
+  });
+  rows.forEach(r => {
+    const check = r.querySelector(".sp-skill-check"), lvl = r.querySelector(".sp-skill-lvl");
+    check.addEventListener("change", () => { lvl.disabled = !check.checked; });
+  });
+  loader.$("btnCancelModal").addEventListener("click", closeModal);
+  loader.$("btnSaveSpSkills").addEventListener("click", () => {
+    const live = getCreature(spName) || c;
+    const next = [];
+    (live.species_skills || []).forEach(e => { if (assigned.has(e.skill_id)) next.push(e); });
+    rows.forEach(r => {
+      const id = r.dataset.skillId;
+      if (!r.querySelector(".sp-skill-check").checked) return;
+      const lvl = Math.max(1, Number(r.querySelector(".sp-skill-lvl").value) || 1);
+      const existing = next.find(e => e.skill_id === id);
+      if (existing) existing.level = Math.min(lvl, maxLv(getSkill(id)));
+      else next.push({ skill_id: id, level: Math.min(lvl, maxLv(getSkill(id))) });
+    });
+    pushUndoSnapshot("Edit Species Skills");
+    live.species_skills = next;
+    state.trajectories.push({ t: new Date().toISOString(), label: "Edit Species Skills", detail: `${live.species}: ${next.length} skills assigned` });
+    saveStateLocal(); closeModal(); renderAll();
+    showToast(`Species skills saved for ${live.species}.`, "success");
+  });
+}
 
 function openSkillModal(existing = null) {
   const isNew = !existing;
@@ -5210,6 +5269,8 @@ window.__rearrangeTest = {
   startRewirePick, rewirePickNode, clearRewireCtx, openRewireModal, openMoveSpeciesIntoPathModal, openDeletePathModal,
   getEvoByIdx: i => JSON.parse(JSON.stringify(state.evolutions[i])),
   evoCount: () => state.evolutions.length,
+  getSpSkills: name => { const c = getCreature(name); return JSON.parse(JSON.stringify((c && c.species_skills) || [])); },
+  skillCount: () => state.skills.length,
   graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph")
 };
 })();

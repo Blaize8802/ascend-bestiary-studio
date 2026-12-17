@@ -217,7 +217,8 @@ Find by function name (line numbers drift — grep instead):
   `state.rewireCtx` + `rewirePickNode()` dims cycle-creating targets via
   `ASCEND_RULES.wouldCreateCycle`)
 - Inspector: `buildBestiaryEntryHtml()`, `speciesIntelHtml()` + `bindSpeciesIntel()`,
-  `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`
+  `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`, `openSpeciesSkillsModal()`
+  (Edit Skills checklist over the live skill catalogue)
 - Modals/tools: `openAnalyticsModal`, `openBalanceLabModal`, `openEcosystemLab`,
   `interactionMatrixModal`, `openPlayToolsModal`, `openSimulatorModal`, `openTrainingDataModal`,
   `openExportCenterModal`, `openPromptsModal`, `openLintModal`. `openModal()` auto-wraps

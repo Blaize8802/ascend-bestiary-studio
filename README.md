@@ -12,7 +12,7 @@ and live LLM prompt templates — all driven by plain JSON data files.
 
 | Workflow | Runs | What it checks |
 |---|---|---|
-| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 77 rules tests, 227-check smoke test, 142-check UX crawl (crawl skipped for docs-only changes) |
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 77 rules tests, 237-check smoke test, 142-check UX crawl (crawl skipped for docs-only changes) |
 | [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
 | [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
 
@@ -64,7 +64,7 @@ data/equipment.json         15 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data/ from data/
-test/smoke.js               jsdom smoke test (227 checks)
+test/smoke.js               jsdom smoke test (237 checks)
 test/ux-crawl.js            jsdom full-UI crawl (142 checks)
 docs/original-single-file.html  the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)
@@ -96,7 +96,7 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 - Duplicate species / `node_id` detection at creation time
 - Unknown `skill_id` references render an inline warning
 - Dangling-path, orphan-skill, tier-0, missing-defense-stats, and world-rule checks in the **Data Health** panel
-- Confirm dialogs for destructive actions; multi-level undo/redo (Ctrl+Z / Ctrl+Shift+Z); unsaved-changes guard; save indicator
+- Confirm dialogs for destructive actions; multi-level undo/redo (Ctrl+Z / Ctrl+Shift+Z); unsaved-changes guard; confirmed local/IndexedDB autosave with visible failure recovery and downloadable JSON backup
 
 **UX**
 - Keyboard: `/` search, `E` mode toggle, `R` random, `F` fit, `Esc` close, arrow keys walk the tree / navigate command-palette results, Ctrl+K or F2 opens the palette, Ctrl+Z/Y undo/redo
@@ -104,6 +104,7 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 - Shift-click multi-select + group drag; bulk edit modal (tags, stats, rarity, danger rank)
 - Hover tooltips on web nodes; lineage breadcrumbs; pinned species strip; recently-edited dropdown
 - Resizable/collapsible inspector; persisted UI state (view, zoom, pan, filters, theme)
+- Structured bonus editors: grouped stat/defense/status pickers for skill buffs and equipment; creature defense profiles and evolution thresholds use task-specific stat pickers instead of raw JSON
 - Fuzzy search across stats, skills, defenses; clone creature; inline species-bio editing; image galleries
 
 **Visual**

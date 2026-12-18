@@ -45,6 +45,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
   await sleep(1200);
   const w = dom.window, d = w.document;
+  w.HTMLAnchorElement.prototype.click = function() {};
   Object.defineProperty(w.URL, "createObjectURL", { configurable: true, value: () => "blob:fake" });
   Object.defineProperty(w.URL, "revokeObjectURL", { configurable: true, value: () => {} });
   w.HTMLAnchorElement.prototype.click = function() {};
@@ -226,8 +227,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("modalBody").textContent.includes("latest edits are not fully saved") && d.getElementById("btnSaveRecoveryExport")
       ? ok("save recovery modal explains the failure and offers a JSON export")
       : fail("save recovery modal did not expose actionable guidance");
-    w.URL.createObjectURL = () => "blob:recovery-test";
-    w.URL.revokeObjectURL = () => {};
+    Object.defineProperty(w.URL, "createObjectURL", { configurable: true, value: () => "blob:recovery-test" });
+    Object.defineProperty(w.URL, "revokeObjectURL", { configurable: true, value: () => {} });
     d.getElementById("btnSaveRecoveryExport").click(); await sleep(20);
     JSON.parse(w.__rearrangeTest.getRecoveryPayload()).creatures.length
       ? ok("recovery export action builds a complete workspace JSON backup")

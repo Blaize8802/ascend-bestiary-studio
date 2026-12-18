@@ -1718,7 +1718,7 @@ function renderSkillsPage() {
       </div>` : `<div class="text-xs text-slate-400 italic">Pure Active skills are combat actions only and do not grant passive stat buffs.</div>`}
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="bg-[#0d111a] border border-[#242d42] rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400 font-semibold">Effort Trigger</div><div class="text-slate-200 mt-1">${sk.effort_trigger?escapeHtml(sk.effort_trigger):"<span class='text-purple-300 italic'>Innate Only — requires anatomy or skill-steal magic.</span>"}</div></div>
+        <div class="bg-[#0d111a] border border-[#242d42] rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400 font-semibold">Learning Requirement</div><div class="text-slate-200 mt-1">${sk.effort_trigger?escapeHtml(sk.effort_trigger):"<span class='text-purple-300 italic'>Innate Only — requires anatomy or skill-steal magic.</span>"}</div></div>
         <div class="bg-[#0d111a] border border-[#242d42] rounded-xl p-3"><div class="text-[10px] uppercase text-slate-400 font-semibold">Milestone &amp; Prerequisites</div><div class="text-slate-200 mt-1">${sk.milestone_evolution?`At <b>Lv.${sk.milestone_evolution.at_level}</b> &rarr; <span class="text-amber-200 font-semibold">${escapeHtml(sk.milestone_evolution.evolves_to)}</span>`:"No milestone upgrade"}</div><div class="text-[11px] text-slate-400 mt-1">Prerequisites: ${(sk.prerequisites||[]).join(", ")||"None"}</div></div>
       </div>
 
@@ -2101,7 +2101,7 @@ function openSkillModal(existing = null) {
       ${keyValueEditorHtml("skPct", "Percentage bonuses per level", "Enter the percentage added per skill level. Use negative values for penalties.", sk.stat_buffs?.percent || {})}
       ${keyValueEditorHtml("skStatus", "Status buildup", "Choose the status effect and buildup amount applied by this skill.", sk.status_buildup || {})}
     </div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Effort Trigger${ollamaMiniBtnHtml("skTriggerAi", "Write effort trigger with Ollama")}</label><input id="skTrigger" type="text" value="${escapeHtml(sk.effort_trigger||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Learning Requirement${ollamaMiniBtnHtml("skTriggerAi", "Write effort trigger with Ollama")}</label><input id="skTrigger" type="text" value="${escapeHtml(sk.effort_trigger||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Effect${ollamaMiniBtnHtml("skEffectAi", "Write skill effect with Ollama")}</label><textarea id="skEffect" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(sk.effect)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSkill" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skill</button></div>
   `);
@@ -2118,7 +2118,7 @@ function openSkillModal(existing = null) {
   bindOllamaField("skNameAi", "skName", () => `Invent ONE short evocative skill name (2-4 words) for a creature bestiary skill with activation ${loader.$("skAct").value} and tags "${loader.$("skTags").value}". ${primeSkillPromptContext(sk.skill_id)} Reply with the name only as text.`);
   bindOllamaField("skTagsAi", "skTags", () => `Suggest 2-4 comma-separated tags for a creature bestiary skill: ${skCtx()}. No numbering.`);
   bindOllamaField("skEffectAi", "skEffect", () => `Write a concise skill effect description (1-2 sentences) for a creature bestiary skill: ${skCtx()}.`);
-  bindOllamaField("skTriggerAi", "skTrigger", () => `Write a short effort trigger condition (max 12 words, starts with a verb) for a creature bestiary skill: ${skCtx()}.`);
+  bindOllamaField("skTriggerAi", "skTrigger", () => `Write the skill's LEARNING REQUIREMENT: describe the practice, study, training, experience, or innate condition needed to ACQUIRE/UNLOCK the skill, not what activates it or causes its effect. Max 20 words. Do not describe combat-use triggers, targets to hit, or effect activation. For an innate skill, state that it is biologically innate and cannot be learned normally. Context: ${skCtx()}.`);
   loader.$("btnSkillPowerEstimate").addEventListener("click", async () => {
     const b = loader.$("btnSkillPowerEstimate"), panel = loader.$("skEstimateStatus");
     b.disabled = true; b.textContent = "Estimating…"; panel.classList.remove("hidden"); panel.textContent = "Comparing with the three nearest catalogue skills…";
@@ -7096,7 +7096,7 @@ function tinderSkillBody(rec) {
     </div>` : ""}
     ${buffs.length ? `<div class="bg-[#0d111a] border border-emerald-500/30 rounded-lg p-2.5 text-[11px]"><div class="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">Stat buffs (Lv.1)</div><div class="flex flex-wrap gap-1 mt-1">${buffs.map(b => `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">${escapeHtml(b)}</span>`).join(" ")}</div></div>` : ""}
     <div class="text-[11px] text-slate-400 space-y-1">
-      ${rec.effort_trigger ? `<div><span class="text-slate-500">Effort trigger:</span> ${escapeHtml(rec.effort_trigger)}</div>` : ""}
+      ${rec.effort_trigger ? `<div><span class="text-slate-500">Learning requirement:</span> ${escapeHtml(rec.effort_trigger)}</div>` : ""}
       ${rec.milestone_evolution ? `<div><span class="text-slate-500">Milestone:</span> at Lv.${escapeHtml(String(rec.milestone_evolution.at_level ?? "?"))} evolves into <b class="text-amber-200">${escapeHtml(rec.milestone_evolution.evolves_to || "?")}</b></div>` : ""}
       ${(rec.prerequisites || []).length ? `<div><span class="text-slate-500">Prerequisites:</span> ${(rec.prerequisites || []).map(p => escapeHtml(p)).join(", ")}</div>` : ""}
       ${rec.innate_note ? `<div><span class="text-slate-500">Innate note:</span> ${escapeHtml(rec.innate_note)}</div>` : ""}
@@ -7845,6 +7845,7 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
 
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.migrateDatasetForTest = migrateDataset;
+window.buildSkillLearningRequirementPromptForTest = ctx => "Write the skill's LEARNING REQUIREMENT: describe the practice, study, training, experience, or innate condition needed to ACQUIRE/UNLOCK the skill, not what activates it or causes its effect. Do not describe combat-use triggers, targets to hit, or effect activation. Context: " + (ctx || "test skill") + ".";
 window.__rearrangeTest = {
   startRewirePick, rewirePickNode, clearRewireCtx, openRewireModal, openMoveSpeciesIntoPathModal, openDeletePathModal,
   getEvoByIdx: i => JSON.parse(JSON.stringify(state.evolutions[i])),

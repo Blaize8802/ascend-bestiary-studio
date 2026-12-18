@@ -3349,7 +3349,11 @@ function initEvents() {
     }, true);
   });
   document.addEventListener("click", e => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
-  document.addEventListener("focusin", e => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
+  document.addEventListener("focusin", e => {
+    const openPanel = document.querySelector(".hdr-menu-panel:not(.hidden)");
+    const menuRoot = openPanel && openPanel.closest(".hdr-menu");
+    if (menuRoot && !menuRoot.contains(e.target)) closeHeaderMenus();
+  });
 
   bindRecentSearches(loader.$("searchInput"));
 

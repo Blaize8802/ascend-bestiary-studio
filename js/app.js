@@ -1264,9 +1264,10 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               ${(() => { const z = tierZ(creature); return z ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2436] text-amber-200 border border-[#2d3852]" title="Z-scores vs same-tier peers">T${creature.tier} z: off ${z.off > 0 ? "+" : ""}${z.off}&sigma; · def ${z.def > 0 ? "+" : ""}${z.def}&sigma;</span>` : ""; })()}
             </div>
             <!-- Q16: Explicitly labeled Species Bio -->
-            <div class="mt-2.5">
+            <div class="mt-2.5 species-bio">
               <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Species Bio</div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed ${!editDisabled ? "cursor-text hover:bg-[#1a2233]/60 rounded px-1 -mx-1" : ""}" ${!editDisabled ? `contenteditable="true" data-inline-bio="${escapeHtml(creature.species)}" title="Click to edit \u2014 saves on blur"` : ""}>${escapeHtml(creature.flavor_bio)}</p>
+              ${creature.wild_vs_raised_note ? `<div class="species-lore-note mt-1.5 border-l border-[#30394a] pl-2 text-[11px] leading-relaxed text-slate-400"><span class="mr-1 text-[9px] font-medium uppercase tracking-wide text-slate-500">Lore note</span><span class="italic">${escapeHtml(creature.wild_vs_raised_note)}</span></div>` : ""}
             </div>
             <div class="mt-2.5">
               <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${creature.appearance ? "" : "disabled"}>Copy image prompt</button></div>
@@ -1292,8 +1293,6 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           <button id="btnEditCreature" class="px-2.5 py-1 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30">Edit Entry</button>` : ""}
         </div>
       </div>
-
-      ${creature.wild_vs_raised_note ? `<div class="rounded-lg px-3 py-2 text-xs border ${creature.rarity==="Fallen"?"bg-rose-500/10 border-rose-500/35 text-rose-200":"bg-amber-500/10 border-amber-500/30 text-amber-100"}"><b>Wild vs. Raised:</b> ${escapeHtml(creature.wild_vs_raised_note)}</div>` : ""}
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
         <div class="bg-[#0d111a] border border-[#232c40] rounded-lg p-2"><div class="text-[10px] uppercase text-slate-400">Habitat</div><div class="text-slate-200 font-medium mt-0.5">${escapeHtml(creature.habitat)}</div></div>

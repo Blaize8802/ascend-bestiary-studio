@@ -65,7 +65,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (230 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
+| `test/smoke.js` | jsdom smoke test (236 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |

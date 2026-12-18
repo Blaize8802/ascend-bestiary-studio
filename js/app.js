@@ -1977,6 +1977,62 @@ function openSpeciesSkillsModal(spName) {
   });
 }
 
+function defenseStatSliderMax(key, value = 0) {
+  const rosterMax = Math.max(0, ...(state.creatures || []).map(c => Number(c?.defense_stats?.[key]) || 0));
+  const reference = Math.max(Number(value) || 0, rosterMax);
+  return Math.max(100, Math.ceil(reference * 1.25 / 10) * 10);
+}
+function defenseStatsEditorHtml(prefix, values = {}) {
+  const definitions = state.trainingDefs?.defense_stats || {};
+  const keys = Object.keys(definitions);
+  return '<section id="' + prefix + '" class="rounded-lg bg-[#0d111a] border border-[#2d3852] p-2.5 space-y-2" data-defense-editor="' + prefix + '">' +
+    '<div class="flex items-center justify-between gap-2"><div><div class="font-semibold text-slate-200">Defense values</div><p class="text-[10px] text-slate-400 mt-0.5">Adjust each defense with its slider or enter an exact value. Slider ranges scale to the roster.</p></div><span class="text-[10px] text-slate-500">' + keys.length + ' stats</span></div>' +
+    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">' + keys.map(key => {
+      const value = Math.max(0, Number(values?.[key]) || 0), max = defenseStatSliderMax(key, value);
+      return '<div class="rounded-md bg-[#111827] border border-[#27324b] px-2.5 py-2" data-defense-row data-defense-key="' + escapeHtml(key) + '">' +
+        '<div class="flex items-center justify-between gap-2 mb-1"><label class="text-[11px] text-slate-300" title="' + escapeHtml(definitions[key]) + '">' + escapeHtml(key) + '</label>' +
+        '<input data-defense-number type="number" min="0" step="0.1" value="' + value + '" aria-label="' + escapeHtml(key) + ' exact value" class="w-20 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs text-right" /></div>' +
+        '<input data-defense-range type="range" min="0" max="' + max + '" step="0.1" value="' + value + '" aria-label="' + escapeHtml(key) + ' slider" class="w-full accent-sky-400" />' +
+        '<div class="flex justify-between text-[9px] text-slate-600"><span>0</span><span data-defense-max-label>' + max + '</span></div></div>';
+    }).join('') + '</div></section>';
+}
+function bindDefenseStatsEditor(prefix, onChange = () => {}) {
+  const root = document.querySelector('[data-defense-editor="' + prefix + '"]');
+  if (!root) return;
+  root.querySelectorAll('[data-defense-row]').forEach(row => {
+    const range = row.querySelector('[data-defense-range]'), number = row.querySelector('[data-defense-number]'), maxLabel = row.querySelector('[data-defense-max-label]');
+    const syncRangeMax = value => {
+      const needed = Math.max(100, Math.ceil(Math.max(0, Number(value) || 0) / 10) * 10);
+      if (needed > Number(range.max)) { range.max = String(needed); maxLabel.textContent = String(needed); }
+    };
+    range.addEventListener('input', () => { number.value = range.value; onChange(); });
+    number.addEventListener('input', () => {
+      const value = Math.max(0, Number(number.value) || 0);
+      syncRangeMax(value); range.value = String(Math.min(value, Number(range.max))); onChange();
+    });
+    number.addEventListener('change', () => { if (number.value === '') number.value = '0'; range.value = String(Math.max(0, Number(number.value) || 0)); onChange(); });
+  });
+}
+function readDefenseStatsEditor(prefix) {
+  const root = document.querySelector('[data-defense-editor="' + prefix + '"]');
+  if (!root) throw new Error('Defense-stat controls are unavailable');
+  const result = {};
+  root.querySelectorAll('[data-defense-row]').forEach(row => {
+    const key = row.getAttribute('data-defense-key'), raw = row.querySelector('[data-defense-number]')?.value, value = Number(raw);
+    if (!key || raw === '' || !Number.isFinite(value) || value < 0) throw new Error('Enter a valid non-negative value for every defense stat.');
+    result[key] = Math.round(value * 10) / 10;
+  });
+  return result;
+}
+function fillDefenseStatsEditor(prefix, values = {}) {
+  const root = document.querySelector('[data-defense-editor="' + prefix + '"]');
+  if (!root) return;
+  root.querySelectorAll('[data-defense-row]').forEach(row => {
+    const number = row.querySelector('[data-defense-number]'), range = row.querySelector('[data-defense-range]'), maxLabel = row.querySelector('[data-defense-max-label]');
+    const key = row.getAttribute('data-defense-key'), value = Math.max(0, Number(values?.[key]) || 0), max = defenseStatSliderMax(key, value);
+    range.max = String(max); range.value = String(value); number.value = String(value); maxLabel.textContent = String(max);
+  });
+}
 function keyValueEditorGroups(prefix, values = {}) {
   const defenses = Object.keys(state.trainingDefs?.defense_stats || {});
   if (prefix === "skFlat" || prefix === "skPct") return [
@@ -2572,7 +2628,7 @@ function openEditCreatureModal(c) {
     </div>
     <div class="text-xs space-y-2">
       <div class="flex items-center justify-between gap-2"><label class="block text-slate-400">Defense profile</label><button id="btnDefenseEstimateAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Suggest all 14 defense values using similar roster creatures">✦ AI suggestion</button></div>
-      ${keyValueEditorHtml("ecDefs", "14 defense values", "Choose each defense key and enter its current value. AI suggestions can populate this list for review.", c.defense_stats || {})}
+      ${defenseStatsEditorHtml("ecDefs", c.defense_stats || {})}
       <div id="ecDefenseEstimate" class="hidden mt-2 text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     </div>
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
@@ -2583,19 +2639,18 @@ function openEditCreatureModal(c) {
     </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
-  bindKeyValueEditor("ecDefs");
+  bindDefenseStatsEditor("ecDefs", () => updPowerPreview());
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   const basePower = powerScore(c);
   const updPowerPreview = () => {
     const el = loader.$("ecPowerPreview"); if (!el) return;
     const probe = JSON.parse(JSON.stringify(c));
     probe.tier = Math.max(1, Number(loader.$("ecTier").value) || 1);
-    try { probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true }); } catch (err) { el.innerHTML = `Power preview: <span class="text-rose-300">${escapeHtml(err.message)}</span> · current P${basePower}`; return; }
+    try { probe.defense_stats = readDefenseStatsEditor("ecDefs"); } catch (err) { el.innerHTML = `Power preview: <span class="text-rose-300">${escapeHtml(err.message)}</span> · current P${basePower}`; return; }
     const p = powerScore(probe), d = Math.round((p - basePower) * 10) / 10;
     el.innerHTML = `Power preview: <b class="text-amber-200">P${p}</b> <span class="${d > 0 ? "text-emerald-300" : d < 0 ? "text-rose-300" : "text-slate-500"}">(${d >= 0 ? "+" : ""}${d})</span> · was P${basePower}`;
   };
   loader.$("ecTier").addEventListener("input", updPowerPreview);
-  loader.$("ecDefs").addEventListener("input", updPowerPreview);
   updPowerPreview();
   loader.$("btnDefenseEstimateAi").addEventListener("click", async () => {
     const button = loader.$("btnDefenseEstimateAi"), panel = loader.$("ecDefenseEstimate");
@@ -2611,10 +2666,10 @@ function openEditCreatureModal(c) {
       probe.behavior = loader.$("ecBehav").value;
       probe.combat_style = loader.$("ecCombat").value;
       probe.size_height = loader.$("ecSize").value;
-      probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
+      probe.defense_stats = readDefenseStatsEditor("ecDefs");
       const estimate = await draftDefenseStatsEstimate(probe);
       panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion · ${escapeHtml(estimate.confidence)} confidence</span><button id="btnApplyDefenseEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><pre class="mt-2 whitespace-pre-wrap text-[10px] text-slate-300">${escapeHtml(JSON.stringify(estimate.defense_stats, null, 2))}</pre><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Suggestion only. Apply it to populate the defense menu, then review and save the creature.</p>`;
-      loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { fillKeyValueEditor("ecDefs", estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats populated in the menu. Review and save to persist.", "success"); });
+      loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { fillDefenseStatsEditor("ecDefs", estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats populated in the menu. Review and save to persist.", "success"); });
     } catch (err) { panel.textContent = "Defense-stat suggestion failed: " + (err.message || err); }
     finally { button.disabled = false; button.textContent = "✦ AI suggestion"; }
   });
@@ -2630,7 +2685,7 @@ function openEditCreatureModal(c) {
       probe.habitat = loader.$("ecHabitat").value;
       probe.combat_style = loader.$("ecCombat").value;
       probe.appearance = loader.$("ecAppearance").value;
-      probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
+      probe.defense_stats = readDefenseStatsEditor("ecDefs");
       const estimate = await draftPowerEstimate(probe);
       panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion: <b class="text-amber-200">${escapeHtml(estimate.danger_rank)}</b> · confidence ${escapeHtml(estimate.confidence)}</span><button id="btnApplyPowerEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">AI-assisted estimate; compare with the deterministic power preview and review before saving.</p>`;
       loader.$("btnApplyPowerEstimate").addEventListener("click", () => { loader.$("ecRank").value = estimate.danger_rank; updPowerPreview(); showToast("Suggested danger rank applied to the editor. Save to persist.", "success"); });
@@ -2661,7 +2716,7 @@ function openEditCreatureModal(c) {
     try {
       const newName = loader.$("ecName").value.trim();
       if (newName && newName !== c.species && getCreature(newName)) { showToast(`A species named "${newName}" already exists.`, "error"); return; }
-      const defs = readKeyValueEditor("ecDefs", { nonNegative: true });
+      const defs = readDefenseStatsEditor("ecDefs");
       pushUndoSnapshot("Edit Creature");
       if (newName && newName !== c.species) applySpeciesRename(c, newName);
       c.tier = Math.max(1, Number(loader.$("ecTier").value)||1);

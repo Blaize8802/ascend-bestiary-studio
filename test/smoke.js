@@ -582,9 +582,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const ecRow = ecRoot.querySelector("[data-kv-rows] [data-kv-row]:last-child");
     ecRow.querySelector("[data-kv-key]").value = "Physical DEF";
     ecRow.querySelector("[data-kv-value]").value = "23";
+    ecRoot.querySelector("[data-kv-add]").click();
+    const ecZeroRow = ecRoot.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+    ecZeroRow.querySelector("[data-kv-key]").value = "Magic DEF";
+    ecZeroRow.querySelector("[data-kv-value]").value = "0";
     d.getElementById("btnSaveCreature").click(); await sleep(70);
     const creatureAfter = w.__rearrangeTest.getCreatureRecord("Goblin");
-    creatureAfter?.defense_stats?.["Physical DEF"] === 23
+    creatureAfter?.defense_stats?.["Physical DEF"] === 23 && creatureAfter?.defense_stats?.["Magic DEF"] === 0
       ? ok("creature defense picker saves selected defense and amount")
       : fail("creature defense picker did not save its selected value");
     $("btnUndoShift").click(); await sleep(40);

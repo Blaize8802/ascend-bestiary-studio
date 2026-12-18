@@ -7751,6 +7751,10 @@ window.__rearrangeTest = {
   nearestCatalogRecords: (kind, record) => nearestCatalogRecords(kind, record),
   draftCatalogEstimate: (kind, record, fn) => draftCatalogEstimate(kind, record, fn),
   parseCatalogEstimate: (raw, kind, record) => parseCatalogEstimate(raw, kind, record),
-  normalizeTinderCreature: c => tinderNormalize(c)
+  normalizeTinderCreature: c => tinderNormalize(c),
+  getSkillRecord: id => cloneDeep(state.skills.find(x => x.skill_id === id) || null),
+  getEquipmentRecord: id => cloneDeep(state.equipment.find(x => x.equip_id === id) || null),
+  saveStateLocal: () => saveStateLocal(),
+  saveStatus: () => ({ dirty: !!state.dirty, error: state.saveError || "", indicator: loader.$("savedIndicator")?.textContent || "" })
 };
 })();

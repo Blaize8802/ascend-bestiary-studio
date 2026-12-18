@@ -220,7 +220,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("prompt aspects use separate, prompt-specific Danger Rank and progression defaults") : fail("prompt context defaults do not preserve rank/tier/rarity distinctions");
   !appearanceContext.explicitly_mention.danger_rank && !appearanceContext.influence_only.danger_rank && !appearanceContext.automatic.danger_rank && bioContext.influence_only.danger_rank && fullContext.influence_only.danger_rank
     ? ok("Appearance excludes Danger Rank while Species Bio and Full Artwork can use it as influence only") : fail("Danger Rank was not filtered into the expected prompt context buckets");
+
+  const rankDiff = w.__rearrangeTest.diffPromptVersionsForTest("line one\nold line","line one\nnew line");
+  rankDiff.includes("- old line") && rankDiff.includes("+ new line")
+    ? ok("prompt version comparison produces added and removed line markers") : fail("prompt version comparison failed to identify changed lines");
+  const defensePrompt = w.__rearrangeTest.defenseStatsEstimatePromptForTest("Rotting Goblin");
+  defensePrompt.includes("SELECTED TARGET-SPECIES CONTEXT") && !defensePrompt.includes("CREATURE TO ESTIMATE")
+    ? ok("defense estimation uses selected target context rather than re-sending every raw target field") : fail("defense estimator bypasses context selection");
+  w.__rearrangeTest.recordPromptHistoryForTest("analysis","Rotting Goblin","rank source prompt","{\"danger_rank\":\"C-Mid\"}",{},"shared","ecPowerEstimate");
+  w.__rearrangeTest.buildSavePayload().promptContextHistory?.some(item=>item.type==="analysis"&&item.target_field==="ecPowerEstimate")
+    ? ok("Analysis estimator output history preserves its destination panel") : fail("Analysis history target field was not persisted");
   const promptSave = w.__rearrangeTest.buildSavePayload();
+
   promptSave.promptAspectSettings?.full?.danger_rank === "influence" && promptSave.promptAspectSettings?.appearance?.danger_rank === "ignore"
     ? ok("prompt context preferences are included in workspace backups") : fail("prompt context preferences were omitted from workspace backup payload");
   w.__rearrangeTest.setPromptAspectModeForTest("full", "danger_rank", "ignore");

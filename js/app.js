@@ -174,7 +174,7 @@ function effectivePromptContextMode(c, type, aspectKey) {
   const override = c?.species && state.promptSpeciesOverrides?.[c.species]?.[type]?.[aspectKey];
   return override || state.promptAspectSettings?.[type]?.[aspectKey] || PROMPT_CONTEXT_DEFAULTS[type]?.[aspectKey] || "ignore";
 }
-function registerPromptHistory(type, species, promptText, outputText, context, scope = "shared") {
+function registerPromptHistory(type, species, promptText, outputText, context, scope = "shared", targetField = "") {
   if (!String(outputText || "").trim()) return;
   const settings = scope === "species"
     ? Object.assign({}, state.promptAspectSettings[type] || {}, state.promptSpeciesOverrides?.[species]?.[type] || {})
@@ -184,7 +184,8 @@ function registerPromptHistory(type, species, promptText, outputText, context, s
     type, species, created_at:new Date().toISOString(), prompt:String(promptText || ""),
     output:String(outputText || ""), context:JSON.parse(JSON.stringify(context || {})),
     settings:JSON.parse(JSON.stringify(settings || {})), source_priority:state.promptSourcePriority?.[type] || "target_species",
-    proficiency_scope:state.promptProficiencyScope?.[type] || "inherited", setting_scope:scope
+    proficiency_scope:state.promptProficiencyScope?.[type] || "inherited", setting_scope:scope,
+    target_field:targetField || ({appearance:"ecAppearance",bio:"ecBio",full:"ecImagePrompt",portrait:"ecPortraitImagePrompt",detailed:"ecDetailedImagePrompt",analysis:"ecPowerEstimate"}[type] || "")
   };
   state.promptContextHistory = [item,...(state.promptContextHistory || [])].slice(0,100);
   saveStateLocal();
@@ -233,7 +234,7 @@ function promptDataWarnings(c, type) {
 }
 function promptTextForType(type,c) {
   if (type === "appearance") return appearanceDraftPrompt(c, []);
-  if (type === "bio") return speciesBioPrompt(c);
+  if (type === "bio") return speciesBioPrompt(c) + " Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.";
   if (type === "full") return artworkPromptPrompt(c,"full");
   if (type === "portrait") return artworkPromptPrompt(c,"portrait");
   if (type === "detailed") return artworkPromptPrompt(c,"detailed");
@@ -834,7 +835,7 @@ function promptContextInstructions(type) {
   if (type === "appearance") instructions.push("Appearance is a factual anatomy reference. Danger Rank, Evolution Tier, Rarity, stats, and combat power must not influence body shape, size, coloration, or anatomy.");
   if (type === "bio") instructions.push("Progression labels may only provide subtle background context. Do not name ranks or tiers, list game mechanics, or turn rarity into unsupported biological claims.");
   if (type === "full" || type === "detailed") instructions.push("Danger Rank may guide only the implied sense of threat or tension. It must not create armor, larger anatomy, extra features, magical effects, or unsupported behavior.");
-  if (type === "analysis") instructions.push("Use selected numerical stats, defenses, skills, and danger rank for game-balance analysis. Keep Evolution Tier separate from combat power and do not treat rarity as a strength multiplier.");
+  if (type === "analysis") instructions.push("Use only the target-species values supplied in the context buckets. Values absent from those buckets were excluded or unavailable; do not infer them from other fields. Use numerical stats and defenses only when they are included. Keep Evolution Tier separate from combat power and do not treat rarity as a strength multiplier.");
   const priority = state.promptSourcePriority?.[type] || "target_species";
   if (priority === "appearance_first") instructions.push("SOURCE PRIORITY: the target species Appearance field is authoritative for anatomy; other fields and kin comparisons cannot override it.");
   else if (priority === "most_specific") instructions.push("SOURCE PRIORITY: prefer the most specific directly supported description; when two sources disagree, state uncertainty rather than merging contradictory claims.");
@@ -1001,26 +1002,29 @@ function appearanceImagePrompt(c) {
   return ("Full-body creature reference of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Preserve described anatomy and proportions, emphasize traits that distinguish this species from close kin, and do not add unlisted features. One subject, full body visible, restrained neutral background, no text, no watermark.").replace(/\\s+/g, " ").trim();
 }
 function powerEstimatePrompt(c) {
-  const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
-  const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
-  const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
-  return ("Full-body concept art of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Single creature, anatomically coherent silhouette, full subject visible, centered composition, simple neutral background, no text, no labels, no watermark.").replace(/\s+/g, " ").trim();
-}
-function powerEstimatePrompt(c) {
   const R = window.ASCEND_RULES;
   const probe = JSON.parse(JSON.stringify(c || {}));
-  const currentPower = powerScore(probe);
+  const selected = promptContextData(probe,"analysis");
+  const included = key => ["explicitly_mention","influence_only","automatic"].some(bucket => Object.prototype.hasOwnProperty.call(selected[bucket] || {},key));
+  const includePower = included("base_stats") || included("defense_stats");
+  const currentPower = includePower ? powerScore(probe) : null;
   const bands = R.powerBandsByDanger(state.creatures, powerScore);
-  const ladder = R.DANGER_RANKS.map(r => `${r}: ${R.DANGER_BANDS.map(b => { const x = bands[`${r}-${b}`]; return `${b} ${x ? `${x.lo}-${x.hi} (n=${x.count})` : "no roster sample"}`; }).join(" | ")}`).join("\n");
-  const peers = state.creatures.filter(x => x.species !== probe.species).map(x => ({ species:x.species, danger_rank:R.dangerBandKey(x.danger_rank), power:powerScore(x), tier:x.tier, role:x.combat_style, tags:(x.tags || []).slice(0,5) })).sort((a,b) => Math.abs(a.power-currentPower)-Math.abs(b.power-currentPower)).slice(0,8);
+  const ladder = R.DANGER_RANKS.map(r => r + ": " + R.DANGER_BANDS.map(b => { const x = bands[r+"-"+b]; return b + " " + (x ? x.lo+"-"+x.hi+" (n="+x.count+")" : "no roster sample"); }).join(" | ")).join("\n");
+  const peers = state.creatures.filter(x => x.species !== probe.species).map(x => ({
+    species:x.species, danger_rank:R.dangerBandKey(x.danger_rank), tier:x.tier,
+    ...(includePower ? {power:powerScore(x)} : {}), role:x.combat_style, tags:(x.tags || []).slice(0,5)
+  })).sort((a,b) => includePower
+    ? Math.abs((a.power || 0)-currentPower)-Math.abs((b.power || 0)-currentPower)
+    : String(a.species).localeCompare(String(b.species))).slice(0,8);
   return [
     "Estimate the best danger rank + band for this creature. Return JSON only: {\"danger_rank\":\"C-Mid\",\"rationale\":\"brief evidence\",\"confidence\":\"low|medium|high\"}.",
-    "Use the bestiary\'s own calibration. Similar danger rank means similar combat power; tier is evolution progress, not strength. The deterministic power score is supplied as context, not as the only criterion. Consider stats, defenses, combat style, tags, and abilities.",
-    `Current calculated power: ${currentPower}. Current rank: ${R.dangerBandKey(probe.danger_rank)}.`,
+    "Use the bestiary calibration. Similar danger rank means similar combat power; tier is evolution progress, not strength. Use only selected target context and never reconstruct omitted aspects.",
+    includePower ? "Current calculated power: " + currentPower + "." : "The target calculated power is excluded by the selected context settings.",
+    included("danger_rank") ? "Current rank: " + R.dangerBandKey(probe.danger_rank) + "." : "Current danger rank is excluded by the selected context settings.",
     "Roster-derived power ranges (rank + band):", ladder,
-    "Nearest roster examples by calculated power:", JSON.stringify(peers),
-    "Creature to assess:", JSON.stringify({ species:probe.species, tier:probe.tier, danger_rank:probe.danger_rank, rarity:probe.rarity, base_stats:probe.base_stats, defense_stats:probe.defense_stats, species_skills:probe.species_skills, combat_style:probe.combat_style, tags:probe.tags, habitat:probe.habitat, tool_use:probe.tool_use }),
-    promptContextInstructions("analysis"), "Selected species context:", JSON.stringify(promptContextData(probe,"analysis"))
+    "Nearest roster examples:", JSON.stringify(peers),
+    "Selected target-species context:", JSON.stringify(selected),
+    promptContextInstructions("analysis")
   ].join("\n\n");
 }
 function parsePowerEstimate(raw) {
@@ -1069,20 +1073,25 @@ function parseDefenseStatsEstimate(raw, expectedKeys) {
   });
   return { defense_stats, rationale: String(value.rationale || value.reason || "").trim().slice(0,500), confidence: ["low","medium","high"].includes(String(value.confidence || "").toLowerCase()) ? String(value.confidence).toLowerCase() : "medium" };
 }
-async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderText) {
+function defenseStatsEstimatePrompt(creature) {
   if (!creature) throw new Error("Creature not found");
   const definitions = state.trainingDefs.defense_stats || {};
   const keys = Object.keys(definitions);
   if (keys.length !== 14) throw new Error("Expected exactly 14 defense-stat definitions; found " + keys.length);
   const peers = nearestDefensePeers(creature);
-  const prompt = [
+  const selected = promptContextData(creature,"analysis");
+  return [
     "Suggest a complete defense_stats object for this creature. Return JSON only in this shape: {\"defense_stats\": {<all 14 exact keys>: <non-negative number>}, \"rationale\": \"brief explanation\", \"confidence\": \"low|medium|high\"}.",
-    "Use the provided definitions and nearest roster examples to calibrate plausible values. Respect the creature's anatomy, size, tier, danger rank, combat role, habitat, tags, and known abilities. Do not copy a peer wholesale unless clearly appropriate. Values are game-stat magnitudes and may exceed 100; do not cap or normalize them. Return every key exactly once, with numeric values only. Do not add commentary or extra keys.",
+    "Use the provided definitions and nearest roster examples to calibrate plausible values. Use only selected target-species context; do not infer omitted target details. Do not copy a peer wholesale unless clearly appropriate. Values are game-stat magnitudes and may exceed 100; do not cap or normalize them. Return every key exactly once, with numeric values only. Do not add commentary or extra keys.",
     "DEFENSE STAT DEFINITIONS:", JSON.stringify(definitions),
-    "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({ species:x.species, tier:x.tier, danger_rank:x.danger_rank, rarity:x.rarity, combat_style:x.combat_style, tags:x.tags, defense_stats:x.defense_stats }))),
-    "CREATURE TO ESTIMATE:", JSON.stringify({ species:creature.species, tier:creature.tier, rarity:creature.rarity, danger_rank:creature.danger_rank, habitat:creature.habitat, size_height:creature.size_height, behavior:creature.behavior, combat_style:creature.combat_style, tags:creature.tags, base_stats:creature.base_stats, species_skills:creature.species_skills, current_defense_stats:creature.defense_stats }),
-    promptContextInstructions("analysis"), "Selected species context:", JSON.stringify(promptContextData(creature,"analysis"))
+    "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({species:x.species,tier:x.tier,danger_rank:x.danger_rank,rarity:x.rarity,combat_style:x.combat_style,tags:x.tags,defense_stats:x.defense_stats}))),
+    "SELECTED TARGET-SPECIES CONTEXT:", JSON.stringify(selected),
+    promptContextInstructions("analysis")
   ].join("\n\n");
+}
+async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderText) {
+  const prompt = defenseStatsEstimatePrompt(creature);
+  const keys = Object.keys(state.trainingDefs.defense_stats || {});
   const raw = await providerFn(prompt);
   return parseDefenseStatsEstimate(raw, keys);
 }
@@ -2550,7 +2559,7 @@ function bindOllamaField(btnId, fieldId, buildPrompt, onGenerated = null) {
     try {
       const promptText = buildPrompt();
       const out = await ollamaChatText(`${promptText} Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.`);
-      if (out) { field.value = out; if (typeof onGenerated === "function") onGenerated({prompt:promptText,output:out}); }
+      if (out) { field.value = out; if (typeof onGenerated === "function") onGenerated({prompt:promptText + " Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.",output:out}); }
       else throw new Error("model returned an empty response");
       btn.innerHTML = btn.dataset.ollamaLabel;
     } catch (err) { showToast(`Ollama field failed: ${err.message} — click the button to retry.`, "error"); btn.textContent = "Retry ⟳"; }
@@ -3365,7 +3374,7 @@ function applySpeciesRename(c, newName) {
 
 
 
-const PROMPT_CONTEXT_FIELD_IDS={appearance:"ecAppearance",bio:"ecBio",full:"ecImagePrompt",portrait:"ecPortraitImagePrompt",detailed:"ecDetailedImagePrompt"};
+const PROMPT_CONTEXT_FIELD_IDS={appearance:"ecAppearance",bio:"ecBio",full:"ecImagePrompt",portrait:"ecPortraitImagePrompt",detailed:"ecDetailedImagePrompt",analysis:"ecPowerEstimate"};
 function promptContextProfilesForType(type){return [...(state.promptContextProfiles||[]),...createBuiltinPromptTaskPresets().filter(p=>p.type===type)];}
 function promptProfileExportObject(){return {schema:1,profiles:(state.promptContextProfiles||[]).filter(p=>!p.builtin),settings:normalizePromptAspectSettings(state.promptAspectSettings),customAspects:state.promptCustomAspects||[],sourcePriority:normalizePromptSourcePriority(state.promptSourcePriority)};}
 function downloadPromptContextJson(){const blob=new Blob([JSON.stringify(promptProfileExportObject(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ascend-prompt-context-presets.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
@@ -3398,7 +3407,7 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
   const profile=()=>promptContextProfilesForType(type).find(p=>p.id===panel.querySelector("[data-profile-select]")?.value);
   const summary=()=>{const count={mention:0,influence:0,auto:0,ignore:0},excluded=[];panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>{const m=sel.value,a=PROMPT_CONTEXT_ASPECTS.find(x=>x.key===sel.dataset.aspectMode);if(a){count[m]=(count[m]||0)+1;if(m==="ignore")excluded.push(a.label);}});panel.querySelector("[data-context-summary]").textContent="Included "+(count.mention+count.influence+count.auto)+"/"+PROMPT_CONTEXT_ASPECTS.length+" · explicit "+count.mention+" · influence "+count.influence+" · automatic "+count.auto+" · ignored "+count.ignore+".";panel.querySelector("[data-excluded]").textContent="Excluded: "+(excluded.join(", ")||"none")+".";
   };
-  const histories=()=>{const h=promptHistoryFor(type,sp()),sel=panel.querySelector("[data-history]");sel.innerHTML=h.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(new Date(x.created_at).toLocaleString()+" · "+x.output.slice(0,40))+'</option>').join("")||'<option value="">No generated versions yet</option>';};
+  const histories=()=>{const h=promptHistoryFor(type,sp()),sel=panel.querySelector("[data-history]");sel.innerHTML=h.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(new Date(x.created_at).toLocaleString()+" · "+(x.target_field==="ecDefenseEstimate"?"Defense · ":x.target_field==="ecPowerEstimate"?"Rank · ":"")+x.output.slice(0,40))+'</option>').join("")||'<option value="">No generated versions yet</option>';};
   const refresh=()=>{panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>sel.value=cfg()[sel.dataset.aspectMode]||"ignore");panel.querySelector("[data-source-priority]").value=state.promptSourcePriority?.[type]||"target_species";panel.querySelector("[data-prof-scope]").value=state.promptProficiencyScope?.[type]||"inherited";summary();histories();const warns=promptDataWarnings(ctx(),type);panel.querySelector("[data-warnings]").textContent=warns.join(" ")||"No required-source warnings detected.";};
   const render=()=>{
     panel.innerHTML=promptContextPanelHtml(type,creature,scope);refresh();
@@ -3421,8 +3430,8 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
     panel.querySelector("[data-batch-preview]").addEventListener("click",()=>{batch=[...new Set(panel.querySelector("[data-batch-names]").value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))];const missing=batch.filter(x=>!getCreature(x));panel.querySelector("[data-batch-result]").textContent=(batch.length-missing.length)+" found; "+missing.length+" missing. "+(missing.length?"Correct names before applying.":"Ready to apply.");panel.querySelector("[data-batch-apply]").disabled=!batch.length||missing.length>0;});
     panel.querySelector("[data-batch-apply]").addEventListener("click",()=>{if(!batch.length||batch.some(x=>!getCreature(x))){showToast("Preview and validate the batch first.","warn");return;}const current=cfg();batch.forEach(name=>{state.promptSpeciesOverrides[name]=state.promptSpeciesOverrides[name]||{};state.promptSpeciesOverrides[name][type]=Object.assign({},current);});saveStateLocal();panel.querySelector("[data-batch-result]").textContent="Applied settings to "+batch.length+" species.";panel.querySelector("[data-batch-apply]").disabled=true;});
     panel.querySelector("[data-preview]").addEventListener("click",()=>{const c=ctx(),payload={prompt:promptTextForType(type,c),context:promptContextData(c,type),source_priority:state.promptSourcePriority[type],proficiency_scope:state.promptProficiencyScope[type]||"inherited"};const pre=panel.querySelector("[data-preview-text]");pre.textContent=JSON.stringify(payload,null,2);pre.classList.remove("hidden");});
-    panel.querySelector("[data-history-compare]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value);if(!h){showToast("No generated version available.","info");return;}const pre=panel.querySelector("[data-history-diff]");pre.textContent=diffPromptVersions(h.output,loader.$(fieldId)?.value||"");pre.classList.remove("hidden");});
-    panel.querySelector("[data-history-restore]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value),field=loader.$(fieldId);if(!h||!field){showToast("No restorable output selected.","warn");return;}field.value=h.output;if(h.setting_scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},h.settings);}else state.promptAspectSettings[type]=Object.assign({},h.settings);state.promptSourcePriority[type]=h.source_priority||"target_species";state.promptProficiencyScope[type]=h.proficiency_scope||"inherited";refresh();saveStateLocal();showToast("Output and context restored in editor. Save the species entry to persist the text.","success");});
+    panel.querySelector("[data-history-compare]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value);if(!h){showToast("No generated version available.","info");return;}const pre=panel.querySelector("[data-history-diff]"),target=loader.$(h.target_field||fieldId),current=target?("value" in target?target.value:target.textContent):"";pre.textContent=diffPromptVersions(h.output,current||"");pre.classList.remove("hidden");});
+    panel.querySelector("[data-history-restore]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value),field=loader.$(h?.target_field||fieldId);if(!h||!field){showToast("No restorable output selected.","warn");return;}if("value" in field)field.value=h.output;else field.textContent=h.output;if(h.setting_scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},h.settings);}else state.promptAspectSettings[type]=Object.assign({},h.settings);state.promptSourcePriority[type]=h.source_priority||"target_species";state.promptProficiencyScope[type]=h.proficiency_scope||"inherited";refresh();saveStateLocal();showToast("Output and context restored in its result panel. Save editable text in the species entry to persist it.","success");});
     panel.querySelector("[data-export]").addEventListener("click",()=>panel.querySelector("[data-profile-json]").value=JSON.stringify(promptProfileExportObject(),null,2));
     panel.querySelector("[data-download]").addEventListener("click",downloadPromptContextJson);
     panel.querySelector("[data-import]").addEventListener("click",()=>{try{const data=JSON.parse(panel.querySelector("[data-profile-json]").value);if(Array.isArray(data.customAspects))data.customAspects.forEach(x=>{try{registerPromptCustomAspect(x.label,x.description,x.key,x.aliases||[]);}catch(e){}});if(Array.isArray(data.profiles))state.promptContextProfiles=normalizePromptContextProfiles([...(state.promptContextProfiles||[]).filter(p=>!p.builtin),...data.profiles]);if(data.settings)state.promptAspectSettings=normalizePromptAspectSettings(data.settings);if(data.sourcePriority)state.promptSourcePriority=normalizePromptSourcePriority(data.sourcePriority);saveStateLocal();render();showToast("Prompt profiles imported.","success");}catch(e){showToast("Import failed: "+e.message,"error");}});
@@ -3507,7 +3516,9 @@ function openEditCreatureModal(c) {
       probe.combat_style = loader.$("ecCombat").value;
       probe.size_height = loader.$("ecSize").value;
       probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
+      const exactPrompt = defenseStatsEstimatePrompt(probe);
       const estimate = await draftDefenseStatsEstimate(probe);
+      registerPromptHistory("analysis",probe.species,exactPrompt,JSON.stringify(estimate,null,2),promptContextData(probe,"analysis"),state.promptPanelScopes?.analysis||"shared","ecDefenseEstimate");
       panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion · ${escapeHtml(estimate.confidence)} confidence</span><button id="btnApplyDefenseEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><pre class="mt-2 whitespace-pre-wrap text-[10px] text-slate-300">${escapeHtml(JSON.stringify(estimate.defense_stats, null, 2))}</pre><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Suggestion only. Apply it to populate the defense menu, then review and save the creature.</p>`;
       loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { fillKeyValueEditor("ecDefs", estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats populated in the menu. Review and save to persist.", "success"); });
     } catch (err) { panel.textContent = "Defense-stat suggestion failed: " + (err.message || err); }
@@ -3526,13 +3537,15 @@ function openEditCreatureModal(c) {
       probe.combat_style = loader.$("ecCombat").value;
       probe.appearance = loader.$("ecAppearance").value;
       probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
+      const exactPrompt = powerEstimatePrompt(probe);
       const estimate = await draftPowerEstimate(probe);
+      registerPromptHistory("analysis",probe.species,exactPrompt,JSON.stringify(estimate,null,2),promptContextData(probe,"analysis"),state.promptPanelScopes?.analysis||"shared","ecPowerEstimate");
       panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion: <b class="text-amber-200">${escapeHtml(estimate.danger_rank)}</b> · confidence ${escapeHtml(estimate.confidence)}</span><button id="btnApplyPowerEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">AI-assisted estimate; compare with the deterministic power preview and review before saving.</p>`;
       loader.$("btnApplyPowerEstimate").addEventListener("click", () => { loader.$("ecRank").value = estimate.danger_rank; updPowerPreview(); showToast("Suggested danger rank applied to the editor. Save to persist.", "success"); });
     } catch (err) { panel.textContent = "AI estimate failed: " + (err.message || err); }
     finally { button.disabled = false; button.textContent = "✦ AI estimate"; }
   });
-  const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
+  const ecCtx = () => JSON.stringify(promptContextData(readAppearanceContext(),"analysis"));
   const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,danger_rank:loader.$("ecRank").value,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),species_titles:loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
   bindOllamaField("ecBioAi", "ecBio", () => speciesBioPrompt(readSpeciesBioContext()), result => { const ctx=readSpeciesBioContext(); registerPromptHistory("bio",ctx.species,result.prompt,result.output,promptContextData(ctx,"bio"),state.promptPanelScopes?.bio||"shared"); });
   bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
@@ -9171,6 +9184,9 @@ window.__rearrangeTest = {
   setPromptCustomValueForTest: (species,key,value) => { const c=getCreature(species); if(c){c.prompt_context_custom=c.prompt_context_custom||{};c.prompt_context_custom[key]=value;} },
   setSpeciesTitlesForTest: (species,titles) => { const c=getCreature(species); if(c)c.species_titles=Array.isArray(titles)?titles.slice():[]; },
   promptDataWarningsForTest: (species,type) => promptDataWarnings(getCreature(species),type),
+  defenseStatsEstimatePromptForTest: species => defenseStatsEstimatePrompt(getCreature(species)),
+  diffPromptVersionsForTest: (saved,current) => diffPromptVersions(saved,current),
+  recordPromptHistoryForTest: (type,species,promptText,output,context,scope,targetField) => registerPromptHistory(type,species,promptText,output,context,scope,targetField),
   setPromptReviewDateForTest: (species,value) => { const c=getCreature(species); if(c)c.prompt_context_reviewed_at=value; },
   getPromptAspectSettings: () => cloneDeep(state.promptAspectSettings),
   setPromptAspectModeForTest: (type, aspect, mode) => { if (state.promptAspectSettings?.[type] && PROMPT_CONTEXT_ASPECTS.some(item => item.key === aspect) && PROMPT_CONTEXT_MODES.some(item => item.value === mode)) state.promptAspectSettings[type][aspect] = mode; },

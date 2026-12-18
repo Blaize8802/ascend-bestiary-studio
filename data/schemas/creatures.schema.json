@@ -330,6 +330,35 @@
         "type": "string",
         "default": "",
         "description": "Concise visual appearance description for bestiary display and image-generation prompts."
+      },
+      "proficiency_grants": {
+        "type": "array",
+        "description": "Innate proficiency category levels granted by this species. Grants from ancestor species are inherited along evolution paths.",
+        "items": {
+          "type": "object",
+          "required": [
+            "category",
+            "levels"
+          ],
+          "properties": {
+            "category": {
+              "enum": [
+                "Weapon",
+                "Magic",
+                "Curse",
+                "Racial",
+                "Survival",
+                "Tamer"
+              ]
+            },
+            "levels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          "additionalProperties": false
+        }
       }
     }
   }

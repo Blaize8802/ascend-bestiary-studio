@@ -332,7 +332,8 @@
     "skill_id": "crimson_bloodlust",
     "name": "Crimson Bloodlust",
     "tags": [
-      "Cursed",
+      "Magic",
+      "Curse",
       "Active"
     ],
     "activation": "Active",
@@ -368,7 +369,8 @@
     "skill_id": "starvation_frenzy",
     "name": "Starvation Frenzy",
     "tags": [
-      "Cursed",
+      "Magic",
+      "Curse",
       "Passive"
     ],
     "activation": "Passive",
@@ -597,7 +599,7 @@
     "skill_id": "necrotic_aura",
     "name": "Necrotic Aura",
     "tags": [
-      "Cursed",
+      "Curse",
       "Magic",
       "Passive"
     ],
@@ -670,7 +672,7 @@
     "name": "Skill Mimicry",
     "tags": [
       "Magic",
-      "Cursed",
+      "Curse",
       "Active"
     ],
     "activation": "Active",
@@ -913,7 +915,7 @@
     "name": "Apocalypse Edict",
     "tags": [
       "Magic",
-      "Cursed",
+      "Curse",
       "Active"
     ],
     "activation": "Active",

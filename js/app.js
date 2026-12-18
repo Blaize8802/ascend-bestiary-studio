@@ -1098,15 +1098,17 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
     </div>`;
 
   const spSkills = creature.species_skills || [];
+  const inheritedProficiencies = getInheritedSpeciesProficiencies(creature.species);
   const speciesSkillsHtml = `
     <div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Species Skills (Gained Upon Evolving)</div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-200">Species Skills &amp; Inherited Proficiencies</div>
         <div class="flex items-center gap-2">
           <span class="text-[10px] text-slate-400">Skills count toward evo reqs; Armor does not</span>
           ${!editDisabled ? `<button id="btnEditSpSkills" class="px-2 py-0.5 rounded-lg text-[10px] border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Assign catalogue skills to this species and set their levels">&#9998; Edit Skills</button>` : ""}
         </div>
       </div>
+      <div class="rounded-lg bg-[#111a2a] border border-[#293957] p-2 text-[11px]"><span class="text-sky-200 font-semibold">Inherited Category Proficiencies:</span> ${inheritedProficiencies.length ? inheritedProficiencies.map(g => `<span class="inline-block mr-2 text-sky-100">${escapeHtml(g.category)} Lv.${g.levels}</span>`).join("") : `<span class="text-slate-500">None</span>`}</div>
       ${spSkills.length === 0 ? `<div class="text-xs text-slate-500">None assigned.</div>` : `
         <div class="space-y-1.5">
           ${spSkills.map(entry => {
@@ -1266,7 +1268,6 @@ function renderRequirementsDrawerHtml(creature, incoming, pathIdx, activePath, e
           <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2"><span class="text-slate-400">Item Trigger:</span> ${itemTrig?`${escapeHtml(itemTrig.item)} (${escapeHtml(itemTrig.mode)})`:"None"}</div>
         </div>
         <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Skills Required (click to open):</span> ${(req.skills||[]).length ? `<div class="flex flex-wrap gap-1 mt-1">${(req.skills||[]).map(s => { const m = findSkillByNameOrId(s); return m ? `<button class="btn-jump-skill px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-amber-200" data-skill-id="${escapeHtml(m.skill_id)}">${escapeHtml(m.name)}</button>` : `<span class="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/40 text-rose-200">${escapeHtml(s)} (undefined)</span>`; }).join("")}</div>` : `<span class="text-slate-500">None</span>`}</div>
-        ${(activePath.proficiency_grants||[]).length ? `<div class="bg-[#121725] border border-[#2d3b59] rounded-lg p-2 text-[11px]"><span class="text-sky-200 font-semibold">Proficiency granted on evolution:</span><div class="flex flex-wrap gap-1 mt-1">${activePath.proficiency_grants.map(g => `<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-[#2d3b59] text-sky-100">${escapeHtml(g.name)} +${Number(g.levels)||1} ${escapeHtml(g.kind)}</span>`).join("")}</div></div>` : ""}
         ${(req.special_conditions||[]).length ? `<div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Special Conditions:</span><div class="mt-1 space-y-0.5">${(req.special_conditions||[]).map(sc => `<div><span class="text-emerald-300 mr-1">\u2713</span><b class="text-slate-200">${escapeHtml(sc)}</b><span class="text-slate-500"> \u2014 ${escapeHtml((state.trainingDefs.special_conditions||{})[sc]||"custom condition")}</span></div>`).join("")}</div></div>` : ""}
         <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Quota Checklist:</span> meet <b class="text-amber-200">${activePath.required_quota}</b> of <b>${countPathConditions(activePath)}</b> listed conditions. Use the <b>Simulator</b> to check a live specimen against every path.</div>
         <!-- Q16-Q17: Separate Evolution Origin Bio -->
@@ -1908,15 +1909,43 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
 }
 function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
 
+function getSpeciesProficiencyChain(species, seen = new Set()) {
+  if (seen.has(species)) return [];
+  seen.add(species);
+  const creature = getCreature(species);
+  if (!creature) return [];
+  const parents = state.evolutions.filter(p => p.target_species === species).flatMap(p => getSpeciesProficiencyChain(p.source_species, new Set(seen)));
+  return [...parents, { species, grants: creature.proficiency_grants || [] }];
+}
+function getInheritedSpeciesProficiencies(species) {
+  const totals = new Map();
+  getSpeciesProficiencyChain(species).forEach(entry => (entry.grants || []).forEach(g => {
+    const key = String(g.category || "");
+    if (key) totals.set(key, Math.max(totals.get(key) || 0, Number(g.levels) || 1));
+  }));
+  return [...totals.entries()].map(([category, levels]) => ({ category, levels }));
+}
 function openSpeciesSkillsModal(spName) {
   const c = getCreature(spName);
   if (!c) return;
   const assigned = new Map((c.species_skills || []).filter(e => getSkill(e.skill_id)).map(e => [e.skill_id, Number(e.level) || 1]));
+  const categories = ["Weapon","Magic","Curse","Racial","Survival","Tamer"];
+  const proficiency = new Map((c.proficiency_grants || []).map(g => [g.category, Number(g.levels) || 1]));
+  const inherited = getInheritedSpeciesProficiencies(c.species);
   const maxLv = sk => Math.max(1, Number(sk.max_level) || 5);
-  openModal(`Edit Species Skills — ${c.species}`, `
-    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Checked skills are gained upon evolving into <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements. Level scales the stat buffs (cap = the skill's max level).</div>
+  openModal(`Edit Species Skills & Proficiencies — ${c.species}`, `
+    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Species skills are innate abilities. Category proficiencies are granted by the species and inherited through evolution paths. A descendant keeps the highest granted level for each category; ancestor levels do not stack repeatedly.</div>
+    <div class="rounded-lg border border-[#2d3852] bg-[#101827] p-3 space-y-2">
+      <div class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Species Proficiency Categories</div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${categories.map(category => {
+        const lv = proficiency.get(category);
+        return `<label class="flex items-center gap-2 rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><input type="checkbox" class="sp-prof-check accent-sky-400" data-category="${category}" ${lv ? "checked" : ""}><span class="flex-1">${category}</span><input type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-category="${category}" ${lv ? "" : "disabled"} aria-label="${category} proficiency level"></label>`;
+      }).join("")}</div>
+      <div class="text-[11px] text-slate-400">Inherited total for this species: ${inherited.length ? inherited.map(g => `<span class="inline-block mr-2 text-sky-200">${escapeHtml(g.category)} Lv.${g.levels}</span>`).join("") : "No inherited proficiency grants."}</div>
+    </div>
+    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Checked skills are innate to <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements. Level scales the stat buffs (cap = the skill's max level).</div>
     <input id="spSkillSearch" type="text" placeholder="Type to search ${state.skills.length} skills…" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter skills" />
-    <div id="spSkillList" class="max-h-[45vh] overflow-y-auto space-y-1.5 pr-1">${state.skills.map(sk => {
+    <div id="spSkillList" class="max-h-[35vh] overflow-y-auto space-y-1.5 pr-1">${state.skills.map(sk => {
       const lv = assigned.get(sk.skill_id);
       return `<label class="sp-skill-row flex items-center gap-2 bg-[#131928] border border-[#27324b] rounded-lg p-2 cursor-pointer" data-skill-id="${escapeHtml(sk.skill_id)}">
         <input type="checkbox" class="sp-skill-check accent-amber-400" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "checked" : ""} />
@@ -1927,37 +1956,24 @@ function openSpeciesSkillsModal(spName) {
         <span class="flex items-center gap-1 text-[10px] text-slate-400">Lv<input type="number" class="sp-skill-lvl w-14 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" min="1" max="${maxLv(sk)}" value="${lv || 1}" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "" : "disabled"} /></span>
       </label>`;
     }).join("")}</div>
-    ${(c.species_skills || []).filter(e => !getSkill(e.skill_id)).map(e => `<div class="bg-rose-500/10 border border-rose-500/40 rounded-lg p-2 text-xs text-rose-200 flex items-center justify-between"><span>Unknown skill_id "${escapeHtml(e.skill_id)}" will be removed on save.</span></div>`).join("")}
-    <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills</button></div>
+    <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills & Proficiencies</button></div>
   `);
   const rows = [...loader.$("spSkillList").querySelectorAll(".sp-skill-row")];
   loader.$("spSkillSearch").addEventListener("input", () => {
     const q = loader.$("spSkillSearch").value.trim().toLowerCase();
-    rows.forEach(r => {
-      const sk = getSkill(r.dataset.skillId);
-      r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none";
-    });
+    rows.forEach(r => { const sk = getSkill(r.dataset.skillId); r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none"; });
   });
-  rows.forEach(r => {
-    const check = r.querySelector(".sp-skill-check"), lvl = r.querySelector(".sp-skill-lvl");
-    check.addEventListener("change", () => { lvl.disabled = !check.checked; });
-  });
+  rows.forEach(r => { const check=r.querySelector(".sp-skill-check"), lvl=r.querySelector(".sp-skill-lvl"); check.addEventListener("change",()=>{lvl.disabled=!check.checked;}); });
+  loader.$("modalContent").querySelectorAll(".sp-prof-check").forEach(check=>check.addEventListener("change",()=>{const input=loader.$("modalContent").querySelector(`.sp-prof-level[data-category="${check.dataset.category}"]`);if(input)input.disabled=!check.checked;}));
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnSaveSpSkills").addEventListener("click", () => {
-    const live = getCreature(spName) || c;
-    const next = [];
-    rows.forEach(r => {
-      if (!r.querySelector(".sp-skill-check").checked) return;
-      const id = r.dataset.skillId;
-      const lvl = Math.max(1, Number(r.querySelector(".sp-skill-lvl").value) || 1);
-      const existing = (live.species_skills || []).find(e => e.skill_id === id);
-      next.push(existing ? Object.assign({}, existing, { level: Math.min(lvl, maxLv(getSkill(id))) }) : { skill_id: id, level: Math.min(lvl, maxLv(getSkill(id))) });
-    });
-    pushUndoSnapshot("Edit Species Skills");
-    live.species_skills = next;
-    state.trajectories.push({ t: new Date().toISOString(), label: "Edit Species Skills", detail: `${live.species}: ${next.length} skills assigned` });
-    saveStateLocal(); closeModal(); renderAll();
-    showToast(`Species skills saved for ${live.species}.`, "success");
+    const live = getCreature(spName) || c, next = [], nextProf=[];
+    rows.forEach(r => { if (!r.querySelector(".sp-skill-check").checked) return; const id=r.dataset.skillId, lvl=Math.max(1,Number(r.querySelector(".sp-skill-lvl").value)||1), existing=(live.species_skills||[]).find(e=>e.skill_id===id); next.push(existing?Object.assign({},existing,{level:Math.min(lvl,maxLv(getSkill(id)))}):{skill_id:id,level:Math.min(lvl,maxLv(getSkill(id)))}); });
+    loader.$("modalContent").querySelectorAll(".sp-prof-check:checked").forEach(check=>{const input=loader.$("modalContent").querySelector(`.sp-prof-level[data-category="${check.dataset.category}"]`);nextProf.push({category:check.dataset.category,levels:Math.max(1,Math.min(20,Number(input?.value)||1))});});
+    pushUndoSnapshot("Edit Species Skills & Proficiencies");
+    live.species_skills=next; live.proficiency_grants=nextProf;
+    state.trajectories.push({t:new Date().toISOString(),label:"Edit Species Skills & Proficiencies",detail:`${live.species}: ${next.length} skills, ${nextProf.length} proficiency categories`});
+    saveStateLocal();closeModal();renderAll();showToast(`Species skills and proficiencies saved for ${live.species}.`,"success");
   });
 }
 
@@ -2660,53 +2676,6 @@ function openEditCreatureModal(c) {
   });
 }
 
-function proficiencyGrantRowsHtml(grants = []) {
-  const rows = Array.isArray(grants) ? grants : [];
-  const options = (state.skills || []).map(x => x.name).concat(["Taboo", "Heretic Magic", "Rot Resistance", "Skanda"]);
-  const unique = [...new Set(options)].sort((a,b) => a.localeCompare(b));
-  return `
-    <datalist id="epGrantNames">${unique.map(n => `<option value="${escapeHtml(n)}"></option>`).join("")}</datalist>
-    <div id="epGrantRows" class="space-y-1.5">${rows.map((g,i) => `
-      <div class="ep-grant-row grid gap-1.5 items-center" style="grid-template-columns:90px minmax(0,1fr) 64px auto" data-grant-index="${i}">
-        <select class="ep-grant-kind px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type">
-          <option value="skill" ${g.kind==="skill"?"selected":""}>Skill</option><option value="magic" ${g.kind==="magic"?"selected":""}>Magic</option><option value="attribute" ${g.kind==="attribute"?"selected":""}>Attribute</option>
-        </select>
-        <input class="ep-grant-name min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" value="${escapeHtml(g.name || "")}" placeholder="e.g. Taboo" aria-label="Proficiency name"/>
-        <input class="ep-grant-levels min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="${Math.max(1,Number(g.levels)||1)}" aria-label="Proficiency levels"/>
-        <button type="button" class="ep-grant-remove px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>
-      </div>`).join("")}</div>
-    <button type="button" id="epGrantAdd" class="mt-2 px-2.5 py-1.5 rounded border border-sky-400/30 bg-sky-500/10 text-sky-200 text-[11px]">+ Add proficiency grant</button>
-    <p class="text-[10px] text-slate-500 mt-1">Grants are applied as proficiency levels on this evolution path. Use Skill for catalogue skills, Magic for magic disciplines, and Attribute for resistances or other traits.</p>`;
-}
-function bindProficiencyGrantEditor() {
-  const host = loader.$("epGrantRows"), add = loader.$("epGrantAdd");
-  if (!host || !add) return;
-  const bindRows = () => host.querySelectorAll(".ep-grant-remove").forEach(btn => btn.addEventListener("click", () => btn.closest(".ep-grant-row")?.remove()));
-  bindRows();
-  add.addEventListener("click", () => {
-    const row = document.createElement("div");
-    row.className = "ep-grant-row grid gap-1.5 items-center";
-    row.style.gridTemplateColumns = "90px minmax(0,1fr) 64px auto";
-    row.innerHTML = '<select class="ep-grant-kind px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type"><option value="skill">Skill</option><option value="magic">Magic</option><option value="attribute">Attribute</option></select><input class="ep-grant-name min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" placeholder="e.g. Taboo" aria-label="Proficiency name"/><input class="ep-grant-levels col-span-2 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="1" aria-label="Proficiency levels"/><button type="button" class="ep-grant-remove col-span-2 px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>';
-    host.appendChild(row); bindRows(); row.querySelector(".ep-grant-name").focus();
-  });
-}
-function readProficiencyGrantEditor() {
-  const rows = [...(loader.$("epGrantRows")?.querySelectorAll(".ep-grant-row") || [])];
-  const grants = [], seen = new Set();
-  rows.forEach((row, i) => {
-    const kind = row.querySelector(".ep-grant-kind").value;
-    const name = row.querySelector(".ep-grant-name").value.trim();
-    const levels = Number(row.querySelector(".ep-grant-levels").value);
-    if (!name) throw new Error(`Proficiency grant ${i+1}: enter a name or remove the empty row.`);
-    if (!["skill","magic","attribute"].includes(kind)) throw new Error(`Proficiency grant ${i+1}: choose a valid grant type.`);
-    if (!Number.isInteger(levels) || levels < 1) throw new Error(`Proficiency grant ${i+1}: levels must be a positive whole number.`);
-    const key = kind + ":" + name.toLowerCase();
-    if (seen.has(key)) throw new Error(`Duplicate proficiency grant: ${name}.`);
-    seen.add(key); grants.push({ kind, name, levels });
-  });
-  return grants;
-}
 function openEditPathModal(evo) {
   const req = evo.requirements || {};
   openModal(`Edit Path: ${evo.source_species} → ${evo.target_species}`, `
@@ -2719,19 +2688,16 @@ function openEditPathModal(evo) {
       ${keyValueEditorHtml("epCombat", "Combat stat requirements", "Add each required stat with an expression such as >= 40, <= 20, or a range like 20-30.", req.combat_stats || {})}
       ${keyValueEditorHtml("epDef", "Defense requirements", "Add each required defense with a threshold expression such as >= 35.", req.defense_stats || {})}
     </div>
-    <div class="bg-[#121725] border border-[#2d3b59] rounded-lg p-2.5 text-xs"><div class="font-semibold text-sky-200 mb-1">Evolution Proficiency Grants</div>${proficiencyGrantRowsHtml(evo.proficiency_grants || [])}</div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">How ${escapeHtml(evo.source_species)} Becomes ${escapeHtml(evo.target_species)} (Origin Bio)${ollamaMiniBtnHtml("epLoreAi", "Write origin lore with Ollama")}</label><textarea id="epLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(evo.evolution_lore||"")}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSavePath" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Path</button></div>
   `);
   ["epCombat", "epDef"].forEach(bindKeyValueEditor);
-  bindProficiencyGrantEditor();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {
     try {
       pushUndoSnapshot("Edit Evolution Path");
       evo.requirements.combat_stats = readKeyValueEditor("epCombat");
-      evo.proficiency_grants = readProficiencyGrantEditor();
       evo.requirements.defense_stats = readKeyValueEditor("epDef");
       evo.required_quota = Number(loader.$("epQuota").value)||1;
       evo.priority = Number(loader.$("epPriority").value)||50;
@@ -3642,6 +3608,16 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
     (c.species_skills || []).forEach(e => { if (!skills.some(s => s.skill_id === e.skill_id)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: unknown skill_id "${e.skill_id}"` }); });
+    const proficiencyCategories = new Set(["Weapon", "Magic", "Curse", "Racial", "Survival", "Tamer"]);
+    const seenProficiencies = new Set();
+    (c.proficiency_grants || []).forEach((g, i) => {
+      const category = String(g?.category || "");
+      const level = Number(g?.levels);
+      if (!proficiencyCategories.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: proficiency grant #${i + 1} has invalid category "${category}"` });
+      if (!Number.isInteger(level) || level < 1 || level > 20) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${category || `proficiency grant #${i + 1}`} level must be a whole number from 1 to 20` });
+      if (seenProficiencies.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: duplicate proficiency category "${category}"` });
+      seenProficiencies.add(category);
+    });
     if (c.tool_use) {
       if (!["None", "Crude", "Simple", "Skilled", "Expert", "Master"].includes(c.tool_use.capability)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.capability "${c.tool_use.capability}" is not one of None/Crude/Simple/Skilled/Expert/Master` });
       if (!c.tool_use.max_complexity) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.max_complexity is empty (describe the most complex tool it can use or fashion)` });
@@ -3654,13 +3630,6 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     if (!creatures.some(c => c.species === p.source_species)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: source species "${p.source_species}" does not exist (dangling path)` });
     if (!creatures.some(c => c.species === p.target_species)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: target species "${p.target_species}" does not exist (dangling path)` });
     if (!p.evolution_lore) issues.push({ sev: "warn", area: "Path", msg: `${p.node_id}: missing evolution_lore (world rule: separate Origin Bio)` });
-    const grantKeys = new Set();
-    (p.proficiency_grants || []).forEach((g, i) => {
-      const key = String(g.kind || "") + ":" + String(g.name || "").trim().toLowerCase();
-      if (!["skill","magic","attribute"].includes(g.kind) || !String(g.name || "").trim() || !Number.isInteger(Number(g.levels)) || Number(g.levels) < 1) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: proficiency grant #${i+1} needs a valid kind, name, and positive whole-number levels` });
-      if (grantKeys.has(key)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: duplicate proficiency grant "${g.name}"` });
-      grantKeys.add(key);
-    });
   });
   skills.forEach(s => {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;

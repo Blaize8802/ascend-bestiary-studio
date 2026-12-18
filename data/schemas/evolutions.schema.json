@@ -64,36 +64,6 @@
           "object",
           "null"
         ]
-      },
-      "proficiency_grants": {
-        "type": "array",
-        "description": "Proficiency levels granted when this evolution path is taken. Names may reference catalogue skills or custom magic/attribute disciplines.",
-        "items": {
-          "type": "object",
-          "required": [
-            "kind",
-            "name",
-            "levels"
-          ],
-          "properties": {
-            "kind": {
-              "enum": [
-                "skill",
-                "magic",
-                "attribute"
-              ]
-            },
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "levels": {
-              "type": "integer",
-              "minimum": 1
-            }
-          },
-          "additionalProperties": false
-        }
       }
     }
   }

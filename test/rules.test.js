@@ -90,6 +90,9 @@ eq("schema: valid object", R.validateAgainstSchema({ species: "Goblin", tier: 1,
 R.validateAgainstSchema({ species: "", tier: 0, rarity: "Broken", tags: ["ok", 5] }, schema).length === 4 ? ok() : fails.push("schema: expected 4 violations, got " + JSON.stringify(R.validateAgainstSchema({ species: "", tier: 0, rarity: "Broken", tags: ["ok", 5] }, schema)));
 eq("schema: missing required detected", R.validateAgainstSchema({}, schema).length, 2);
 eq("schema: union type accepts null", R.validateAgainstSchema({ species: "x", tier: 1 }, { type: "object", properties: { climate: { type: ["object", "null"] } } }), []);
+eq("schema: matching pattern accepted", R.validateAgainstSchema({ rank: "SSS-High" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }), []);
+eq("schema: nonmatching pattern rejected", R.validateAgainstSchema({ rank: "SSS-X" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }).length, 1);
+eq("schema: creature legacy plus ranks accepted", R.validateAgainstSchema([{ danger_rank: "D+" }, { danger_rank: "C+" }, { danger_rank: "B+" }, { danger_rank: "SSS-Mid" }], { type: "array", items: { type: "object", properties: { danger_rank: { type: "string", pattern: "^(F|E|D\\+?|C\\+?|B\\+?|A|S|SS|SSS)(-(Low|Mid|High))?$" } } } }), []);
 
 // --- balanceReport
 const rep = R.balanceReport(

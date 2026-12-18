@@ -3,7 +3,7 @@
 Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
 `npm test` (smoke + rules + battle unit tests) and `node test/ux-crawl.js` (crawl).
 
-## rules.test.js — 74 checks (pure logic)
+## rules.test.js — 76 checks (pure logic)
 
 Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
 evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire guards,

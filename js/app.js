@@ -375,7 +375,7 @@ function exitDemoMode() {
 
 function pushUndoSnapshot(label) {
   const top = state.undoStack[state.undoStack.length - 1];
-  if (top && top.label === label && JSON.stringify(top.creatures) === JSON.stringify(state.creatures) && JSON.stringify(top.evolutions) === JSON.stringify(state.evolutions) && JSON.stringify(top.skills) === JSON.stringify(state.skills) && JSON.stringify(top.equipment) === JSON.stringify(state.equipment)) return;
+  if (top && top.label === label && JSON.stringify(top.creatures) === JSON.stringify(state.creatures) && JSON.stringify(top.evolutions) === JSON.stringify(state.evolutions) && JSON.stringify(top.skills) === JSON.stringify(state.skills) && JSON.stringify(top.equipment) === JSON.stringify(state.equipment) && JSON.stringify(top.titles || []) === JSON.stringify(state.titles || []) && JSON.stringify(top.specimenRecords || []) === JSON.stringify(state.specimenRecords || [])) return;
   state.undoStack.push({
     label,
     creatures: cloneDeep(state.creatures),
@@ -6688,6 +6688,198 @@ function renderTourStep() {
   ov.querySelector("#tourSkip").addEventListener("click", () => { el && el.classList.remove("tour-highlight"); state.tourStep = TOUR_STEPS.length; renderTourStep(); });
   ov.querySelector("#tourNext").addEventListener("click", () => { el && el.classList.remove("tour-highlight"); state.tourStep++; renderTourStep(); });
 }
+
+const TITLE_METRICS = [
+  ["monsters_killed","Monsters defeated"],["poison_uses","Poison technique uses"],["thread_uses","Thread technique uses"],
+  ["surprise_attacks","Surprise attacks"],["healing_actions","Healing actions"],["rescues","Rescues completed"],
+  ["allies_protected","Allies protected"],["poison_ingestions","Poisonous substances consumed"],["drakes_killed","Drakes defeated"],
+  ["species_kills","Specific species defeated"]
+];
+const TITLE_EFFECT_TYPES = [
+  ["stat_flat","Flat stat bonus"],["stat_percent","Stat bonus (%)"],["damage_bonus_percent","Damage bonus (%)"],
+  ["resistance_bonus_percent","Resistance bonus (%)"],["skill_power_percent","Skill power bonus (%)"]
+];
+function titleMetricLabel(key) { return (TITLE_METRICS.find(x => x[0] === key) || [key, key.replace(/_/g," ")])[1]; }
+function titleEffectLabel(effect) {
+  const type = (TITLE_EFFECT_TYPES.find(x => x[0] === effect.type) || [effect.type, effect.type])[1];
+  const trigger = { always:"always", first_strike:"on first strike", vs_monsters:"against monsters" }[effect.trigger || "always"];
+  const unit = effect.type === "stat_flat" ? "" : "%";
+  return (Number(effect.value) > 0 ? "+" : "") + Number(effect.value || 0) + unit + " " + type.toLowerCase() + " · " + (effect.target || "all") + " · " + trigger;
+}
+function getTitleDefinition(id) { return (state.titles || []).find(t => t.title_id === id) || null; }
+function titlesEligibleForSpecies(species) {
+  return (state.titles || []).filter(t => !Array.isArray(t.eligible_species) || !t.eligible_species.length || t.eligible_species.includes(species));
+}
+function makeSpecimenRecord(name, species) {
+  const now = new Date().toISOString(), base = String(species || "creature").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "creature";
+  let id = base + "-" + Date.now().toString(36), suffix = 2;
+  while ((state.specimenRecords || []).some(r => r.specimen_id === id)) id = base + "-" + Date.now().toString(36) + "-" + suffix++;
+  return { specimen_id:id, name:String(name || species || "Unnamed specimen").trim() || "Unnamed specimen", species:String(species || ""),
+    level:1, metrics:{monsters_killed:0,poison_uses:0,thread_uses:0,surprise_attacks:0,healing_actions:0,rescues:0,allies_protected:0,poison_ingestions:0,drakes_killed:0,by_species:{}},
+    earned_title_ids:[], acquired_skill_ids:[], title_awards:{}, event_log:[], stat_snapshot:{}, created_at:now, updated_at:now };
+}
+function getTitleMetricValue(condition, record) {
+  const metrics = record && record.metrics || {};
+  if (condition.metric === "species_kills") return Math.max(0,Number((metrics.by_species || {})[condition.target_species || ""]) || 0);
+  return Math.max(0,Number(metrics[condition.metric]) || 0);
+}
+function titleConditionMet(condition, record) {
+  const actual=getTitleMetricValue(condition,record), target=Math.max(0,Number(condition.value)||0);
+  switch(condition.operator||">=") { case ">":return actual>target; case "=":return actual===target; case "<=":return actual<=target; case "<":return actual<target; default:return actual>=target; }
+}
+function evaluateTitleForSpecimen(title, record) {
+  const conditions=(title.acquisition?.conditions||[]).map(condition=>({condition,actual:getTitleMetricValue(condition,record),met:titleConditionMet(condition,record)}));
+  const any=title.acquisition?.logic==="any", complete=conditions.length>0&&(any?conditions.some(c=>c.met):conditions.every(c=>c.met));
+  const ratios=conditions.map(c=>c.met?1:Math.min(.99,c.actual/Math.max(1,Number(c.condition.value)||1)));
+  const progress=conditions.length?Math.round(100*(any?Math.max(...ratios):ratios.reduce((a,b)=>a+b,0)/ratios.length)):0;
+  return {conditions,complete,progress,metCount:conditions.filter(c=>c.met).length,total:conditions.length};
+}
+function specimenEarnedTitleIds(record) { return [...new Set(record?.earned_title_ids||[])].filter(id=>getTitleDefinition(id)); }
+function specimenAcquiredSkills(record) {
+  const ids=new Set(record?.acquired_skill_ids||[]);
+  specimenEarnedTitleIds(record).forEach(id=>(getTitleDefinition(id)?.granted_skill_ids||[]).forEach(skillId=>ids.add(skillId)));
+  return [...ids].map(id=>state.skills.find(skill=>skill.skill_id===id)).filter(Boolean);
+}
+function specimenTitleEffects(record) {
+  const totals=new Map();
+  specimenEarnedTitleIds(record).forEach(id=>{
+    const title=getTitleDefinition(id);
+    (title?.effects||[]).forEach(effect=>{
+      const key=[effect.type,effect.target||"all",effect.trigger||"always"].join("|");
+      const current=totals.get(key)||{type:effect.type,target:effect.target||"all",trigger:effect.trigger||"always",value:0,titles:[]};
+      current.value+=Number(effect.value)||0;current.titles.push(title.name);totals.set(key,current);
+    });
+  });
+  return [...totals.values()];
+}
+function titleConditionSummary(condition) {
+  return titleMetricLabel(condition.metric)+(condition.metric==="species_kills"&&condition.target_species?" · "+condition.target_species:"")+" "+(condition.operator||">=")+" "+condition.value;
+}
+function titleConditionRow(condition) {
+  const metric=condition.metric||"monsters_killed",op=condition.operator||">=",value=condition.value??1;
+  const opts=TITLE_METRICS.map(x=>'<option value="'+x[0]+'" '+(metric===x[0]?"selected":"")+'>'+escapeHtml(x[1])+'</option>').join("");
+  return '<div class="ts-condition-row grid grid-cols-1 sm:grid-cols-[1.3fr_.5fr_.6fr_1fr_auto] gap-1.5 items-center rounded bg-[#0b0f18] p-2"><select class="ts-cond-metric w-full">'+opts+'</select>'
+    +'<select class="ts-cond-op w-full"><option '+(op===">="? "selected":"")+'>=</option><option '+(op===">"? "selected":"")+'>></option><option value="=" '+(op==="="? "selected":"")+'>=</option><option '+(op==="<="? "selected":"")+'>=</option><option '+(op==="<"? "selected":"")+'><</option></select>'
+    +'<input class="ts-cond-value w-full" type="number" min="0" step="1" value="'+escapeHtml(value)+'"/>'
+    +'<input class="ts-cond-target w-full" value="'+escapeHtml(condition.target_species||"")+'" placeholder="Target species"/>'
+    +'<button type="button" class="ts-remove px-2 py-1 border border-rose-500/30 text-rose-300 rounded">×</button></div>';
+}
+function titleEffectRow(effect) {
+  effect=effect||{};
+  const type=effect.type||"damage_bonus_percent",trigger=effect.trigger||"always";
+  const types=TITLE_EFFECT_TYPES.map(x=>'<option value="'+x[0]+'" '+(type===x[0]?"selected":"")+'>'+escapeHtml(x[1])+'</option>').join("");
+  return '<div class="ts-effect-row grid grid-cols-1 sm:grid-cols-[1.1fr_1fr_.6fr_1fr_auto] gap-1.5 items-center rounded bg-[#0b0f18] p-2"><select class="ts-effect-type w-full">'+types+'</select>'
+    +'<input class="ts-effect-target w-full" value="'+escapeHtml(effect.target||"all")+'" placeholder="Target"/>'
+    +'<input class="ts-effect-value w-full" type="number" step="0.01" value="'+escapeHtml(effect.value??0)+'"/>'
+    +'<select class="ts-effect-trigger w-full"><option value="always" '+(trigger==="always"?"selected":"")+'>Always</option><option value="first_strike" '+(trigger==="first_strike"?"selected":"")+'>First strike</option><option value="vs_monsters" '+(trigger==="vs_monsters"?"selected":"")+'>Vs monsters</option></select>'
+    +'<button type="button" class="ts-remove px-2 py-1 border border-rose-500/30 text-rose-300 rounded">×</button></div>';
+}
+function titlePromptText() {
+  return "# ASCEND Normal Title Draft\n\nCreate one Normal (non-Ruler) title. Return one JSON object matching data/schemas/titles.schema.json. Use a unique snake_case title_id, an achievement-based requirement with ALL/ANY logic, only existing skill_id values, optional species eligibility, and typed effects with explicit targets/triggers. An empty effects array is valid. Do not delete or replace earlier titles in a progression family. Numeric balance values are proposals, not canon defaults.\n\nSupported metrics:\n"+TITLE_METRICS.map(x=>"- "+x[0]+": "+x[1]).join("\n")+"\n\nExisting skills:\n"+state.skills.map(x=>"- "+x.skill_id+" ("+x.name+")").join("\n")+"\n\nSchema:\n"+JSON.stringify(window.ASCEND_DATA.schemas?.titles?.items||{},null,2)+"\n\nExisting titles:\n"+JSON.stringify(state.titles,null,2);
+}
+function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
+  tab=tab||"catalog";state.titles=Array.isArray(state.titles)?state.titles:[];state.specimenRecords=Array.isArray(state.specimenRecords)?state.specimenRecords:[];
+  const speciesOptions=state.creatures.map(c=>'<option value="'+escapeHtml(c.species)+'">'+escapeHtml(displayName(c))+'</option>').join("");
+  if(tab==="catalog") {
+    const title=state.titles.find(t=>t.title_id===selectedTitleId)||state.titles[0]||{title_id:"",name:"",description:"",title_group:"General",rarity:"Common",hidden:false,eligible_species:[],progression_group:"",progression_rank:1,acquisition:{logic:"all",conditions:[]},granted_skill_ids:[],effects:[]};
+    const titleOptions=state.titles.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>'<option value="'+escapeHtml(t.title_id)+'" '+(t.title_id===title.title_id?"selected":"")+'>'+escapeHtml(t.name)+'</option>').join("");
+    const conds=title.acquisition?.conditions||[],effects=title.effects||[];
+    const html='<div class="space-y-3 text-xs">'
+      +'<div class="flex flex-wrap justify-between gap-2"><span class="text-slate-400">'+state.titles.length+' definitions · '+state.titles.filter(t=>t.hidden).length+' hidden</span><div class="flex gap-1.5"><button id="tsNew" class="px-2 py-1.5 rounded border border-amber-400/30 text-amber-200">New title</button><button id="tsSpecimens" class="px-2 py-1.5 rounded border border-violet-400/30 text-violet-200">Specimen registry</button></div></div>'
+      +'<label class="block text-slate-400">Select definition<select id="tsSelect" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+(titleOptions||'<option>No titles yet</option>')+'</select></label>'
+      +'<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label class="block text-slate-400">Title ID<input id="tsId" value="'+escapeHtml(title.title_id)+'" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><label class="block text-slate-400">Name<input id="tsName" value="'+escapeHtml(title.name)+'" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label>'
+      +'<label class="block text-slate-400">Group<input id="tsGroup" value="'+escapeHtml(title.title_group||"General")+'" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><label class="block text-slate-400">Rarity<select id="tsRarity" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+RARITY_OPTIONS.map(r=>'<option '+(r===(title.rarity||"Common")?"selected":"")+'>'+r+'</option>').join("")+'</select></label></div>'
+      +'<label class="block text-slate-400">Description<textarea id="tsDescription" rows="2" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+escapeHtml(title.description||"")+'</textarea></label>'
+      +'<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="block text-slate-400">Progression family<input id="tsProgGroup" value="'+escapeHtml(title.progression_group||"")+'" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><label class="block text-slate-400">Rank<input id="tsProgRank" type="number" min="1" value="'+escapeHtml(title.progression_rank??1)+'" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><label class="block text-slate-400">Eligible species <span class="text-slate-600">(blank = all)</span><input id="tsEligible" value="'+escapeHtml((title.eligible_species||[]).join(", "))+'" placeholder="Goblin, Hobgoblin" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label></div>'
+      +'<label class="flex gap-2 items-center text-slate-300"><input id="tsHidden" type="checkbox" '+(title.hidden?"checked":"")+'/> Hidden until unlocked</label>'
+      +'<section class="rounded-lg border border-[#273046] p-2.5 space-y-2"><div class="flex flex-wrap justify-between gap-2"><b class="text-emerald-200">Acquisition requirements</b><div><select id="tsLogic" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="all" '+(title.acquisition?.logic!=="any"?"selected":"")+'>ALL (AND)</option><option value="any" '+(title.acquisition?.logic==="any"?"selected":"")+'>ANY (OR)</option></select> <button id="tsAddCondition" class="px-2 py-1 rounded border border-emerald-400/30 text-emerald-200">+ Requirement</button></div></div><div id="tsConditions" class="space-y-1.5">'+conds.map(titleConditionRow).join("")+'</div><p class="text-[10px] text-slate-500">For a species-specific kill count, choose Specific species defeated and enter the target species.</p></section>'
+      +'<label class="block text-slate-400">Granted skill IDs <input id="tsSkills" value="'+escapeHtml((title.granted_skill_ids||[]).join(", "))+'" placeholder="shadow_stalker, venom_glands" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label>'
+      +'<section class="rounded-lg border border-[#273046] p-2.5 space-y-2"><div class="flex justify-between"><b class="text-violet-200">Effects</b><button id="tsAddEffect" class="px-2 py-1 rounded border border-violet-400/30 text-violet-200">+ Effect</button></div><div id="tsEffects" class="space-y-1.5">'+effects.map(titleEffectRow).join("")+'</div><p class="text-[10px] text-slate-500">Effects accept negative or positive values. Triggers are tracked but do not modify species-template battle scores.</p></section>'
+      +'<div class="flex flex-wrap justify-between gap-2"><div class="flex gap-1.5"><button id="tsSave" class="px-3 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-100">Save title</button>'+(title.title_id?'<button id="tsDelete" class="px-3 py-1.5 rounded border border-rose-400/30 text-rose-200">Delete</button>':"")+'</div><div class="flex gap-1.5"><button id="tsExport" class="px-2.5 py-1.5 rounded border border-[#35415c] text-slate-300">Export JSON</button><button id="tsAi" class="px-2.5 py-1.5 rounded border border-[#35415c] text-slate-300">AI draft prompt</button></div></div>'
+      +'<p class="text-[10px] text-slate-500">Titles are achievements, not skill tags. Earned titles remain on the specimen when later ranks in the same family are awarded. Species restrictions define eligibility only; titles are not automatically inherited through evolution.</p></div>';
+    openModal("Normal Titles · Catalog",html);
+    const root=loader.$("modalBody");
+    root.querySelectorAll(".ts-remove").forEach(btn=>btn.addEventListener("click",()=>btn.closest(".ts-condition-row,.ts-effect-row").remove()));
+    loader.$("tsSelect").addEventListener("change",e=>openTitleStudioModal("catalog",e.target.value));
+    loader.$("tsNew").addEventListener("click",()=>openTitleStudioModal("catalog",""));
+    loader.$("tsSpecimens").addEventListener("click",()=>openTitleStudioModal("specimens"));
+    loader.$("tsAddCondition").addEventListener("click",()=>{loader.$("tsConditions").insertAdjacentHTML("beforeend",titleConditionRow());root.querySelectorAll(".ts-remove").forEach(btn=>btn.onclick=()=>btn.closest(".ts-condition-row,.ts-effect-row").remove());});
+    loader.$("tsAddEffect").addEventListener("click",()=>{loader.$("tsEffects").insertAdjacentHTML("beforeend",titleEffectRow());root.querySelectorAll(".ts-remove").forEach(btn=>btn.onclick=()=>btn.closest(".ts-condition-row,.ts-effect-row").remove());});
+    loader.$("tsExport").addEventListener("click",()=>downloadText("titles.json",JSON.stringify(state.titles,null,2)));
+    loader.$("tsAi").addEventListener("click",()=>downloadText("normal_title_draft_prompt.md",titlePromptText()));
+    loader.$("tsSave").addEventListener("click",()=>{
+      const id=loader.$("tsId").value.trim(),name=loader.$("tsName").value.trim();
+      if(!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(id)||!name){showToast("Enter a snake_case title ID and display name.","warn");return;}
+      const conditions=[...root.querySelectorAll(".ts-condition-row")].map(row=>({metric:row.querySelector(".ts-cond-metric").value,operator:row.querySelector(".ts-cond-op").value,value:Number(row.querySelector(".ts-cond-value").value),target_species:row.querySelector(".ts-cond-target").value.trim()})).filter(c=>Number.isFinite(c.value)&&c.value>=0).map(c=>{if(!c.target_species)delete c.target_species;return c;});
+      if(!conditions.length){showToast("Add at least one acquisition requirement.","warn");return;}
+      const grants=[...new Set(loader.$("tsSkills").value.split(",").map(x=>x.trim()).filter(Boolean))],unknownSkills=grants.filter(id=>!state.skills.some(skill=>skill.skill_id===id));
+      if(unknownSkills.length){showToast("Unknown skill ID(s): "+unknownSkills.join(", "),"error");return;}
+      const eligible=[...new Set(loader.$("tsEligible").value.split(",").map(x=>x.trim()).filter(Boolean))],unknownSpecies=eligible.filter(sp=>!getCreature(sp));
+      if(unknownSpecies.length){showToast("Unknown eligible species: "+unknownSpecies.join(", "),"error");return;}
+      const effects=[...root.querySelectorAll(".ts-effect-row")].map(row=>({type:row.querySelector(".ts-effect-type").value,target:row.querySelector(".ts-effect-target").value.trim()||"all",value:Number(row.querySelector(".ts-effect-value").value),trigger:row.querySelector(".ts-effect-trigger").value})).filter(e=>Number.isFinite(e.value));
+      const updated={title_id:id,name,description:loader.$("tsDescription").value.trim(),title_group:loader.$("tsGroup").value.trim()||"General",rarity:loader.$("tsRarity").value,hidden:loader.$("tsHidden").checked,eligible_species:eligible,progression_group:loader.$("tsProgGroup").value.trim(),progression_rank:Math.max(1,Number(loader.$("tsProgRank").value)||1),acquisition:{logic:loader.$("tsLogic").value,conditions},granted_skill_ids:grants,effects};
+      const existing=state.titles.find(t=>t.title_id===id),oldIndex=state.titles.findIndex(t=>t.title_id===title.title_id);
+      if(existing&&existing!==title&&existing.title_id!==title.title_id){showToast("That title ID is already in use.","error");return;}
+      pushUndoSnapshot("Edit titles");if(oldIndex>=0)state.titles[oldIndex]=updated;else state.titles.push(updated);
+      saveStateLocal();showToast("Title saved; any previously earned titles remain intact.","success");openTitleStudioModal("catalog",id);
+    });
+    const del=loader.$("tsDelete");
+    if(del)del.addEventListener("click",()=>{if(state.specimenRecords.some(r=>(r.earned_title_ids||[]).includes(title.title_id))){showToast("This title has already been earned. Hide or retire it rather than deleting its history.","warn");return;}confirmModal("Delete title?",'Remove "'+escapeHtml(title.name)+'" from the catalog?',()=>{pushUndoSnapshot("Delete title");state.titles=state.titles.filter(t=>t.title_id!==title.title_id);saveStateLocal();openTitleStudioModal("catalog");});});
+    return;
+  }
+  const record=state.specimenRecords.find(r=>r.specimen_id===selectedSpecimenId)||state.specimenRecords[0]||null;
+  const options=state.specimenRecords.map(r=>'<option value="'+escapeHtml(r.specimen_id)+'" '+(r===record?"selected":"")+'>'+escapeHtml(r.name)+" · "+escapeHtml(r.species)+'</option>').join("");
+  const owned=new Set(record?specimenEarnedTitleIds(record):[]),acquired=record?specimenAcquiredSkills(record):[],effects=record?specimenTitleEffects(record):[];
+  const titleRows=record?titlesEligibleForSpecies(record.species).map(t=>{
+    const p=evaluateTitleForSpecimen(t,record),has=owned.has(t.title_id);if(t.hidden&&!has&&!p.complete)return "";
+    const name=t.hidden&&!has?"Hidden title":escapeHtml(t.name);
+    return '<div class="rounded-lg border '+(has?"border-emerald-500/30 bg-emerald-500/5":"border-[#273046] bg-[#0d111a]")+' p-2.5 space-y-1"><div class="flex justify-between gap-2"><div><b>'+name+'</b><div class="text-[10px] text-slate-500">'+escapeHtml(t.title_group||"General")+(t.progression_group?" · "+escapeHtml(t.progression_group)+" #"+(t.progression_rank||1):"")+'</div></div>'+(has?'<span class="text-emerald-300">Earned</span>':p.complete?'<button class="ts-award px-2 py-1 rounded border border-emerald-400/30 text-emerald-200" data-id="'+escapeHtml(t.title_id)+'">Award</button>':'<span class="text-slate-500">'+p.progress+'%</span>')+'</div>'
+      +'<div class="text-[10px] text-slate-400">'+(t.hidden&&!has?"Requirements met; this hidden title is now revealed.":escapeHtml(t.description||""))+'</div>'
+      +'<div class="text-[10px] text-slate-500">'+p.conditions.map(c=>(c.met?"✓ ":"○ ")+escapeHtml(titleConditionSummary(c.condition))+" · "+c.actual).join(" / ")+'</div>'
+      +(t.granted_skill_ids?.length?'<div class="text-[10px] text-sky-200">Skills: '+t.granted_skill_ids.map(id=>escapeHtml(state.skills.find(s=>s.skill_id===id)?.name||id)).join(", ")+'</div>':"")
+      +'<div class="text-[10px] text-violet-200">'+(t.effects?.length?t.effects.map(e=>escapeHtml(titleEffectLabel(e))).join("; "):"No direct effect")+'</div></div>';
+  }).filter(Boolean).join(""):"";
+  const html='<div class="space-y-3 text-xs"><div class="flex flex-wrap justify-between gap-2"><span class="text-slate-400">'+state.specimenRecords.length+' individual profile(s) · separate from the species IV map</span><button id="tsCatalog" class="px-2.5 py-1.5 rounded border border-amber-400/30 text-amber-200">Title catalog</button></div>'
+    +'<div class="grid grid-cols-1 lg:grid-cols-[minmax(180px,.7fr)_2fr] gap-3"><div class="space-y-2"><label class="block text-slate-400">Select specimen<select id="tsRecord" class="mt-1 w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+(options||'<option value="">No specimen profiles</option>')+'</select></label>'
+    +'<div class="rounded-lg border border-[#273046] p-2.5 space-y-2"><b class="text-violet-200">Create individual specimen</b><input id="tsNewName" placeholder="Specimen name" class="w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/><select id="tsNewSpecies" class="w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+speciesOptions+'</select><button id="tsCreate" class="w-full px-2 py-1.5 rounded border border-violet-400/30 text-violet-200">Create specimen profile</button></div>'
+    +(record?'<div class="rounded-lg border border-[#273046] p-2.5"><b>'+escapeHtml(record.name)+'</b><div class="text-slate-400">'+escapeHtml(record.species)+' · Level '+record.level+'</div><div class="text-[10px] text-slate-500">'+owned.size+' earned titles · '+acquired.length+' acquired skills</div><button id="tsExportRecords" class="mt-2 px-2 py-1 rounded border border-[#35415c] text-slate-300">Export specimen JSON</button></div>':"")+'</div>'
+    +'<div class="space-y-3">'+(record
+      ?'<section class="rounded-lg border border-[#273046] p-2.5 space-y-2"><b class="text-emerald-200">Log an achievement event</b><p class="text-[10px] text-slate-500">Events are entered manually because this editor has no live game event stream. Simulator snapshots can also create a specimen record.</p><div class="grid grid-cols-1 sm:grid-cols-[1.2fr_.5fr_1fr] gap-1.5"><select id="tsMetric" class="w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+TITLE_METRICS.map(m=>'<option value="'+m[0]+'">'+escapeHtml(m[1])+'</option>').join("")+'</select><input id="tsAmount" type="number" min="1" step="1" value="1" class="w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/><select id="tsTarget" class="w-full px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">'+speciesOptions+'</select></div><div class="flex gap-1.5"><input id="tsNote" placeholder="Optional event note" class="min-w-0 flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/><button id="tsLog" class="px-3 py-1.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-100">Log event</button></div></section>'
+      +'<section><b class="text-amber-200">Eligible titles &amp; progress</b><div class="mt-1.5 space-y-1.5 max-h-64 overflow-y-auto">'+(titleRows||'<div class="text-slate-500">No eligible title definitions.</div>')+'</div></section>'
+      +'<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-lg border border-[#273046] p-2.5"><b class="text-sky-200">Acquired skills</b><div class="mt-1 text-[11px] text-slate-400">'+(acquired.map(s=>escapeHtml(s.name)).join(", ")||"None")+'</div></div><div class="rounded-lg border border-[#273046] p-2.5"><b class="text-violet-200">Aggregated effects</b><div class="mt-1 text-[11px] text-slate-400">'+(effects.map(e=>escapeHtml(titleEffectLabel(e))+" ("+escapeHtml(e.titles.join(", "))+")").join("<br>")||"No direct effects")+'</div></div></div>'
+      +'<div class="rounded-lg border border-[#273046] p-2.5"><b>Recent event history</b><div class="mt-1 space-y-1 text-[10px] text-slate-500">'+((record.event_log||[]).slice(-8).reverse().map(e=>escapeHtml(new Date(e.at).toLocaleString())+" · "+escapeHtml(titleMetricLabel(e.metric))+" +"+e.amount+(e.target_species?" vs "+escapeHtml(e.target_species):"")+(e.note?" — "+escapeHtml(e.note):"")).join("<br>")||"No events logged.")+'</div></div>'
+      +'<p class="text-[10px] text-slate-500">Title effects and title-granted skills are tracked on the individual only. They do not change species innate skills or template combat scores. Earlier titles remain owned when higher progression ranks are earned.</p>'
+      :'<div class="rounded-lg border border-[#273046] p-4 text-slate-500">Create or select an individual specimen to track title progress.</div>')+'</div></div></div>';
+  openModal("Normal Titles · Specimen Registry",html);
+  loader.$("tsCatalog").addEventListener("click",()=>openTitleStudioModal("catalog"));
+  loader.$("tsRecord").addEventListener("change",e=>openTitleStudioModal("specimens","",e.target.value));
+  loader.$("tsCreate").addEventListener("click",()=>{
+    const species=loader.$("tsNewSpecies").value,name=loader.$("tsNewName").value.trim()||species+" specimen";
+    pushUndoSnapshot("Create specimen profile");const created=makeSpecimenRecord(name,species);state.specimenRecords.push(created);
+    saveStateLocal();openTitleStudioModal("specimens","",created.specimen_id);
+  });
+  if(record) {
+    loader.$("tsExportRecords").addEventListener("click",()=>downloadText("specimen_records.json",JSON.stringify(state.specimenRecords,null,2)));
+    loader.$("tsLog").addEventListener("click",()=>{
+      const metric=loader.$("tsMetric").value,amount=Number(loader.$("tsAmount").value),target=loader.$("tsTarget").value;
+      if(!Number.isFinite(amount)||amount<=0){showToast("Enter an event amount greater than zero.","warn");return;}
+      pushUndoSnapshot("Log specimen event");
+      if(metric==="species_kills")record.metrics.by_species[target]=(Number(record.metrics.by_species[target])||0)+amount;
+      else record.metrics[metric]=(Number(record.metrics[metric])||0)+amount;
+      record.event_log.push({at:new Date().toISOString(),metric,amount,target_species:metric==="species_kills"?target:"",note:loader.$("tsNote").value.trim()});
+      record.event_log=record.event_log.slice(-100);record.updated_at=new Date().toISOString();saveStateLocal();openTitleStudioModal("specimens","",record.specimen_id);
+    });
+    loader.$("modalBody").querySelectorAll(".ts-award").forEach(btn=>btn.addEventListener("click",()=>{
+      const id=btn.dataset.id,title=getTitleDefinition(id);
+      if(!title||record.earned_title_ids.includes(id)||!evaluateTitleForSpecimen(title,record).complete)return;
+      pushUndoSnapshot("Award specimen title");record.earned_title_ids.push(id);record.title_awards[id]={acquired_at:new Date().toISOString()};
+      (title.granted_skill_ids||[]).forEach(skillId=>{if(!record.acquired_skill_ids.includes(skillId))record.acquired_skill_ids.push(skillId);});
+      record.updated_at=new Date().toISOString();record.event_log.push({at:new Date().toISOString(),metric:"title_awarded",amount:1,note:title.name});
+      saveStateLocal();showToast("Awarded "+title.name+" to "+record.name+".","success");openTitleStudioModal("specimens","",record.specimen_id);
+    }));
+  }
+}
+
 function openExportCenterModal() {
   openModal("Export Center", `
     <div class="space-y-2 text-xs">

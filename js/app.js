@@ -1098,6 +1098,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
     </div>`;
 
   const spSkills = creature.species_skills || [];
+  const inheritedProficiencies = getInheritedSpeciesProficiencies(creature.species);
   const speciesSkillsHtml = `
     <div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3 space-y-2">
       <div class="flex items-center justify-between gap-2">
@@ -1107,6 +1108,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           ${!editDisabled ? `<button id="btnEditSpSkills" class="px-2 py-0.5 rounded-lg text-[10px] border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Assign catalogue skills to this species and set their levels">&#9998; Edit Skills</button>` : ""}
         </div>
       </div>
+      <div class="rounded-lg bg-[#111a2a] border border-[#293957] p-2 text-[11px]"><span class="text-sky-200 font-semibold">Inherited Category Proficiencies:</span> ${inheritedProficiencies.length ? inheritedProficiencies.map(g => `<span class="inline-block mr-2 text-sky-100">${escapeHtml(g.category)} Lv.${g.levels}</span>`).join("") : `<span class="text-slate-500">None</span>`}</div>
       ${spSkills.length === 0 ? `<div class="text-xs text-slate-500">None assigned.</div>` : `
         <div class="space-y-1.5">
           ${spSkills.map(entry => {

@@ -6770,26 +6770,31 @@ function titleConditionMet(condition, record) {
   switch(condition.operator||">=") { case ">":return actual>target; case "=":return actual===target; case "<=":return actual<=target; case "<":return actual<target; default:return actual>=target; }
 }
 function evaluateTitleForSpecimen(title, record) {
-  const conditions=(title.acquisition?.conditions||[]).map(condition=>({condition,actual:getTitleMetricValue(condition,record),met:titleConditionMet(condition,record)}));
+  const conditions=(title?.acquisition?.conditions||[]).map(condition=>({condition,actual:getTitleMetricValue(condition,record),met:titleConditionMet(condition,record)}));
   const any=title.acquisition?.logic==="any", complete=conditions.length>0&&(any?conditions.some(c=>c.met):conditions.every(c=>c.met));
   const ratios=conditions.map(c=>c.met?1:Math.min(.99,c.actual/Math.max(1,Number(c.condition.value)||1)));
   const progress=conditions.length?Math.round(100*(any?Math.max(...ratios):ratios.reduce((a,b)=>a+b,0)/ratios.length)):0;
   return {conditions,complete,progress,metCount:conditions.filter(c=>c.met).length,total:conditions.length};
 }
-function specimenEarnedTitleIds(record) { return [...new Set(record?.earned_title_ids||[])].filter(id=>getTitleDefinition(id)); }
+function specimenEarnedTitleIds(record) { return [...new Set(record?.earned_title_ids||[])]; }
 function specimenAcquiredSkills(record) {
   const ids=new Set(record?.acquired_skill_ids||[]);
-  specimenEarnedTitleIds(record).forEach(id=>(getTitleDefinition(id)?.granted_skill_ids||[]).forEach(skillId=>ids.add(skillId)));
+  specimenEarnedTitleIds(record).forEach(id=>{
+    const award=record?.title_awards?.[id],title=getTitleDefinition(id);
+    const grants=Array.isArray(award?.granted_skill_ids)?award.granted_skill_ids:(title?.granted_skill_ids||[]);
+    grants.forEach(skillId=>ids.add(skillId));
+  });
   return [...ids].map(id=>state.skills.find(skill=>skill.skill_id===id)).filter(Boolean);
 }
 function specimenTitleEffects(record) {
   const totals=new Map();
   specimenEarnedTitleIds(record).forEach(id=>{
-    const title=getTitleDefinition(id);
-    (title?.effects||[]).forEach(effect=>{
+    const award=record?.title_awards?.[id],title=getTitleDefinition(id);
+    const effects=Array.isArray(award?.effects)?award.effects:(title?.effects||[]);
+    effects.forEach(effect=>{
       const key=[effect.type,effect.target||"all",effect.trigger||"always"].join("|");
       const current=totals.get(key)||{type:effect.type,target:effect.target||"all",trigger:effect.trigger||"always",value:0,titles:[]};
-      current.value+=Number(effect.value)||0;current.titles.push(title.name);totals.set(key,current);
+      current.value+=Number(effect.value)||0;current.titles.push(award?.title_name||title?.name||id);totals.set(key,current);
     });
   });
   return [...totals.values()];
@@ -6916,7 +6921,7 @@ function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
     loader.$("modalBody").querySelectorAll(".ts-award").forEach(btn=>btn.addEventListener("click",()=>{
       const id=btn.dataset.id,title=getTitleDefinition(id);
       if(!title||record.earned_title_ids.includes(id)||!evaluateTitleForSpecimen(title,record).complete)return;
-      pushUndoSnapshot("Award specimen title");record.earned_title_ids.push(id);record.title_awards[id]={acquired_at:new Date().toISOString()};
+      pushUndoSnapshot("Award specimen title");record.earned_title_ids.push(id);record.title_awards[id]={acquired_at:new Date().toISOString(),title_name:title.name,granted_skill_ids:[...(title.granted_skill_ids||[])],effects:cloneDeep(title.effects||[])};
       (title.granted_skill_ids||[]).forEach(skillId=>{if(!record.acquired_skill_ids.includes(skillId))record.acquired_skill_ids.push(skillId);});
       record.updated_at=new Date().toISOString();record.event_log.push({at:new Date().toISOString(),metric:"title_awarded",amount:1,note:title.name});
       saveStateLocal();showToast("Awarded "+title.name+" to "+record.name+".","success");openTitleStudioModal("specimens","",record.specimen_id);
@@ -6930,7 +6935,7 @@ function openExportCenterModal() {
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
         <div class="font-semibold text-emerald-200 uppercase">World Data</div>
         <div class="flex flex-wrap gap-1.5">
-          <button id="ecBundle" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Full Bundle (schema 3)</button>
+          <button id="ecBundle" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold">Full Bundle (schema 4)</button>
           <button id="ecChangelog" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-semibold" title="Markdown change log generated from your session edit history">Change Log (MD)</button>
         </div>
       </div>
@@ -6945,7 +6950,7 @@ function openExportCenterModal() {
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3 space-y-1.5">
         <div class="font-semibold text-amber-200 uppercase">Full Backup &amp; Restore</div>
-        <div class="text-[11px] text-slate-400">One JSON file with everything: creatures, paths, skills, equipment, regions, training defs, notes, history ring, tinder tally, node positions and saved specimens — plus the tinder settings. Restoring replaces the current workspace (undoable until reload).</div>
+        <div class="text-[11px] text-slate-400">One JSON file with everything: creatures, paths, skills, equipment, regions, training defs, title catalog, individual specimen profiles and earned-title history, notes, history ring, node positions and settings. Restoring replaces the current workspace (undoable until reload).</div>
         <div class="flex flex-wrap gap-1.5">
           <button id="ecFullBackup" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Download Full Backup</button>
           <button id="ecSaveSlots" class="px-2.5 py-1.5 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300" title="Named manual snapshots stored in this browser">Save Slots&hellip;</button>
@@ -6979,7 +6984,7 @@ function openExportCenterModal() {
     };
     r.readAsText(f); e.target.value = "";
   });
-  loader.$("ecBundle").addEventListener("click", () => loader.$("expBundle") ? loader.$("expBundle").click() : showToast("Open Import/Export for the bundle.", "info"));
+  loader.$("ecBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema:4, exported_at:new Date().toISOString(), creatures:state.creatures, evolutions:state.evolutions, skills:state.skills, equipment:state.equipment, titles:state.titles, specimenRecords:state.specimenRecords, trainingDefs:state.trainingDefs, regions:state.regions }, null, 2)));
   loader.$("ecChangelog").addEventListener("click", () => { downloadText("changelog.md", changelogMarkdown()); showToast("changelog.md downloaded.", "success"); });
   loader.$("ecGuide").addEventListener("click", () => { downloadText("field_guide.html", fieldGuideHtml()); showToast("field_guide.html downloaded — open it and print to PDF.", "success"); });
   loader.$("ecSnapshot").addEventListener("click", () => { downloadText("bestiary_snapshot.html", shareSnapshotHtml()); showToast("bestiary_snapshot.html downloaded — send it to anyone.", "success"); });

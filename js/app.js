@@ -1959,10 +1959,11 @@ function keyValueOptionsHtml(groups, selected = "") {
 function keyValueRowHtml(prefix, key = "", value = "") {
   const groups = keyValueEditorGroups(prefix, key ? { [key]: value } : {});
   const requirementMode = prefix === "epCombat" || prefix === "epDef";
-  const fieldLabel = requirementMode ? "Required threshold" : "Bonus amount";
+  const defenseProfile = prefix === "ecDefs";
+  const fieldLabel = requirementMode ? "Required threshold" : defenseProfile ? "Defense value" : "Bonus amount";
   const fieldType = requirementMode ? "text" : "number";
   const fieldStep = requirementMode ? "" : ' step="any"';
-  const placeholder = requirementMode ? ">= 20" : "Amount";
+  const placeholder = requirementMode ? ">= 20" : defenseProfile ? "Defense value" : "Amount";
   return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#101624] border border-[#29354d] p-2" data-kv-row>' +
     '<select data-kv-key aria-label="Stat or defense key" class="min-w-[150px] flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
     '<input data-kv-value type="' + fieldType + '"' + fieldStep + ' value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="' + fieldLabel + '" placeholder="' + placeholder + '" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
@@ -2029,7 +2030,7 @@ function readKeyValueEditor(prefix, options = {}) {
     if (!Number.isFinite(amount)) return fail('"' + key + '" must have a valid numeric amount.');
     if (options.nonNegative && amount < 0) return fail('"' + key + '" cannot be negative.');
     seen.add(key);
-    if (amount !== 0) out[key] = amount;
+    out[key] = amount;
   }
   root.querySelector("[data-kv-error]")?.classList.add("hidden");
   return out;

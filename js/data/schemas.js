@@ -519,6 +519,25 @@ window.ASCEND_DATA.schemas = {
      "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
      "default": "F-Low",
      "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
+    },
+    "source_group": {
+     "type": "string",
+     "minLength": 1,
+     "description": "Source catalogue category for imported reference skills."
+    },
+    "source_tier": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 3,
+     "description": "Tier shown in the source Stat & Ability Skills catalogue."
+    },
+    "source_japanese_name": {
+     "type": "string",
+     "description": "Japanese name shown in the source catalogue."
+    },
+    "source_url": {
+     "type": "string",
+     "description": "Source page URL for imported catalogue data."
     }
    }
   }

@@ -2580,7 +2580,7 @@ function openEditCreatureModal(c) {
       probe.habitat = loader.$("ecHabitat").value;
       probe.combat_style = loader.$("ecCombat").value;
       probe.appearance = loader.$("ecAppearance").value;
-      probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}");
+      probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
       const estimate = await draftPowerEstimate(probe);
       panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion: <b class="text-amber-200">${escapeHtml(estimate.danger_rank)}</b> · confidence ${escapeHtml(estimate.confidence)}</span><button id="btnApplyPowerEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">AI-assisted estimate; compare with the deterministic power preview and review before saving.</p>`;
       loader.$("btnApplyPowerEstimate").addEventListener("click", () => { loader.$("ecRank").value = estimate.danger_rank; updPowerPreview(); showToast("Suggested danger rank applied to the editor. Save to persist.", "success"); });
@@ -7786,6 +7786,8 @@ window.__rearrangeTest = {
   normalizeTinderCreature: c => tinderNormalize(c),
   getSkillRecord: id => cloneDeep(state.skills.find(x => x.skill_id === id) || null),
   getEquipmentRecord: id => cloneDeep(state.equipment.find(x => x.equip_id === id) || null),
+  getPathRecord: id => cloneDeep(state.evolutions.find(x => x.node_id === id) || null),
+  openEditPathModalForTest: id => { const path = state.evolutions.find(x => x.node_id === id) || state.evolutions[0]; if (path) openEditPathModal(path); },
   saveStateLocal: () => saveStateLocal(),
   saveStatus: () => ({ dirty: !!state.dirty, error: state.saveError || "", indicator: loader.$("savedIndicator")?.textContent || "" })
 };

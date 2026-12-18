@@ -333,6 +333,47 @@ window.ASCEND_DATA.schemas = {
      "type": "string",
      "default": "",
      "description": "Concise visual appearance description for bestiary display and image-generation prompts."
+    },
+    "proficiency_grants": {
+     "type": "array",
+     "description": "Skill-tag proficiency levels granted by this species. Matching skills gain effective levels; grants are inherited through evolution ancestry.",
+     "items": {
+      "type": "object",
+      "required": [
+       "tag",
+       "levels"
+      ],
+      "properties": {
+       "tag": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A tag from the skill catalogue or training_definitions.skill_tags."
+       },
+       "levels": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 20,
+        "multipleOf": 0.01
+       },
+       "learning_bonus_percent": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "description": "Additive percentage modifier to learning speed; values are not capped by the editor."
+       },
+       "resource_cost_percent": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "description": "Additive percentage modifier to resource costs; positive increases costs, negative reduces costs."
+       },
+       "power_effect_buff_percent": {
+        "type": "number",
+        "multipleOf": 0.01,
+        "description": "Additive percentage modifier to power and skill effects."
+       }
+      },
+      "additionalProperties": false,
+      "description": "Per-species skill-tag proficiency levels and percentage modifiers. Grants stack additively across matching tags and evolution ancestry."
+     }
     }
    }
   }
@@ -403,36 +444,6 @@ window.ASCEND_DATA.schemas = {
       "object",
       "null"
      ]
-    },
-    "proficiency_grants": {
-     "type": "array",
-     "description": "Proficiency levels granted when this evolution path is taken. Names may reference catalogue skills or custom magic/attribute disciplines.",
-     "items": {
-      "type": "object",
-      "required": [
-       "kind",
-       "name",
-       "levels"
-      ],
-      "properties": {
-       "kind": {
-        "enum": [
-         "skill",
-         "magic",
-         "attribute"
-        ]
-       },
-       "name": {
-        "type": "string",
-        "minLength": 1
-       },
-       "levels": {
-        "type": "integer",
-        "minimum": 1
-       }
-      },
-      "additionalProperties": false
-     }
     }
    }
   }
@@ -463,7 +474,8 @@ window.ASCEND_DATA.schemas = {
      "type": "array",
      "items": {
       "type": "string"
-     }
+     },
+     "description": "Skill categories and behavior tags. Curse is debuff-focused magic; Active and Passive describe activation behavior."
     },
     "activation": {
      "enum": [

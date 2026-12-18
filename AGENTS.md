@@ -130,6 +130,94 @@ them. The Ctrl+K palette lists commands plus every species, skill, and evolution
 (`COMMANDS()`). Shift+drag on empty web space opens the region-assign editor
 (`openRegionAssignModal`) which sets `region_ids` on the enclosed species (undoable).
 
+### UI/UX and interaction design standards for coding assistants
+
+These standards apply to changes to the application's interface and workflows. Preserve the
+existing ASCEND visual identity and component patterns unless the task calls for a redesign.
+Prefer clear, predictable interfaces over decoration or novelty.
+
+**Design goals:** make controls easy to find, understand, operate, and recover from. Give the
+most important actions the strongest hierarchy; let less-frequent options remain discoverable
+without competing with everyday work.
+
+**Menus and navigation**
+
+- Group actions by the user's task or outcome, not by implementation details. Use short section
+  headings and spacing/dividers to make groups scannable.
+- Keep primary navigation and frequent actions visible. Use progressive disclosure for
+  secondary or advanced options; avoid turning every toolbar into a wall of controls.
+- Prefer one level of dropdown grouping. Avoid deeply nested menus and giant, undifferentiated
+  lists; when a menu becomes crowded, regroup it or move a coherent group into a dedicated
+  panel.
+- Put related actions in predictable places and keep their order consistent across views.
+  Contextual actions should appear near the object or workflow they affect.
+- Use concise, specific, action-oriented labels. Spell out unfamiliar abbreviations; do not make
+  users guess what a control does. Add brief helper text or a tooltip only when the label alone
+  is not enough.
+- Make toggle state explicit in text (for example, `Portraits: ON` or `Layout lock: OFF`).
+  Do not communicate state through color alone.
+
+**Forms, editors, and dialogs**
+
+- Group related fields into clearly named sections and put persistent labels beside/above inputs;
+  placeholders are examples or hints, never the only label.
+- Use sensible defaults, explain unusual units or constraints, and validate close to the field
+  that needs attention. Preserve entered values when validation fails.
+- Keep each dialog focused on one task. Give actions clear names such as Save, Apply, or Cancel;
+  keep the primary action visually distinct without making every button look primary.
+- For long dialogs, keep the title and important actions reachable while the body scrolls.
+  Do not let sticky actions cover the final fields or validation messages.
+- Separate destructive actions from routine actions. Prefer undo for reversible changes and ask
+  for confirmation only when an action is destructive or difficult to recover from.
+
+**Visual hierarchy and feedback**
+
+- Use alignment, spacing, typography, and restrained section headings to establish hierarchy.
+  Use the existing palette and accents consistently; do not add color, gradients, borders, or
+  cards merely for decoration.
+- Maintain readable contrast and comfortable click/tap targets. Avoid tiny controls and dense
+  clusters of unrelated actions.
+- Give interactive elements clear hover, focus, active, selected, and disabled states where
+  applicable. A disabled control should look disabled and explain why when the reason is not
+  obvious.
+- Show feedback after meaningful actions and make saved, unsaved, loading, success, and error
+  states understandable. Avoid noisy notifications for routine, self-evident interactions.
+- Use icons to reinforce labels, not replace them, unless the icon is universally recognizable
+  and the control still has an accessible name.
+
+**Accessibility and responsive behavior**
+
+- Prefer native semantic HTML controls. Associate labels with inputs, use buttons for actions,
+  and do not add ARIA roles unless the corresponding interaction pattern is implemented correctly.
+- Ensure important workflows work with a keyboard: visible focus, logical tab order, usable
+  menus, and predictable Escape/close behavior with focus returned to the opener when appropriate.
+- Never make an action available only through hover, color, drag, or an icon with no accessible
+  name; provide an alternate discoverable interaction where practical.
+- Check narrow and short viewports. Menus and dialogs must stay within the viewport, remain
+  scrollable when needed, and not hide essential actions behind clipped content.
+
+**Avoid these common design mistakes**
+
+- Deep menu nesting, oversized flat menus, unexplained abbreviations, inconsistent placement,
+  and controls whose labels do not describe their outcome.
+- Placeholder-only labels, hover-only actions, color-only state indicators, icon-only controls
+  without accessible names, and low-contrast or undersized click targets.
+- Asking for confirmation on every action, placing destructive actions beside frequent safe
+  actions, and clearing user input unexpectedly.
+- Replacing a familiar workflow with a decorative redesign that adds clicks or hides common
+  actions without a clear usability benefit.
+
+**UI change review checklist**
+
+Before considering a UI task complete, verify that a new user can find the action, understand
+its result, and recover from mistakes; that the current state is visible; and that keyboard and
+narrow-viewport use remain practical. Add or update smoke/UX-crawl coverage for meaningful
+interaction changes. Run `npm run build:css` after changing Tailwind class usage,
+`node --check js/app.js` after JavaScript changes, and the relevant tests described above.
+These are coding standards, not bestiary-generation instructions: do not copy them into the
+Monster Tinder prompt flow, `js/prompts.js`, or training-data prompts/templates unless a task
+explicitly requests a change to those systems.
+
 ### Species images
 No creature ships a raster image yet; every imageless species renders a deterministic seeded
 sigil (`ASCEND_RULES.placeholderSigil(name)` — same name, same emblem everywhere). Drop data
@@ -308,4 +396,4 @@ than no docs — they poison the shared mind. Therefore:
 *Maintaining this doc: update sections 2–6 whenever rules, layout, or workflows change; bump the
 changelog line below.*
 *Changelog: 2025 — created (task-first prompt sandwich, tool_use field, salvage tool, strict
-contract, window-fit shell).*
+contract, window-fit shell). 2026-12-18 — added UI/UX design standards for coding assistants.*

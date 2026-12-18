@@ -5732,23 +5732,90 @@ const COMMANDS = () => [
   ...state.evolutions.map(e => ({ label: `Path: ${e.source_species} → ${e.target_species}`, fn: () => { state.viewMode = "web"; selectSpecies(e.source_species); const inc = getIncomingPaths(e.source_species); const i = inc.findIndex(p => p.node_id === e.node_id); if (i >= 0) { state.selectedPathIndex = i; renderAll(); } } })),
 ];
 function openCommandPalette() {
-  const old = document.getElementById("cmdPalette"); if (old) { old.remove(); return; }
+  const old = document.getElementById("cmdPalette");
+  if (old) { old.remove(); return; }
+  const returnFocus = document.activeElement;
   const pal = document.createElement("div");
   pal.id = "cmdPalette";
-  pal.innerHTML = `<div class="cmd-box"><input id="cmdInput" placeholder="Type a command..." /><div id="cmdList"></div></div>`;
+  pal.setAttribute("role", "dialog");
+  pal.setAttribute("aria-modal", "true");
+  pal.setAttribute("aria-label", "Command palette");
+  pal.innerHTML = '<div class="cmd-box"><input id="cmdInput" type="text" placeholder="Type a command..." aria-label="Search commands" aria-autocomplete="list" aria-controls="cmdList" /><div id="cmdList" role="listbox" aria-label="Commands"></div></div>';
   document.body.appendChild(pal);
-  const renderList = q => {
-    const all = COMMANDS();
-    const items = all.filter(c => c.label.toLowerCase().includes((q || "").toLowerCase()));
-    pal.querySelector("#cmdList").innerHTML = items.map((c, i) => `<button class="cmd-item ${i === 0 ? "cmd-active" : ""}" data-i="${all.indexOf(c)}">${escapeHtml(c.label)}</button>`).join("") || `<div class="cmd-item text-slate-500">No matching command</div>`;
-    pal.querySelectorAll(".cmd-item[data-i]").forEach(b => b.addEventListener("click", () => { pal.remove(); const c = COMMANDS()[Number(b.dataset.i)]; if (c) c.fn(); }));
-  };
-  renderList("");
+
   const inp = pal.querySelector("#cmdInput");
+  const list = pal.querySelector("#cmdList");
+  let matches = [];
+  let activeIndex = 0;
+  const close = restoreFocus => {
+    pal.remove();
+    if (restoreFocus && returnFocus && returnFocus.isConnected && typeof returnFocus.focus === "function") returnFocus.focus();
+  };
+  const run = command => {
+    close(false);
+    if (command && typeof command.fn === "function") command.fn();
+  };
+  const setActive = index => {
+    if (!matches.length) {
+      inp.removeAttribute("aria-activedescendant");
+      activeIndex = 0;
+      return;
+    }
+    activeIndex = (index + matches.length) % matches.length;
+    const options = list.querySelectorAll('[role="option"]');
+    options.forEach((option, i) => {
+      const selected = i === activeIndex;
+      option.classList.toggle("cmd-active", selected);
+      option.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+    const active = options[activeIndex];
+    if (active) {
+      inp.setAttribute("aria-activedescendant", active.id);
+      if (typeof active.scrollIntoView === "function") active.scrollIntoView({ block: "nearest" });
+    }
+  };
+  const renderList = query => {
+    const all = COMMANDS();
+    matches = all.filter(command => command.label.toLowerCase().includes((query || "").toLowerCase()));
+    activeIndex = 0;
+    list.innerHTML = matches.map((command, i) =>
+      '<button id="cmd-option-' + i + '" type="button" role="option" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="-1" class="cmd-item ' + (i === 0 ? "cmd-active" : "") + '" data-i="' + all.indexOf(command) + '">' + escapeHtml(command.label) + '</button>'
+    ).join("") || '<div class="cmd-item text-slate-500" role="status">No matching command</div>';
+    list.querySelectorAll('[role="option"]').forEach((button, i) => {
+      button.addEventListener("click", () => run(matches[i]));
+    });
+    setActive(0);
+  };
+
+  renderList("");
   inp.addEventListener("input", () => renderList(inp.value));
   inp.addEventListener("keydown", e => {
-    if (e.key === "Escape") pal.remove();
-    if (e.key === "Enter") { const first = pal.querySelector(".cmd-item[data-i]"); if (first) { pal.remove(); const c = COMMANDS()[Number(first.dataset.i)]; if (c) c.fn(); } }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive(activeIndex + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive(activeIndex - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActive(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActive(matches.length - 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      run(matches[activeIndex]);
+    } else if (e.key === "Tab") {
+      e.preventDefault();
+      inp.focus();
+    }
+  });
+  pal.addEventListener("click", e => {
+    if (e.target === pal) close(true);
   });
   inp.focus();
 }

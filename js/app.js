@@ -2056,6 +2056,104 @@ function getSpeciesSkillTagOptions(skills = state.skills, trainingDefs = state.t
   ]);
   return [...tags].filter(tag => typeof tag === "string" && tag.trim()).sort((a, b) => a.localeCompare(b));
 }
+function renderSpeciesProficiencyEditorHtml(creature, prefix) {
+  const tags = getSpeciesSkillTagOptions();
+  const grants = new Map((creature.proficiency_grants || []).map(g => [g.tag, g]));
+  const inherited = getInheritedSpeciesProficiencies(creature.species);
+  const fmt = value => String(roundProficiencyValue(value));
+  const fieldHtml = (field, label, value, min, max) => {
+    const sliderValue = Math.max(min, Math.min(max, Number(value) || 0));
+    return `<div class="min-w-0 rounded-md bg-[#0b1220] border border-[#25324a] p-1.5">
+      <div class="text-[10px] text-slate-400 mb-1">${label}</div>
+      <div class="flex items-center gap-1.5">
+        <input type="range" class="sp-prof-range w-full min-w-0 accent-sky-400" data-prof-field="${field}" min="${min}" max="${max}" step="0.01" value="${sliderValue}" aria-label="${label} slider" />
+        <input type="number" class="sp-prof-number w-[4.5rem] shrink-0 px-1 py-1 rounded bg-[#080c14] border border-[#34415e] text-slate-100 text-xs tabular-nums" data-prof-field="${field}" min="${field === "levels" ? "1" : ""}" max="${field === "levels" ? "20" : ""}" step="0.01" value="${fmt(value)}" aria-label="${label} value" />
+      </div>
+    </div>`;
+  };
+  const rows = tags.map((tag, index) => {
+    const grant = grants.get(tag) || {};
+    const enabled = grants.has(tag);
+    const description = state.trainingDefs?.skill_tags?.[tag] || "Custom skill tag already present in the skill catalogue.";
+    return `<div data-prof-tag-row data-tag="${escapeHtml(tag)}" title="${escapeHtml(description)}" class="rounded-lg bg-[#131928] border border-[#27324b] p-2 space-y-2">
+      <label class="flex items-center gap-2 min-w-0 text-xs">
+        <input id="${prefix}ProfCheck${index}" type="checkbox" class="sp-prof-check accent-sky-400" data-tag="${escapeHtml(tag)}" ${enabled ? "checked" : ""} />
+        <span class="font-semibold text-slate-100 truncate">${escapeHtml(tag)}</span>
+        <span class="ml-auto text-[9px] text-slate-500">${enabled ? "Local grant" : "Not granted locally"}</span>
+      </label>
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5">
+        ${fieldHtml("levels", "Proficiency level", enabled ? grant.levels ?? 1 : 1, 1, 20)}
+        ${fieldHtml("learning_bonus_percent", "Learning bonus (%)", grant.learning_bonus_percent ?? 0, -200, 200)}
+        ${fieldHtml("resource_cost_percent", "Resource cost (%)", grant.resource_cost_percent ?? 0, -200, 200)}
+        ${fieldHtml("power_effect_buff_percent", "Power / effect buff (%)", grant.power_effect_buff_percent ?? 0, -200, 200)}
+      </div>
+    </div>`;
+  }).join("");
+  const inheritedHtml = inherited.length ? inherited.map(grant => {
+    const parts = [`Lv.${fmt(grant.levels)}`];
+    if (grant.learning_bonus_percent) parts.push(`Learn ${grant.learning_bonus_percent > 0 ? "+" : ""}${fmt(grant.learning_bonus_percent)}%`);
+    if (grant.resource_cost_percent) parts.push(`Cost ${grant.resource_cost_percent > 0 ? "+" : ""}${fmt(grant.resource_cost_percent)}%`);
+    if (grant.power_effect_buff_percent) parts.push(`Power ${grant.power_effect_buff_percent > 0 ? "+" : ""}${fmt(grant.power_effect_buff_percent)}%`);
+    return `<span class="inline-flex items-center gap-1 mr-1.5 mb-1 px-2 py-1 rounded-md bg-sky-500/10 border border-sky-400/20 text-sky-100"><b>${escapeHtml(grant.tag)}</b><span class="text-sky-200/80">${parts.join(" · ")}</span></span>`;
+  }).join("") : '<span class="text-slate-500">No inherited or local grants.</span>';
+  return `<section id="${prefix}ProfEditor" class="rounded-lg border border-[#2d3852] bg-[#101827] p-3 space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Skill-tag Proficiencies</div>
+      <span class="text-[10px] text-slate-500">Direct grants for ${escapeHtml(creature.species)}</span>
+    </div>
+    <p class="text-[10px] text-slate-400 leading-relaxed">Ancestor grants remain active and stack through evolution. Matching tags on a skill add together. Level supports 1.00–20.00; its slider and number field stay in sync. Percentage sliders cover −200% to +200%, while their number fields accept values beyond that range. Positive Resource Cost increases cost; negative Resource Cost reduces it.</p>
+    <input id="${prefix}ProfTagSearch" type="text" placeholder="Filter skill tags…" class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter proficiency tags" />
+    <div class="max-h-64 overflow-y-auto grid grid-cols-1 gap-2 pr-1">${rows}</div>
+    <div class="text-[10px] text-slate-400 leading-relaxed"><span class="text-sky-200 font-semibold">Effective grants across ancestry (including this species):</span><div class="mt-1">${inheritedHtml}</div></div>
+  </section>`;
+}
+function bindSpeciesProficiencyEditor(prefix) {
+  const root = loader.$(`${prefix}ProfEditor`);
+  if (!root) return;
+  const search = loader.$(`${prefix}ProfTagSearch`);
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+    root.querySelectorAll("[data-prof-tag-row]").forEach(row => {
+      row.style.display = !query || row.dataset.tag.toLowerCase().includes(query) ? "" : "none";
+    });
+  });
+  root.querySelectorAll(".sp-prof-check").forEach(check => check.addEventListener("change", () => {
+    const row = check.closest("[data-prof-tag-row]");
+    row.querySelectorAll(".sp-prof-range, .sp-prof-number").forEach(input => { input.disabled = !check.checked; });
+  }));
+  root.querySelectorAll(".sp-prof-range").forEach(range => range.addEventListener("input", () => {
+    const row = range.closest("[data-prof-tag-row]");
+    const number = [...row.querySelectorAll(".sp-prof-number")].find(input => input.dataset.profField === range.dataset.profField);
+    if (number) number.value = range.value;
+  }));
+  root.querySelectorAll(".sp-prof-number").forEach(number => number.addEventListener("input", () => {
+    const value = Number(number.value);
+    if (!number.value || !Number.isFinite(value)) return;
+    const row = number.closest("[data-prof-tag-row]");
+    const range = [...row.querySelectorAll(".sp-prof-range")].find(input => input.dataset.profField === number.dataset.profField);
+    if (!range) return;
+    range.value = Math.max(Number(range.min), Math.min(Number(range.max), value));
+  }));
+}
+function readSpeciesProficiencyGrants(prefix) {
+  const root = loader.$(`${prefix}ProfEditor`);
+  if (!root) return [];
+  return [...root.querySelectorAll(".sp-prof-check:checked")].map(check => {
+    const row = check.closest("[data-prof-tag-row]");
+    const value = field => {
+      const input = [...row.querySelectorAll(".sp-prof-number")].find(node => node.dataset.profField === field);
+      const parsed = Number(input?.value);
+      return Number.isFinite(parsed) ? roundProficiencyValue(parsed) : 0;
+    };
+    return {
+      tag: check.dataset.tag,
+      levels: Math.max(1, Math.min(20, value("levels") || 1)),
+      learning_bonus_percent: value("learning_bonus_percent"),
+      resource_cost_percent: value("resource_cost_percent"),
+      power_effect_buff_percent: value("power_effect_buff_percent")
+    };
+  });
+}
 function getSpeciesProficiencyChain(species, seen = new Set()) {
   if (seen.has(species)) return [];
   seen.add(species);
@@ -2094,22 +2192,10 @@ function openSpeciesSkillsModal(spName) {
   const c = getCreature(spName);
   if (!c) return;
   const assigned = new Map((c.species_skills || []).filter(e => getSkill(e.skill_id)).map(e => [e.skill_id, Number(e.level) || 1]));
-  const tags = getSpeciesSkillTagOptions();
-  const proficiency = new Map((c.proficiency_grants || []).map(g => [g.tag, Number(g.levels) || 1]));
-  const inherited = getInheritedSpeciesProficiencies(c.species);
   const maxLv = sk => Math.max(1, Number(sk.max_level) || 5);
-  const tagDescription = tag => state.trainingDefs?.skill_tags?.[tag] || "Custom skill tag already present in the skill catalogue.";
   openModal(`Edit Species Skills & Proficiencies — ${c.species}`, `
-    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Species skills are innate abilities. Skill-tag proficiency grants a bonus to matching skills and is inherited through evolution paths. A descendant keeps the highest level for each tag; ancestor grants do not stack. The highest matching tag bonus raises a skill's effective level, capped at that skill's max level.</div>
-    <div class="rounded-lg border border-[#2d3852] bg-[#101827] p-3 space-y-2">
-      <div class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Skill-tag Proficiencies</div>
-      <input id="spProfTagSearch" type="text" placeholder="Filter skill tags…" class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter proficiency tags" />
-      <div class="max-h-44 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2 pr-1">${tags.map(tag => {
-        const lv = proficiency.get(tag);
-        return `<label data-prof-tag-row data-tag="${escapeHtml(tag)}" title="${escapeHtml(tagDescription(tag))}" class="flex items-center gap-2 rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><input type="checkbox" class="sp-prof-check accent-sky-400" data-tag="${escapeHtml(tag)}" ${lv ? "checked" : ""}><span class="flex-1 min-w-0 truncate">${escapeHtml(tag)}</span><input type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-tag="${escapeHtml(tag)}" ${lv ? "" : "disabled"} aria-label="${escapeHtml(tag)} proficiency level"></label>`;
-      }).join("")}</div>
-      <div class="text-[11px] text-slate-400">Inherited tag proficiency: ${inherited.length ? inherited.map(g => `<span class="inline-block mr-2 text-sky-200">${escapeHtml(g.tag)} Lv.${g.levels}</span>`).join("") : "None"}</div>
-    </div>
+    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Species skills are innate abilities. Skill-tag proficiency grants are inherited through evolution ancestry. Grants from each ancestor remain active, and matching skill tags add together; effective skill level is capped by the skill's max level.</div>
+    ${renderSpeciesProficiencyEditorHtml(c, "sp")}
     <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Tag proficiency raises the effective level of matching skills. Skill levels remain capped by each skill's max level. Checked skills are innate to <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements.</div>
     <input id="spSkillSearch" type="text" placeholder="Type to search ${state.skills.length} skills…" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter skills" />
     <div id="spSkillList" class="max-h-[35vh] overflow-y-auto space-y-1.5 pr-1">${state.skills.map(sk => {
@@ -2127,34 +2213,23 @@ function openSpeciesSkillsModal(spName) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills & Proficiencies</button></div>
   `);
   const rows = [...loader.$("spSkillList").querySelectorAll(".sp-skill-row")];
-  loader.$("spProfTagSearch").addEventListener("input", () => {
-    const q = loader.$("spProfTagSearch").value.trim().toLowerCase();
-    loader.$("modalContent").querySelectorAll("[data-prof-tag-row]").forEach(row => {
-      row.style.display = !q || row.dataset.tag.toLowerCase().includes(q) ? "" : "none";
-    });
-  });
+  bindSpeciesProficiencyEditor("sp");
   loader.$("spSkillSearch").addEventListener("input", () => {
     const q = loader.$("spSkillSearch").value.trim().toLowerCase();
     rows.forEach(r => { const sk = getSkill(r.dataset.skillId); r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none"; });
   });
   rows.forEach(r => { const check=r.querySelector(".sp-skill-check"), lvl=r.querySelector(".sp-skill-lvl"); check.addEventListener("change",()=>{lvl.disabled=!check.checked;}); });
-  loader.$("modalContent").querySelectorAll(".sp-prof-check").forEach(check=>check.addEventListener("change",()=>{
-    const input = [...loader.$("modalContent").querySelectorAll(".sp-prof-level")].find(node => node.dataset.tag === check.dataset.tag);
-    if (input) input.disabled = !check.checked;
-  }));
+
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnSaveSpSkills").addEventListener("click", () => {
-    const live = getCreature(spName) || c, next = [], nextProf = [];
+    const live = getCreature(spName) || c, next = [], nextProf = readSpeciesProficiencyGrants("sp");
     rows.forEach(r => {
       if (!r.querySelector(".sp-skill-check").checked) return;
       const id = r.dataset.skillId, lvl = Math.max(1, Number(r.querySelector(".sp-skill-lvl").value) || 1);
       const existing = (live.species_skills || []).find(e => e.skill_id === id);
       next.push(existing ? Object.assign({}, existing, { level: Math.min(lvl, maxLv(getSkill(id))) }) : { skill_id: id, level: Math.min(lvl, maxLv(getSkill(id))) });
     });
-    loader.$("modalContent").querySelectorAll(".sp-prof-check:checked").forEach(check => {
-      const input = [...loader.$("modalContent").querySelectorAll(".sp-prof-level")].find(node => node.dataset.tag === check.dataset.tag);
-      nextProf.push({ tag: check.dataset.tag, levels: Math.max(1, Math.min(20, Number(input?.value) || 1)) });
-    });
+
     pushUndoSnapshot("Edit Species Skills & Tag Proficiencies");
     live.species_skills = next;
     live.proficiency_grants = nextProf;
@@ -2756,7 +2831,7 @@ function openNewCreatureModal() {
     if (!name) { showToast("Enter a species name.", "warn"); return; }
     if (getCreature(name)) { showToast(`A species named "${name}" already exists.`, "error"); return; }
     pushUndoSnapshot("New Creature");
-    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, names: { en: name, jp: "" }, prime_example: false, appearance: "", tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [] });
+    state.creatures.push({ ...JSON.parse(JSON.stringify(state.creatures[0])), species: name, names: { en: name, jp: "" }, prime_example: false, appearance: "", tier: Math.max(1, Number(loader.$("ncTier").value)||1), rarity: loader.$("ncRarity").value, flavor_bio: `A ${name} entry.`, images: [], variants: [], species_skills: [], proficiency_grants: [] });
     state.nodePositions[name] = { x: 100, y: 100 }; closeModal(); selectSpecies(name);
   });
 }
@@ -2801,6 +2876,7 @@ function openEditCreatureModal(c) {
       ${keyValueEditorHtml("ecDefs", "14 defense values", "Choose each defense key and enter its current value. AI suggestions can populate this list for review.", c.defense_stats || {})}
       <div id="ecDefenseEstimate" class="hidden mt-2 text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     </div>
+    ${renderSpeciesProficiencyEditorHtml(c, "ec")}
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -2810,6 +2886,7 @@ function openEditCreatureModal(c) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   bindKeyValueEditor("ecDefs");
+  bindSpeciesProficiencyEditor("ec");
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   const basePower = powerScore(c);
   const updPowerPreview = () => {
@@ -2888,6 +2965,7 @@ function openEditCreatureModal(c) {
       const newName = loader.$("ecName").value.trim();
       if (newName && newName !== c.species && getCreature(newName)) { showToast(`A species named "${newName}" already exists.`, "error"); return; }
       const defs = readKeyValueEditor("ecDefs", { nonNegative: true });
+      const proficiencyGrants = readSpeciesProficiencyGrants("ec");
       pushUndoSnapshot("Edit Creature");
       if (newName && newName !== c.species) applySpeciesRename(c, newName);
       c.tier = Math.max(1, Number(loader.$("ecTier").value)||1);
@@ -2896,6 +2974,7 @@ function openEditCreatureModal(c) {
       c.habitat = loader.$("ecHabitat").value.trim(); c.diet = loader.$("ecDiet").value.trim();
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
       c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
+      c.proficiency_grants = proficiencyGrants;
       c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
     } catch (e) { showToast(e.message || "Review the defense values.", "error"); }

@@ -1267,7 +1267,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             <div class="mt-2.5 species-bio">
               <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Species Bio</div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed ${!editDisabled ? "cursor-text hover:bg-[#1a2233]/60 rounded px-1 -mx-1" : ""}" ${!editDisabled ? `contenteditable="true" data-inline-bio="${escapeHtml(creature.species)}" title="Click to edit \u2014 saves on blur"` : ""}>${escapeHtml(creature.flavor_bio)}</p>
-              ${creature.wild_vs_raised_note ? `<div class="species-lore-note mt-1.5 border-l border-[#30394a] pl-2 text-[11px] leading-relaxed text-slate-400"><span class="mr-1 text-[9px] font-medium uppercase tracking-wide text-slate-500">Lore note</span><span class="italic">${escapeHtml(creature.wild_vs_raised_note)}</span></div>` : ""}
+              ${creature.wild_vs_raised_note ? `<div class="species-lore-note"><span class="species-lore-label">Lore note</span><span class="species-lore-text">${escapeHtml(creature.wild_vs_raised_note)}</span></div>` : ""}
             </div>
             <div class="mt-2.5">
               <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${creature.appearance ? "" : "disabled"}>Copy image prompt</button></div>

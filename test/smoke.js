@@ -186,6 +186,26 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   profilePrompt.includes('"appearance"') && !profilePrompt.includes("image_prompt") && profilePrompt.includes("Short forearms") && profilePrompt.includes("140-190 words") && profilePrompt.includes("closest kin") ? ok("guided Appearance generation returns a detailed kin-aware physical reference only") : fail("appearance profile prompt contract incomplete");
   const appearanceResult = await w.__rearrangeTest.draftAppearanceProfile("Rotting Goblin", [], async () => JSON.stringify({appearance:"A compact goblinoid with a broad ribcage, short forearms, mottled olive hide, asymmetrical ears, a sloped brow, and coarse ridges along the shoulders."}));
   appearanceResult.appearance.includes("broad ribcage") ? ok("Appearance parser validates the physical description only") : fail("appearance profile parser failed");
+  const promptSettings = w.__rearrangeTest.getPromptAspectSettings();
+  const appearanceContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "appearance");
+  const bioContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "bio");
+  const fullContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "full");
+  promptSettings.appearance.danger_rank === "ignore" && promptSettings.appearance.tier === "ignore" && promptSettings.bio.danger_rank === "influence" && promptSettings.full.danger_rank === "influence" && promptSettings.portrait.danger_rank === "ignore"
+    ? ok("prompt aspects use separate, prompt-specific Danger Rank and progression defaults") : fail("prompt context defaults do not preserve rank/tier/rarity distinctions");
+  !appearanceContext.explicitly_mention.danger_rank && !appearanceContext.influence_only.danger_rank && !appearanceContext.automatic.danger_rank && bioContext.influence_only.danger_rank && fullContext.influence_only.danger_rank
+    ? ok("Appearance excludes Danger Rank while Species Bio and Full Artwork can use it as influence only") : fail("Danger Rank was not filtered into the expected prompt context buckets");
+  const promptSave = w.__rearrangeTest.buildSavePayload();
+  promptSave.promptAspectSettings?.full?.danger_rank === "influence" && promptSave.promptAspectSettings?.appearance?.danger_rank === "ignore"
+    ? ok("prompt context preferences are included in workspace backups") : fail("prompt context preferences were omitted from workspace backup payload");
+  w.__rearrangeTest.setPromptAspectModeForTest("full", "danger_rank", "ignore");
+  const ignoredRankContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "full");
+  !ignoredRankContext.explicitly_mention.danger_rank && !ignoredRankContext.influence_only.danger_rank && !ignoredRankContext.automatic.danger_rank
+    ? ok("Ignore removes an aspect from the generated prompt context entirely") : fail("Ignore mode still leaked the selected aspect into prompt context");
+  w.__rearrangeTest.setPromptAspectModeForTest("full", "danger_rank", "mention");
+  const mentionedRankContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "full");
+  mentionedRankContext.explicitly_mention.danger_rank
+    ? ok("Mention mode places the selected aspect in the explicit context bucket") : fail("Mention mode did not create explicit context");
+  w.__rearrangeTest.setPromptAspectModeForTest("full", "danger_rank", "influence");
   const bioPrompt = w.__rearrangeTest.speciesBioPrompt("Rotting Goblin");
   bioPrompt.includes("140-190 words") && bioPrompt.includes("natural-history") && bioPrompt.includes("habitat") ? ok("Species Bio generator requests longer natural history") : fail("Species Bio prompt contract incomplete");
   const fullArtPrompt = w.__rearrangeTest.artworkPromptPrompt("Rotting Goblin","full");
@@ -1273,6 +1293,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const beforeCreatureGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
     editCreatureButton.click(); await sleep(40);
     const mainEditor = d.getElementById("ecProfEditor");
+    const promptContextButtons = ["btnAppearanceContext","btnBioContext","btnFullArtworkContext","btnPortraitArtworkContext","btnDetailedArtworkContext"];
+    const promptContextUiReady = promptContextButtons.every(id => !!d.getElementById(id)) && !!d.getElementById("ecFullArtworkContextPanel");
+    if (promptContextUiReady) {
+      d.getElementById("btnFullArtworkContext").click();
+      const promptPanel = d.getElementById("ecFullArtworkContextPanel");
+      const rankControl = promptPanel.querySelector('[data-aspect-mode="danger_rank"]');
+      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank")
+        ? ok("each species prompt exposes searchable aspect context controls with recommended defaults")
+        : fail("prompt aspect settings panel missing expected default controls");
+      d.getElementById("btnFullArtworkContext").click();
+    } else fail("one or more prompt context settings buttons/panels are missing");
     const racialRow = mainEditor?.querySelector('[data-prof-tag-row][data-tag="Racial"]');
     const racialCheck = racialRow?.querySelector(".sp-prof-check");
     if (racialCheck) {

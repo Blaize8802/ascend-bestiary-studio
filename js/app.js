@@ -27,6 +27,69 @@ const SKILL_ACT_OPTIONS = ["Passive","Active","Active + Passive"];
 const EQUIP_SLOTS = ["Weapon","Armor","Accessory"];
 const DAMAGE_TYPES = ["Physical - Regular","Physical - Strike","Physical - Slash","Physical - Thrust","Magic","Fire","Lightning","Holy","Void","Water"];
 
+const PROMPT_CONTEXT_TYPES = { appearance:"Appearance", bio:"Species Bio", full:"Full Artwork", portrait:"Portrait", detailed:"Detailed Artwork" };
+const PROMPT_CONTEXT_MODES = [{value:"auto",label:"Automatic"},{value:"influence",label:"Influence"},{value:"mention",label:"Mention"},{value:"ignore",label:"Ignore"}];
+const PROMPT_CONTEXT_ASPECTS = [
+  {key:"species",label:"Species identity",group:"Identity"},
+  {key:"danger_rank",label:"Danger Rank",group:"Progression"},
+  {key:"tier",label:"Evolution Tier",group:"Progression"},
+  {key:"rarity",label:"Rarity",group:"Progression"},
+  {key:"appearance",label:"Existing Appearance",group:"Physical traits"},
+  {key:"anatomy",label:"Anatomy details",group:"Physical traits"},
+  {key:"size_height",label:"Size / Height",group:"Physical traits"},
+  {key:"tags",label:"Species tags",group:"Physical traits"},
+  {key:"habitat",label:"Habitat",group:"Ecology"},
+  {key:"climate",label:"Climate",group:"Ecology"},
+  {key:"diet",label:"Diet",group:"Ecology"},
+  {key:"diet_web",label:"Food-web relationships",group:"Ecology"},
+  {key:"activity_budget",label:"Activity patterns",group:"Ecology"},
+  {key:"reproduction",label:"Reproduction",group:"Ecology"},
+  {key:"life_expectancy_years",label:"Life expectancy",group:"Ecology"},
+  {key:"maturity_days",label:"Maturity period",group:"Ecology"},
+  {key:"fear_triggers",label:"Fear triggers",group:"Ecology"},
+  {key:"vocalization",label:"Vocalization",group:"Ecology"},
+  {key:"symbionts",label:"Symbiotic relationships",group:"Ecology"},
+  {key:"territory_km2",label:"Territory range",group:"Ecology"},
+  {key:"wild_vs_raised_note",label:"Wild vs. raised behavior",group:"Ecology"},
+  {key:"behavior",label:"Behavior",group:"Behavior & abilities"},
+  {key:"combat_style",label:"Combat style",group:"Behavior & abilities"},
+  {key:"species_skills",label:"Species skills",group:"Behavior & abilities"},
+  {key:"skill_tags",label:"Skill tags",group:"Behavior & abilities"},
+  {key:"proficiency_grants",label:"Species proficiencies",group:"Behavior & abilities"},
+  {key:"related_species",label:"Evolutionary kin",group:"Lineage & power"},
+  {key:"evolution_lore",label:"Evolution lore",group:"Lineage & power"},
+  {key:"base_stats",label:"Base stats",group:"Lineage & power"},
+  {key:"defense_stats",label:"Defense stats",group:"Lineage & power"}
+];
+const PROMPT_CONTEXT_DEFAULTS = {
+  appearance:{species:"mention",anatomy:"mention",size_height:"mention",appearance:"auto",tags:"influence",related_species:"mention",habitat:"ignore",climate:"ignore",danger_rank:"ignore",tier:"ignore",rarity:"ignore",base_stats:"ignore",defense_stats:"ignore",species_skills:"ignore",skill_tags:"ignore",proficiency_grants:"ignore",evolution_lore:"ignore"},
+  bio:{species:"mention",danger_rank:"influence",tier:"influence",rarity:"influence",appearance:"influence",anatomy:"influence",size_height:"influence",tags:"influence",habitat:"mention",climate:"influence",diet:"mention",diet_web:"influence",activity_budget:"mention",reproduction:"influence",life_expectancy_years:"influence",maturity_days:"influence",fear_triggers:"influence",vocalization:"mention",symbionts:"influence",territory_km2:"influence",wild_vs_raised_note:"influence",behavior:"mention",combat_style:"influence",related_species:"influence",species_skills:"ignore",skill_tags:"ignore",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"ignore"},
+  full:{species:"mention",appearance:"mention",anatomy:"mention",size_height:"mention",tags:"influence",related_species:"influence",habitat:"influence",behavior:"influence",combat_style:"influence",danger_rank:"influence",species_skills:"influence",skill_tags:"influence",tier:"ignore",rarity:"ignore",base_stats:"ignore",defense_stats:"ignore",proficiency_grants:"ignore",evolution_lore:"ignore"},
+  portrait:{species:"mention",appearance:"mention",anatomy:"mention",tags:"influence",related_species:"influence",danger_rank:"ignore",tier:"ignore",rarity:"ignore",size_height:"ignore",habitat:"ignore",behavior:"ignore",combat_style:"ignore",species_skills:"ignore",skill_tags:"ignore",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"ignore"},
+  detailed:{species:"mention",appearance:"mention",anatomy:"mention",habitat:"mention",behavior:"mention",activity_budget:"mention",diet:"influence",climate:"influence",diet_web:"influence",combat_style:"influence",species_skills:"influence",skill_tags:"influence",related_species:"influence",danger_rank:"influence",tier:"ignore",rarity:"ignore",size_height:"influence",tags:"influence",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"influence"}
+};
+function createDefaultPromptAspectSettings() {
+  const settings = {};
+  Object.keys(PROMPT_CONTEXT_TYPES).forEach(type => {
+    settings[type] = {};
+    PROMPT_CONTEXT_ASPECTS.forEach(aspect => { settings[type][aspect.key] = "auto"; });
+    Object.assign(settings[type], PROMPT_CONTEXT_DEFAULTS[type] || {});
+  });
+  return settings;
+}
+function normalizePromptAspectSettings(saved) {
+  const normalized = createDefaultPromptAspectSettings();
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return normalized;
+  Object.keys(PROMPT_CONTEXT_TYPES).forEach(type => {
+    const source = saved[type];
+    if (!source || typeof source !== "object" || Array.isArray(source)) return;
+    PROMPT_CONTEXT_ASPECTS.forEach(aspect => {
+      if (PROMPT_CONTEXT_MODES.some(mode => mode.value === source[aspect.key])) normalized[type][aspect.key] = source[aspect.key];
+    });
+  });
+  return normalized;
+}
+
 let state = {
   creatures: JSON.parse(JSON.stringify(window.ASCEND_DATA.creatures)),
   evolutions: JSON.parse(JSON.stringify(window.ASCEND_DATA.evolutions)),
@@ -56,6 +119,7 @@ let state = {
   history: {}, trajectories: [], envOverlay: false, filterPatron: "all",
   lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
   savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {},
+  promptAspectSettings: createDefaultPromptAspectSettings(),
   specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
@@ -182,6 +246,7 @@ try {
     if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
     if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
     if (typeof p.layoutLock === "boolean") state.layoutLock = p.layoutLock;
+    if (p.promptAspectSettings) state.promptAspectSettings = normalizePromptAspectSettings(p.promptAspectSettings);
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -204,6 +269,7 @@ function buildSavePayload() {
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
     dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens, specimenRecords: state.specimenRecords, titles: state.titles,
+    promptAspectSettings: normalizePromptAspectSettings(state.promptAspectSettings),
     edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
       filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterRank: state.filterRank, filterPatron: state.filterPatron, timePreview: state.timePreview,
@@ -576,20 +642,61 @@ function relatedSpeciesForAppearance(c, limit = 8) {
     const p=getCreature(name);return {species:name,relationship_distance:depth,appearance:p.appearance||"",anatomy:p.anatomy||[],size_height:p.size_height||"",tags:p.tags||[],habitat:p.habitat||""};
   });
 }
-function appearanceContext(c) {
+
+function promptContextInstructions(type) {
+  const instructions = [
+    "CONTEXT CONTROL RULES:",
+    "- explicitly_mention: include these supplied facts directly and clearly when they fit the requested output.",
+    "- influence_only: let these facts guide emphasis, tone, ecological interpretation, or scene direction without mechanically listing the source value.",
+    "- automatic: use these facts only when they genuinely improve this particular output.",
+    "- Any aspect absent from these groups has been excluded. Do not infer, restore, or use excluded aspects.",
+    "Never invent missing facts or let a game statistic override factual anatomy."
+  ];
+  if (type === "appearance") instructions.push("Appearance is a factual anatomy reference. Danger Rank, Evolution Tier, Rarity, stats, and combat power must not influence body shape, size, coloration, or anatomy.");
+  if (type === "bio") instructions.push("Progression labels may only provide subtle background context. Do not name ranks or tiers, list game mechanics, or turn rarity into unsupported biological claims.");
+  if (type === "full" || type === "detailed") instructions.push("Danger Rank may guide only the implied sense of threat or tension. It must not create armor, larger anatomy, extra features, magical effects, or unsupported behavior.");
+  return instructions.join("\n");
+}
+function promptContextData(c, type = "appearance") {
+  if (!c) return { explicitly_mention:{}, influence_only:{}, automatic:{} };
   const skills = (c.species_skills || []).map(entry => {
     const skill = state.skills.find(item => item.skill_id === entry.skill_id);
-    return { name: skill?.name || entry.skill_id, level: entry.level || 1, tags: skill?.tags || [] };
+    return { name:skill?.name || entry.skill_id, level:entry.level || 1, tags:skill?.tags || [] };
   });
-  return {
-    species: c.species, tier: c.tier, habitat: c.habitat, diet: c.diet, behavior: c.behavior,
-    combat_style: c.combat_style, size_height: c.size_height, tags: c.tags || [], anatomy: c.anatomy || [],
-    climate: c.climate || null, activity_budget: c.activity_budget || null, diet_web: c.diet_web || null,
-    reproduction: c.reproduction || null, life_expectancy_years: c.life_expectancy_years || null,
-    existing_appearance: c.appearance || "", existing_species_bio: c.flavor_bio || "",
-    species_skills: skills, related_species: relatedSpeciesForAppearance(c)
+  const skillTags = [...new Set(skills.flatMap(skill => skill.tags || []))].sort();
+  const evolutionLore = state.evolutions.filter(path => path.target_species === c.species && path.evolution_lore)
+    .map(path => ({from:path.source_species,lore:path.evolution_lore}));
+  const values = {
+    species:c.species, danger_rank:c.danger_rank || "", tier:c.tier, rarity:c.rarity || "",
+    appearance:c.appearance || "", anatomy:c.anatomy || [], size_height:c.size_height || "",
+    tags:c.tags || [], habitat:c.habitat || "", climate:c.climate || null, diet:c.diet || "",
+    diet_web:c.diet_web || null, activity_budget:c.activity_budget || null,
+    reproduction:c.reproduction || null, life_expectancy_years:c.life_expectancy_years || null,
+    maturity_days:c.maturity_days || null, fear_triggers:c.fear_triggers || [],
+    vocalization:c.vocalization || null, symbionts:c.symbionts || [],
+    territory_km2:c.territory_km2 || null, wild_vs_raised_note:c.wild_vs_raised_note || "",
+    behavior:c.behavior || "", combat_style:c.combat_style || "", species_skills:skills,
+    skill_tags:skillTags, proficiency_grants:typeof getInheritedSpeciesProficiencies === "function" ? getInheritedSpeciesProficiencies(c.species) : (c.proficiency_grants || []),
+    related_species:relatedSpeciesForAppearance(c), evolution_lore:evolutionLore,
+    base_stats:c.base_stats || {}, defense_stats:c.defense_stats || {}, species_bio:c.flavor_bio || ""
   };
+  const result = { explicitly_mention:{}, influence_only:{}, automatic:{} };
+  PROMPT_CONTEXT_ASPECTS.forEach(aspect => {
+    const value = values[aspect.key];
+    if (value === undefined || value === null || value === "") return;
+    if (Array.isArray(value) && !value.length) return;
+    if (typeof value === "object" && !Array.isArray(value) && !Object.keys(value).length) return;
+    const mode = state.promptAspectSettings?.[type]?.[aspect.key] || PROMPT_CONTEXT_DEFAULTS[type]?.[aspect.key] || "auto";
+    if (mode === "mention") result.explicitly_mention[aspect.key] = value;
+    else if (mode === "influence") result.influence_only[aspect.key] = value;
+    else if (mode === "auto") result.automatic[aspect.key] = value;
+  });
+  return result;
 }
+function appearanceContext(c, type = "appearance") {
+  return promptContextData(c, type);
+}
+
 function parseAppearanceQuestions(raw) {
   let value = raw;
   if (typeof raw === "string") {
@@ -623,7 +730,8 @@ function appearanceQuestionsPrompt(c) {
     "Ask about missing or unclear details only. Elicit concrete descriptions, measurements or comparisons, exact shapes, surface texture, color variation, patterns, markings, movement, distinctive structures, and differences from close evolutionary kin. Ask about observable traits rather than guessing.",
     "Prioritize: anatomy and body structure; height and proportions; skin/fur/scales/feathers and surface texture; colors/patterns/markings; body build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
     "Use kin to identify what is shared and what is species-specific. Never assume a trait is present because a related species has it.",
-    "Species and kin context:", JSON.stringify(appearanceContext(c))
+    promptContextInstructions("appearance"),
+    "Species and kin context:", JSON.stringify(appearanceContext(c, "appearance"))
   ].join("\n\n");
 }
 async function askAppearanceQuestions(c, fn = tinderProviderText) {
@@ -636,7 +744,8 @@ function appearanceDraftPrompt(c, answers = []) {
     "APPEARANCE: write a factual, detailed physical-reference description of approximately 140-190 words. Describe this species itself, not its artwork or an image composition.",
     "Prioritize anatomy and body structure; height and proportions; surface texture; colors, patterns and markings; build; distinctive biology; limbs, claws, horns, tails and other appendages; then head, face, eyes and ears. Make the most important ways this species differs from its closest kin unmistakable while preserving genuine shared lineage traits.",
     "Use specific language and concrete details instead of vague terms. Do not add unsupported anatomy, color, behavior, or measurements. No art style, camera, framing, background, lighting, rendering, or image-generation instructions.",
-    "Species and kin:", JSON.stringify(appearanceContext(c)),
+    promptContextInstructions("appearance"),
+    "Species and kin:", JSON.stringify(appearanceContext(c, "appearance")),
     "Author answers:", JSON.stringify(answers)
   ].join("\n\n");
 }
@@ -644,22 +753,15 @@ async function draftAppearanceProfile(c, answers = [], fn = tinderProviderText) 
   if (!c) throw Error("Creature not found");
   return parseAppearanceJson(await fn(appearanceDraftPrompt(c, answers)));
 }
+
 function speciesBioPrompt(c) {
-  const context = {
-    species: c.species, tier: c.tier, rarity: c.rarity, habitat: c.habitat, diet: c.diet,
-    behavior: c.behavior, size_height: c.size_height, combat_style: c.combat_style, tags: c.tags || [],
-    appearance: c.appearance || "", climate: c.climate || null, activity_budget: c.activity_budget || null,
-    diet_web: c.diet_web || null, reproduction: c.reproduction || null,
-    life_expectancy_years: c.life_expectancy_years || null, maturity_days: c.maturity_days || null,
-    fear_triggers: c.fear_triggers || [], vocalization: c.vocalization || null,
-    symbionts: c.symbionts || [], territory_km2: c.territory_km2 || null,
-    wild_vs_raised_note: c.wild_vs_raised_note || ""
-  };
+  const context = promptContextData(c, "bio");
   return [
     "Write a vivid species bio of approximately 140-190 words as a natural-history account, preferably as one or two readable paragraphs.",
     "Explain how a reader recognizes this species, which physical adaptations matter, where it lives, what it eats, how it spends a typical day, how it moves or interacts with others, and how it survives in its ecosystem. Cover ecological role, hunting/foraging, defense, social habits, or reproduction only when supported by supplied facts.",
     "Keep focus on the species rather than its evolution history or game statistics. Do not list tiers, stats, skill names, numerical bonuses, or RPG mechanics. Avoid generic filler and do not invent missing facts; use grounded phrasing when source detail is incomplete.",
     "Use Appearance as physical evidence while the Species Bio explains how the creature lives. Keep it distinct from evolution_lore and wild_vs_raised_note.",
+    promptContextInstructions("bio"),
     "Species context:", JSON.stringify(context)
   ].join("\n\n");
 }
@@ -689,7 +791,8 @@ function artworkPromptPrompt(c, role) {
     "DISTINCTIVE SPECIES DETAIL: " + spec.focus,
     "Treat factual Appearance as the authority for anatomy. Compare related species to preserve lineage similarities while clearly emphasizing target-specific differences. Never add unsupported limbs, horns, tails, eyes, armor, colors, markings, size, equipment, magical effects, or behavior.",
     "Maintain one consistent individual and anatomically coherent body structure. No text, labels, logos, watermarks, borders, or extra creatures unless supported by source facts.",
-    "Species and evolutionary kin context:", JSON.stringify(appearanceContext(c))
+    promptContextInstructions(role === "full" ? "full" : role === "portrait" ? "portrait" : "detailed"),
+    "Species and evolutionary kin context:", JSON.stringify(appearanceContext(c, role === "full" ? "full" : role === "portrait" ? "portrait" : "detailed"))
   ].join("\n\n");
 }
 function parseArtworkPrompt(raw) {
@@ -3072,6 +3175,86 @@ function applySpeciesRename(c, newName) {
   if (lineageCache instanceof Map) { lineageCache.delete(old); }
 }
 
+
+function promptContextPanelHtml(type) {
+  const groups = [...new Set(PROMPT_CONTEXT_ASPECTS.map(aspect => aspect.group))];
+  const groupHtml = groups.map(group => {
+    const rows = PROMPT_CONTEXT_ASPECTS.filter(aspect => aspect.group === group).map(aspect => {
+      const options = PROMPT_CONTEXT_MODES.map(mode => '<option value="' + mode.value + '">' + mode.label + '</option>').join("");
+      return '<div class="prompt-aspect-row flex flex-wrap items-center justify-between gap-2 py-1 border-b border-[#273046]" data-aspect-row="' + aspect.key + '">' +
+        '<label class="text-[10px] text-slate-300">' + escapeHtml(aspect.label) + '</label>' +
+        '<select class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" data-aspect-mode="' + aspect.key + '" aria-label="' + escapeHtml(aspect.label + " context mode") + '">' + options + '</select></div>';
+    }).join("");
+    return '<details class="prompt-aspect-group" open><summary class="text-[10px] text-slate-300 font-semibold">' + escapeHtml(group) + '</summary><div class="mt-1">' + rows + '</div></details>';
+  }).join("");
+  return '<div class="rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2">' +
+    '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-amber-200 text-xs">' + escapeHtml(PROMPT_CONTEXT_TYPES[type]) + ' context settings</strong><button type="button" data-context-close class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Close</button></div>' +
+    '<p class="text-[10px] text-slate-400">Automatic = use when relevant · Influence = guide without stating · Mention = include explicitly · Ignore = exclude from the prompt entirely.</p>' +
+    '<p class="text-[10px] text-slate-300" data-context-summary></p>' +
+    '<input type="search" data-context-search class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Search aspects…">' +
+    groupHtml +
+    '<div class="flex justify-end"><button type="button" data-context-reset class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Reset this prompt to recommended defaults</button></div></div>';
+}
+function bindPromptContextPanel(buttonId, panelId, type) {
+  const button = loader.$(buttonId), panel = loader.$(panelId);
+  if (!button || !panel) return;
+  panel.innerHTML = promptContextPanelHtml(type);
+  const selects = [...panel.querySelectorAll("[data-aspect-mode]")];
+  const summary = panel.querySelector("[data-context-summary]");
+  const updateSummary = () => {
+    const counts = {mention:0,influence:0,auto:0,ignore:0};
+    const names = {mention:[],ignore:[]};
+    selects.forEach(select => {
+      const mode = select.value, aspect = PROMPT_CONTEXT_ASPECTS.find(item => item.key === select.dataset.aspectMode);
+      if (!aspect) return;
+      counts[mode] = (counts[mode] || 0) + 1;
+      if (names[mode]) names[mode].push(aspect.label);
+    });
+    summary.textContent = "Included: " + (counts.mention + counts.influence + counts.auto) + "/" + PROMPT_CONTEXT_ASPECTS.length +
+      " aspects · " + counts.mention + " explicit · " + counts.influence + " influence · " + counts.auto + " automatic · " + counts.ignore + " ignored. " +
+      "Explicit: " + (names.mention.join(", ") || "none") + ". Ignored: " + (names.ignore.join(", ") || "none") + ".";
+  };
+  const refreshControls = () => {
+    state.promptAspectSettings = normalizePromptAspectSettings(state.promptAspectSettings);
+    selects.forEach(select => { select.value = state.promptAspectSettings[type][select.dataset.aspectMode]; });
+    updateSummary();
+  };
+  selects.forEach(select => select.addEventListener("change", () => {
+    state.promptAspectSettings = normalizePromptAspectSettings(state.promptAspectSettings);
+    state.promptAspectSettings[type][select.dataset.aspectMode] = select.value;
+    saveStateLocal();
+    updateSummary();
+  }));
+  panel.querySelector("[data-context-reset]").addEventListener("click", () => {
+    state.promptAspectSettings = normalizePromptAspectSettings(null);
+    refreshControls();
+    saveStateLocal();
+    showToast(PROMPT_CONTEXT_TYPES[type] + " context settings reset to recommended defaults.", "success");
+  });
+  panel.querySelector("[data-context-close]").addEventListener("click", () => {
+    panel.classList.add("hidden");
+    button.setAttribute("aria-expanded", "false");
+  });
+  panel.querySelector("[data-context-search]").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    panel.querySelectorAll("[data-aspect-row]").forEach(row => {
+      row.style.display = !query || row.textContent.toLowerCase().includes(query) ? "" : "none";
+    });
+    panel.querySelectorAll(".prompt-aspect-group").forEach(group => {
+      group.style.display = [...group.querySelectorAll("[data-aspect-row]")].some(row => row.style.display !== "none") ? "" : "none";
+    });
+  });
+  button.addEventListener("click", () => {
+    const opening = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden", !opening);
+    button.setAttribute("aria-expanded", String(opening));
+    if (opening) refreshControls();
+  });
+  button.setAttribute("aria-controls", panelId);
+  button.setAttribute("aria-expanded", "false");
+  refreshControls();
+}
+
 function openEditCreatureModal(c) {
   c = getCreature(c.species) || c;
   openModal(`Edit Bestiary Entry: ${c.species}`, `
@@ -3099,17 +3282,17 @@ function openEditCreatureModal(c) {
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div><div class="flex items-center justify-between gap-2"><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write a detailed Species Bio with Ollama")}</label><span class="text-[10px] text-slate-500">140-190 words</span></div><p class="text-[10px] text-slate-500 mb-1">Natural history: recognition, adaptations, habitat, diet, daily behavior, survival, and ecological role.</p><textarea id="ecBio" rows="7" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Describe how this species looks, lives, feeds, behaves, and survives in its ecosystem...">${escapeHtml(c.flavor_bio)}</textarea></div>
+      <div><div class="flex items-center justify-between gap-2"><label class="block text-slate-400 mb-1">Species Bio</label><div class="flex items-center gap-1">${ollamaMiniBtnHtml("ecBioAi", "Write a detailed Species Bio with Ollama")}<button id="btnBioContext" type="button" class="px-2 py-0.5 rounded border border-[#2f3b56] text-slate-300 text-[10px]" title="Choose which species aspects this prompt uses">Context</button></div><span class="text-[10px] text-slate-500">140-190 words</span></div><p class="text-[10px] text-slate-500 mb-1">Natural history: recognition, adaptations, habitat, diet, daily behavior, survival, and ecological role.</p><textarea id="ecBio" rows="7" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Describe how this species looks, lives, feeds, behaves, and survives in its ecosystem...">${escapeHtml(c.flavor_bio)}</textarea><div id="ecBioContextPanel" class="hidden mt-2"></div></div>
       <div class="space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual anatomy reference only. Prioritize details that distinguish this species from its closest kin.</p></div><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Detailed interview about anatomy and species-specific features">✦ Guided Appearance interview</button></div>
-      <textarea id="ecAppearance" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed factual anatomy: body plan, proportions, textures, colors, markings, appendages, face, and traits that separate this species from its kin...">${escapeHtml(c.appearance || "")}</textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual anatomy reference only. Prioritize details that distinguish this species from its closest kin.</p></div><div class="flex items-center gap-1"><button id="btnAppearanceContext" type="button" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]" title="Choose which species aspects the Appearance prompt uses">Context</button><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Detailed interview about anatomy and species-specific features">✦ Guided Appearance interview</button></div></div>
+      <textarea id="ecAppearance" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed factual anatomy: body plan, proportions, textures, colors, markings, appendages, face, and traits that separate this species from its kin...">${escapeHtml(c.appearance || "")}</textarea><div id="ecAppearanceContextPanel" class="hidden mt-2"></div>
       <div class="rounded-lg border border-[#2f3b56] bg-[#161c2c] p-2.5 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Full Artwork Prompt</label><p class="text-[10px] text-slate-500">Whole-body reference · 160-230 words</p></div><div class="flex gap-1"><button id="btnFullArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnAppearanceCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
-        <textarea id="ecImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Full-body framing, readable silhouette, complete anatomy, and distinctive traits...">${escapeHtml(c.image_prompt || "")}</textarea>
-        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Portrait Prompt</label><p class="text-[10px] text-slate-500">Face and upper body · small map portrait</p></div><div class="flex gap-1"><button id="btnPortraitArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnPortraitArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
-        <textarea id="ecPortraitImagePrompt" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Close portrait emphasizing head shape, eyes, face, and signature identifying features...">${escapeHtml(c.portrait_image_prompt || "")}</textarea>
-        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Detailed Artwork View Prompt</label><p class="text-[10px] text-slate-500">Habitat and natural behavior · wide scene</p></div><div class="flex gap-1"><button id="btnDetailedArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnDetailedArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
-        <textarea id="ecDetailedImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="A natural-history scene grounded in this species' habitat, diet, and behavior...">${escapeHtml(c.detailed_image_prompt || "")}</textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Full Artwork Prompt</label><p class="text-[10px] text-slate-500">Whole-body reference · 160-230 words</p></div><div class="flex gap-1"><button id="btnFullArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnFullArtworkContext" type="button" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Context</button><button id="btnAppearanceCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Full-body framing, readable silhouette, complete anatomy, and distinctive traits...">${escapeHtml(c.image_prompt || "")}</textarea><div id="ecFullArtworkContextPanel" class="hidden mt-2"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Portrait Prompt</label><p class="text-[10px] text-slate-500">Face and upper body · small map portrait</p></div><div class="flex gap-1"><button id="btnPortraitArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnPortraitArtworkContext" type="button" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Context</button><button id="btnPortraitArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecPortraitImagePrompt" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Close portrait emphasizing head shape, eyes, face, and signature identifying features...">${escapeHtml(c.portrait_image_prompt || "")}</textarea><div id="ecPortraitContextPanel" class="hidden mt-2"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Detailed Artwork View Prompt</label><p class="text-[10px] text-slate-500">Habitat and natural behavior · wide scene</p></div><div class="flex gap-1"><button id="btnDetailedArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnDetailedArtworkContext" type="button" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Context</button><button id="btnDetailedArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecDetailedImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="A natural-history scene grounded in this species' habitat, diet, and behavior...">${escapeHtml(c.detailed_image_prompt || "")}</textarea><div id="ecDetailedContextPanel" class="hidden mt-2"></div>
       </div>
       <div id="ecAppearanceGuide" class="hidden rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2"></div>
     </div>
@@ -3179,7 +3362,12 @@ function openEditCreatureModal(c) {
   bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
-  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
+  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,danger_rank:loader.$("ecRank").value,tier:Number(loader.$("ecTier").value)||c.tier,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
+  bindPromptContextPanel("btnAppearanceContext","ecAppearanceContextPanel","appearance");
+  bindPromptContextPanel("btnBioContext","ecBioContextPanel","bio");
+  bindPromptContextPanel("btnFullArtworkContext","ecFullArtworkContextPanel","full");
+  bindPromptContextPanel("btnPortraitArtworkContext","ecPortraitContextPanel","portrait");
+  bindPromptContextPanel("btnDetailedArtworkContext","ecDetailedContextPanel","detailed");
   loader.$("btnAppearanceAi").addEventListener("click",async()=>{
     const b=loader.$("btnAppearanceAi"),panel=loader.$("ecAppearanceGuide");b.disabled=true;b.textContent="Preparing…";panel.classList.remove("hidden");panel.textContent="Comparing evolution kin and preparing targeted questions…";
     try{
@@ -8795,6 +8983,9 @@ window.__rearrangeTest = {
   appearanceDraftPrompt: (species, answers) => appearanceDraftPrompt(getCreature(species), answers),
   draftAppearanceProfile: (species, answers, fn) => draftAppearanceProfile(getCreature(species), answers, fn),
   speciesBioPrompt: species => speciesBioPrompt(getCreature(species)),
+  getPromptAspectSettings: () => cloneDeep(state.promptAspectSettings),
+  setPromptAspectModeForTest: (type, aspect, mode) => { if (state.promptAspectSettings?.[type] && PROMPT_CONTEXT_ASPECTS.some(item => item.key === aspect) && PROMPT_CONTEXT_MODES.some(item => item.value === mode)) state.promptAspectSettings[type][aspect] = mode; },
+  promptContextDataForTest: (species, type) => promptContextData(getCreature(species), type),
   artworkPromptPrompt: (species, role) => artworkPromptPrompt(getCreature(species), role),
   draftSpeciesArtworkPrompt: (species, role, fn) => draftSpeciesArtworkPrompt(getCreature(species), role, fn),
   parseArtworkPrompt: raw => parseArtworkPrompt(raw),

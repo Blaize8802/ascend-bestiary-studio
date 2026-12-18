@@ -44,7 +44,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | Path | What it is | Editable? |
 |---|---|---|
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
-| `js/app.js` | ALL application logic (one IIFE, ~7500 lines) | Yes |
+| `js/app.js` | ALL application logic (one IIFE, ~7800 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
 | `js/i18n.js` | UI-chrome string tables (`ASCEND_I18N`: en/jp) + `t()` + `applyChrome()`; extend tables to cover more UI | Yes |
 | `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation (types, required, enum, bounds, lengths, patterns, closed objects, explicit null handling), balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
@@ -65,7 +65,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (227 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
+| `test/smoke.js` | jsdom smoke test (237 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
@@ -243,7 +243,7 @@ tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 
 Find by function name (line numbers drift — grep instead):
 
-- Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
+- Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`; successful-save status waits for localStorage or IndexedDB confirmation, failures stay dirty and expose retry + recovery JSON
 - Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
 - Stat radars: `RADAR_GROUPS` partitions all `COMBAT_STAT_KEYS` into Body, Mind, and Pools; `renderRadarSvg()` is the shared three-chart renderer for the inspector, Tinder, Balance Lab, and simulator; `radarOverlaySvg()` powers compare; `zRadarSvg()` powers tier-relative z-scores; `printRadarHtml()` powers the field guide. Each axis uses its own roster maximum. Keep duel calculations in `js/battle.js` unchanged when editing these visualizations.
 - Prime Examples: `prime_example` is a user-curated boolean (default false, unlimited); `btnTogglePrimeExample` changes it with undo/autosave; `primeExampleBadgeHtml()` marks the inspector, map, Codex, pins, and exports; `pickTinderShapeExample()` chooses a marked creature before falling back to the current selection. New AI drafts, clones, and variants start unmarked.
@@ -256,6 +256,7 @@ Find by function name (line numbers drift — grep instead):
   right-click = `openEdgeMenu` → rewire / move species / insert / delete; picking mode
   `state.rewireCtx` + `rewirePickNode()` dims cycle-creating targets via
   `ASCEND_RULES.wouldCreateCycle`)
+- Structured editors: `keyValueEditorHtml()`, `bindKeyValueEditor()`, `readKeyValueEditor()`, `fillKeyValueEditor()` provide grouped menus for skill flat/percent/status values, equipment defense/element/status values, creature defense sheets, and evolution stat/defense thresholds; retain threshold comparator/range expressions.
 - Inspector: `buildBestiaryEntryHtml()`, `speciesIntelHtml()` + `bindSpeciesIntel()`,
   `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`, `openSpeciesSkillsModal()`
   (Edit Skills checklist over the live skill catalogue)

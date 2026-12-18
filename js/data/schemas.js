@@ -48,7 +48,7 @@ window.ASCEND_DATA.schemas = {
     },
     "danger_rank": {
      "type": "string",
-     "pattern": "^(F|D|C|B|A|S|SS)(-(Low|Mid|High))?$"
+     "pattern": "^(F|E|D\\+?|C\\+?|B\\+?|A|S|SS|SSS)(-(Low|Mid|High))?$"
     },
     "rarity": {
      "enum": [

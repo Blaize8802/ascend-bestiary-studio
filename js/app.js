@@ -5807,8 +5807,10 @@ function openCommandPalette() {
       e.preventDefault();
       setActive(matches.length - 1);
     } else if (e.key === "Enter") {
-      e.preventDefault();
-      run(matches[activeIndex]);
+      if (matches[activeIndex]) {
+        e.preventDefault();
+        run(matches[activeIndex]);
+      }
     } else if (e.key === "Tab") {
       e.preventDefault();
       inp.focus();

@@ -1554,16 +1554,6 @@ function skillMapRefValue(ref) {
 }
 function skillMapBuildGraph() {
   const skills = state.skills || [], nodes = new Map(), edges = [], byId = new Map(), byName = new Map(), ghostIds = new Map();
-  const titleIds = new Set();
-  (state.titles || []).forEach((t,i) => {
-    if (!t || !t.title_id || !t.name) { issues.push({sev:"error",area:"Title",msg:"Title #"+(i+1)+" is missing title_id or name"}); return; }
-    if (titleIds.has(t.title_id)) issues.push({sev:"error",area:"Title",msg:"Duplicate title_id \\""+t.title_id+"\\""}); titleIds.add(t.title_id);
-    (t.granted_skill_ids||[]).forEach(id=>{if(!skills.some(skill=>skill.skill_id===id))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown granted skill_id \\""+id+"\\""});});
-    (t.eligible_species||[]).forEach(sp=>{if(!creatures.some(c=>c.species===sp))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown eligible species \\""+sp+"\\""});});
-    (t.acquisition?.conditions||[]).forEach(c=>{if(c.metric==="species_kills"&&!c.target_species)issues.push({sev:"error",area:"Title",msg:t.title_id+": species_kills condition requires target_species"});if(c.target_species&&!creatures.some(cr=>cr.species===c.target_species))issues.push({sev:"error",area:"Title",msg:t.title_id+": condition targets unknown species \\""+c.target_species+"\\""});});
-  });
-  const specimenIds=new Set();
-  (state.specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
   skills.forEach(s => { byId.set(s.skill_id, s); byName.set(String(s.name || "").toLowerCase(), s); nodes.set(s.skill_id, Object.assign({ ghost: false }, s)); });
   function resolve(ref) {
     const raw = skillMapRefValue(ref);
@@ -3355,7 +3345,7 @@ function handleImportFiles(files) {
     r.readAsText(files[0]); return;
   }
   let done = 0;
-  const merged = { creatures: [], evolutions: [], skills: [], equipment: [], titles: [], specimenRecords: [] };
+  const merged = { schema:4, creatures: [], evolutions: [], skills: [], equipment: [], titles: [], specimenRecords: [] };
   const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set(), titles: new Set(), specimenRecords: new Set() };
   const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: r => r.specimen_id };
   files.forEach(f => {
@@ -3452,6 +3442,7 @@ function openImportExportModal() {
     pushUndoSnapshot("Reset");
     state.creatures = JSON.parse(JSON.stringify(window.ASCEND_DATA.creatures)); state.evolutions = JSON.parse(JSON.stringify(window.ASCEND_DATA.evolutions));
     state.skills = JSON.parse(JSON.stringify(window.ASCEND_DATA.skills)); state.equipment = JSON.parse(JSON.stringify(window.ASCEND_DATA.equipment));
+    state.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])); state.specimenRecords = [];
     state.nodePositions = {}; computeAutoLayout(); renderAll(); showToast("Reset to factory data.", "success");
   }));
 }
@@ -4067,6 +4058,16 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     if (!creatures.some(c => c.species === p.target_species)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: target species "${p.target_species}" does not exist (dangling path)` });
     if (!p.evolution_lore) issues.push({ sev: "warn", area: "Path", msg: `${p.node_id}: missing evolution_lore (world rule: separate Origin Bio)` });
   });
+  const titleIds = new Set();
+  (state.titles || []).forEach((t,i) => {
+    if (!t || !t.title_id || !t.name) { issues.push({sev:"error",area:"Title",msg:"Title #"+(i+1)+" is missing title_id or name"}); return; }
+    if (titleIds.has(t.title_id)) issues.push({sev:"error",area:"Title",msg:"Duplicate title_id \\""+t.title_id+"\\""}); titleIds.add(t.title_id);
+    (t.granted_skill_ids||[]).forEach(id=>{if(!skills.some(skill=>skill.skill_id===id))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown granted skill_id \\""+id+"\\""});});
+    (t.eligible_species||[]).forEach(sp=>{if(!creatures.some(c=>c.species===sp))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown eligible species \\""+sp+"\\""});});
+    (t.acquisition?.conditions||[]).forEach(c=>{if(c.metric==="species_kills"&&!c.target_species)issues.push({sev:"error",area:"Title",msg:t.title_id+": species_kills condition requires target_species"});if(c.target_species&&!creatures.some(cr=>cr.species===c.target_species))issues.push({sev:"error",area:"Title",msg:t.title_id+": condition targets unknown species \\""+c.target_species+"\\""});});
+  });
+  const specimenIds=new Set();
+  (state.specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
   skills.forEach(s => {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;
     if (s.activation === "Active" && hasBuffs) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Pure Active skills must have empty stat_buffs (world rule)` });
@@ -4263,15 +4264,13 @@ function openFieldDiffModal(kind, changedRecords, keyFn, keyOf) {
   openModal(`Changed fields — ${kind}`, `<div class="space-y-2 text-xs">${blocks}${more}</div>`);
 }
 function detectImportPlan(d) {
-  if (d && ([2,3,4].includes(Number(d.schema)) && Array.isArray(d.creatures))) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; const plan = { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs }; if (Array.isArray(d.titles)) plan.titles = d.titles; if (Array.isArray(d.specimenRecords)) plan.specimenRecords = d.specimenRecords; return { plan }; }
+  if (d && [2,3,4].includes(Number(d.schema)) && (Array.isArray(d.creatures)||Array.isArray(d.titles)||Array.isArray(d.specimenRecords))) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; const plan={}; ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];}); if(d.trainingDefs)plan.trainingDefs=d.trainingDefs; return { plan }; }
   if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
   if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
-  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: d } };
-  if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
-  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: d } };
+  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: migrateDataset({specimenRecords:d}).specimenRecords } };
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }
@@ -6175,7 +6174,7 @@ function speciesIntelHtml(c) {
         <div><b class="text-slate-300">Origin myth:</b> ${escapeHtml(c.origin_myth || "—")}</div>
         <div><b class="text-slate-300">Rumors:</b> ${(c.rumors || []).map(r => `<div class="italic">&ldquo;${escapeHtml(r)}&rdquo;</div>`).join("") || "—"}</div>
         <div><b class="text-slate-300">Named specimens:</b> ${(c.named_specimens || []).map(s => `<b class="text-amber-200">${escapeHtml(s.name)}</b> — ${escapeHtml(s.note)}`).join("<br>") || "—"}</div>
-        <div><b class="text-slate-300">Normal Titles:</b> ${titlesEligibleForSpecies(c.species).map(t=>escapeHtml(t.name)+(t.hidden?" · hidden":"")).join(", ")||"None defined"} · <button id="btnSpeciesTitles" class="text-violet-300 underline">Manage specimen titles (${state.specimenRecords.filter(r=>r.species===c.species).length} tracked)</button></div>
+        <div><b class="text-slate-300">Normal Titles:</b> ${titlesEligibleForSpecies(c.species).filter(t=>!t.hidden).map(t=>escapeHtml(t.name)).join(", ")||"No public titles defined"} · <button id="btnSpeciesTitles" class="text-violet-300 underline">Manage specimen titles (${state.specimenRecords.filter(r=>r.species===c.species).length} tracked)</button></div>
         <div><b class="text-slate-300">Strengths &amp; weaknesses:</b> ${escapeHtml(strengthsWeaknessesText(c))}</div>
         <div><b class="text-slate-300">Confusable with:</b> ${confusableWith(c).map(sp => `<button class="intel-link" data-jump="${escapeHtml(sp)}">${escapeHtml(displayName(getCreature(sp)))}</button>`).join(", ") || "distinctive"}</div>
       </div>
@@ -6664,7 +6663,7 @@ function printRadarHtml(c) {
 }
 function fieldGuideHtml() {
   const pages = state.creatures.map(c => {
-    const possibleTitles = titlesEligibleForSpecies(c.species).map(t => escapeHtml(t.name)).join(", ") || "None defined";
+    const possibleTitles = titlesEligibleForSpecies(c.species).filter(t=>!t.hidden).map(t => escapeHtml(t.name)).join(", ") || "No public titles defined";
     const stats = COMBAT_STAT_KEYS.map(k => `<tr><td>${k}</td><td>${Number((c.base_stats || {})[k]) || 0}</td></tr>`).join("");
     const defs = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
     return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))} ${primeExampleBadgeHtml(c)}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><p class="titles"><b>Possible Normal Titles:</b> ${possibleTitles}</p>${c.appearance ? `<p class="appearance"><b>Appearance:</b> ${escapeHtml(c.appearance)}</p>` : ""}<table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table>${printRadarHtml(c)}<p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
@@ -6785,7 +6784,7 @@ function titleConditionRow(condition) {
   const metric=condition.metric||"monsters_killed",op=condition.operator||">=",value=condition.value??1;
   const opts=TITLE_METRICS.map(x=>'<option value="'+x[0]+'" '+(metric===x[0]?"selected":"")+'>'+escapeHtml(x[1])+'</option>').join("");
   return '<div class="ts-condition-row grid grid-cols-1 sm:grid-cols-[1.3fr_.5fr_.6fr_1fr_auto] gap-1.5 items-center rounded bg-[#0b0f18] p-2"><select class="ts-cond-metric w-full">'+opts+'</select>'
-    +'<select class="ts-cond-op w-full"><option '+(op===">="? "selected":"")+'>=</option><option '+(op===">"? "selected":"")+'>></option><option value="=" '+(op==="="? "selected":"")+'>=</option><option '+(op==="<="? "selected":"")+'>=</option><option '+(op==="<"? "selected":"")+'><</option></select>'
+    +'<select class="ts-cond-op w-full"><option value=">=" '+(op===">="? "selected":"")+'>&gt;=</option><option value=">" '+(op===">"? "selected":"")+'>&gt;</option><option value="=" '+(op==="="? "selected":"")+' >=</option><option value="<=" '+(op==="<="? "selected":"")+'>&lt;=</option><option value="<" '+(op==="<"? "selected":"")+'>&lt;</option></select>'
     +'<input class="ts-cond-value w-full" type="number" min="0" step="1" value="'+escapeHtml(value)+'"/>'
     +'<input class="ts-cond-target w-full" value="'+escapeHtml(condition.target_species||"")+'" placeholder="Target species"/>'
     +'<button type="button" class="ts-remove px-2 py-1 border border-rose-500/30 text-rose-300 rounded">×</button></div>';
@@ -6807,7 +6806,8 @@ function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
   tab=tab||"catalog";state.titles=Array.isArray(state.titles)?state.titles:[];state.specimenRecords=Array.isArray(state.specimenRecords)?state.specimenRecords:[];
   const speciesOptions=state.creatures.map(c=>'<option value="'+escapeHtml(c.species)+'">'+escapeHtml(displayName(c))+'</option>').join("");
   if(tab==="catalog") {
-    const title=state.titles.find(t=>t.title_id===selectedTitleId)||state.titles[0]||{title_id:"",name:"",description:"",title_group:"General",rarity:"Common",hidden:false,eligible_species:[],progression_group:"",progression_rank:1,acquisition:{logic:"all",conditions:[]},granted_skill_ids:[],effects:[]};
+    const blankTitle={title_id:"",name:"",description:"",title_group:"General",rarity:"Common",hidden:false,eligible_species:[],progression_group:"",progression_rank:1,acquisition:{logic:"all",conditions:[]},granted_skill_ids:[],effects:[]};
+    const title=selectedTitleId==="__new__"?blankTitle:(state.titles.find(t=>t.title_id===selectedTitleId)||state.titles[0]||blankTitle);
     const titleOptions=state.titles.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(t=>'<option value="'+escapeHtml(t.title_id)+'" '+(t.title_id===title.title_id?"selected":"")+'>'+escapeHtml(t.name)+'</option>').join("");
     const conds=title.acquisition?.conditions||[],effects=title.effects||[];
     const html='<div class="space-y-3 text-xs">'
@@ -6827,7 +6827,7 @@ function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
     const root=loader.$("modalBody");
     root.querySelectorAll(".ts-remove").forEach(btn=>btn.addEventListener("click",()=>btn.closest(".ts-condition-row,.ts-effect-row").remove()));
     loader.$("tsSelect").addEventListener("change",e=>openTitleStudioModal("catalog",e.target.value));
-    loader.$("tsNew").addEventListener("click",()=>openTitleStudioModal("catalog",""));
+    loader.$("tsNew").addEventListener("click",()=>openTitleStudioModal("catalog","__new__"));
     loader.$("tsSpecimens").addEventListener("click",()=>openTitleStudioModal("specimens"));
     loader.$("tsAddCondition").addEventListener("click",()=>{loader.$("tsConditions").insertAdjacentHTML("beforeend",titleConditionRow());root.querySelectorAll(".ts-remove").forEach(btn=>btn.onclick=()=>btn.closest(".ts-condition-row,.ts-effect-row").remove());});
     loader.$("tsAddEffect").addEventListener("click",()=>{loader.$("tsEffects").insertAdjacentHTML("beforeend",titleEffectRow());root.querySelectorAll(".ts-remove").forEach(btn=>btn.onclick=()=>btn.closest(".ts-condition-row,.ts-effect-row").remove());});
@@ -6843,9 +6843,10 @@ function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
       const eligible=[...new Set(loader.$("tsEligible").value.split(",").map(x=>x.trim()).filter(Boolean))],unknownSpecies=eligible.filter(sp=>!getCreature(sp));
       if(unknownSpecies.length){showToast("Unknown eligible species: "+unknownSpecies.join(", "),"error");return;}
       const effects=[...root.querySelectorAll(".ts-effect-row")].map(row=>({type:row.querySelector(".ts-effect-type").value,target:row.querySelector(".ts-effect-target").value.trim()||"all",value:Number(row.querySelector(".ts-effect-value").value),trigger:row.querySelector(".ts-effect-trigger").value})).filter(e=>Number.isFinite(e.value));
-      const updated={title_id:id,name,description:loader.$("tsDescription").value.trim(),title_group:loader.$("tsGroup").value.trim()||"General",rarity:loader.$("tsRarity").value,hidden:loader.$("tsHidden").checked,eligible_species:eligible,progression_group:loader.$("tsProgGroup").value.trim(),progression_rank:Math.max(1,Number(loader.$("tsProgRank").value)||1),acquisition:{logic:loader.$("tsLogic").value,conditions},granted_skill_ids:grants,effects};
+      const updated={title_id:id,name,description:loader.$("tsDescription").value.trim(),title_group:loader.$("tsGroup").value.trim()||"General",rarity:loader.$("tsRarity").value,hidden:loader.$("tsHidden").checked,eligible_species:eligible,progression_group:loader.$("tsProgGroup").value.trim(),progression_rank:Math.max(1,Number(loader.$("tsProgRank").value)||1),acquisition:{logic:loader.$("tsLogic").value,conditions},granted_skill_ids:grants,effects,balance_note:title.balance_note||""};
       const existing=state.titles.find(t=>t.title_id===id),oldIndex=state.titles.findIndex(t=>t.title_id===title.title_id);
       if(existing&&existing!==title&&existing.title_id!==title.title_id){showToast("That title ID is already in use.","error");return;}
+      if(title.title_id&&title.title_id!==id&&state.specimenRecords.some(r=>(r.earned_title_ids||[]).includes(title.title_id))){showToast("This title ID is already part of a specimen award. Keep it stable so existing ownership is not lost.","error");return;}
       pushUndoSnapshot("Edit titles");if(oldIndex>=0)state.titles[oldIndex]=updated;else state.titles.push(updated);
       saveStateLocal();showToast("Title saved; any previously earned titles remain intact.","success");openTitleStudioModal("catalog",id);
     });

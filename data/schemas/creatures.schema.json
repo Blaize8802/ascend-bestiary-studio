@@ -347,12 +347,29 @@
               "description": "A tag from the skill catalogue or training_definitions.skill_tags."
             },
             "levels": {
-              "type": "integer",
+              "type": "number",
               "minimum": 1,
-              "maximum": 20
+              "maximum": 20,
+              "multipleOf": 0.01
+            },
+            "learning_bonus_percent": {
+              "type": "number",
+              "multipleOf": 0.01,
+              "description": "Additive percentage modifier to learning speed; values are not capped by the editor."
+            },
+            "resource_cost_percent": {
+              "type": "number",
+              "multipleOf": 0.01,
+              "description": "Additive percentage modifier to resource costs; positive increases costs, negative reduces costs."
+            },
+            "power_effect_buff_percent": {
+              "type": "number",
+              "multipleOf": 0.01,
+              "description": "Additive percentage modifier to power and skill effects."
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "Per-species skill-tag proficiency levels and percentage modifiers. Grants stack additively across matching tags and evolution ancestry."
         }
       }
     }

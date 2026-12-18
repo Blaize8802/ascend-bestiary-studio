@@ -606,7 +606,7 @@ function appearanceImagePrompt(c){
  const appearance=String(c?.appearance||"").trim()||"appearance details not yet specified";
  const tags=Array.isArray(c?.tags)?c.tags.join(", "):"";
  const context=[c?.size_height?"Scale: "+c.size_height:"",c?.habitat?"Habitat: "+c.habitat:"",tags?"Visual traits: "+tags:""].filter(Boolean).join(". ");
- return ("Full-body creature reference of "+(c?.species||"a fantasy creature")+": "+appearance+". "+context+". Preserve described anatomy and proportions; do not add unlisted traits. One subject, full body visible, neutral background, no text or watermark.").replace(/\s+/g," ").trim();
+ return ("Full-body creature reference of "+(c?.species||"a fantasy creature")+": "+appearance+". "+context+". Preserve described anatomy and proportions; do not add unlisted traits. One subject, full body visible, neutral background, no text, no labels, no watermark.").replace(/\s+/g," ").trim();
 }
 function powerEstimatePrompt(c) {
   const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
@@ -1418,8 +1418,8 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             <div class="mt-2.5">
               <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${(creature.appearance || creature.image_prompt) ? "" : "disabled"}>Copy image prompt</button></div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No appearance description yet. Add one in Edit Entry.")}</p>
-              <div class="mt-2 pt-2 border-t border-[#273046]">
-                <div class="text-[10px] uppercase tracking-wider text-sky-300/80 font-semibold">Image Prompt</div>
+              <div class="mt-2">
+                <div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Image Prompt</div>
                 <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.image_prompt ? (creature.image_prompt.length > 260 ? creature.image_prompt.slice(0,260) + "…" : creature.image_prompt) : "No detailed image prompt yet. Generate one in Edit Entry.")}</p>
               </div>
             </div>
@@ -2984,7 +2984,7 @@ function openEditCreatureModal(c) {
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
-      <div class="sm:col-span-2 space-y-2">
+      <div class="space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual physical reference: shared kin traits plus this species' distinguishing anatomy.</p></div><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="LLM-guided interview comparing related species">✦ Guided LLM description</button></div>
       <textarea id="ecAppearance" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Factual anatomy, proportions, surface, colors, build, and distinctive traits...">${escapeHtml(c.appearance || "")}</textarea>
       <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-300 font-semibold">Image Prompt</label><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]">Copy image prompt</button></div><textarea id="ecImagePrompt" rows="6" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed visual-generation instructions with precise kin-specific differences...">${escapeHtml(c.image_prompt || "")}</textarea></div>

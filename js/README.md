@@ -26,7 +26,7 @@ No DOM access, shared with tests via CommonJS export. Contains: path evaluation
 (`evaluatePath`, `condMet`, `evalSplit`), graph checks (`findEvolutionCycles`,
 `findUnreachableSpecies`), the balance report (`balanceReport`, including rarity pyramid and
 per-tier rarity coverage), schema validation
-(`validateAgainstSchema`, `inferSchema`), localStorage-safe payload pruning
+(`validateAgainstSchema` — types, required fields, patterns, and closed objects — plus `inferSchema`), localStorage-safe payload pruning
 (`stripForLocal`, `payloadHasBase64`), and deterministic placeholder sigils
 (`placeholderSigil` — seeded by species name, used wherever a species has no image).
 `app.js` wraps/delegates to these — put any new

@@ -141,8 +141,73 @@ function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.c
   for (let i = 0; i < 5; i++) { await clickBtn("btnUndoShift", "undo", { wait: 20 }); }
   for (let i = 0; i < 5; i++) { await clickBtn("btnRedoShift", "redo", { wait: 20 }); }
 
-  // 8. command palette
-  try { d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true })); await sleep(40); const pal = d.querySelector("#cmdPalette"); pal ? ok("palette") : fail("palette did not open"); const inp = d.querySelector("#cmdInput"); if (inp) { inp.value = "fit"; inp.dispatchEvent(new w.Event("input")); await sleep(20); const first = d.querySelector(".cmd-item[data-i]"); if (first) first.click(); } await sleep(30); } catch (e) { fail("palette threw: " + e.message); }
+  // 8. command palette: accessible dialog, arrow-key selection, filtering, Enter, Escape, outside click
+  try {
+    const returnFocus = d.activeElement;
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+    await sleep(40);
+    const pal = d.querySelector("#cmdPalette"), inp = d.querySelector("#cmdInput");
+    pal && pal.getAttribute("role") === "dialog" && pal.getAttribute("aria-modal") === "true" && pal.getAttribute("aria-label")
+      ? ok("command palette exposes a labeled modal dialog")
+      : fail("command palette dialog accessibility attributes missing");
+    inp && inp.getAttribute("aria-label") && inp.getAttribute("aria-controls") === "cmdList" && inp.getAttribute("aria-activedescendant")
+      ? ok("command palette search exposes listbox navigation semantics")
+      : fail("command palette search accessibility attributes missing");
+    if (!pal || !inp) throw new Error("palette did not open");
+    const selectedOption = () => d.querySelector('#cmdList [role="option"][aria-selected="true"]');
+    let options = [...d.querySelectorAll('#cmdList [role="option"]')];
+    options.length > 3 && selectedOption() === options[0] ? ok("command palette starts on first result") : fail("command palette initial selection missing");
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    selectedOption() === options[1] ? ok("ArrowDown advances command selection") : fail("ArrowDown did not advance command selection");
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true }));
+    selectedOption() === options[0] ? ok("ArrowUp moves command selection back") : fail("ArrowUp did not move command selection back");
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true }));
+    selectedOption() === options[options.length - 1] ? ok("End selects final command") : fail("End did not select final command");
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Home", bubbles: true, cancelable: true }));
+    selectedOption() === options[0] ? ok("Home selects first command") : fail("Home did not select first command");
+
+    inp.value = "fit";
+    inp.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    options = [...d.querySelectorAll('#cmdList [role="option"]')];
+    options.length === 1 && selectedOption() === options[0] ? ok("filtering resets selection to the matching result") : fail("command palette filtering/selection reset failed");
+    inp.value = "nothing-matches-this";
+    inp.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    d.querySelector('#cmdList [role="status"]') && !inp.hasAttribute("aria-activedescendant")
+      ? ok("empty search announces no matches and clears active option")
+      : fail("empty command search state is not accessible");
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    d.querySelector("#cmdPalette") ? ok("Enter with no matches leaves palette open") : fail("empty search unexpectedly closed palette");
+
+    inp.value = "Open: Stat Analytics";
+    inp.dispatchEvent(new w.Event("input", { bubbles: true }));
+    await sleep(20);
+    inp.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await sleep(60);
+    modalOpen() ? ok("Enter runs the selected command") : fail("Enter did not run the selected command");
+    if (modalOpen()) closeModal2();
+    await sleep(30);
+
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+    await sleep(30);
+    const escInput = d.querySelector("#cmdInput");
+    if (!escInput) throw new Error("palette did not reopen for Escape test");
+    escInput.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await sleep(20);
+    !d.querySelector("#cmdPalette") && d.activeElement === returnFocus
+      ? ok("Escape closes palette and restores focus")
+      : fail("Escape did not close palette/restore focus");
+
+    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true, cancelable: true }));
+    await sleep(30);
+    const backdrop = d.querySelector("#cmdPalette");
+    if (backdrop) backdrop.click();
+    await sleep(20);
+    !d.querySelector("#cmdPalette") && d.activeElement === returnFocus
+      ? ok("clicking outside the palette closes it and restores focus")
+      : fail("outside click did not close palette/restore focus");
+  } catch (e) { fail("palette threw: " + e.message); }
 
   // 9. localStorage save state sanity
   try { if (!w.localStorage) { pass++; console.log("(skip: jsdom opaque origin has no localStorage — browser-only check)"); } else { const saved = JSON.parse(w.localStorage.getItem("ascend_bestiary_v4")); saved && saved.creatures.length ? ok("autosave json valid") : fail("autosave missing/empty"); } } catch (e) { fail("autosave unparsable: " + e.message); }

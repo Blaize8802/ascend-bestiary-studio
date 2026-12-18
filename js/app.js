@@ -4461,13 +4461,37 @@ function downscaleImage(dataUrl, cb) {
     img.src = dataUrl;
   } catch (e) { cb(dataUrl); }
 }
-function idbSave(payload) {
+function idbSave(payload, callback) {
+  let settled = false;
+  const done = (ok, error = null) => {
+    if (settled) return;
+    settled = true;
+    if (typeof callback === "function") callback({ ok, error });
+  };
   try {
-    if (!window.indexedDB) return;
+    if (!window.indexedDB) { done(false, new Error("IndexedDB is unavailable in this browser or origin.")); return; }
     const req = indexedDB.open("ascend_studio", 1);
-    req.onupgradeneeded = () => req.result.createObjectStore("kv");
-    req.onsuccess = () => { try { req.result.transaction("kv", "readwrite").objectStore("kv").put(payload, "autosave"); } catch (e) {} };
-  } catch (e) {}
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains("kv")) req.result.createObjectStore("kv");
+    };
+    req.onerror = () => done(false, req.error || new Error("Could not open the browser database."));
+    req.onblocked = () => done(false, new Error("The browser database is blocked by another open tab."));
+    req.onsuccess = () => {
+      const db = req.result;
+      let tx;
+      try {
+        tx = db.transaction("kv", "readwrite");
+        tx.oncomplete = () => { try { db.close(); } catch (e) {} done(true); };
+        tx.onerror = () => { const error = tx.error || new Error("The browser database rejected the save."); try { db.close(); } catch (e) {} done(false, error); };
+        tx.onabort = () => { const error = tx.error || new Error("The browser database aborted the save."); try { db.close(); } catch (e) {} done(false, error); };
+        tx.objectStore("kv").put(payload, "autosave");
+      } catch (error) {
+        try { if (tx) tx.abort(); } catch (e) {}
+        try { db.close(); } catch (e) {}
+        done(false, error);
+      }
+    };
+  } catch (error) { done(false, error); }
 }
 function idbKvPut(key, val, cb) {
   try {

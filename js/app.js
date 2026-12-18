@@ -91,6 +91,7 @@ function migrateDataset(p) {
     });
   }
   if (Array.isArray(p.skills)) p.skills.forEach(s => {
+    if (typeof s.prime_example !== "boolean") s.prime_example = false;
     if (!s.requires) s.requires = [];
     if (!s.danger_rank) s.danger_rank = "F-Low";
     if (s.cost && typeof s.cost === "object" && !Array.isArray(s.cost)) s.cost = Object.entries(s.cost).map(([k, v]) => `${v} ${k.replace(/^num_/, "")}`).join(", ") || "";
@@ -450,6 +451,24 @@ function displayName(c) { const n = (c && c.names) || {}; return (state.lang ===
 function isPrimeExample(c) { return !!c && c.prime_example === true; }
 function primeExampleBadgeHtml(c) { return isPrimeExample(c) ? '<span class="prime-example-badge" title="User-curated Prime Example" aria-label="Prime Example">✦ PRIME</span>' : ""; }
 function primeExampleMark(c) { return isPrimeExample(c) ? "✦ " : ""; }
+function isPrimeSkill(s) { return !!s && s.prime_example === true; }
+function primeSkillPromptExamples(excludeSkillId = "", limit = 4) {
+  return state.skills.filter(s => isPrimeSkill(s) && s.skill_id !== excludeSkillId)
+    .slice().sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""))).slice(0, limit)
+    .map(s => ({
+      name:s.name, activation:s.activation, learning_rank:s.learning_rank, danger_rank:s.danger_rank,
+      tags:s.tags || [], max_level:s.max_level, milestone_evolution:s.milestone_evolution || null,
+      effort_trigger:s.effort_trigger || "", effect:s.effect || "", damage_types:s.damage_types || [],
+      base_power:s.base_power || 0, cost:s.cost || "", stat_buffs:s.stat_buffs || { flat:{}, percent:{} },
+      status_buildup:s.status_buildup || {}
+    }));
+}
+function primeSkillPromptContext(excludeSkillId = "") {
+  const examples = primeSkillPromptExamples(excludeSkillId);
+  return examples.length
+    ? "USER-CURATED PRIME SKILL EXAMPLES (quality references; adapt their clarity and internal consistency, but do not copy them):\n" + JSON.stringify(examples)
+    : "USER-CURATED PRIME SKILL EXAMPLES: none have been marked yet.";
+}
 function appearanceImagePrompt(c) {
   const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
   const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
@@ -588,13 +607,16 @@ async function draftCatalogEstimate(kind, record, providerFn = tinderProviderTex
   const peers = nearestCatalogRecords(kind, record);
   if (!peers.length) throw new Error("No existing catalogue records are available as comparisons");
   const isSkill = kind === "skill";
+  const primeExamples = isSkill ? primeSkillPromptExamples(record.skill_id) : [];
   const prompt = [
     `Estimate and balance this ${kind} record using the THREE nearest existing ${kind} catalogue records below. Return JSON only in the shape {"record": <complete updated record>, "rationale": "brief comparison", "confidence": "low|medium|high"}.`,
     "Preserve the record identity (id, name, activation/slot). Use peer values to calibrate the danger_rank F–SSS + Low/Mid/High and numeric power fields; do not copy peer names or ids. Be conservative and internally coherent. Keep all required fields and exact data types.",
     isSkill ? "For skills, assess base_power, damage_types, cost, stat_buffs, status_buildup, effect, max_level, and danger_rank. Pure Active skills must have empty flat/percent stat buffs; pure Passive skills must have zero base_power and no damage types." : "For equipment, assess physical_damage, elemental_damage, status_buildup, defense_bonuses, damage_types, notes, and danger_rank. Keep defense bonuses as combat-only values; do not treat them as evolution requirements.",
+    isSkill ? "CURATED PRIME SKILL EXAMPLES (user-selected quality references; use them to calibrate clarity, coherence, and design quality, not as nearest-peer balance samples):" : null,
+    isSkill ? JSON.stringify(primeExamples) : null,
     "THREE NEAREST EXISTING RECORDS:", JSON.stringify(peers),
     "RECORD TO ESTIMATE:", JSON.stringify(record)
-  ].join("\n\n");
+  ].filter(x => x !== null).join("\n\n");
   const raw = await providerFn(prompt);
   return parseCatalogEstimate(raw, kind, record);
 }
@@ -1664,11 +1686,11 @@ function renderSkillsPage() {
     <div class="space-y-4">
       <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#273046]">
         <div>
-          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2><span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>${dangerRankBadgeHtml(sk.danger_rank)}<span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span><span class="px-2 py-0.5 rounded text-xs bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Skill value: sum of flat buffs + 0.5&times;percent points (Lv.1, documented formula)">&asymp; +${skillValue(sk)} stat pts</span></div>
+          <div class="flex flex-wrap items-center gap-2"><h2 class="font-display text-xl font-bold text-amber-100">${escapeHtml(sk.name)}</h2>${isPrimeSkill(sk) ? '<span class="prime-example-badge" title="User-curated Prime Skill Example">✦ PRIME</span>' : ""}<span class="px-2 py-0.5 rounded text-xs font-semibold ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>${dangerRankBadgeHtml(sk.danger_rank)}<span class="px-2 py-0.5 rounded text-xs bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span><span class="px-2 py-0.5 rounded text-xs bg-[#182135] text-slate-300 border border-[#2d3b59]">Max Lv.${sk.max_level}</span><span class="px-2 py-0.5 rounded text-xs bg-violet-500/15 text-violet-200 border border-violet-400/30" title="Skill value: sum of flat buffs + 0.5&times;percent points (Lv.1, documented formula)">&asymp; +${skillValue(sk)} stat pts</span></div>
           <div class="flex flex-wrap gap-1 mt-2">${(sk.tags||[]).map(t => `<span class="px-2 py-0.5 rounded-full text-[11px] bg-[#192133] text-sky-200 border border-[#2d3b59]">${escapeHtml(t)}</span>`).join("")}</div>
           <p class="text-sm text-slate-300 mt-2.5 leading-relaxed">${escapeHtml(sk.effect)}</p>
         </div>
-        ${!state.playerPreview?`<div class="flex gap-1.5"><button id="btnEditSkill" class="px-3 py-1.5 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200">Edit Skill</button><button id="btnDeleteSkill" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/15 border border-rose-400/35 text-rose-200">Delete</button></div>`:""}
+        ${!state.playerPreview?`<div class="flex flex-wrap gap-1.5"><button id="btnTogglePrimeSkill" class="px-3 py-1.5 rounded-lg text-xs ${isPrimeSkill(sk) ? "bg-amber-500/20 border border-amber-400/50 text-amber-100" : "bg-[#172033] border border-[#34415d] text-slate-300"}" title="Use this skill as a curated reference in future AI skill prompts">${isPrimeSkill(sk) ? "✦ Unmark Prime" : "✦ Mark Prime"}</button><button id="btnEditSkill" class="px-3 py-1.5 rounded-lg text-xs bg-amber-500/20 border border-amber-400/40 text-amber-200">Edit Skill</button><button id="btnDeleteSkill" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/15 border border-rose-400/35 text-rose-200">Delete</button></div>`:""}
       </div>
 
       ${isAct ? `
@@ -1707,6 +1729,13 @@ function renderSkillsPage() {
 
   const sl = pane.querySelector("#skillLvlSlider"); if (sl) sl.addEventListener("input", (e) => { state.skillPreviewLevel = Number(e.target.value); renderSkillsPage(); });
   pane.querySelectorAll(".btn-jump-creature-from-skill").forEach(b => b.addEventListener("click", () => { state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
+  const prime = pane.querySelector("#btnTogglePrimeSkill"); if (prime) prime.addEventListener("click", () => {
+    const current = state.skills.find(x => x.skill_id === sk.skill_id); if (!current) return;
+    pushUndoSnapshot(current.prime_example ? "Unmark Prime Skill" : "Mark Prime Skill");
+    current.prime_example = !current.prime_example;
+    saveStateLocal(); renderAll();
+    showToast(current.prime_example ? current.name + " marked as a Prime Skill Example. AI skill prompts will use it as a quality reference." : current.name + " removed from Prime Skill Examples.", "success");
+  });
   const be = pane.querySelector("#btnEditSkill"); if (be) be.addEventListener("click", () => openSkillModal(sk));
   const bd = pane.querySelector("#btnDeleteSkill"); if (bd) bd.addEventListener("click", () => confirmModal("Delete skill?", `Delete "${escapeHtml(sk.name)}" permanently? Creatures referencing it will show a warning. You can undo.`, () => { pushUndoSnapshot("Delete Skill"); state.skills = state.skills.filter(x => x.skill_id !== sk.skill_id); state.selectedSkillId = state.skills[0]?.skill_id || ""; saveStateLocal(); renderAll(); }));
 }
@@ -2045,7 +2074,7 @@ function fillKeyValueEditor(prefix, values = {}) {
 }
 function openSkillModal(existing = null) {
   const isNew = !existing;
-  const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", danger_rank: "F-Low", max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
+  const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", danger_rank: "F-Low", prime_example: false, max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
   openModal(isNew ? "+ Create New Skill" : `Edit Skill: ${sk.name}`, `
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Skill Name${ollamaMiniBtnHtml("skNameAi", "Invent a skill name with Ollama")}</label><input id="skName" type="text" value="${escapeHtml(sk.name)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
@@ -2084,8 +2113,8 @@ function openSkillModal(existing = null) {
   syncActVisibility();
   loader.$("skAct").addEventListener("change", syncActVisibility);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
-  const skCtx = () => `skill "${loader.$("skName").value.trim()}", activation ${loader.$("skAct").value}, learning rank ${loader.$("skRank").value}, tags "${loader.$("skTags").value}", damage types "${loader.$("skDmgTypes").value}", base power ${loader.$("skPower").value}, cost "${loader.$("skCost").value}"`;
-  bindOllamaField("skNameAi", "skName", () => `Invent ONE short evocative skill name (2-4 words) for a creature bestiary skill with activation ${loader.$("skAct").value} and tags "${loader.$("skTags").value}". Reply with the name only as text.`);
+  const skCtx = () => `skill "${loader.$("skName").value.trim()}", activation ${loader.$("skAct").value}, learning rank ${loader.$("skRank").value}, tags "${loader.$("skTags").value}", damage types "${loader.$("skDmgTypes").value}", base power ${loader.$("skPower").value}, cost "${loader.$("skCost").value}".\n${primeSkillPromptContext(sk.skill_id)}`;
+  bindOllamaField("skNameAi", "skName", () => `Invent ONE short evocative skill name (2-4 words) for a creature bestiary skill with activation ${loader.$("skAct").value} and tags "${loader.$("skTags").value}". ${primeSkillPromptContext(sk.skill_id)} Reply with the name only as text.`);
   bindOllamaField("skTagsAi", "skTags", () => `Suggest 2-4 comma-separated tags for a creature bestiary skill: ${skCtx()}. No numbering.`);
   bindOllamaField("skEffectAi", "skEffect", () => `Write a concise skill effect description (1-2 sentences) for a creature bestiary skill: ${skCtx()}.`);
   bindOllamaField("skTriggerAi", "skTrigger", () => `Write a short effort trigger condition (max 12 words, starts with a verb) for a creature bestiary skill: ${skCtx()}.`);
@@ -2114,7 +2143,7 @@ function openSkillModal(existing = null) {
       pushUndoSnapshot(isNew ? "New Skill" : "Edit Skill");
       const updated = {
         skill_id: id, name, tags: loader.$("skTags").value.split(",").map(s=>s.trim()).filter(Boolean),
-        activation: act, learning_rank: loader.$("skRank").value, danger_rank: loader.$("skDangerRank").value,
+        activation: act, learning_rank: loader.$("skRank").value, danger_rank: loader.$("skDangerRank").value, prime_example: !!sk.prime_example,
         innate_note: loader.$("skRank").value === "Innate Only" ? "Cannot be learned by effort without skill-steal or mimicry magic." : "",
         max_level: maxLvl, milestone_evolution: ms ? { at_level: maxLvl, evolves_to: ms } : null,
         effort_trigger: loader.$("skTrigger").value.trim() || null, prerequisites: sk.prerequisites || [],
@@ -7769,6 +7798,8 @@ window.__rearrangeTest = {
   allStatKeys: () => ALL_STAT_KEYS.slice(),
   printRadarHtml: c => printRadarHtml(c),
   primeExamples: () => state.creatures.filter(isPrimeExample).map(c => c.species),
+  primeSkillPromptExamples: excludeId => primeSkillPromptExamples(excludeId),
+  setPrimeSkillForTest: (id, value) => { const s = state.skills.find(x => x.skill_id === id); if (s) s.prime_example = !!value; },
   getCreature: species => getCreature(species),
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),

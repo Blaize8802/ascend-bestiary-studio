@@ -590,7 +590,7 @@ function appearanceQuestionsPrompt(c){return [
 "You are a creature anatomist interviewing a bestiary author. Return JSON only: {\\"questions\\":[{\\"question\\":\\"...\\",\\"hint\\":\\"...\\"}]}. Generate 5-7 open-ended questions that ask only about missing or unclear visual details. Use related species to preserve shared lineage traits while discovering target-specific differences. Never invent anatomy.",
 "Prioritize in this exact order: anatomy and body structure; height and proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
 "Species and kin context:",JSON.stringify(appearanceContext(c))
-].join("\\n\\n");}
+].join("\n\n");}
 async function askAppearanceQuestions(c,fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceQuestions(await fn(appearanceQuestionsPrompt(c)));}
 function appearanceDraftPrompt(c,answers=[]){return [
 "Return JSON only: {\\"appearance\\":\\"...\\",\\"image_prompt\\":\\"...\\"}.",
@@ -599,7 +599,7 @@ function appearanceDraftPrompt(c,answers=[]){return [
 "Use kin as comparison evidence, not a template. Preserve genuine similarities and only state defensible differences. Do not invent facts.",
 "Priority order: anatomy/body structure; height/proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
 "Species and kin:",JSON.stringify(appearanceContext(c)),"Author answers:",JSON.stringify(answers)
-].join("\\n\\n");}
+].join("\n\n");}
 async function draftAppearanceProfile(c,answers=[],fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceJson(await fn(appearanceDraftPrompt(c,answers)));}
 function appearanceImagePrompt(c){
  const saved=String(c?.image_prompt||"").trim();if(saved)return saved;
@@ -1418,6 +1418,10 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             <div class="mt-2.5">
               <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${creature.appearance ? "" : "disabled"}>Copy image prompt</button></div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No appearance description yet. Add one in Edit Entry.")}</p>
+              <div class="mt-2 pt-2 border-t border-[#273046]">
+                <div class="text-[10px] uppercase tracking-wider text-sky-300/80 font-semibold">Image Prompt</div>
+                <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.image_prompt ? (creature.image_prompt.length > 260 ? creature.image_prompt.slice(0,260) + "…" : creature.image_prompt) : "No detailed image prompt yet. Generate one in Edit Entry.")}</p>
+              </div>
             </div>
           </div>
         </div>

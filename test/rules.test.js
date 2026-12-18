@@ -89,7 +89,8 @@ const schema = {
 eq("schema: valid object", R.validateAgainstSchema({ species: "Goblin", tier: 1, rarity: "Common", tags: ["x"] }, schema), []);
 R.validateAgainstSchema({ species: "", tier: 0, rarity: "Broken", tags: ["ok", 5] }, schema).length === 4 ? ok() : fails.push("schema: expected 4 violations, got " + JSON.stringify(R.validateAgainstSchema({ species: "", tier: 0, rarity: "Broken", tags: ["ok", 5] }, schema)));
 eq("schema: missing required detected", R.validateAgainstSchema({}, schema).length, 2);
-eq("schema: union type accepts null", R.validateAgainstSchema({ species: "x", tier: 1 }, { type: "object", properties: { climate: { type: ["object", "null"] } } }), []);
+eq("schema: union type accepts explicit null", R.validateAgainstSchema({ species: "x", tier: 1, climate: null }, { type: "object", properties: { climate: { type: ["object", "null"] } } }), []);
+eq("schema: rejects null when property type excludes it", R.validateAgainstSchema({ climate: null }, { type: "object", properties: { climate: { type: "string" } } }).length, 1);
 eq("schema: matching pattern accepted", R.validateAgainstSchema({ rank: "SSS-High" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }), []);
 eq("schema: nonmatching pattern rejected", R.validateAgainstSchema({ rank: "SSS-X" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }).length, 1);
 eq("schema: closed object accepts declared properties", R.validateAgainstSchema({ tags: {} }, { type: "object", properties: { tags: { type: "object" } }, additionalProperties: false }), []);

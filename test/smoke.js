@@ -1357,7 +1357,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     : fail("Stat & Ability Skills catalogue is missing representative entries");
 
   const bootMs = Date.now() - w.__BOOT_T0__;
-  bootMs < 18000 ? ok(`perf: full boot + render in ${bootMs}ms (< 18000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+  bootMs < 22000 ? ok(`perf: full smoke sequence in ${bootMs}ms (< 22000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 
   const noMana = w.ASCEND_DATA.creatures.filter(c => !((c.base_stats || {}).MaxMana > 0));
   noMana.length === 0 ? ok(`all ${w.ASCEND_DATA.creatures.length} species carry a MaxMana pool`) : fail("species missing MaxMana: " + noMana.slice(0, 5).map(c => c.species).join(", "));

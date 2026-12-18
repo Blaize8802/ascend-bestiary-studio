@@ -1710,7 +1710,7 @@ function renderSkillsPage() {
       <div class="bg-[#0d111a] border border-[#263148] rounded-xl p-3.5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-semibold text-amber-200">Stat &amp; Defense Buffs (Auto-Scales per Level)</div>
-          <div class="flex items-center gap-2 text-xs"><span class="text-slate-400">Preview: <b class="text-amber-300">Lv.${lvl}</b></span><input id="skillLvlSlider" type="range" min="1" max="${sk.max_level||5}" value="${lvl}" class="w-28 accent-amber-400" /></div>
+          <div class="flex items-center gap-2 text-xs"><span class="text-slate-400">Preview: <b class="text-amber-300">Lv.${lvl}</b></span><div class="flex items-center gap-1.5"><input id="skillLvlSlider" type="range" data-linked-range-for="skillLvlNumber" min="1" max="${sk.max_level||5}" value="${lvl}" class="w-28 accent-amber-400" /><input id="skillLvlNumber" type="number" min="1" max="${sk.max_level||5}" value="${lvl}" class="w-14 px-1 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Skill preview level" /></div></div>
         </div>
         <div class="flex flex-wrap gap-2">
           ${Object.entries(scaled.flat).map(([k,v])=>`<span class="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/15 text-emerald-200 border border-emerald-500/30 font-semibold">${v>=0?"+":""}${v} ${escapeHtml(k)} (Flat)</span>`).join("")}
@@ -1729,6 +1729,7 @@ function renderSkillsPage() {
       </div>
     </div>`;
 
+  bindNumericSliderFields(pane);
   const sl = pane.querySelector("#skillLvlSlider"); if (sl) sl.addEventListener("input", (e) => { state.skillPreviewLevel = Number(e.target.value); renderSkillsPage(); });
   pane.querySelectorAll(".btn-jump-creature-from-skill").forEach(b => b.addEventListener("click", () => { state.viewMode = "codex"; selectSpecies(b.dataset.species); }));
   const prime = pane.querySelector("#btnTogglePrimeSkill"); if (prime) prime.addEventListener("click", () => {
@@ -2500,7 +2501,7 @@ function openRewireModal(idx, newSrc, newTgt) {
     </div>
     ${inversion ? `<div class="bg-amber-500/10 border border-amber-400/40 rounded-lg p-2.5 text-xs text-amber-200">Tier inversion detected (${src.tier} &rarr; ${tgt.tier}). Auto-fix: target tier bumped to ${fixedTier} &mdash; adjust below if needed.</div>` : ""}
     <div class="grid grid-cols-2 gap-3 text-xs">
-      <div><label class="block text-slate-400 mb-1">Target tier</label><input id="rwTier" type="number" step="0.5" min="1" value="${inversion ? fixedTier : tgt.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("rwTier", "Target tier", inversion ? fixedTier : tgt.tier, { min: 1, max: 100, step: 0.5 })}
       <div class="flex items-end"><label class="flex items-center gap-2 text-slate-200"><input id="rwShift" type="checkbox" /> Shift target lineage +1</label></div>
     </div>
     <div><label class="block text-xs text-slate-400 mb-1">Evolution lore</label><textarea id="rwLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${escapeHtml(`${newSrc} matures into ${newTgt}.`)}</textarea></div>
@@ -2511,6 +2512,7 @@ function openRewireModal(idx, newSrc, newTgt) {
     </div>
   `);
   showRewireCancelChip();
+  bindNumericSliderFields();
   loader.$("btnCancelModal").addEventListener("click", () => { closeModal(); });
   loader.$("rwTier").addEventListener("input", () => { const p = loader.$("rwTierPreview"); if (p) p.textContent = loader.$("rwTier").value; });
   loader.$("rwOllama").addEventListener("click", async () => {
@@ -4065,13 +4067,14 @@ function openBulkEditModal() {
       <div><label class="block text-slate-400 mb-1">Add Tags (comma-sep)</label><input id="beAddTags" type="text" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Remove Tag</label><select id="beRemoveTag" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">— none —</option>${tagOpts.map(t => `<option>${escapeHtml(t)}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Stat</label><select id="beStat" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${ALL_STAT_KEYS.map(s => `<option>${s}</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Stat Delta</label><input id="beDelta" type="number" value="1" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("beDelta", "Stat Delta", 1, { min: -100, max: 100 })}
       <div><label class="block text-slate-400 mb-1">Set Rarity</label><select id="beRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="">— unchanged —</option>${RARITY_OPTIONS.map(r => `<option>${r}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Set Danger Rank</label><input id="beRank" type="text" placeholder="e.g. B" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyBulk" class="px-4 py-1.5 rounded-lg bg-violet-500/25 border border-violet-400/50 text-violet-100 font-semibold text-xs">Apply to ${targets.length}</button></div>
     <div id="bePreview" class="text-[11px] text-slate-400 rounded-lg bg-[#0d111a] border border-[#273046] px-2.5 py-1.5"></div>
   `);
+  bindNumericSliderFields();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   const updPreview = () => {
     const stat = loader.$("beStat").value, delta = Number(loader.$("beDelta").value) || 0;
@@ -4128,13 +4131,13 @@ function openSimulatorModal() {
   openModal("Evolution Simulator (Next Order Quotas)", `
     <div class="flex flex-wrap gap-2 items-end text-xs">
       <div><label class="block text-slate-400 mb-1">Current Species</label><select id="simSpecies" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === cur.species ? "selected" : ""}>${shouldHideSecret(c) ? "???" : primeExampleMark(c) + escapeHtml(c.species)} (T${c.tier})</option>`).join("")}</select></div>
-      <div><label class="block text-slate-400 mb-1">Level</label><input id="simLevel" type="number" value="10" class="w-20 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>
-      <div><label class="block text-slate-400 mb-1">Age (days)</label><input id="simAge" type="number" value="5" class="w-20 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>
+      ${numericSliderFieldHtml("simLevel", "Level", 10, { min: 1, max: 100 })}
+      ${numericSliderFieldHtml("simAge", "Age (days)", 5, { min: 0, max: 3650 })}
       <div><label class="block text-slate-400 mb-1">Time</label><select id="simTime" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${TIME_OF_DAY_OPTIONS.map(t => `<option>${t}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Environment</label><select id="simEnv" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${(state.trainingDefs.environments || ["any"]).map(t => `<option>${t}</option>`).join("")}</select></div>
       <div><label class="block text-slate-400 mb-1">Item Held</label><input id="simItem" type="text" placeholder="e.g. holy_relic" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs w-40" /></div>
-      <label class="text-slate-400">Won <input id="simBW" type="number" value="10" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
-      <label class="text-slate-400">Total <input id="simBT" type="number" value="14" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
+      ${numericSliderFieldHtml("simBW", "Won", 10, { min: 0, max: 1000 })}
+      ${numericSliderFieldHtml("simBT", "Total", 14, { min: 0, max: 1000 })}
     </div>
     <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">${COMBAT_STAT_KEYS.map(statInput).join("")}</div>
     <div id="simRadarPreview" class="mt-2"></div>
@@ -4146,7 +4149,7 @@ function openSimulatorModal() {
     </details>
     <div class="flex flex-wrap gap-2 text-xs">
       <button id="btnSimLifecycle" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Project Lifecycle (day-by-day)</button>
-      <label class="text-slate-400">Stat growth/day <input id="simGrowth" type="number" value="1" class="w-14 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
+      ${numericSliderFieldHtml("simGrowth", "Stat growth/day", 1, { min: 0, max: 100 })}
       <button id="btnSimChallenge" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Random Evolution Challenge</button>
     </div>
     <div id="simResults" class="space-y-2"></div>
@@ -4932,7 +4935,7 @@ function openPlayToolsModal() {
         <div class="flex flex-wrap gap-2 items-end">
           <div><label class="block text-slate-400">Base Species</label><select id="vfBase" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}">${primeExampleMark(c)}${escapeHtml(c.species)}</option>`).join("")}</select></div>
           <div><label class="block text-slate-400">Variant Name</label><input id="vfSuffix" type="text" placeholder="e.g. Ashen" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200 w-28" /></div>
-          <div><label class="block text-slate-400">Stat Deviation %</label><input id="vfDev" type="number" value="15" class="w-16 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-200" /></div>
+          ${numericSliderFieldHtml("vfDev", "Stat Deviation %", 15, { min: 0, max: 100 })}
           <button id="btnForgeVariant" class="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold">Forge Variant</button>
         </div>
       </div>
@@ -4946,6 +4949,7 @@ function openPlayToolsModal() {
         <div id="tbResult"></div>
       </div>
     </div>`);
+  bindNumericSliderFields();
   loader.$("btnRollEnc").addEventListener("click", () => {
     const env = loader.$("encEnv").value.toLowerCase(), maxRank = loader.$("encRank").value;
     const pool = state.creatures.filter(c => !shouldHideSecret(c) && RANK_ORDER.indexOf(window.ASCEND_RULES.normalizeDangerRank(c.danger_rank).rank) <= RANK_ORDER.indexOf(maxRank))

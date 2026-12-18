@@ -56,7 +56,7 @@ let state = {
   history: {}, trajectories: [], envOverlay: false, filterPatron: "all",
   lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
   savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {},
-  specimens: {}, edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
+  specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
 function migrateDataset(p) {
@@ -101,6 +101,25 @@ function migrateDataset(p) {
       if (c.names.en !== c.species && speciesKeys.has(c.names.en.toLowerCase())) c.names.en = c.species;
     });
   }
+  if (!Array.isArray(p.titles)) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
+  if (!Array.isArray(p.specimenRecords)) p.specimenRecords = [];
+  const specimenIds = new Set();
+  p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
+    r.specimen_id = String(r.specimen_id || (creatureSlug(r.species) + "-legacy-" + (i + 1)));
+    if (specimenIds.has(r.specimen_id)) r.specimen_id += "-" + (i + 1);
+    specimenIds.add(r.specimen_id);
+    r.name = String(r.name || r.species + " specimen");
+    r.level = Number.isFinite(Number(r.level)) ? Math.max(0, Number(r.level)) : 1;
+    r.metrics = r.metrics && typeof r.metrics === "object" ? r.metrics : {};
+    r.metrics.by_species = r.metrics.by_species && typeof r.metrics.by_species === "object" ? r.metrics.by_species : {};
+    ["monsters_killed","poison_uses","thread_uses","surprise_attacks","healing_actions","rescues","allies_protected","poison_ingestions","drakes_killed"].forEach(k => { const n = Number(r.metrics[k]); r.metrics[k] = Number.isFinite(n) ? Math.max(0,n) : 0; });
+    r.earned_title_ids = Array.isArray(r.earned_title_ids) ? [...new Set(r.earned_title_ids.map(String))] : [];
+    r.acquired_skill_ids = Array.isArray(r.acquired_skill_ids) ? [...new Set(r.acquired_skill_ids.map(String))] : [];
+    r.event_log = Array.isArray(r.event_log) ? r.event_log : [];
+    r.stat_snapshot = r.stat_snapshot && typeof r.stat_snapshot === "object" ? r.stat_snapshot : {};
+    r.title_awards = r.title_awards && typeof r.title_awards === "object" ? r.title_awards : {};
+    return r;
+  });
   if (Array.isArray(p.skills)) p.skills.forEach(s => {
     if (typeof s.prime_example !== "boolean") s.prime_example = false;
     if (!s.requires) s.requires = [];
@@ -121,7 +140,7 @@ try {
     const p = JSON.parse(saved);
     const savedSchema = Number(p.schema) || 0;
     migrateDataset(p);
-    if (savedSchema && savedSchema < 3) setTimeout(() => showToast(`Saved workspace uses schema ${savedSchema} — migrated to schema 3. Use Export Center → Full Backup to snapshot the upgraded data.`, "info"), 800);
+    if (savedSchema && savedSchema < 4) setTimeout(() => showToast(`Saved workspace uses schema ${savedSchema} — migrated to schema 4. Use Export Center → Full Backup to snapshot the upgraded data.`, "info"), 800);
     const badCreatures = (Array.isArray(p.creatures) ? p.creatures : []).filter(c => !c || typeof c.species !== "string" || !(Number(c.tier) >= 1) || !c.base_stats).length;
     if (Array.isArray(p.creatures) && p.creatures.length && badCreatures < p.creatures.length) {
       state.creatures = p.creatures;
@@ -148,6 +167,8 @@ try {
     if (Array.isArray(p.savedTeams)) state.savedTeams = p.savedTeams;
     if (p.creatureVersions) state.creatureVersions = p.creatureVersions;
     if (p.specimens) state.specimens = p.specimens;
+    if (Array.isArray(p.titles)) state.titles = p.titles;
+    if (Array.isArray(p.specimenRecords)) state.specimenRecords = p.specimenRecords;
     if (Array.isArray(p.historyRing)) state.historyRing = p.historyRing;
     if (p.undoTop && Array.isArray(p.undoTop.creatures)) { state.undoStack = [p.undoTop]; state.redoStack = []; }
     if (typeof p.edgeLabels === "boolean") state.edgeLabels = p.edgeLabels;
@@ -175,7 +196,7 @@ function buildSavePayload() {
     pinned: state.pinned, recent: state.recent, history: state.history,
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
-    dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens,
+    dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens, specimenRecords: state.specimenRecords, titles: state.titles,
     edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
       filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterRank: state.filterRank, filterPatron: state.filterPatron, timePreview: state.timePreview,
@@ -184,7 +205,7 @@ function buildSavePayload() {
   };
   pushHistoryRing();
   payload.historyRing = state.historyRing;
-  payload.schema = 3;
+  payload.schema = 4;
   payload.saved_at = new Date().toISOString();
   payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
   return payload;
@@ -317,7 +338,7 @@ function enterDemoMode() {
   if (state.demoMode) return;
   state._demoStash = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment,
-    trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera,
+    trainingDefs: state.trainingDefs, regions: state.regions, titles: state.titles, specimenRecords: state.specimenRecords, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera,
     selectedSpecies: state.selectedSpecies, selectedSkillId: state.selectedSkillId, selectedEquipId: state.selectedEquipId,
     undoStack: state.undoStack, redoStack: state.redoStack
   };
@@ -327,6 +348,8 @@ function enterDemoMode() {
   state.skills = JSON.parse(JSON.stringify(window.ASCEND_DATA.skills));
   state.equipment = JSON.parse(JSON.stringify(window.ASCEND_DATA.equipment));
   state.trainingDefs = JSON.parse(JSON.stringify(window.ASCEND_DATA.trainingDefs || state.trainingDefs));
+  state.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
+  state.specimenRecords = [];
   if (window.ASCEND_DATA.regions) state.regions = JSON.parse(JSON.stringify(window.ASCEND_DATA.regions));
   state.nodePositions = {}; state.selectedSpecies = null; state.selectedSkillId = null; state.selectedEquipId = null;
   state.undoStack = []; state.redoStack = []; state.selectedSet = []; state.codexFacet = "all";
@@ -339,7 +362,9 @@ function exitDemoMode() {
   confirmModal("Exit demo mode?", "Changes made in demo mode are not saved and will be discarded. Your saved workspace will be restored exactly as it was.", () => {
     const s = state._demoStash;
     state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
-    state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || {}; state.skillMapCamera = s.skillMapCamera || { x: 40, y: 40, zoom: 0.85 };
+    if (Array.isArray(s.titles)) state.titles = s.titles;
+    if (Array.isArray(s.specimenRecords)) state.specimenRecords = s.specimenRecords;
+    state.trainingDefs = s.trainingDefs; state.regions = s.regions; state.titles = s.titles; state.specimenRecords = s.specimenRecords; state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || {}; state.skillMapCamera = s.skillMapCamera || { x: 40, y: 40, zoom: 0.85 };
     state.selectedSpecies = s.selectedSpecies; state.selectedSkillId = s.selectedSkillId; state.selectedEquipId = s.selectedEquipId;
     state.undoStack = s.undoStack; state.redoStack = s.redoStack;
     state._demoStash = null; state.demoMode = false;
@@ -357,6 +382,8 @@ function pushUndoSnapshot(label) {
     evolutions: cloneDeep(state.evolutions),
     skills: cloneDeep(state.skills),
     equipment: cloneDeep(state.equipment),
+    titles: cloneDeep(state.titles),
+    specimenRecords: cloneDeep(state.specimenRecords),
     nodePositions: cloneDeep(state.nodePositions),
     selectedSpecies: state.selectedSpecies
   });
@@ -3396,6 +3423,8 @@ function openImportExportModal() {
             state.creatures = snap.creatures; state.evolutions = snap.evolutions; state.skills = snap.skills; state.equipment = snap.equipment;
             if (snap.trainingDefs) state.trainingDefs = snap.trainingDefs;
             if (Array.isArray(snap.regions)) state.regions = snap.regions;
+            if (Array.isArray(snap.titles)) state.titles = snap.titles;
+            if (Array.isArray(snap.specimenRecords)) state.specimenRecords = snap.specimenRecords;
             state.nodePositions = {}; computeAutoLayout();
             saveStateLocal(); closeModal(); renderAll();
             showToast("Pre-import backup restored.", "success");
@@ -3733,12 +3762,16 @@ function snapshotCurrent() {
     evolutions: JSON.parse(JSON.stringify(state.evolutions)),
     skills: JSON.parse(JSON.stringify(state.skills)),
     equipment: JSON.parse(JSON.stringify(state.equipment)),
+    titles: JSON.parse(JSON.stringify(state.titles)),
+    specimenRecords: JSON.parse(JSON.stringify(state.specimenRecords)),
     nodePositions: JSON.parse(JSON.stringify(state.nodePositions)),
     selectedSpecies: state.selectedSpecies
   };
 }
 function restoreSnapshot(s) {
   state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
+  if (Array.isArray(s.titles)) state.titles = s.titles;
+  if (Array.isArray(s.specimenRecords)) state.specimenRecords = s.specimenRecords;
   state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || state.skillMapPositions; state.skillMapCamera = s.skillMapCamera || state.skillMapCamera; state.selectedSpecies = s.selectedSpecies;
   saveStateLocal(); renderAll();
 }
@@ -4216,17 +4249,19 @@ function openFieldDiffModal(kind, changedRecords, keyFn, keyOf) {
   openModal(`Changed fields — ${kind}`, `<div class="space-y-2 text-xs">${blocks}${more}</div>`);
 }
 function detectImportPlan(d) {
-  if (d && (d.schema === 2 || d.schema === 3) && Array.isArray(d.creatures)) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; return { plan: { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs } } };
+  if (d && ([2,3,4].includes(Number(d.schema)) && Array.isArray(d.creatures))) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; const plan = { creatures: d.creatures, evolutions: d.evolutions || [], skills: d.skills || [], equipment: d.equipment || [], trainingDefs: d.trainingDefs || state.trainingDefs }; if (Array.isArray(d.titles)) plan.titles = d.titles; if (Array.isArray(d.specimenRecords)) plan.specimenRecords = d.specimenRecords; return { plan }; }
   if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
+  if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
+  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: d } };
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }
 function schemaIssueCounts(plan) {
   const schemas = (window.ASCEND_DATA && window.ASCEND_DATA.schemas) || {};
-  const map = { creatures: "creatures", evolutions: "evolutions", skills: "skills", equipment: "equipment" };
+  const map = { creatures: "creatures", evolutions: "evolutions", skills: "skills", equipment: "equipment", titles: "titles" };
   const out = {};
   Object.entries(map).forEach(([k, f]) => {
     const fileSchema = schemas[f], entry = fileSchema && fileSchema.items;
@@ -4243,11 +4278,11 @@ function schemaIssueCounts(plan) {
 function openImportDiffModal(d) {
   migrateDataset(d);
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
-    ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "next_order_rules", "nodePositions"].includes(k))
+    ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions"].includes(k))
     : [];
   const det = detectImportPlan(d);
-  if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment arrays, training definitions, or a schema-2/3 bundle.", "error"); return; }
-  const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
+  if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment/titles arrays, training definitions, or a schema-2/3/4 bundle.", "error"); return; }
+  const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id };
   const schemaIssues = schemaIssueCounts(det.plan);
   const changedByKind = {};
   const sections = Object.entries(det.plan).map(([k, v]) => {
@@ -4295,7 +4330,7 @@ function openImportDiffModal(d) {
 }
 function storePreImportBackup() {
   try {
-    const snapshot = { at: new Date().toISOString(), creatures: cloneDeep(state.creatures), evolutions: cloneDeep(state.evolutions), skills: cloneDeep(state.skills), equipment: cloneDeep(state.equipment), trainingDefs: cloneDeep(state.trainingDefs), regions: cloneDeep(state.regions) };
+    const snapshot = { at: new Date().toISOString(), creatures: cloneDeep(state.creatures), evolutions: cloneDeep(state.evolutions), skills: cloneDeep(state.skills), equipment: cloneDeep(state.equipment), trainingDefs: cloneDeep(state.trainingDefs), regions: cloneDeep(state.regions), titles: cloneDeep(state.titles), specimenRecords: cloneDeep(state.specimenRecords) };
     const open = indexedDB.open("ascend_images", 1);
     open.onupgradeneeded = () => { const db = open.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
     open.onsuccess = () => {
@@ -8207,6 +8242,8 @@ function bootIdbRestore() {
     if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
     if (Array.isArray(payload.skills)) state.skills = payload.skills;
     if (Array.isArray(payload.equipment)) state.equipment = payload.equipment;
+    if (Array.isArray(payload.titles)) state.titles = payload.titles;
+    if (Array.isArray(payload.specimenRecords)) state.specimenRecords = payload.specimenRecords;
     if (payload.nodePositions) state.nodePositions = payload.nodePositions;
     if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
     renderAll(); setImportBaseline();

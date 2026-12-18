@@ -116,7 +116,7 @@ function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.c
   // 6. view switching + species navigation
   for (const id of ["btnViewWeb", "btnViewCodex", "btnViewSkills", "btnViewEquip", "btnViewFallen", "btnViewWeb"]) await clickBtn(id, id, { wait: 40 });
   const node0 = [...d.querySelectorAll(".web-node")][0];
-  if (node0) { node0.dispatchEvent(new w.MouseEvent("mousedown", { bubbles: true, button: 0 })); node0.dispatchEvent(new w.MouseEvent("mouseup", { bubbles: true })); await sleep(60); }
+  if (node0) { node0.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 })); node0.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true })); await sleep(60); }
   const node = d.querySelector(".web-node");
   if (node) {
     try { node.dispatchEvent(new w.MouseEvent("contextmenu", { bubbles: true, cancelable: true })); await sleep(40); ok("context menu opened: " + !!d.querySelector("#nodeCtxMenu")); const items = d.querySelectorAll(".ctx-item"); if (items.length) items[0].click(); await sleep(30); } catch (e) { fail("context menu threw: " + e.message); }
@@ -134,6 +134,41 @@ function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.c
 
   // 9. localStorage save state sanity
   try { if (!w.localStorage) { pass++; console.log("(skip: jsdom opaque origin has no localStorage — browser-only check)"); } else { const saved = JSON.parse(w.localStorage.getItem("ascend_bestiary_v4")); saved && saved.creatures.length ? ok("autosave json valid") : fail("autosave missing/empty"); } } catch (e) { fail("autosave unparsable: " + e.message); }
+
+  // 10. render-size / CSS assertions
+  try {
+    const nodes = d.querySelectorAll("#nodesLayer .web-node");
+    nodes.length ? ok(`web nodes rendered (${nodes.length} in viewport)`) : fail("no web nodes rendered");
+    const badPos = [...nodes].filter(n => !n.style.left || !n.style.top || !n.innerHTML.trim()).length;
+    badPos === 0 ? ok("all rendered nodes positioned with content") : fail(`${badPos} node(s) missing position/content`);
+    const sheetCount = [...d.styleSheets].length;
+    sheetCount > 0 ? ok(`stylesheets attached (${sheetCount})`) : fail("no stylesheets loaded");
+    let cssRules = 0;
+    for (const sh of d.styleSheets) { try { cssRules += sh.cssRules.length; } catch (e) {} }
+    cssRules > 100 ? ok(`CSS rules parsed (${cssRules})`) : fail(`too few CSS rules parsed: ${cssRules}`);
+    const flex = d.querySelector(".web-node .flex, #codexIndexList .codex-idx-btn");
+    flex ? ok("utility classes applied to rendered elements") : fail("utility classes missing from rendered elements");
+  } catch (e) { fail("render-size assertions threw: " + e.message); }
+
+  // 11. accessibility lint (hand-rolled: labels, button text, image alts)
+  try {
+    const unlabeled = [...d.querySelectorAll("input:not([type=hidden])")].filter(i => {
+      if (i.closest("#modalBackdrop")) return false;
+      const id = i.id;
+      return !(i.getAttribute("aria-label") || (id && d.querySelector(`label[for="${id}"]`)) || (i.closest("label")));
+    });
+    unlabeled.length === 0 ? ok(`all visible inputs labeled (${[...d.querySelectorAll("input:not([type=hidden])")].length} checked)`) : fail(`inputs without labels/aria: ${unlabeled.slice(0, 5).map(i => i.id || i.name || i.type).join(", ")}`);
+    const unnamedBtns = [...d.querySelectorAll("button")].filter(b => {
+      if (b.closest("#modalBackdrop")) return false;
+      return !(b.textContent.trim() || b.getAttribute("aria-label") || b.getAttribute("title") || b.querySelector("img[alt]"));
+    });
+    unnamedBtns.length === 0 ? ok(`all visible buttons named (${[...d.querySelectorAll("button")].length} checked)`) : fail(`buttons without accessible text: ${unnamedBtns.slice(0, 5).map(b => b.id || b.className.slice(0, 30)).join(", ")}`);
+    const altless = [...d.querySelectorAll("img")].filter(im => im.getAttribute("alt") === null && !im.closest("#modalBackdrop"));
+    altless.length === 0 ? ok(`all images have alt attributes (${[...d.querySelectorAll("img")].length} checked)`) : fail(`${altless.length} img(s) missing alt`);
+    const modal = d.querySelector("#modalBackdrop");
+    modal && modal.getAttribute("role") === "dialog" && modal.getAttribute("aria-modal") === "true" ? ok("modal exposes dialog role + aria-modal") : fail("modal a11y attributes missing");
+  } catch (e) { fail("a11y lint threw: " + e.message); }
+
 
   console.log("\n=== UX CRAWL RESULTS ===");
   console.log(`checks passed: ${pass}`);

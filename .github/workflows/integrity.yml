@@ -34,4 +34,4 @@ jobs:
           node test/smoke.js
           node test/ux-crawl.js
       - name: Generated-file drift check
-        run: git diff --exit-code -- js/data.js css/tailwind.css
+        run: git diff --exit-code -- js/data css/tailwind.css

@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND training_definitions.json",
+  "type": "object",
+  "required": ["tags", "damage_types", "defense_stats", "rarity_weights"],
+  "properties": {
+    "tags": { "type": "object", "additionalProperties": { "type": "string" } },
+    "special_conditions": { "type": "object", "additionalProperties": { "type": "string" } },
+    "skills": { "type": "object", "additionalProperties": { "type": "string" } },
+    "skill_tags": { "type": "object", "additionalProperties": { "type": "string" } },
+    "blessing_patrons": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "environments": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "factions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "roles": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "damage_types": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "stat_bonuses": { "type": "object" },
+    "item_required_examples": { "type": "object", "additionalProperties": { "type": "string" } },
+    "next_order_rules": { "type": "object" },
+    "world_lore_rules": { "type": "object", "additionalProperties": { "type": "string" } },
+    "defense_stats": { "type": "object" },
+    "damage_affinities": { "type": "object" },
+    "rarity_weights": { "type": "object" },
+    "age_stages": { "type": "object" },
+    "faction_matrix": { "type": "object" }
+  },
+  "additionalProperties": false
+}

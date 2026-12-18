@@ -1,38 +1,49 @@
 # test/ — Verification
 
 Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
-`npm test` (smoke + rules unit tests) and `node test/ux-crawl.js` (crawl).
+`npm test` (smoke + rules + battle unit tests) and `node test/ux-crawl.js` (crawl).
 
-## rules.test.js — 37 checks (pure logic)
+## rules.test.js — 68 checks (pure logic)
 
 Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
-evaluation, `evaluatePath` lookups, cycle detection, reachability, schema validation, balance
-report math, and storage pruning. Run alone with `npm run test:rules`.
+evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire guards,
+reachability, schema validation, balance
+report math, stat-range rules, seeded PRNG, and storage pruning. Run alone with
+`npm run test:rules`.
 
-## smoke.js — 79 checks
+## battle.test.js — 10 checks (pure duel engine)
+
+Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): winner
+resolution, populated combat log, deterministic reproduction with the same seed, modifier
+flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
+
+## smoke.js — 217 checks
 
 Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
-web render counts, node selection + inspector (incl. card export button), radar, breadcrumbs,
+web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar partition (Body/Mind/Pools), inspector and tier z-score groups, compare/Tinder/print/Balance Lab/simulator radar parity, compare arena benchmark rendering, Prime Example toggle/undo persistence, unlimited multi-marking, UI badges, CSV/JSON/print/snapshot exports, Tinder exemplar selection and AI-flag reset, breadcrumbs,
 all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
 output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
 lab, simulator, analytics (incl. balance report + graph checks on live data), storage pruning,
-bundled schemas, play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
+bundled schemas, evolution rearranging (edge context menu, `wouldCreateCycle` guards, functional rewire + undo, picking-mode highlight, Esc cancel), species skills editor (full-catalogue checklist with search, level stepper, apply + undo), searchable dropdown filtering + Ollama field buttons (select search narrows a 69-option species list, ✦ buttons fill bio from mocked model), play tools, monster tinder (mocked Ollama fetch: connect, deck backlog + companion skills/equipment, inspector-parity card, template picker, reject
 tally, approve adds to web, template sandwich + skill merge, duplicate-name update banner, side-by-side merge menu applies fields in
-place without adding a species, evolution drafts render rich path cards instead of raw JSON), species rename
+place without adding a species (Keep-current honored per field), evolution drafts render rich path cards instead of raw JSON), species rename
 via the Edit Entry modal (name field present, duplicate blocked, map node + inspector follow the
 rename, rename back restores) plus an XSS fuzz round (a hostile species name must render as text,
-never markup), tool_use data completeness, and boot
-performance (< 8s; generous
+never markup), tool_use data completeness, danger-rank filter (F empties the web, C narrows it, clearing restores), rank-ladder + power-axis arrangements (nodes repositioned), odd-one-out tinder mode (10-card prompt with power ladder, verdict card with Apply fix, reject logs), web-AI provider switch (OpenAI-compatible /models +
+/chat/completions with Bearer key, provider toggle swaps field groups), and boot
+performance (< 18s; generous
 for shared CI runners).
 
-## ux-crawl.js — 113 checks + error capture
+## ux-crawl.js — 122 checks + error capture
 
 Boots the app, dismisses the onboarding tour, then systematically: toggles every toolbar control,
 applies all four layouts, opens and REOPENS every modal (stale-cache regression check),
 exercises in-modal runners (Balance Lab, invasion, all training exports, play tools, simulator,
 export downloads), drives the Species Intel panel (allocator, IV roll, bond, deep duel), cycles
 themes/lang/season/time, switches views, opens the node context menu, fuzzy-searches, runs
-undo/redo ×5, and opens the Ctrl+K command palette. Collects `window.onerror`, jsdom errors, and
+undo/redo ×5, opens the Ctrl+K command palette, then asserts render sanity (nodes positioned
+with content, stylesheets + CSS rules parsed, utility classes applied) and runs a hand-rolled
+a11y lint (inputs labeled, buttons named, images alt'd, modal dialog role). Collects `window.onerror`, jsdom errors, and
 `console.error`; exits non-zero on any failure or runtime error.
 
 jsdom caveats (already handled — don't "fix" them in app code):
@@ -49,7 +60,7 @@ jsdom caveats (already handled — don't "fix" them in app code):
 
 ---
 
-Rules tests: 45 checks (path eval, cycles, schema, balance report incl. rarity pyramid + per-tier
+Rules tests: 68 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
 coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:

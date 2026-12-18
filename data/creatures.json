@@ -22,7 +22,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -162,7 +163,9 @@
       "capability": "Skilled",
       "max_complexity": "traps, snares, stolen weapon kits",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc",
@@ -187,7 +190,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -319,7 +323,9 @@
       "capability": "Simple",
       "max_complexity": "clubs and stolen blades",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold",
@@ -344,7 +350,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -478,7 +485,9 @@
       "capability": "Skilled",
       "max_complexity": "trap lines, snares, pit covers",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cave Spider",
@@ -503,7 +512,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -643,7 +653,9 @@
       "capability": "Crude",
       "max_complexity": "silk rigging and debris bridges",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Skeleton",
@@ -668,7 +680,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -808,7 +821,9 @@
       "capability": "Simple",
       "max_complexity": "uses weapons by rote, never maintains them",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Slime",
@@ -833,7 +848,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -966,7 +982,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Human",
@@ -990,7 +1008,8 @@
       "CON": 5,
       "END": 5,
       "MaxHealth": 60,
-      "MaxStamina": 60
+      "MaxStamina": 60,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Endurance Drills",
@@ -1126,7 +1145,9 @@
       "capability": "Master",
       "max_complexity": "full craft: mechanisms, alchemy, enchanted apparatus",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Archer",
@@ -1147,7 +1168,8 @@
     "base_stats": {
       "DEX": 8,
       "PER": 6,
-      "AGI": 4
+      "AGI": 4,
+      "MaxMana": 10
     },
     "recommended_training": [
       "Train Archery",
@@ -1292,7 +1314,9 @@
       "capability": "Skilled",
       "max_complexity": "bows, arrows, fletching kits",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Beast Tamer",
@@ -1314,7 +1338,8 @@
     "base_stats": {
       "CHA": 8,
       "WIS": 4,
-      "END": 4
+      "END": 4,
+      "MaxMana": 17
     },
     "recommended_training": [
       "Train Beast Taming",
@@ -1460,7 +1485,9 @@
       "capability": "Expert",
       "max_complexity": "taming apparatus, pens, prods, cages",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Hobgoblin",
@@ -1480,7 +1507,8 @@
     "flavor_bio": "Overcoming an elite foe through coordinated hunting pushes a Goblin's frail frame into a taller, battle-hardened Hobgoblin.",
     "base_stats": {
       "STR": 10,
-      "CON": 8
+      "CON": 8,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Survival",
@@ -1616,7 +1644,9 @@
       "capability": "Skilled",
       "max_complexity": "maintained arms, shields, camp fortification",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Goblin Vampire",
@@ -1639,7 +1669,8 @@
     "base_stats": {
       "AGI": 10,
       "ARC": 8,
-      "INT": 6
+      "INT": 6,
+      "MaxMana": 33
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -1802,7 +1833,9 @@
       "capability": "Skilled",
       "max_complexity": "ritual implements, bloodletting tools",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Rotting Goblin",
@@ -1824,7 +1857,8 @@
     "base_stats": {
       "CON": 4,
       "STR": 4,
-      "ARC": 6
+      "ARC": 6,
+      "MaxMana": 21
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -1970,7 +2004,9 @@
       "capability": "Crude",
       "max_complexity": "flings filth and broken debris",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ogre",
@@ -1991,7 +2027,8 @@
     "flavor_bio": "Relentless frontline brawling condenses a Hobgoblin's muscle and bone into the towering, high-impact physique of an Ogre.",
     "base_stats": {
       "STR": 20,
-      "CON": 16
+      "CON": 16,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -2122,7 +2159,9 @@
       "capability": "Crude",
       "max_complexity": "uprooted trees and boulders",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Earth Lord",
@@ -2142,7 +2181,8 @@
     "flavor_bio": "Years of subterranean mining and earth-shaping awaken elemental stone affinity, though incomplete mastery leaves it in a Half-Lord state.",
     "base_stats": {
       "CON": 14,
-      "WIL": 10
+      "WIL": 10,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Mining",
@@ -2287,7 +2327,9 @@
       "capability": "Skilled",
       "max_complexity": "earthworks, shaped stone, water channels",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blood Lord",
@@ -2310,7 +2352,8 @@
     "base_stats": {
       "STR": 24,
       "ARC": 20,
-      "CHA": 16
+      "CHA": 16,
+      "MaxMana": 46
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -2460,7 +2503,9 @@
       "capability": "Expert",
       "max_complexity": "blood-forged mechanisms, altars, chalices",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Forgeguard",
@@ -2480,7 +2525,8 @@
     "flavor_bio": "Hammering ore in volcanic heat until collapsing from exhaustion tempers an Orc's skin against fire and fatigue.",
     "base_stats": {
       "STR": 8,
-      "END": 10
+      "END": 10,
+      "MaxMana": 11
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -2620,7 +2666,9 @@
       "capability": "Expert",
       "max_complexity": "forges, maintains its own harness",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "High Orc",
@@ -2641,7 +2689,8 @@
     "flavor_bio": "A hundred victorious skirmishes weed out sluggish habits, elevating a standard Orc into a disciplined High Orc warrior.",
     "base_stats": {
       "STR": 16,
-      "CON": 14
+      "CON": 14,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -2782,7 +2831,9 @@
       "capability": "Skilled",
       "max_complexity": "war gear, banners, signal drums",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Gaunt Orc",
@@ -2804,7 +2855,8 @@
     "base_stats": {
       "STR": 4,
       "CON": 4,
-      "AGI": 4
+      "AGI": 4,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Survival",
@@ -2949,7 +3001,9 @@
       "capability": "Simple",
       "max_complexity": "scavenged weapons, bone clubs",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Warlord",
@@ -2971,7 +3025,8 @@
     "base_stats": {
       "STR": 22,
       "CHA": 16,
-      "CON": 16
+      "CON": 16,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Leadership",
@@ -3102,7 +3157,9 @@
       "capability": "Expert",
       "max_complexity": "siege craft and command apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Orc Disaster",
@@ -3125,7 +3182,8 @@
     "base_stats": {
       "STR": 32,
       "CON": 32,
-      "WIL": 20
+      "WIL": 20,
+      "MaxMana": 16
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -3275,7 +3333,9 @@
       "capability": "Expert",
       "max_complexity": "weaponized siege engines, war altars",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blood Raid Empress",
@@ -3298,7 +3358,8 @@
     "base_stats": {
       "AGI": 24,
       "ARC": 20,
-      "DEX": 16
+      "DEX": 16,
+      "MaxMana": 46
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -3443,7 +3504,9 @@
       "capability": "Expert",
       "max_complexity": "war machinery and blood-rite engines",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Boar",
@@ -3465,7 +3528,8 @@
     "base_stats": {
       "STR": 14,
       "AGI": 10,
-      "END": 8
+      "END": 8,
+      "MaxMana": 13
     },
     "recommended_training": [
       "Train Fist",
@@ -3615,7 +3679,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ashen Titan",
@@ -3637,7 +3703,8 @@
     "base_stats": {
       "STR": 44,
       "CON": 40,
-      "END": 30
+      "END": 30,
+      "MaxMana": 18
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -3788,7 +3855,9 @@
       "capability": "Crude",
       "max_complexity": "tears up terrain, hurls burning debris",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold Tracker",
@@ -3809,7 +3878,8 @@
     "flavor_bio": "Scouting forest trails early on sharpens a Kobold's senses into a dedicated Tracker class.",
     "base_stats": {
       "PER": 8,
-      "AGI": 8
+      "AGI": 8,
+      "MaxMana": 11
     },
     "recommended_training": [
       "Train Walking",
@@ -3955,7 +4025,9 @@
       "capability": "Skilled",
       "max_complexity": "snares, tracking kits, marker maps",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Kobold Knight",
@@ -3976,7 +4048,8 @@
     "base_stats": {
       "STR": 10,
       "CON": 10,
-      "DEX": 8
+      "DEX": 8,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -4112,7 +4185,9 @@
       "capability": "Skilled",
       "max_complexity": "full harness upkeep, lance and shield",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Scrapyard Kobold",
@@ -4134,7 +4209,8 @@
     "base_stats": {
       "CON": 4,
       "CHA": 4,
-      "LCK": 4
+      "LCK": 4,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Dig",
@@ -4276,7 +4352,9 @@
       "capability": "Expert",
       "max_complexity": "salvaged mechanisms and scrap traps",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Dragonewt",
@@ -4298,7 +4376,8 @@
     "base_stats": {
       "STR": 18,
       "AGI": 16,
-      "CON": 14
+      "CON": 14,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Spearmanship",
@@ -4445,7 +4524,9 @@
       "capability": "Simple",
       "max_complexity": "spears, rudimentary forging",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Storm Wyvern",
@@ -4467,7 +4548,8 @@
     "flavor_bio": "Mastering wind and lightning atop frozen peaks sprouts full wyvern wings on a Dragonewt.",
     "base_stats": {
       "AGI": 28,
-      "INT": 20
+      "INT": 20,
+      "MaxMana": 46
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -4609,7 +4691,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Fairy Dragon",
@@ -4632,7 +4716,8 @@
     "base_stats": {
       "INT": 30,
       "ARC": 28,
-      "AGI": 24
+      "AGI": 24,
+      "MaxMana": 103
     },
     "recommended_training": [
       "Train Alchemy",
@@ -4778,7 +4863,9 @@
       "capability": "Expert",
       "max_complexity": "fey glamours, woven charm-craft",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Kobold",
@@ -4800,7 +4887,8 @@
     "base_stats": {
       "AGI": 16,
       "DEX": 14,
-      "PER": 10
+      "PER": 10,
+      "MaxMana": 13
     },
     "recommended_training": [
       "Train Stealth",
@@ -4946,7 +5034,9 @@
       "capability": "Skilled",
       "max_complexity": "shadow snares, tripwires",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Apex Sky Dragon",
@@ -4968,7 +5058,8 @@
     "base_stats": {
       "STR": 40,
       "INT": 40,
-      "CON": 36
+      "CON": 36,
+      "MaxMana": 78
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -5110,7 +5201,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Trap Weaver",
@@ -5131,7 +5224,8 @@
     "base_stats": {
       "DEX": 8,
       "PER": 6,
-      "INT": 4
+      "INT": 4,
+      "MaxMana": 17
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5277,7 +5371,9 @@
       "capability": "Expert",
       "max_complexity": "elaborate multi-stage trap webs",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Arachnid",
@@ -5298,7 +5394,8 @@
     "flavor_bio": "Hunting exclusively in pitch-black caverns darkens a spider's carapace into soundless shadow chitin.",
     "base_stats": {
       "AGI": 12,
-      "DEX": 12
+      "DEX": 12,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5441,7 +5538,9 @@
       "capability": "Crude",
       "max_complexity": "silk lines and drop-weights",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Blighted Mite",
@@ -5464,7 +5563,8 @@
     "base_stats": {
       "STR": 4,
       "CON": 4,
-      "ARC": 6
+      "ARC": 6,
+      "MaxMana": 21
     },
     "recommended_training": [
       "Train Poison Resistance",
@@ -5601,7 +5701,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Arachne Matriarch",
@@ -5623,7 +5725,8 @@
     "base_stats": {
       "INT": 18,
       "CHA": 16,
-      "DEX": 20
+      "DEX": 20,
+      "MaxMana": 41
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5767,7 +5870,9 @@
       "capability": "Expert",
       "max_complexity": "loom-craft, silk mechanisms",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ironclad Tarantula",
@@ -5788,7 +5893,8 @@
     "flavor_bio": "Burrowing through metallic veins until exhausted fuses iron ore directly into the spider's exoskeleton.",
     "base_stats": {
       "CON": 24,
-      "STR": 18
+      "STR": 18,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Mining",
@@ -5937,7 +6043,9 @@
       "capability": "Simple",
       "max_complexity": "burrow bracing, debris armor",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Gossamer Fae",
@@ -5959,7 +6067,8 @@
     "base_stats": {
       "AGI": 28,
       "INT": 28,
-      "CHA": 20
+      "CHA": 20,
+      "MaxMana": 58
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6102,7 +6211,9 @@
       "capability": "Skilled",
       "max_complexity": "thread glamours, snares of light",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Rift Weaver",
@@ -6124,7 +6235,8 @@
     "base_stats": {
       "ARC": 32,
       "PER": 24,
-      "DEX": 24
+      "DEX": 24,
+      "MaxMana": 64
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6275,7 +6387,9 @@
       "capability": "Master",
       "max_complexity": "stitched spatial apparatus, anchor looms",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Abyssal Silk Empress",
@@ -6297,7 +6411,8 @@
     "base_stats": {
       "ARC": 44,
       "INT": 36,
-      "AGI": 32
+      "AGI": 32,
+      "MaxMana": 138
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6444,7 +6559,9 @@
       "capability": "Expert",
       "max_complexity": "pressure-woven abyssal looms",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Bone Deadeye",
@@ -6464,7 +6581,8 @@
     "flavor_bio": "Drilling firearm aim with steady, unbreathing bone hands turns a Skeleton into a Bone Deadeye.",
     "base_stats": {
       "DEX": 10,
-      "PER": 8
+      "PER": 8,
+      "MaxMana": 11
     },
     "recommended_training": [
       "Train Pistol",
@@ -6611,7 +6729,9 @@
       "capability": "Skilled",
       "max_complexity": "bone bows, bolts, sight markers",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Skeleton Knight",
@@ -6633,7 +6753,8 @@
     "base_stats": {
       "STR": 12,
       "CON": 12,
-      "WIL": 8
+      "WIL": 8,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -6775,7 +6896,9 @@
       "capability": "Skilled",
       "max_complexity": "full arms maintenance by rote",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cracked Rattler",
@@ -6797,7 +6920,8 @@
     "base_stats": {
       "CON": 4,
       "STR": 4,
-      "AGI": 4
+      "AGI": 4,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Self Healing",
@@ -6934,7 +7058,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Dullahan",
@@ -6957,7 +7083,8 @@
     "base_stats": {
       "STR": 20,
       "AGI": 18,
-      "WIL": 16
+      "WIL": 16,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Spearmanship",
@@ -7097,7 +7224,9 @@
       "capability": "Skilled",
       "max_complexity": "blade upkeep and steed tack",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Elder Lich",
@@ -7119,7 +7248,8 @@
     "base_stats": {
       "INT": 28,
       "ARC": 24,
-      "WIS": 16
+      "WIS": 16,
+      "MaxMana": 116
     },
     "recommended_training": [
       "Train Necromancy",
@@ -7267,7 +7397,9 @@
       "capability": "Master",
       "max_complexity": "arcane apparatus, phylactery craft",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Astral Archlich",
@@ -7289,7 +7421,8 @@
     "base_stats": {
       "INT": 36,
       "ARC": 32,
-      "PER": 20
+      "PER": 20,
+      "MaxMana": 118
     },
     "recommended_training": [
       "Train Necromancy",
@@ -7430,7 +7563,9 @@
       "capability": "Master",
       "max_complexity": "planar instruments, star engines",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ashen Reaper",
@@ -7452,7 +7587,8 @@
     "base_stats": {
       "STR": 28,
       "AGI": 28,
-      "ARC": 20
+      "ARC": 20,
+      "MaxMana": 45
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -7601,7 +7737,9 @@
       "capability": "Skilled",
       "max_complexity": "scythe upkeep, ash-rite implements",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ossuary Seraph",
@@ -7623,7 +7761,8 @@
     "base_stats": {
       "WIS": 44,
       "CHA": 36,
-      "WIL": 36
+      "WIL": 36,
+      "MaxMana": 84
     },
     "recommended_training": [
       "Train Self Healing",
@@ -7765,7 +7904,9 @@
       "capability": "Expert",
       "max_complexity": "ossuary architecture, relic apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Alchemical Slime",
@@ -7786,7 +7927,8 @@
     "base_stats": {
       "INT": 6,
       "ARC": 6,
-      "CON": 4
+      "CON": 4,
+      "MaxMana": 29
     },
     "recommended_training": [
       "Train Alchemy",
@@ -7927,7 +8069,9 @@
       "capability": "Simple",
       "max_complexity": "absorbs and reshapes matter crudely",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Giant Slime",
@@ -7948,7 +8092,8 @@
     "flavor_bio": "Simply enduring 100 days in the wild allows a Slime to steadily accumulate mass and resilience.",
     "base_stats": {
       "CON": 16,
-      "END": 12
+      "END": 12,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Self Healing",
@@ -8076,7 +8221,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Foul Sludge",
@@ -8098,7 +8245,8 @@
     "base_stats": {
       "CON": 4,
       "CHA": 4,
-      "AGI": 4
+      "AGI": 4,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -8236,7 +8384,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Quicksilver Ooze",
@@ -8258,7 +8408,8 @@
     "base_stats": {
       "CON": 20,
       "AGI": 16,
-      "WIL": 12
+      "WIL": 12,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -8408,7 +8559,9 @@
       "capability": "Crude",
       "max_complexity": "pseudopod handling of loose objects",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Tidal Ooze",
@@ -8429,7 +8582,8 @@
     "flavor_bio": "Soaking in mana-rich waters lets a Giant Slime merge with oceanic currents and frost.",
     "base_stats": {
       "WIS": 18,
-      "CON": 18
+      "CON": 18,
+      "MaxMana": 41
     },
     "recommended_training": [
       "Train Walking",
@@ -8568,7 +8722,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Abyssal Slime",
@@ -8590,7 +8746,8 @@
     "base_stats": {
       "ARC": 32,
       "CON": 28,
-      "INT": 28
+      "INT": 28,
+      "MaxMana": 106
     },
     "recommended_training": [
       "Train Self Healing",
@@ -8739,7 +8896,9 @@
       "capability": "Crude",
       "max_complexity": "deep-pressure shaping of soft material",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Sapling Slime",
@@ -8760,7 +8919,8 @@
     "flavor_bio": "Befriending a human herbalist in an ancient forest lets moss and healing blossoms symbiotically root inside a Slime.",
     "base_stats": {
       "WIS": 14,
-      "CHA": 12
+      "CHA": 12,
+      "MaxMana": 34
     },
     "recommended_training": [
       "Train Cooking",
@@ -8905,7 +9065,9 @@
       "capability": "Simple",
       "max_complexity": "shapes living wood growth",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Ascended Vanguard",
@@ -8926,7 +9088,8 @@
     "base_stats": {
       "STR": 20,
       "END": 20,
-      "WIL": 20
+      "WIL": 20,
+      "MaxMana": 12
     },
     "recommended_training": [
       "Train Breathing",
@@ -9074,7 +9237,9 @@
       "capability": "Expert",
       "max_complexity": "holy war-gear, reliquary apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Dragon Ascetic",
@@ -9096,7 +9261,8 @@
     "base_stats": {
       "STR": 30,
       "CON": 28,
-      "AGI": 24
+      "AGI": 24,
+      "MaxMana": 14
     },
     "recommended_training": [
       "Train Breathing",
@@ -9244,7 +9410,9 @@
       "capability": "Simple",
       "max_complexity": "staff, prayer beads",
       "notes": "Shapes single-purpose tools (sharpened sticks, clubs, stone blades); a raised specimen keeps and reuses a small kit."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Apostle",
@@ -9267,7 +9435,8 @@
     "base_stats": {
       "AGI": 30,
       "ARC": 28,
-      "DEX": 24
+      "DEX": 24,
+      "MaxMana": 56
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -9414,7 +9583,9 @@
       "capability": "Expert",
       "max_complexity": "ritual blood apparatus",
       "notes": "Builds and operates mechanisms (forges, traps, pulleys, siege gear); raised specimens can run workshops under supervision."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Half Blood Lord",
@@ -9435,7 +9606,8 @@
     "flavor_bio": "Ingesting vampire essence while honing blade work lets a Hobgoblin unlock an incomplete Half Blood Lord form.",
     "base_stats": {
       "STR": 16,
-      "ARC": 14
+      "ARC": 14,
+      "MaxMana": 35
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -9581,7 +9753,9 @@
       "capability": "Skilled",
       "max_complexity": "inherited mechanism aptitude",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Crimson Valkyrie",
@@ -9603,7 +9777,8 @@
     "base_stats": {
       "AGI": 18,
       "ARC": 14,
-      "DEX": 12
+      "DEX": 12,
+      "MaxMana": 35
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -9750,7 +9925,9 @@
       "capability": "Skilled",
       "max_complexity": "weapon maintenance, wing-harness",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Obsidian Colossus",
@@ -9771,7 +9948,8 @@
     "flavor_bio": "Enduring volcanic heat until exhausted fuses obsidian plates into an Orc Warlord's hide.",
     "base_stats": {
       "CON": 32,
-      "STR": 28
+      "STR": 28,
+      "MaxMana": 16
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -9916,7 +10094,9 @@
       "capability": "Crude",
       "max_complexity": "obsidian limbs as improvised tools",
       "notes": "Uses found objects opportunistically (rocks, branches, debris) without shaping them; a raised specimen only learns to pick better objects."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Bone Acolyte",
@@ -9937,7 +10117,8 @@
     "flavor_bio": "Studying forbidden grimoires in a mana-dense crypt awakens spellcasting inside a Skeleton's ribcage.",
     "base_stats": {
       "INT": 14,
-      "ARC": 12
+      "ARC": 12,
+      "MaxMana": 51
     },
     "recommended_training": [
       "Train Necromancy",
@@ -10085,7 +10266,9 @@
       "capability": "Skilled",
       "max_complexity": "bone charms, candle rites",
       "notes": "Prepares and maintains compound tools and weapons (snares, ropes, edged arms); a raised specimen can learn one mechanism tier higher."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Hallowed Lich",
@@ -10107,7 +10290,8 @@
     "base_stats": {
       "WIS": 30,
       "CHA": 24,
-      "INT": 24
+      "INT": 24,
+      "MaxMana": 97
     },
     "recommended_training": [
       "Train Self Healing",
@@ -10254,7 +10438,9 @@
       "capability": "Master",
       "max_complexity": "sacred arcana and reliquary engines",
       "notes": "Designs complex engineered or arcane apparatus (clockworks, alchemy, enchanted devices); rivals mortal master craftsmen."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Shadow Ooze",
@@ -10276,7 +10462,8 @@
     "base_stats": {
       "ARC": 20,
       "AGI": 16,
-      "CON": 16
+      "CON": 16,
+      "MaxMana": 44
     },
     "recommended_training": [
       "Train Stealth",
@@ -10425,7 +10612,9 @@
       "capability": "None",
       "max_complexity": "—",
       "notes": "Cannot manipulate tools; interacts with the world only through raw force or natural weapons. Raising does not change this."
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Worldshaker Titan",
@@ -10447,7 +10636,8 @@
     "base_stats": {
       "STR": 57,
       "CON": 52,
-      "END": 39
+      "END": 39,
+      "MaxMana": 20
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -10589,7 +10779,9 @@
     "tool_use": {
       "capability": "Crude",
       "max_complexity": "tears up terrain, hurls burning debris"
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Empyrean Dragon Sovereign",
@@ -10611,7 +10803,8 @@
     "base_stats": {
       "STR": 52,
       "INT": 52,
-      "CON": 47
+      "CON": 47,
+      "MaxMana": 98
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -10748,7 +10941,9 @@
     "tool_use": {
       "capability": "None",
       "max_complexity": "—"
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Voidlace Matriarch",
@@ -10770,7 +10965,8 @@
     "base_stats": {
       "ARC": 57,
       "INT": 47,
-      "AGI": 42
+      "AGI": 42,
+      "MaxMana": 176
     },
     "recommended_training": [
       "Train Stealth",
@@ -10912,7 +11108,9 @@
     "tool_use": {
       "capability": "Expert",
       "max_complexity": "pressure-woven abyssal looms"
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Sepulcher Archon",
@@ -10934,7 +11132,8 @@
     "base_stats": {
       "WIS": 57,
       "CHA": 47,
-      "WIL": 47
+      "WIL": 47,
+      "MaxMana": 106
     },
     "recommended_training": [
       "Train Necrotic Aura",
@@ -11071,7 +11270,9 @@
     "tool_use": {
       "capability": "Expert",
       "max_complexity": "ossuary architecture, relic apparatus"
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   },
   {
     "species": "Cataclysm Sovereign",
@@ -11093,7 +11294,8 @@
     "base_stats": {
       "STR": 68,
       "INT": 68,
-      "CON": 61
+      "CON": 61,
+      "MaxMana": 124
     },
     "recommended_training": [
       "Train Astral Resonance",
@@ -11230,6 +11432,8 @@
     "tool_use": {
       "capability": "None",
       "max_complexity": "—"
-    }
+    },
+    "prime_example": false,
+    "appearance": ""
   }
 ]

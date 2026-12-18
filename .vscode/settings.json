@@ -3,6 +3,8 @@
     { "fileMatch": ["creatures.json"], "url": "./data/schemas/creatures.schema.json" },
     { "fileMatch": ["evolutions.json"], "url": "./data/schemas/evolutions.schema.json" },
     { "fileMatch": ["skills.json"], "url": "./data/schemas/skills.schema.json" },
-    { "fileMatch": ["equipment.json"], "url": "./data/schemas/equipment.schema.json" }
+    { "fileMatch": ["equipment.json"], "url": "./data/schemas/equipment.schema.json" },
+    { "fileMatch": ["regions.json"], "url": "./data/schemas/regions.schema.json" },
+    { "fileMatch": ["training_definitions.json"], "url": "./data/schemas/training_definitions.schema.json" }
   ]
 }

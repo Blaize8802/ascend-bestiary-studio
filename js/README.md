@@ -1,12 +1,24 @@
 # js/ — Application Code
 
-Four files, loaded in order by `index.html`: `data.js` → `prompts.js` → `rules.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `app.js`.
 
-## data.js — GENERATED, never hand-edit
+## i18n.js — UI chrome strings
 
-`window.ASCEND_DATA = { creatures, evolutions, skills, equipment, trainingDefs, regions, schemas }`,
-written by `tools/build-data.js` from `data/*.json`. Regenerate with `npm run build:data`.
-`schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint + Data Health).
+`window.ASCEND_I18N` holds en/jp tables for the main chrome (view tabs, header menus,
+mode labels, common toasts), a `t(key, fallback)` helper, and `applyChrome($)` which
+re-labels the static header by element id. The app calls `setLang(state.lang)` +
+`applyChrome()` at boot and whenever the language select changes. Extend the tables to
+cover more UI; missing keys fall back to English. Species names localize separately
+via each creature's `names` field.
+
+## data/ — GENERATED, never hand-edit
+
+One file per entity in `js/data/` (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`,
+`training_definitions.js`, `regions.js`, `schemas.js`), each assigning its slice of
+`window.ASCEND_DATA`, written by `tools/build-data.js` from `data/*.json`. Regenerate with
+`npm run build:data`. Splitting keeps diffs reviewable (a skill tweak no longer rewrites a
+17k-line blob). `schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint +
+Data Health).
 
 ## rules.js — pure logic (`window.ASCEND_RULES`)
 
@@ -38,9 +50,13 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
 
 - **State & persistence**: top of the IIFE (`state`), `saveStateLocal()`, `migrateDataset()`,
   `bootIdbRestore()`, IndexedDB fallback, undo/redo (`pushUndoSnapshot()`, `btnUndoShift`).
+  `migrateDataset()` also repairs clone-artifact display names — cloning under a new species
+  key must set `names: { en: <new key>, jp: "" }` (see AGENTS.md).
 - **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
   `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),
-  context menu (`openNodeContextMenu()`).
+  context menu (`openNodeContextMenu()`), edge rearranging (`openEdgeMenu()` right-click:
+  rewire / move species into path / insert / delete — cycle-guarded via
+  `ASCEND_RULES.wouldCreateCycle`, confirm dialog with lore + Ollama lore + tier shift).
 - **Inspector**: `buildBestiaryEntryHtml()` (the Bestiary entry), `speciesIntelHtml()` +
   `bindSpeciesIntel()` (ecology tiles, tool-use tile, intel buttons), allocator/bond/deep-duel
   modals.

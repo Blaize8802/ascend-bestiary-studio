@@ -1,10 +1,11 @@
-/* One-shot deterministic backfill + apex-band expansion (run: node tools/backfill-data.js).
+/* One-shot deterministic backfill + apex-band expansion (run: node tools/backfill-data.js; add --dry-run to preview).
    Fills real data gaps found in the coverage audit; every mutation is idempotent (running
    twice changes nothing). New records carry stat_provenance so their origin stays auditable. */
 const fs = require("fs");
 const path = require("path");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, "../data", f), "utf8"));
-const write = (f, v) => fs.writeFileSync(path.join(__dirname, "../data", f), JSON.stringify(v, null, 2) + "\n");
+const DRY_RUN = process.argv.includes("--dry-run");
+const write = (f, v) => { if (DRY_RUN) return; fs.writeFileSync(path.join(__dirname, "../data", f), JSON.stringify(v, null, 2) + "\n"); };
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 const creatures = read("creatures.json");
@@ -218,4 +219,4 @@ write("evolutions.json", evolutions);
 write("skills.json", skills);
 write("equipment.json", equipment);
 console.log(changes.length ? changes.map(s => "  " + s).join("\n") : "  nothing to do");
-console.log(`backfill complete: ${changes.length} change(s)`);
+console.log(`backfill ${DRY_RUN ? "DRY RUN" : "complete"}: ${changes.length} change(s)${DRY_RUN ? " (no files written)" : ""}`);

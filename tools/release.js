@@ -26,4 +26,9 @@ pkg.version = version;
 fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
 
 console.log(`CHANGELOG [Unreleased] -> [${version}] — ${date}; package.json version -> ${version}`);
-console.log(`Next: review, commit, then: git tag v${version} && git push origin main --tags`);
+try {
+  require("child_process").execSync(`git tag v${version}`, { cwd: root, stdio: "inherit" });
+  console.log(`Created git tag v${version} — after committing: git push origin <branch> --tags`);
+} catch (e) {
+  console.log(`Could not create tag v${version} (already exists or not a git repo?) — tag manually after committing.`);
+}

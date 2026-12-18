@@ -128,6 +128,54 @@ eq("strip: detects remaining base64", R.payloadHasBase64(pruned), false);
 eq("strip: detects base64 when present", R.payloadHasBase64(payload), true);
 eq("strip: does not mutate input", payload.creatures[0].images.length, 2);
 
+// --- wouldCreateCycle
+const chainEvo = [{ source_species: "A", target_species: "B" }, { source_species: "B", target_species: "C" }];
+eq("cycle: shortcut edge is fine", R.wouldCreateCycle(chainEvo, "A", "C"), false);
+eq("cycle: closing edge blocked", R.wouldCreateCycle(chainEvo, "C", "A"), true);
+eq("cycle: transitive closing edge blocked", R.wouldCreateCycle(chainEvo, "B", "A"), true);
+eq("cycle: self-loop blocked", R.wouldCreateCycle([], "X", "X"), true);
+eq("cycle: disjoint edge fine", R.wouldCreateCycle(chainEvo, "C", "D"), false);
+eq("cycle: reverse of existing edge blocked", R.wouldCreateCycle(chainEvo, "B", "A"), true);
+
+// --- Danger rank bands ---
+eq("band: bare rank = Mid", R.dangerBandKey("C"), "C-Mid");
+eq("band: explicit low", R.dangerBandKey("C-Low"), "C-Low");
+eq("band: lowercase tolerated", R.dangerBandKey("s-high"), "S-High");
+eq("band: space separator", R.dangerBandKey("A Mid"), "A-Mid");
+eq("band: unknown falls back", R.dangerBandKey("ZZZ"), "C-Mid");
+eq("band: normalize object", JSON.stringify(R.normalizeDangerRank("b-low")), JSON.stringify({ rank: "B", band: "Low" }));
+{
+  const roster = [];
+  ["D-Low","D-Low","D-Low","D-Low","D-Mid","D-Mid","D-Mid","D-Mid","D-High","D-High","D-High","D-High","C-Mid","C-Mid"].forEach((r, i) => roster.push({ species: "m" + i, danger_rank: r }));
+  const powerOf = c => ({ "D-Low": 100, "D-Mid": 200, "D-High": 300, "C-Mid": 500 }[R.dangerBandKey(c.danger_rank)]);
+  const bands = R.powerBandsByDanger(roster, powerOf);
+  eq("bands: all 24 keys present", Object.keys(bands).length, 24);
+  eq("bands: F defaults exist without F data", JSON.stringify([bands["F-Low"].lo, bands["F-Low"].hi, bands["F-Low"].derivedFrom]), JSON.stringify([40, 70, "default"]));
+  eq("bands: D-Low range keeps min width", JSON.stringify([bands["D-Low"].lo, bands["D-Low"].hi]), JSON.stringify([88, 112]));
+  {
+    // identical-power members must not collapse to a zero-width band (min ±12%)
+    const flat = [1, 2, 3, 4].map(i => ({ species: "f" + i, danger_rank: "B-Mid" }));
+    const fb = R.powerBandsByDanger(flat, () => 250);
+    eq("bands: identical power keeps min width", fb["B-Mid"].lo === 220 && fb["B-Mid"].hi === 280, true);
+  }
+  eq("bands: empty SS band is null", bands["SS-High"], null);
+  eq("bands: SSS default exists without SSS data", JSON.stringify([bands["SSS-Low"].lo, bands["SSS-Low"].hi, bands["SSS-Low"].derivedFrom]), JSON.stringify([650, 900, "default"]));
+  eq("rank: SSS parses before SS", R.normalizeDangerRank("SSS-High").rank, "SSS");
+  eq("rank: SSS band key", R.dangerBandKey("SSS"), "SSS-Mid");
+  eq("band check: in-band creature not flagged", R.dangerBandCheck(roster, powerOf).length, 0);
+  roster.push({ species: "overpower", danger_rank: "D-Low" });
+  roster.push({ species: "underpower", danger_rank: "D-Low" });
+  const power2 = c => c.species === "overpower" ? 400 : c.species === "underpower" ? 10 : powerOf(c);
+  const flagged2 = R.dangerBandCheck(roster, power2);
+  eq("band check: outliers flagged", flagged2.length, 2);
+  eq("band check: direction over", flagged2.find(f => f.species === "overpower").direction, "over");
+  eq("band check: under direction", flagged2.find(f => f.species === "underpower").direction, "under");
+  const small = [{ species: "x", danger_rank: "B" }, { species: "y", danger_rank: "B-Low" }];
+  const sb = R.powerBandsByDanger(small, () => 40);
+  eq("bands: small-n fallback exists", !!(sb["B-Low"] && sb["B-Low"].derivedFrom === "sparse-fallback"), true);
+  eq("bands: small-n window is wide", sb["B-Low"].lo === 20 && sb["B-Low"].hi === 60, true);
+}
+
 console.log(`\n=== RULES UNIT TESTS ===`);
 console.log(`passed: ${pass}`);
 if (fails.length) { console.log(`FAILURES (${fails.length}):`); fails.forEach(f => console.log("  ✗ " + f)); process.exit(1); }

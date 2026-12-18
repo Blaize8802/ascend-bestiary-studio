@@ -4,19 +4,67 @@
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["equip_id", "name", "slot"],
+    "required": [
+      "equip_id",
+      "name",
+      "slot",
+      "danger_rank"
+    ],
     "properties": {
-      "equip_id": { "type": "string", "minLength": 1 },
-      "name": { "type": "string", "minLength": 1 },
-      "slot": { "enum": ["Weapon", "Armor", "Accessory"] },
-      "damage_types": { "type": "array", "items": { "type": "string" } },
-      "physical_damage": { "type": "number", "minimum": 0 },
-      "elemental_damage": { "type": "object" },
-      "status_buildup": { "type": "object" },
-      "defense_bonuses": { "type": "object" },
-      "weight": { "type": "number", "minimum": 0 },
-      "set_bonus": { "type": ["object", "string", "null"] },
-      "notes": { "type": "string" }
+      "equip_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "slot": {
+        "enum": [
+          "Weapon",
+          "Armor",
+          "Accessory"
+        ]
+      },
+      "damage_types": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "physical_damage": {
+        "type": "number",
+        "minimum": 0
+      },
+      "elemental_damage": {
+        "type": "object"
+      },
+      "status_buildup": {
+        "type": "object"
+      },
+      "defense_bonuses": {
+        "type": "object"
+      },
+      "weight": {
+        "type": "number",
+        "minimum": 0
+      },
+      "set_bonus": {
+        "type": [
+          "object",
+          "string",
+          "null"
+        ]
+      },
+      "notes": {
+        "type": "string"
+      },
+      "danger_rank": {
+        "type": "string",
+        "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
+        "default": "F-Low",
+        "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
+      }
     }
   }
 }

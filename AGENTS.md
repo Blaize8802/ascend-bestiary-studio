@@ -12,7 +12,7 @@ commit — see [Documentation maintenance protocol](#documentation-maintenance-p
 ## 1. What this project is
 
 A single-page, no-server studio (open `index.html` in a browser) for designing a Digimon World:
-Next Order-style bestiary: an evolution web of 63 species connected by 56 evolution paths, plus a
+Next Order-style bestiary: an evolution web of 68 species connected by 56 evolution paths, plus a
 codex, skills, equipment, a simulator, data-health linting, and LLM prompt/training-data tooling.
 All world data lives in plain JSON files in `data/`; the app is vanilla JS.
 
@@ -46,27 +46,32 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
 | `js/app.js` | ALL application logic (one IIFE, ~4800 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
-| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report (+ rarity shape), storage pruning, placeholder sigils — no DOM access; also CommonJS for tests | Yes |
-| `js/data.js` | **GENERATED** from `data/*.json` — never hand-edit | No |
+| `js/i18n.js` | UI-chrome string tables (`ASCEND_I18N`: en/jp) + `t()` + `applyChrome()`; extend tables to cover more UI | Yes |
+| `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation, balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
+| `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
+| `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
-| `data/skills.json` | 30 skills | Yes |
-| `data/equipment.json` | 15 items | Yes |
+| `data/skills.json` | 30 skills (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
+| `data/equipment.json` | 15 items (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
+| `sw.js` | Service worker: network-first shell cache for offline Pages use (bump `CACHE` to drop old assets) | Edit with care |
 | `css/tailwind.css` | **GENERATED** by Tailwind CLI — never hand-edit | No |
 | `css/styles.css` | Custom CSS (themes, window-fit, intel panel) | Yes |
-| `tools/build-data.js` | Regenerates `js/data.js`; validates schemas + cross-file references; bundles schemas; writes `docs/coverage.json` | Yes |
+| `tools/build-data.js` | Regenerates `js/data/`; validates schemas, stat ranges (1-255 base / 0-255 defense / tier >= 1 / temp order) + cross-file references; writes `docs/coverage.json` | Yes |
 | `tools/backfill-data.js` | Idempotent data-gap backfill (region_ids, equipment effects) + apex-band expansion; safe to re-run | Yes |
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (79 checks) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (45 checks) | Yes |
-| `test/ux-crawl.js` | jsdom full-UI crawl (113 checks) | Yes |
-| `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push | Edit with care |
+| `test/smoke.js` | jsdom smoke test (217 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, creature/skill/equipment AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (68 checks) | Yes |
+| `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
+| `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
+| `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
+| `docs/ollama.md` | User guide for the AI connects: local Ollama + web (OpenAI-compatible) providers (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |
 | `docs/original-single-file.html` | Historical reference only | Do not edit |
 
 Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (code tour),
@@ -76,17 +81,21 @@ Per-area docs: `data/README.md` (schema + field dictionary), `js/README.md` (cod
 
 ```bash
 npm install
-npm run build:data   # data/*.json -> js/data.js  (REQUIRED after any data/*.json edit)
+npm run build:data   # data/*.json -> js/data/  (REQUIRED after any data/*.json edit)
 npm run build:css    # rebuild css/tailwind.css   (REQUIRED after index.html / class-list changes)
-npm test             # smoke test + rules unit tests; must stay green
+npm test             # smoke test + rules + battle unit tests; must stay green
 npm run test:rules   # unit tests for js/rules.js only
+npm run test:battle  # unit tests for js/battle.js only
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
+npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version
 ```
 
 CI (`.github/workflows/ci.yml`) runs the build, the drift check
-(`git diff --exit-code -- js/data.js css/tailwind.css` — commit generated files or CI fails),
-all tests, and the UX crawl on every push. If CI fails on the drift check, run
+(`git diff --exit-code -- js/data css/tailwind.css` — commit generated files or CI fails),
+and all tests on every push; the UX crawl runs as its own job and is skipped when a
+push/PR touches only docs (README/CHANGELOG/LICENSE/AGENTS.md, `docs/`, `.github/`, `.vscode/`).
+If CI fails on the drift check, run
 `npm run build:data` and/or `npm run build:css` and commit the regenerated files.
 
 ## 5. Common tasks
@@ -104,7 +113,7 @@ migrates every reference in one place. Duplicate names are blocked before the un
 
 ### Add a brand-new creature field (end-to-end checklist)
 1. Add the field to every entry in the relevant `data/*.json`.
-2. `node tools/build-data.js` (regenerates `js/data.js`).
+2. `node tools/build-data.js` (regenerates `js/data/`).
 3. Display it: inspector tiles live in `speciesIntelHtml()` / `buildBestiaryEntryHtml()` in `js/app.js`.
 4. Validate it: add a check in `validateDataset()`.
 5. Teach the prompts: mention it in the file descriptions inside `promptRulesBlock()` (and in the
@@ -140,20 +149,44 @@ Live "Copy Prompt Using X" buttons build their own prompt strings in `openPrompt
 change any of this, keep the sandwich intact: **task header → world rules → template body →
 output contract**.
 
-### Change the Monster Tinder (Ollama direct connect)
-The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks straight to a
-local Ollama server: `GET /api/tags` for the model list, `POST /api/chat` with
-`format: "json"` for drafts. It works like a **deck**: `tinderPump()` keeps
+### Change the Monster Tinder (AI drafts: Ollama or web)
+The toolbar "Monster Tinder" button (`openTinderModal()` in `js/app.js`) talks to a local
+Ollama server or, with the **AI provider** select set to *Web AI*, to any OpenAI-compatible
+endpoint: `ollamaFetch()` (`GET /api/tags` for models, `POST /api/chat` with `format: "json"`
+for drafts) or `webFetch()`/`webChatRaw()` (`GET /models`, `POST /chat/completions`, SSE
+streaming) — `ollamaChat()`/`ollamaChatText()` dispatch on `tinderCfg.provider` so every
+call site (tinder pump, ✦ field buttons, lore regen) works with both. The web API key
+(`tinderCfg.webApiKey`) lives in localStorage only and is stripped from backup exports
+(`delete t.webApiKey`) and preserved across backup imports (`delete inc.webApiKey`). It works like a **deck**: `tinderPump()` keeps
 `state.tinderBacklog` topped up to `TINDER_BACKLOG_TARGET` (2) in the background while you
 review `backlog[0]` — approve/reject/skip advance to the next card automatically; a status
 line shows deck depth + session tally. Two prompt sources: the built-in one-species prompt
 (`tinderPrompt()`), or any AI-Prompts-pack template (`tinderPromptFor()` reuses
 `promptTemplates()`'s filled sandwich; changing the template clears the deck and regenerates).
+A third source is **balance mode** (`tinderCfg.balanceMode`, checkbox in the modal): instead
+of drafting new species it rebalances an existing monster so its power fits its danger-rank
+band — target is the selected card, or a random species with the `tinderRandomTarget`
+checkbox; the prompt carries the derived power ladder (`ASCEND_RULES.powerBandsByDanger`)
+and a same-band peer. Approving a balance draft routes through the normal duplicate →
+side-by-side merge flow. A fourth source is **odd-one-out** (`tinderCfg.oddMode`, checkbox,
+mutually exclusive with balance): the model sees 10 random cards + the power ladder, replies
+`{ odd_one, reason, fix }`, and the verdict renders as a special `oddverdict` card
+(`tinderOddCardHtml()`) whose **Apply fix** button unwraps `fix` into the normal creature
+approve path (side-by-side merge). Every resolved verdict is logged to
+`state.tinderOddLog` (kept in-session, exportable via Export session).
+Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
+treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SSS × Low/Mid/High
+(24 options; F and SSS ship fixed default power bands until real data exists), the editor rank select offers all 24
+options, and Data Health warns when a creature's power falls outside its band.
 Creature prompts carry the **skills catalogue + skill/equipment blueprints**
 (`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
-`tinderSplitCompanions()` splits the reply so companion records queue behind the creature,
-tagged `companionOf` (shown on their cards). Template prompts get **live data auto-attached**
-by `tinderAutoAttach(target)` — species names, a live example entry, the skill registry, live
+`tinderSplitCompanions()` splits the reply so **companion records queue AHEAD of the
+creature** (skills → equipment → creature) so you can settle abilities first: rejecting a
+companion records it in `state.tinderCompanionRejects`, drops the queued creature card, and
+the regenerated prompt carries a "REJECTED ABILITIES — do not include" section; approving a
+companion re-syncs the queued creature (`tinderSyncCompanionCreature()`: `__companionSync`
+banner + `species_skills` gets the approved skill id). Template prompts get **live data auto-attached**
+by `tinderAutoAttach(target)` — species names, a randomly selected Prime Example when available (otherwise the current species), the skill registry, live
 example paths, tags/conditions (handles object-map vs array shapes in `trainingDefs`). Replies
 are classified by `tinderClassify()`; creature previews render through the **real inspector
 HTML** (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open,
@@ -191,7 +224,10 @@ coverage mocks `window.fetch` — see `test/smoke.js`.
 
 ### Change schemas/imports
 `migrateDataset()` and `detectImportPlan()` handle old bundles; bumps bump `schema:` numbers in
-exports. Test with an old-format import if you touch this.
+exports. Test with an old-format import if you touch this. `migrateDataset()` also repairs
+clone-artifact display names (`names.en` matching another species' key) and backfills missing
+`names.en` — the map renders `displayName()` = `names.en`, so any flow that clones a creature
+under a new species key MUST set `names: { en: <new key>, jp: "" }`.
 
 ### Change data shape validation
 `data/schemas/*.schema.json` is the shared contract: `tools/build-data.js` validates every file
@@ -208,13 +244,27 @@ tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
-- Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutByRegion`,
-  `layoutRadial`, `relaxLayout`), `fitToScreen()`
+- Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
+- Stat radars: `RADAR_GROUPS` partitions all `COMBAT_STAT_KEYS` into Body, Mind, and Pools; `renderRadarSvg()` is the shared three-chart renderer for the inspector, Tinder, Balance Lab, and simulator; `radarOverlaySvg()` powers compare; `zRadarSvg()` powers tier-relative z-scores; `printRadarHtml()` powers the field guide. Each axis uses its own roster maximum. Keep duel calculations in `js/battle.js` unchanged when editing these visualizations.
+- Prime Examples: `prime_example` is a user-curated boolean (default false, unlimited); `btnTogglePrimeExample` changes it with undo/autosave; `primeExampleBadgeHtml()` marks the inspector, map, Codex, pins, and exports; `pickTinderShapeExample()` chooses a marked creature before falling back to the current selection. New AI drafts, clones, and variants start unmarked.
+- Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
+  (columns F→SSS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
+  with 4 collision lanes), `layoutByRegion`,
+  `layoutRadial`, `relaxLayout`), `fitToScreen()`; header rank filter (`state.filterRank`,
+  single-select, hides out-of-rank nodes + their edges everywhere `getFilteredCreatures()`
+  feeds); edge interactions (click = insert between,
+  right-click = `openEdgeMenu` → rewire / move species / insert / delete; picking mode
+  `state.rewireCtx` + `rewirePickNode()` dims cycle-creating targets via
+  `ASCEND_RULES.wouldCreateCycle`)
 - Inspector: `buildBestiaryEntryHtml()`, `speciesIntelHtml()` + `bindSpeciesIntel()`,
-  `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`
+  `openAllocatorModal()`, `openBondModal()`, `openDeepDuelModal()`, `openSpeciesSkillsModal()`
+  (Edit Skills checklist over the live skill catalogue)
 - Modals/tools: `openAnalyticsModal`, `openBalanceLabModal`, `openEcosystemLab`,
   `interactionMatrixModal`, `openPlayToolsModal`, `openSimulatorModal`, `openTrainingDataModal`,
-  `openExportCenterModal`, `openPromptsModal`, `openLintModal`
+  `openExportCenterModal`, `openPromptsModal`, `openLintModal`. `openModal()` auto-wraps
+  long `<select>`s with a search box (`enhanceSelects()`); `bindOllamaField()` +
+  `ollamaMiniBtnHtml()` add ✦ Ollama fill buttons to editable text fields (edit entry,
+  notes, skill/equipment editors, path lore).
 - Training data: `sftRecords()`, `dpoPairs()`, `negativeExamples()`, `critiquePrompt()`,
   `evalSplit()`, `promptHash()`
 - Prompts: `promptRulesBlock()`, `outputContract()`, `promptTemplates()`, `TEMPLATE_USES`,

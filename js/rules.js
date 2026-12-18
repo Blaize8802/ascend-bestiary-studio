@@ -8,7 +8,7 @@
 
   // Deterministic placeholder sigil: every imageless species gets a stable, unique-feeling
   // emblem derived from its name — same species, same sigil, everywhere it renders.
-  function placeholderSigil(name) {
+  function sigilShape(name) {
     const h = djb2(String(name || "??"));
     const shapes = [
       // horned skull-ring
@@ -25,7 +25,31 @@
       `<path d="M24 10h16l8 16-16 36-16-36z"/><path d="M24 24h16M22 34h20M26 44h12"/>`,
     ];
     const rings = h % 3;
-    return `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[h % shapes.length]}${rings === 1 ? '<circle cx="32" cy="32" r="28" opacity="0.4"/>' : rings === 2 ? '<path d="M32 3l7 7-7 7-7-7z" opacity="0.4"/>' : ""}</svg>`;
+    return { shape: shapes[h % shapes.length], ring: rings === 1 ? '<circle cx="32" cy="32" r="28" opacity="0.4"/>' : rings === 2 ? '<path d="M32 3l7 7-7 7-7-7z" opacity="0.4"/>' : "" };
+  }
+  function placeholderSigil(name) {
+    const { shape, ring } = sigilShape(name);
+    return `<svg viewBox="0 0 64 64" class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shape}${ring}</svg>`;
+  }
+
+  // Deterministic placeholder portrait as an SVG data-URI: same species → same portrait,
+  // different species → different hue/pattern/emblem. Used when a creature has no images.
+  function placeholderPortraitDataUri(name, tier) {
+    const h = djb2(String(name || "??"));
+    const salt = (h >> 7) + (Number(tier) || 1) * 37;
+    const hue = (h + salt) % 360, hue2 = (hue + 40 + ((h >> 4) % 80)) % 360;
+    const patterns = [
+      `<circle cx="14" cy="12" r="2" fill="rgba(255,255,255,0.25)"/><circle cx="50" cy="16" r="1.6" fill="rgba(255,255,255,0.2)"/><circle cx="12" cy="50" r="1.8" fill="rgba(255,255,255,0.2)"/><circle cx="54" cy="52" r="2.2" fill="rgba(255,255,255,0.25)"/>`,
+      `<path d="M0 52h64M0 56h64" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>`,
+      `<path d="M0 0l64 64M64 0L0 64" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>`,
+    ];
+    const stars = Array.from({ length: Math.min(3, Math.max(0, Math.ceil((Number(tier) || 1) / 2.4))) }, (_, i) => `<text x="${8 + i * 12}" y="58" font-size="9" fill="rgba(255,255,255,0.65)">★</text>`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`
+      + `<defs><radialGradient id="g" cx="30%" cy="25%" r="90%"><stop offset="0%" stop-color="hsl(${hue},55%,26%)"/><stop offset="100%" stop-color="hsl(${hue2},60%,13%)"/></radialGradient></defs>`
+      + `<rect width="64" height="64" fill="url(#g)"/>`
+      + `<g transform="translate(16,12) scale(0.5)" fill="none" stroke="hsl(${hue},80%,72%)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">${sigilShape(name).shape}</g>`
+      + patterns[h % patterns.length] + stars + `</svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
   function evalSplit(c) { return djb2(c.species) % 10 === 0; }
 
@@ -88,6 +112,22 @@
     }
     [...adj.keys()].forEach(n => { if (!color.get(n)) dfs(n); });
     return cycles;
+  }
+
+  // Would adding an edge src→tgt create a cycle? True iff tgt can already reach src (or src===tgt).
+  function wouldCreateCycle(evolutions, src, tgt) {
+    if (src === tgt) return true;
+    const adj = new Map();
+    evolutions.forEach(p => { if (!adj.has(p.source_species)) adj.set(p.source_species, []); adj.get(p.source_species).push(p.target_species); });
+    const seen = new Set(), queue = [tgt];
+    while (queue.length) {
+      const n = queue.shift();
+      if (n === src) return true;
+      if (seen.has(n)) continue;
+      seen.add(n);
+      (adj.get(n) || []).forEach(m => { if (!seen.has(m)) queue.push(m); });
+    }
+    return false;
   }
 
   // Species that can never be reached by evolving: not Tier 1 and no path chain back to one.
@@ -160,6 +200,37 @@
     return false;
   }
 
+  // Deterministic PRNG (mulberry32) so a seed reproduces the same Monte Carlo season.
+  function seededRandom(seed) {
+    let t = (Number(seed) || 0) >>> 0;
+    return function () {
+      t = (t + 0x6D2B79F5) >>> 0;
+      let x = Math.imul(t ^ (t >>> 15), t | 1);
+      x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Stat range rules shared by the live lint and the build: 1-255 base stats, 0-255 defense, tier >= 1.
+  function statRangeIssues(creatures) {
+    const out = [];
+    (creatures || []).forEach(c => {
+      Object.entries(c.base_stats || {}).forEach(([k, v]) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) out.push(`${c.species}: base stat ${k} is not a number (${JSON.stringify(v)})`);
+        else if (n < 1 || n > 255) out.push(`${c.species}: base stat ${k}=${n} outside the 1-255 range`);
+      });
+      Object.entries(c.defense_stats || {}).forEach(([k, v]) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) out.push(`${c.species}: defense stat ${k} is not a number (${JSON.stringify(v)})`);
+        else if (n < 0 || n > 255) out.push(`${c.species}: defense stat ${k}=${n} outside the 0-255 range`);
+      });
+      const t = Number(c.tier);
+      if (!Number.isFinite(t) || t < 1) out.push(`${c.species}: tier ${c.tier} is below the minimum of 1`);
+    });
+    return out;
+  }
+
   // Balance report: per-tier stat distribution + in/out degrees per species.
   function balanceReport(creatures, evolutions, powerOf) {
     const tiers = {}, indeg = {}, outdeg = {};
@@ -223,12 +294,94 @@
     return (payload.creatures || []).some(c => (c.images || []).some(src => typeof src === "string" && src.startsWith("data:")));
   }
 
+  // --- Danger rank + sub-band system (H: similar rank = similar power) ---
+  // Each of the eight danger ranks (F…SSS) splits into Low / Mid / High, giving a
+  // 24-step power ladder. Tier stays evolution progress; the rank+band carries power.
+  const DANGER_RANKS = ["F", "D", "C", "B", "A", "S", "SS", "SSS"];
+  const DANGER_BANDS = ["Low", "Mid", "High"];
+  // "C" → { rank: "C", band: "Mid" }; "C-High" → { rank: "C", band: "High" }
+  function normalizeDangerRank(rank) {
+    const s = String(rank || "").trim();
+    const m = s.match(/^(SSS|SS|F|D|C|B|A|S)(?:[-_ ]?(Low|Mid|High))?$/i);
+    if (!m) return { rank: "C", band: "Mid" };
+    return { rank: m[1].toUpperCase(), band: m[2] ? m[2][0].toUpperCase() + m[2].slice(1).toLowerCase() : "Mid" };
+  }
+  function dangerBandKey(rank) {
+    const n = normalizeDangerRank(rank);
+    return `${n.rank}-${n.band}`;
+  }
+  function dangerLabel(rank) { return dangerBandKey(rank); }
+
+  // Expected power range per rank+band, derived from the live dataset:
+  // n >= 3 → IQR whiskers (p25 − 1.5·IQR … p75 + 1.5·IQR);
+  // n < 3 → generous ±50% window around the band's own median (too little data
+  // to judge — we would rather under-flag than nag).
+  function powerBandsByDanger(creatures, powerOf) {
+    const groups = new Map();
+    (creatures || []).forEach(c => {
+      const key = dangerBandKey(c && c.danger_rank);
+      const p = Number(powerOf(c));
+      if (!Number.isFinite(p)) return;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(p);
+    });
+    const q = (arr, f) => {
+      const s = [...arr].sort((a, b) => a - b);
+      const i = (s.length - 1) * f, lo = Math.floor(i), hi = Math.ceil(i);
+      return s.length ? s[lo] + (s[hi] - s[lo]) * (i - lo) : 0;
+    };
+    const medianOf = arr => q(arr, 0.5);
+    const bands = {};
+    DANGER_RANKS.forEach(r => DANGER_BANDS.forEach(b => { bands[`${r}-${b}`] = null; }));
+    groups.forEach((vals, key) => {
+      const n = vals.length, med = medianOf(vals);
+      let lo, hi;
+      if (n >= 3) {
+        const p25 = q(vals, 0.25), p75 = q(vals, 0.75), iqr = p75 - p25;
+        lo = Math.max(0, p25 - 1.5 * iqr); hi = p75 + 1.5 * iqr;
+      } else {
+        lo = Math.max(0, med * 0.5); hi = med * 1.5;
+      }
+      // A band whose members have near-identical power would otherwise collapse to a
+      // zero-width range and flag every sibling — always keep ±12% around the median.
+      const floor = med * 0.88, ceil = med * 1.12;
+      lo = Math.min(lo, floor); hi = Math.max(hi, ceil);
+      bands[key] = { count: n, median: Math.round(med), lo: Math.round(lo), hi: Math.round(hi), derivedFrom: n >= 3 ? "band" : "sparse-fallback" };
+    });
+    // F and SSS have no roster history yet: ship fixed boundary windows so both ends
+    // of the ladder are checkable from day one. Real roster data always overrides them.
+    const DEFAULT_BANDS = {
+      "F-Low": [40, 70], "F-Mid": [55, 90], "F-High": [75, 115],
+      "SSS-Low": [650, 900], "SSS-Mid": [800, 1100], "SSS-High": [1000, 1400]
+    };
+    ["F", "SSS"].forEach(rank => DANGER_BANDS.forEach(b => {
+      const key = `${rank}-${b}`;
+      if (!bands[key]) { const [lo, hi] = DEFAULT_BANDS[key]; bands[key] = { count: 0, median: Math.round((lo + hi) / 2), lo, hi, derivedFrom: "default" }; }
+    }));
+    return bands;
+  }
+  function dangerBandCheck(creatures, powerOf) {
+    const bands = powerBandsByDanger(creatures, powerOf);
+    const out = [];
+    (creatures || []).forEach(c => {
+      const b = bands[dangerBandKey(c && c.danger_rank)];
+      if (!b) return;
+      const p = Number(powerOf(c));
+      if (!Number.isFinite(p)) return;
+      if (p > b.hi) out.push({ species: c.species, danger_rank: dangerBandKey(c.danger_rank), power: Math.round(p), expected: [b.lo, b.hi], direction: "over" });
+      else if (p < b.lo) out.push({ species: c.species, danger_rank: dangerBandKey(c.danger_rank), power: Math.round(p), expected: [b.lo, b.hi], direction: "under" });
+    });
+    return out;
+  }
+
   const ASCEND_RULES = {
     djb2, evalSplit, condMet, evaluatePath,
-    findEvolutionCycles, findUnreachableSpecies,
+    findEvolutionCycles, wouldCreateCycle, findUnreachableSpecies,
     inferSchema, validateAgainstSchema,
-    balanceReport, stripForLocal, payloadHasBase64,
-    placeholderSigil
+    balanceReport, statRangeIssues, seededRandom, stripForLocal, payloadHasBase64,
+    placeholderSigil, placeholderPortraitDataUri,
+    DANGER_RANKS, DANGER_BANDS, normalizeDangerRank, dangerBandKey, dangerLabel,
+    powerBandsByDanger, dangerBandCheck
   };
   if (typeof module !== "undefined" && module.exports) module.exports = ASCEND_RULES;
   root.ASCEND_RULES = ASCEND_RULES;

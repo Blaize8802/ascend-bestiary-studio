@@ -1,8 +1,21 @@
 # ASCEND Bestiary, Skills, Equipment & Evolution Studio
 
+[![CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml)
+[![Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml)
+[![Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml)
+
 A single-page studio for designing a Digimon World: Next Order-style bestiary: an evolution web,
 codex book, skills compendium, equipment armory, an evolution simulator, data-health linting,
 and live LLM prompt templates — all driven by plain JSON data files.
+
+**Workflow status:**
+
+| Workflow | Runs | What it checks |
+|---|---|---|
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 68 rules tests, 217-check smoke test, 122-check UX crawl (crawl skipped for docs-only changes) |
+| [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
+| [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
+
 
 **Live demo:** [blaize8802.github.io/ascend-bestiary-studio](https://blaize8802.github.io/ascend-bestiary-studio/) (deployed from `main` by GitHub Pages)
 
@@ -42,16 +55,16 @@ css/fonts.css               self-hosted Cinzel + Inter @font-face
 css/styles.css              custom styles (rarity/tier accents, minimap, print, light theme)
 fonts/                      woff2 files (Cinzel 600-800, Inter 400-700)
 js/app.js                   all application logic (IIFE)
-js/data.js                  GENERATED from data/*.json — do not edit
+js/data/                    GENERATED from data/*.json (one file per entity) — do not edit
 js/prompts.js               the LLM prompt pack (constant)
-data/creatures.json         source of truth: 63 species
+data/creatures.json         source of truth: 68 species
 data/evolutions.json        56 evolution paths
 data/skills.json            20 skills
 data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
-tools/build-data.js         regenerates js/data.js from data/
-test/smoke.js               jsdom smoke test (44 checks)
+tools/build-data.js         regenerates js/data/ from data/
+test/smoke.js               jsdom smoke test (217 checks)
 test/ux-crawl.js            jsdom full-UI crawl (113 checks)
 docs/original.html          the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)
@@ -61,7 +74,7 @@ AGENTS.md                   guide for LLM coding assistants (read first)
 
 ```bash
 npm install          # dev deps: tailwindcss, jsdom
-npm run build        # regenerate js/data.js + css/tailwind.css
+npm run build        # regenerate js/data/ + css/tailwind.css
 npm test             # jsdom smoke test (boots the app, clicks through the UI)
 ```
 
@@ -94,7 +107,8 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 - Fuzzy search across stats, skills, defenses; clone creature; inline species-bio editing; image galleries
 
 **Visual**
-- Stat radar chart (base vs. skill-boosted totals) on every entry
+- Three side-by-side Body, Mind, and Pools stat radars on every entry; each stat uses its own roster-max scale, with base vs. skill-boosted overlays. The same groups appear in compare, tier z-score, Tinder, print/field guide, Balance Lab, and simulator previews.
+- Unlimited, user-curated Prime Examples: mark any species from its inspector, persist the flag in backups, and see badges in the web, Codex, pickers, pinned strip, Tinder, card/field-guide/snapshot exports, and roster CSV. Tinder prefers a randomly selected Prime Example as its shape reference.
 - Tier color accents on web nodes; legend panel; edge draw animation on layout/insert
 - Empty states for filtered lists; Fallen Gallery view; print stylesheet; experimental light theme
 
@@ -128,7 +142,7 @@ checks without asking the data owner.
 
 **Data model (schema 3, auto-migrating)**
 - `data/regions.json`: 9 regions mapped to climate zones, with adjacency for migration
-- Creatures: `names` (EN/JP with toolbar language switcher, EN fallback), `region_ids`, `growth_curve`, seasonal `migration`, `notes`, `starred` bookmarks
+- Creatures: `names` (EN/JP with toolbar language switcher, EN fallback), `region_ids`, `growth_curve`, seasonal `migration`, `notes`, `starred` bookmarks, `prime_example` (user-curated Prime Example flag)
 - Skills: `requires[]` prerequisites on 10 advanced skills; equipment: `set_bonus` (Obsidian Bulwark); trainingDefs: damage-affinity matrix, rarity weights, age-stage defaults
 - Importing a schema-2 bundle or old localStorage save auto-migrates; new bundles export as schema 3
 
@@ -144,7 +158,7 @@ checks without asking the data owner.
 
 **Stat system**
 - Every species carries a `climate` block (`temp_min_c`, `temp_max_c`, `zone` — 9 zones from polar to volcanic) derived from habitat/tags; shown on the inspector's ecology grid and used by the encounter generator
-- Radar charts show all 15 stats for every species (missing stats render at 0) and each axis caps at the highest known value in that stat across the roster, so shapes stop being distorted by one extreme creature; Health/Stamina/Mana are weighted at 1/10 on the shape so survival pools don't flatten the offensive profile
+- Stat profiles are split into three side-by-side radars: Body (STR/DEX/AGI/CON/END/LCK), Mind (INT/WIS/WIL/PER/CHA/ARC), and Pools (MaxHealth/MaxStamina/MaxMana). Each axis uses its own stat's roster maximum, so one extreme stat cannot flatten unrelated axes; base and skill-boosted shapes are overlaid. The groups are reused in the inspector, Tinder preview, compare overlay, tier z-score panel, printable field guide, Balance Lab, and simulator. This is presentation only; duel combat calculations are unchanged.
 - Power score, stat percentiles vs. the roster, tier-Z (how strong for its tier), difficulty stars, defense profile classification, and a climate-range tile on every inspector
 - **Stat Analytics modal**: damage-type coverage matrix (10 types × roster), defensive cluster grouping, stat histograms, milestone chains, near-duplicate detection (cosine > 0.995)
 

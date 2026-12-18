@@ -187,6 +187,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const appearanceResult = await w.__rearrangeTest.draftAppearanceProfile("Rotting Goblin", [], async () => JSON.stringify({appearance:"A compact goblinoid with a broad ribcage, short forearms, mottled olive hide, asymmetrical ears, a sloped brow, and coarse ridges along the shoulders."}));
   appearanceResult.appearance.includes("broad ribcage") ? ok("Appearance parser validates the physical description only") : fail("appearance profile parser failed");
   const promptSettings = w.__rearrangeTest.getPromptAspectSettings();
+  const profileNames = w.__rearrangeTest.getPromptContextProfiles().map(p=>p.name);
+  ["Strict Natural History","Fantasy Bestiary","Evolution-Focused","Artistic Interpretation"].every(name=>profileNames.includes(name)) && w.__rearrangeTest.getPromptProfileExport().schema===1
+    ? ok("built-in reusable context profiles and separate profile export package are available") : fail("built-in profiles or profile export package missing");
+  w.__rearrangeTest.setPromptAspectModeForTest("full","danger_rank","ignore","Rotting Goblin");
+  const speciesOverride = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin","full");
+  !speciesOverride.explicitly_mention.danger_rank && !speciesOverride.influence_only.danger_rank && !speciesOverride.automatic.danger_rank
+    ? ok("species-level context overrides take precedence over shared defaults") : fail("species-specific prompt override failed");
+  w.__rearrangeTest.setPromptAspectModeForTest("full","danger_rank","influence","Rotting Goblin");
+  const analysisContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin","analysis");
+  analysisContext.explicitly_mention.base_stats && analysisContext.explicitly_mention.defense_stats
+    ? ok("Species Analysis context includes selected stats and defenses") : fail("analysis context defaults missing stats and defense data");
+  const customAspect = w.__rearrangeTest.registerPromptCustomAspectForTest("Field Guide Notes","Author notes");
+  customAspect?.key && w.__rearrangeTest.getPromptAspectSettings().full[customAspect.key]==="ignore"
+    ? ok("user-defined aspects register with safe Ignore defaults") : fail("custom aspect registration failed");
   const irrelevantAppearanceContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "appearance");
   !irrelevantAppearanceContext.explicitly_mention.diet && !irrelevantAppearanceContext.influence_only.diet && !irrelevantAppearanceContext.automatic.diet && !irrelevantAppearanceContext.influence_only.behavior
     ? ok("unconfigured aspects default to Ignore instead of silently entering prompt context") : fail("unconfigured prompt aspects were not safely excluded by default");
@@ -1296,15 +1310,27 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const beforeCreatureGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
     editCreatureButton.click(); await sleep(40);
     const mainEditor = d.getElementById("ecProfEditor");
-    const promptContextButtons = ["btnAppearanceContext","btnBioContext","btnFullArtworkContext","btnPortraitArtworkContext","btnDetailedArtworkContext"];
-    const promptContextUiReady = promptContextButtons.every(id => !!d.getElementById(id)) && !!d.getElementById("ecFullArtworkContextPanel");
+    const promptContextButtons = ["btnAppearanceContext","btnBioContext","btnFullArtworkContext","btnPortraitArtworkContext","btnDetailedArtworkContext","btnAnalysisContext"];
+    const promptContextUiReady = promptContextButtons.every(id => !!d.getElementById(id)) && !!d.getElementById("ecFullArtworkContextPanel") && !!d.getElementById("ecAnalysisContextPanel");
     if (promptContextUiReady) {
       d.getElementById("btnFullArtworkContext").click();
       const promptPanel = d.getElementById("ecFullArtworkContextPanel");
       const rankControl = promptPanel.querySelector('[data-aspect-mode="danger_rank"]');
-      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank")
-        ? ok("each species prompt exposes searchable aspect context controls with recommended defaults")
-        : fail("prompt aspect settings panel missing expected default controls");
+      const profiles = promptPanel.querySelector("[data-profile-select]");
+      const batchInput = promptPanel.querySelector("[data-batch-names]");
+      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank") && profiles?.options.length >= 8
+        ? ok("prompt context panel exposes grouped aspects and built-in profiles")
+        : fail("prompt aspect settings panel missing recommended defaults or profiles");
+      batchInput.value = "Goblin, Species That Does Not Exist";
+      promptPanel.querySelector("[data-batch-preview]").click();
+      promptPanel.querySelector("[data-batch-apply]").disabled && promptPanel.querySelector("[data-batch-result]").textContent.includes("missing")
+        ? ok("batch context application requires a successful species validation preview") : fail("batch context validation did not block an invalid species");
+      promptPanel.querySelector("[data-preview]").click();
+      promptPanel.querySelector("[data-preview-text]").textContent.includes("prompt")
+        ? ok("context panel previews the exact prompt and structured context payload") : fail("exact prompt preview was not rendered");
+      promptPanel.querySelector("[data-export]").click();
+      let exportValid = false; try { exportValid = JSON.parse(promptPanel.querySelector("[data-profile-json]").value).schema === 1; } catch (err) {}
+      exportValid ? ok("context profiles can be exported independently as JSON") : fail("separate profile export did not produce a valid package");
       d.getElementById("btnFullArtworkContext").click();
     } else fail("one or more prompt context settings buttons/panels are missing");
     const racialRow = mainEditor?.querySelector('[data-prof-tag-row][data-tag="Racial"]');

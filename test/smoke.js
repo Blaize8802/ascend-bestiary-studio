@@ -168,9 +168,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnViewSkills").click(); await sleep(30);
   d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === w.ASCEND_DATA.skills.length ? ok(`skills view renders ${w.ASCEND_DATA.skills.length} skills`) : fail("skills list wrong");
   const selectedPrimeSkillId = w.__rearrangeTest.selectedSkillId();
-  const primeToggle = d.getElementById("btnTogglePrimeSkill");
-  if (primeToggle && selectedPrimeSkillId) {
-    primeToggle.click(); await sleep(40);
+  const skillPrimeToggle = d.getElementById("btnTogglePrimeSkill");
+  if (skillPrimeToggle && selectedPrimeSkillId) {
+    skillPrimeToggle.click(); await sleep(40);
     w.__rearrangeTest.getSkillRecord(selectedPrimeSkillId)?.prime_example === true
       ? ok("skill detail Prime button marks the selected skill as a curated example")
       : fail("skill Prime button did not update the selected skill");
@@ -191,6 +191,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     w.__rearrangeTest.setPrimeSkillForTest(primeOtherId, false);
     w.__rearrangeTest.setPrimeSkillForTest(primeTargetId, false);
     d.getElementById("btnTogglePrimeSkill")?.click(); await sleep(40);
+    w.__rearrangeTest.saveStateLocal();
   } else fail("skill detail Prime button is missing");
   $("btnViewEquip").click(); await sleep(30);
   d.querySelectorAll("#equipIndexList .eq-idx-btn").length === w.ASCEND_DATA.equipment.length ? ok(`equipment view renders ${w.ASCEND_DATA.equipment.length} items`) : fail("equipment list wrong");

@@ -577,6 +577,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ? ok("creature editor uses grouped defense-stat pickers instead of JSON")
       : fail("creature defense picker missing or raw JSON remains");
     const ecRoot = d.getElementById("ecDefs");
+    clearMenu("ecDefs");
     ecRoot.querySelector("[data-kv-add]").click();
     const ecRow = ecRoot.querySelector("[data-kv-rows] [data-kv-row]:last-child");
     ecRow.querySelector("[data-kv-key]").value = "Physical DEF";
@@ -596,6 +597,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.querySelector("#epCombat [data-kv-add]") && d.querySelector("#epDef [data-kv-add]") && !d.querySelector("#epCombat textarea")
       ? ok("evolution editor uses stat and defense threshold pickers instead of JSON")
       : fail("evolution threshold pickers missing or raw JSON remains");
+    clearMenu("epDef");
     const addThreshold = (rootId, key, value) => {
       const root = d.getElementById(rootId);
       root.querySelector("[data-kv-add]").click();

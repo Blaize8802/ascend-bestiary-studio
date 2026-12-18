@@ -101,8 +101,8 @@ function migrateDataset(p) {
       if (c.names.en !== c.species && speciesKeys.has(c.names.en.toLowerCase())) c.names.en = c.species;
     });
   }
-  if (!Array.isArray(p.titles)) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
-  if (!Array.isArray(p.specimenRecords)) p.specimenRecords = [];
+  if (!Array.isArray(p) && !Array.isArray(p.titles)) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
+  if (!Array.isArray(p) && !Array.isArray(p.specimenRecords)) p.specimenRecords = [];
   const specimenIds = new Set();
   p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
     r.specimen_id = String(r.specimen_id || (creatureSlug(r.species) + "-legacy-" + (i + 1)));
@@ -3348,26 +3348,38 @@ function handleImportFiles(files) {
   const merged = { schema:4, creatures: [], evolutions: [], skills: [], equipment: [], titles: [], specimenRecords: [] };
   const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set(), titles: new Set(), specimenRecords: new Set() };
   const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: r => r.specimen_id };
-  files.forEach(f => {
-    const r = new FileReader();
-    r.onload = () => {
+  const addRecords = (kind, records) => (records || []).forEach(record => {
+    const key = keyOf[kind](record);
+    if (key && !seen[kind].has(key)) { seen[kind].add(key); merged[kind].push(record); }
+  });
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = () => {
       try {
-        const d = JSON.parse(r.result);
-        migrateDataset(d);
-        if (Array.isArray(d.creatures)) d.creatures.forEach(c => { const k = keyOf.creatures(c); if (k && !seen.creatures.has(k)) { seen.creatures.add(k); merged.creatures.push(c); } });
-        if (Array.isArray(d.evolutions)) d.evolutions.forEach(e => { const k = keyOf.evolutions(e); if (k && !seen.evolutions.has(k)) { seen.evolutions.add(k); merged.evolutions.push(e); } });
-        if (Array.isArray(d.skills)) d.skills.forEach(s => { const k = keyOf.skills(s); if (k && !seen.skills.has(k)) { seen.skills.add(k); merged.skills.push(s); } });
-        if (Array.isArray(d.equipment)) d.equipment.forEach(eq => { const k = keyOf.equipment(eq); if (k && !seen.equipment.has(k)) { seen.equipment.add(k); merged.equipment.push(eq); } });
-        if (Array.isArray(d.titles)) d.titles.forEach(t => { const k=keyOf.titles(t); if(k&&!seen.titles.has(k)){seen.titles.add(k);merged.titles.push(t);} });
-        if (Array.isArray(d.specimenRecords)) d.specimenRecords.forEach(r => { const k=keyOf.specimenRecords(r); if(k&&!seen.specimenRecords.has(k)){seen.specimenRecords.add(k);merged.specimenRecords.push(r);} });
-        if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
-      } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
+        const data = JSON.parse(reader.result);
+        if (Array.isArray(data)) {
+          const first = data[0] || {};
+          if ("species" in first) addRecords("creatures", migrateDataset({ creatures:data }).creatures);
+          else if ("source_species" in first) addRecords("evolutions", data);
+          else if ("skill_id" in first) addRecords("skills", data);
+          else if ("equip_id" in first) addRecords("equipment", data);
+          else if ("title_id" in first) addRecords("titles", data);
+          else if ("specimen_id" in first) addRecords("specimenRecords", migrateDataset({ specimenRecords:data }).specimenRecords);
+        } else if (data && typeof data === "object") {
+          migrateDataset(data);
+          ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(kind => {
+            if (Array.isArray(data[kind])) addRecords(kind, data[kind]);
+          });
+          if (data.trainingDefs) merged.trainingDefs = data.trainingDefs;
+          if (Array.isArray(data.regions)) merged.regions = data.regions;
+        }
+      } catch (err) { showToast(`Failed to parse ${file.name}.`, "error"); }
       if (++done === files.length) {
-        const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length + merged.titles.length + merged.specimenRecords.length;
+        const total = ["creatures","evolutions","skills","equipment","titles","specimenRecords"].reduce((sum,kind)=>sum+merged[kind].length,0);
         total ? openImportDiffModal(merged) : showToast("No importable datasets found in those files.", "error");
       }
     };
-    r.readAsText(f);
+    reader.readAsText(file);
   });
 }
 
@@ -4461,7 +4473,6 @@ function openSimulatorModal() {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-1.5 max-h-40 overflow-y-auto">${state.skills.map(s => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simSkill accent-amber-400" value="${escapeHtml(s.skill_id)}" ${(cur.species_skills || []).some(e => e.skill_id === s.skill_id) ? "checked" : ""}/> ${escapeHtml(s.name)}</label>`).join("")}</div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-2 max-h-36 overflow-y-auto">${Object.keys(state.trainingDefs.special_conditions || {}).map(sc => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simCond accent-emerald-400" value="${escapeHtml(sc)}"/> ${escapeHtml(sc)}</label>`).join("")}</div>
     </details>
-    <div class="flex flex-wrap items-end gap-2 text-xs mb-2"><label class="text-slate-400">Save individual as <input id="simSpecimenName" type="text" value="${escapeHtml(cur.species)} specimen" class="w-44 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><button id="btnSimSaveSpecimen" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Save specimen profile</button></div>
     <div class="flex flex-wrap items-end gap-2 text-xs mb-2"><label class="text-slate-400">Save individual as <input id="simSpecimenName" type="text" value="${escapeHtml(cur.species)} specimen" class="w-44 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><button id="btnSimSaveSpecimen" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Save specimen profile</button></div>
     <div class="flex flex-wrap gap-2 text-xs">
       <button id="btnSimLifecycle" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Project Lifecycle (day-by-day)</button>

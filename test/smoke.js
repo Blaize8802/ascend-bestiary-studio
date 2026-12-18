@@ -110,7 +110,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   }
   const loreNote = $("inspectorContent").querySelector(".species-bio .species-lore-note");
   loreNote && loreNote.textContent.includes("Common in the wild: harsh neglect") &&
-    loreNote.querySelector(".italic") &&
+    loreNote.querySelector(".species-lore-text") &&
+    uiCss.includes(".species-lore-note {") &&
+    uiCss.includes(".species-lore-label {") &&
     !loreNote.classList.contains("rounded-lg") &&
     !loreNote.classList.contains("bg-rose-500/10") &&
     !loreNote.classList.contains("bg-amber-500/10")

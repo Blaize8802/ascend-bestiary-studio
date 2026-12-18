@@ -1939,7 +1939,7 @@ function openSpeciesSkillsModal(spName) {
       <div class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Species Proficiency Categories</div>
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${categories.map(category => {
         const lv = proficiency.get(category);
-        return `<label class="flex items-center gap-2 rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><input type="checkbox" class="sp-prof-check accent-sky-400" data-category="${category}" ${lv ? "checked" : ""}><span class="flex-1">${category}</span><input type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-category="${category}" ${lv ? "" : "disabled"} aria-label="${category} proficiency level"></label>`;
+        return `<div class="rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><label class="flex items-center gap-2"><input type="checkbox" class="sp-prof-check accent-sky-400" data-category="${category}" ${lv ? "checked" : ""}><span class="flex-1">${category}</span><b class="text-slate-400">Lv.${lv || 1}</b></label><div class="flex items-center gap-2 mt-1.5"><input id="spProfLvl_${category}" type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-category="${category}" ${lv ? "" : "disabled"} aria-label="${category} proficiency level"><input type="range" data-linked-range-for="spProfLvl_${category}" min="1" max="20" step="1" value="${lv || 1}" ${lv ? "" : "disabled"} aria-label="${category} proficiency slider" class="flex-1 accent-sky-400"></div></div>`;
       }).join("")}</div>
       <div class="text-[11px] text-slate-400">Inherited total for this species: ${inherited.length ? inherited.map(g => `<span class="inline-block mr-2 text-sky-200">${escapeHtml(g.category)} Lv.${g.levels}</span>`).join("") : "No inherited proficiency grants."}</div>
     </div>
@@ -1953,18 +1953,19 @@ function openSpeciesSkillsModal(spName) {
           <span class="px-1.5 py-0.5 rounded text-[10px] ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>
           <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span>
           <span class="block text-[11px] text-slate-500 truncate">${escapeHtml(sk.effect || "")}</span></span>
-        <span class="flex items-center gap-1 text-[10px] text-slate-400">Lv<input type="number" class="sp-skill-lvl w-14 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" min="1" max="${maxLv(sk)}" value="${lv || 1}" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "" : "disabled"} /></span>
+        <span class="flex items-center gap-1 text-[10px] text-slate-400">Lv<input id="spSkillLvl_${escapeHtml(sk.skill_id)}" type="number" class="sp-skill-lvl w-14 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" min="1" max="${maxLv(sk)}" value="${lv || 1}" data-skill-id="${escapeHtml(sk.skill_id)}" ${lv ? "" : "disabled"} /><input type="range" data-linked-range-for="spSkillLvl_${escapeHtml(sk.skill_id)}" min="1" max="${maxLv(sk)}" step="1" value="${lv || 1}" ${lv ? "" : "disabled"} aria-label="${escapeHtml(sk.name)} skill level" class="w-16 accent-amber-400" /></span>
       </label>`;
     }).join("")}</div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills & Proficiencies</button></div>
   `);
+  bindNumericSliderFields();
   const rows = [...loader.$("spSkillList").querySelectorAll(".sp-skill-row")];
   loader.$("spSkillSearch").addEventListener("input", () => {
     const q = loader.$("spSkillSearch").value.trim().toLowerCase();
     rows.forEach(r => { const sk = getSkill(r.dataset.skillId); r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none"; });
   });
-  rows.forEach(r => { const check=r.querySelector(".sp-skill-check"), lvl=r.querySelector(".sp-skill-lvl"); check.addEventListener("change",()=>{lvl.disabled=!check.checked;}); });
-  loader.$("modalContent").querySelectorAll(".sp-prof-check").forEach(check=>check.addEventListener("change",()=>{const input=loader.$("modalContent").querySelector(`.sp-prof-level[data-category="${check.dataset.category}"]`);if(input)input.disabled=!check.checked;}));
+  rows.forEach(r => { const check=r.querySelector(".sp-skill-check"), lvl=r.querySelector(".sp-skill-lvl"), range=r.querySelector("[data-linked-range-for]"); check.addEventListener("change",()=>{lvl.disabled=!check.checked; if(range)range.disabled=!check.checked;}); });
+  loader.$("modalContent").querySelectorAll(".sp-prof-check").forEach(check=>check.addEventListener("change",()=>{const input=loader.$("modalContent").querySelector(`.sp-prof-level[data-category="${check.dataset.category}"]`);if(input){input.disabled=!check.checked;const range=loader.$("modalContent").querySelector(`[data-linked-range-for="spProfLvl_${check.dataset.category}"]`);if(range)range.disabled=!check.checked;}}));
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   loader.$("btnSaveSpSkills").addEventListener("click", () => {
     const live = getCreature(spName) || c, next = [], nextProf=[];
@@ -1989,7 +1990,7 @@ function numericSliderFieldHtml(id, label, value, options = {}) {
 function bindNumericSliderFields(root = loader.$("modalContent")) {
   if (!root) return;
   root.querySelectorAll("[data-linked-range-for]").forEach(range => {
-    const number = root.querySelector("#" + CSS.escape(range.dataset.linkedRangeFor));
+    const number = [...root.querySelectorAll("input[type=number]")].find(input => input.id === range.dataset.linkedRangeFor);
     if (!number || range.dataset.sliderBound) return;
     range.dataset.sliderBound = "1";
     const expand = raw => {
@@ -1998,7 +1999,7 @@ function bindNumericSliderFields(root = loader.$("modalContent")) {
       if (value > Number(range.max)) range.max = number.max = String(Math.ceil(value / 10) * 10);
       if (value < Number(range.min)) range.min = number.min = String(Math.floor(value / 10) * 10);
     };
-    range.addEventListener("input", () => { number.value = range.value; number.dispatchEvent(new Event("change", { bubbles: true })); });
+    range.addEventListener("input", () => { number.value = range.value; number.dispatchEvent(new Event("input", { bubbles: true })); number.dispatchEvent(new Event("change", { bubbles: true })); });
     number.addEventListener("input", () => {
       if (number.value === "") return;
       const value = Number(number.value);
@@ -4122,8 +4123,8 @@ function evaluatePath(path, sp) { return window.ASCEND_RULES.evaluatePath(path, 
 function openSimulatorModal() {
   const cur = getCreature(state.selectedSpecies) || state.creatures[0];
   const base = computeCombinedStats(cur.base_stats, cur.species_skills);
-  const statInput = k => `<div><label class="block text-[10px] text-slate-400">${k}</label><input id="simStat_${k}" type="number" value="${base[k]?.total ?? 0}" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>`;
-  const careInput = (k, v) => `<div><label class="block text-[10px] text-slate-400">${k}</label><input id="simCare_${k}" type="number" value="${v}" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>`;
+  const statInput = k => numericSliderFieldHtml("simStat_" + k, k, base[k]?.total ?? 0, { min: 0, max: Math.max(100, Math.ceil((Number(base[k]?.total) || 0) * 1.25 / 10) * 10) });
+  const careInput = (k, v) => numericSliderFieldHtml("simCare_" + k, k.replace(/_/g, " "), v, { min: 0, max: Math.max(100, Math.ceil(Number(v) * 1.25 / 10) * 10) });
   openModal("Evolution Simulator (Next Order Quotas)", `
     <div class="flex flex-wrap gap-2 items-end text-xs">
       <div><label class="block text-slate-400 mb-1">Current Species</label><select id="simSpecies" class="px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${state.creatures.map(c => `<option value="${escapeHtml(c.species)}" ${c.species === cur.species ? "selected" : ""}>${shouldHideSecret(c) ? "???" : primeExampleMark(c) + escapeHtml(c.species)} (T${c.tier})</option>`).join("")}</select></div>
@@ -4138,7 +4139,7 @@ function openSimulatorModal() {
     <div class="grid grid-cols-4 sm:grid-cols-6 gap-1.5">${COMBAT_STAT_KEYS.map(statInput).join("")}</div>
     <div id="simRadarPreview" class="mt-2"></div>
     <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">${[["care_mistakes", 2], ["weight", 25], ["discipline", 40], ["happiness", 70], ["bonds", 60]].map(([k, v]) => careInput(k, v)).join("")}</div>
-    <details class="text-xs"><summary class="text-slate-400 cursor-pointer">Defense stats (prefilled from species)</summary><div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 mt-1.5">${Object.keys(cur.defense_stats || {}).map(k => `<div><label class="block text-[10px] text-slate-400">${escapeHtml(k)}</label><input id="simDef_${escapeHtml(k)}" type="number" value="${Number(cur.defense_stats[k]) || 0}" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" /></div>`).join("")}</div></details>
+    <details class="text-xs"><summary class="text-slate-400 cursor-pointer">Defense stats (prefilled from species)</summary><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1.5">${Object.keys(cur.defense_stats || {}).map(k => numericSliderFieldHtml("simDef_" + k, k, Number(cur.defense_stats[k]) || 0, { min: 0, max: defenseStatSliderMax(k, Number(cur.defense_stats[k]) || 0), step: 0.1 })).join("")}</div></details>
     <details class="text-xs"><summary class="text-slate-400 cursor-pointer">Skills known &amp; feats</summary>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-1.5 max-h-40 overflow-y-auto">${state.skills.map(s => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simSkill accent-amber-400" value="${escapeHtml(s.skill_id)}" ${(cur.species_skills || []).some(e => e.skill_id === s.skill_id) ? "checked" : ""}/> ${escapeHtml(s.name)}</label>`).join("")}</div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-2 max-h-36 overflow-y-auto">${Object.keys(state.trainingDefs.special_conditions || {}).map(sc => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simCond accent-emerald-400" value="${escapeHtml(sc)}"/> ${escapeHtml(sc)}</label>`).join("")}</div>
@@ -4150,6 +4151,7 @@ function openSimulatorModal() {
     </div>
     <div id="simResults" class="space-y-2"></div>
   `);
+  bindNumericSliderFields();
   const renderSimRadar = () => {
     const selected = getCreature(loader.$("simSpecies").value) || cur;
     const specimen = readSimSpecimen();

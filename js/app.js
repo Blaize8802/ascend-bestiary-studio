@@ -1255,11 +1255,20 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             if (!sk) return `<div class="bg-rose-500/10 border border-rose-500/40 rounded-lg p-2 text-xs text-rose-200">Unknown skill_id: <b>${escapeHtml(entry.skill_id)}</b> \u2014 no such skill exists. Run Data Health for the full audit.</div>`;
             const effectiveLevel = getEffectiveSpeciesSkillLevel(creature.species, sk, entry.level || 1);
             const proficiencyBonus = effectiveLevel - (Number(entry.level) || 1);
-            const scaled = getScaledBuffs(sk, effectiveLevel);
+            const proficiency = getSpeciesSkillProficiencyModifiers(creature.species, sk);
+            const scaled = getScaledBuffs(sk, effectiveLevel, creature.species);
+            const adjustedCost = getAdjustedSkillCost(sk.cost, proficiency.resource_cost_percent);
+            const adjustedPower = getAdjustedSkillPower(sk, creature.species, entry.level || 1);
+            const adjustedBuildup = getAdjustedStatusBuildup(sk, creature.species);
             const badges = [
               ...Object.entries(scaled.flat).map(([k, val]) => `${val>=0?"+":""}${val} ${k}`),
               ...Object.entries(scaled.percent).map(([k, val]) => `${val>=0?"+":""}${val}% ${k}`)
             ];
+            const modifierBadges = [
+              proficiency.learning_bonus_percent ? `Learning ${proficiency.learning_bonus_percent > 0 ? "+" : ""}${proficiency.learning_bonus_percent}%` : "",
+              proficiency.resource_cost_percent ? `Cost ${proficiency.resource_cost_percent > 0 ? "+" : ""}${proficiency.resource_cost_percent}%` : "",
+              proficiency.power_effect_buff_percent ? `Power / effect ${proficiency.power_effect_buff_percent > 0 ? "+" : ""}${proficiency.power_effect_buff_percent}%` : ""
+            ].filter(Boolean);
             return `
               <div class="bg-[#131928] border border-[#27324b] rounded-lg p-2 flex flex-wrap items-center justify-between gap-2">
                 <div class="min-w-0">
@@ -1267,9 +1276,12 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
                     <button class="btn-jump-skill text-xs font-semibold text-amber-100 hover:text-amber-300 underline decoration-amber-400/40" data-skill-id="${escapeHtml(sk.skill_id)}">${escapeHtml(sk.name)} Lv.${effectiveLevel}</button>${proficiencyBonus ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-sky-500/15 text-sky-200 border border-sky-500/30" title="Skill-tag proficiency bonus">+${proficiencyBonus} tag proficiency</span>` : ""}
                     <span class="px-1.5 py-0.5 rounded text-[10px] ${getRankBadgeClass(sk.learning_rank)}">${escapeHtml(sk.learning_rank)}</span>
                     <span class="px-1.5 py-0.5 rounded text-[10px] bg-[#1c2539] text-sky-200 border border-[#2e3d5e]">${escapeHtml(sk.activation)}</span>
-                    ${(sk.damage_types||[]).length ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-200 border border-rose-500/30">${escapeHtml(sk.damage_types.join(" / "))} (${sk.base_power})</span>` : ""}
+                    ${(sk.damage_types||[]).length ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-200 border border-rose-500/30">${escapeHtml(sk.damage_types.join(" / "))} (${adjustedPower} power)</span>` : ""}
+                    ${sk.cost ? `<span class="px-1.5 py-0.5 rounded text-[10px] bg-[#182135] border border-[#2d3b59] text-sky-200">Cost: ${escapeHtml(adjustedCost)}</span>` : ""}
+                    ${Object.entries(adjustedBuildup).map(([status, amount]) => `<span class="px-1.5 py-0.5 rounded text-[10px] bg-violet-500/15 border border-violet-400/25 text-violet-200">${escapeHtml(status)} +${amount}</span>`).join("")}
                   </div>
                   <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(sk.effect)}</div>
+                  ${modifierBadges.length ? `<div class="flex flex-wrap gap-1 mt-1">${modifierBadges.map(label => `<span class="px-1.5 py-0.5 rounded text-[9px] bg-sky-500/10 border border-sky-400/20 text-sky-200">${escapeHtml(label)}</span>`).join("")}</div>` : ""}
                 </div>
                 <div class="flex flex-wrap gap-1">${badges.map(b => `<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-200 border border-emerald-500/30">${escapeHtml(b)}</span>`).join("")}</div>
               </div>`;
@@ -2066,8 +2078,8 @@ function renderSpeciesProficiencyEditorHtml(creature, prefix) {
     return `<div class="min-w-0 rounded-md bg-[#0b1220] border border-[#25324a] p-1.5">
       <div class="text-[10px] text-slate-400 mb-1">${label}</div>
       <div class="flex items-center gap-1.5">
-        <input type="range" class="sp-prof-range w-full min-w-0 accent-sky-400" data-prof-field="${field}" min="${min}" max="${max}" step="0.01" value="${sliderValue}" aria-label="${label} slider" />
-        <input type="number" class="sp-prof-number w-[4.5rem] shrink-0 px-1 py-1 rounded bg-[#080c14] border border-[#34415e] text-slate-100 text-xs tabular-nums" data-prof-field="${field}" min="${field === "levels" ? "1" : ""}" max="${field === "levels" ? "20" : ""}" step="0.01" value="${fmt(value)}" aria-label="${label} value" />
+        <input type="range" class="sp-prof-range w-full min-w-0 accent-sky-400" data-prof-field="${field}" min="${min}" max="${max}" step="0.01" value="${sliderValue}" aria-label="${label} slider" ${enabled ? "" : "disabled"} />
+        <input type="number" class="sp-prof-number w-[4.5rem] shrink-0 px-1 py-1 rounded bg-[#080c14] border border-[#34415e] text-slate-100 text-xs tabular-nums" data-prof-field="${field}" min="${field === "levels" ? "1" : ""}" max="${field === "levels" ? "20" : ""}" step="0.01" value="${fmt(value)}" aria-label="${label} value" ${enabled ? "" : "disabled"} />
       </div>
     </div>`;
   };
@@ -8209,6 +8221,11 @@ window.__rearrangeTest = {
   getSpSkills: name => { const c = getCreature(name); return JSON.parse(JSON.stringify((c && c.species_skills) || [])); },
   getSpeciesSkillTagOptions: () => getSpeciesSkillTagOptions(),
   getInheritedSpeciesProficiencies: name => JSON.parse(JSON.stringify(getInheritedSpeciesProficiencies(name))),
+  getSpeciesSkillProficiencyModifiers: (name, skill) => JSON.parse(JSON.stringify(getSpeciesSkillProficiencyModifiers(name, skill))),
+  getSpeciesSkillLearningRateMultiplier: (name, skill) => getSpeciesSkillLearningRateMultiplier(name, skill),
+  getAdjustedSkillPower: (skill, name, level) => getAdjustedSkillPower(skill, name, level),
+  getAdjustedSkillCost: (cost, percent) => getAdjustedSkillCost(cost, percent),
+  getAdjustedStatusBuildup: (skill, name) => getAdjustedStatusBuildup(skill, name),
   getEffectiveSpeciesSkillLevel: (name, skill, level) => getEffectiveSpeciesSkillLevel(name, skill, level),
   computeCombinedStats: (name, base, entries) => computeCombinedStats(base, entries, name),
   setProficiencyGrantsForTest: (name, grants) => { const c = getCreature(name); if (c) c.proficiency_grants = cloneDeep(grants || []); },

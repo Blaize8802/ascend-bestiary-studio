@@ -198,9 +198,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const analysisContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin","analysis");
   analysisContext.explicitly_mention.base_stats && analysisContext.explicitly_mention.defense_stats
     ? ok("Species Analysis context includes selected stats and defenses") : fail("analysis context defaults missing stats and defense data");
-  const customAspect = w.__rearrangeTest.registerPromptCustomAspectForTest("Field Guide Notes","Author notes");
-  customAspect?.key && w.__rearrangeTest.getPromptAspectSettings().full[customAspect.key]==="ignore"
-    ? ok("user-defined aspects register with safe Ignore defaults") : fail("custom aspect registration failed");
+  const customAspect = w.__rearrangeTest.registerPromptCustomAspectForTest("Field Guide Notes","Author notes",["old_field_guide","legacy_notes"]);
+  customAspect?.key && w.__rearrangeTest.getPromptAspectSettings().full[customAspect.key]==="ignore" && customAspect.aliases.includes("old_field_guide")
+    ? ok("user-defined aspects register with safe Ignore defaults and named aliases") : fail("custom aspect registration or aliases failed");
+  w.__rearrangeTest.setPromptAspectModeForTest("analysis",customAspect.key,"mention");
+  w.__rearrangeTest.setPromptCustomValueForTest("Rotting Goblin","legacy_notes","The locals call it the Moss-Biter.");
+  const aliasContext=w.__rearrangeTest.promptContextDataForTest("Rotting Goblin","analysis");
+  aliasContext.explicitly_mention[customAspect.key]==="The locals call it the Moss-Biter."
+    ? ok("custom aspect aliases resolve legacy species field names to the canonical context value") : fail("custom aspect alias did not resolve the prior field name");
+  w.__rearrangeTest.setSpeciesTitlesForTest("Rotting Goblin",["Moss-Biter","Mire Stalker"]);
+  const titleContext=w.__rearrangeTest.promptContextDataForTest("Rotting Goblin","analysis");
+  titleContext.influence_only.species_titles?.includes("Moss-Biter")
+    ? ok("species epithets are available as context without conflating specimen-earned titles") : fail("species epithets missing from selected prompt context");
   const irrelevantAppearanceContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "appearance");
   !irrelevantAppearanceContext.explicitly_mention.diet && !irrelevantAppearanceContext.influence_only.diet && !irrelevantAppearanceContext.automatic.diet && !irrelevantAppearanceContext.influence_only.behavior
     ? ok("unconfigured aspects default to Ignore instead of silently entering prompt context") : fail("unconfigured prompt aspects were not safely excluded by default");
@@ -1310,6 +1319,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const beforeCreatureGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
     editCreatureButton.click(); await sleep(40);
     const mainEditor = d.getElementById("ecProfEditor");
+    d.getElementById("ecSpeciesTitles")
+      ? ok("species editor exposes a separate Species Titles / Epithets field")
+      : fail("species editor is missing the Species Titles / Epithets field");
     const promptContextButtons = ["btnAppearanceContext","btnBioContext","btnFullArtworkContext","btnPortraitArtworkContext","btnDetailedArtworkContext","btnAnalysisContext"];
     const promptContextUiReady = promptContextButtons.every(id => !!d.getElementById(id)) && !!d.getElementById("ecFullArtworkContextPanel") && !!d.getElementById("ecAnalysisContextPanel");
     if (promptContextUiReady) {

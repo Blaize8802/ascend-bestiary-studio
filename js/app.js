@@ -761,23 +761,50 @@ function getFilteredEquip() {
   });
 }
 
+function computeAutoLayoutTierColumns(creatures = state.creatures) {
+  const nodeWidth = 164, baseGap = 56, pixelsPerTier = 160;
+  const tiers = [...new Set((creatures || []).map(c => {
+    const tier = Number(c && c.tier);
+    return Number.isFinite(tier) && tier >= 1 ? tier : 1;
+  }))].sort((a, b) => a - b);
+  const columns = new Map();
+  let x = 40;
+  tiers.forEach((tier, index) => {
+    if (index > 0) {
+      const tierDelta = tier - tiers[index - 1];
+      x += nodeWidth + baseGap + tierDelta * pixelsPerTier;
+    }
+    columns.set(tier, Math.round(x));
+  });
+  return columns;
+}
 function computeAutoLayout() {
   const pos = {}, roots = getAllRoots(), placed = new Set();
+  const tierColumns = computeAutoLayoutTierColumns();
   let curY = 40;
-  function place(sp, d) {
-    if (placed.has(sp)) return curY; placed.add(sp);
+  function place(sp) {
+    if (placed.has(sp)) return pos[sp]?.y ?? curY;
+    placed.add(sp);
     const c = getCreature(sp);
-    const x = 40 + Math.max(d, c ? Math.max(0, Math.round((Number(c.tier) - 1) * 1.4)) : d) * 250;
+    const tier = Number(c && c.tier) || 1;
+    const x = tierColumns.get(tier) ?? 40;
     const ch = getOutgoingPaths(sp).map(e => e.target_species);
     if (!ch.length) { pos[sp] = { x, y: curY }; curY += 122; return pos[sp].y; }
-    const ys = ch.filter(k => !placed.has(k)).map(k => place(k, d + 1));
-    pos[sp] = { x, y: ys.length ? ys.reduce((a,b)=>a+b,0)/ys.length : curY };
+    const ys = ch.filter(k => !placed.has(k)).map(k => place(k));
+    pos[sp] = { x, y: ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : curY };
     if (!ys.length) curY += 122;
     return pos[sp].y;
   }
-  roots.forEach(r => { place(r, 0); curY += 36; });
-  state.creatures.forEach(c => { if (!placed.has(c.species)) { pos[c.species] = { x: 40 + (Number(c.tier)-1)*250, y: curY }; curY += 122; } });
-  state.nodePositions = pos; saveStateLocal();
+  roots.forEach(r => { place(r); curY += 36; });
+  state.creatures.forEach(c => {
+    if (!placed.has(c.species)) {
+      const tier = Number(c.tier) || 1;
+      pos[c.species] = { x: tierColumns.get(tier) ?? 40, y: curY };
+      curY += 122;
+    }
+  });
+  state.nodePositions = pos;
+  saveStateLocal();
 }
 
 let _filterSig = "";
@@ -7891,6 +7918,7 @@ window.__rearrangeTest = {
   setProficiencyGrantsForTest: (name, grants) => { const c = getCreature(name); if (c) c.proficiency_grants = cloneDeep(grants || []); },
   validateDataset: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs),
   offensiveRating: (attacker, defender) => offensiveRating(attacker, defender),
+  applyAutoLayoutForTest: () => { computeAutoLayout(); return cloneDeep(state.nodePositions); },
   skillCount: () => state.skills.length,
   graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph"),
   radarGroups: () => RADAR_GROUPS.map(g => ({ label: g.label, keys: g.keys.slice() })),

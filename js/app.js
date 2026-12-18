@@ -287,8 +287,8 @@ function saveStateLocal() {
 
 function markDirty() {
   state.dirty = true;
-  const ind = loader.$("savedIndicator");
-  if (ind) { ind.textContent = window.ASCEND_I18N.t("m_unsaved"); ind.className = "text-[10px] text-amber-300"; }
+  if (state.saveError) setSaveIndicator("error", "Unsaved · Fix save", state.saveError);
+  else setSaveIndicator("unsaved", window.ASCEND_I18N.t("m_unsaved"));
 }
 
 // Demo mode: explore the factory dataset without touching the saved workspace.
@@ -7582,6 +7582,7 @@ function bindExtensionEvents() {
   const ss = loader.$("btnSaveSlots"); if (ss) ss.addEventListener("click", openSaveSlotsModal);
   const dm = loader.$("btnDemoMode"); if (dm) dm.addEventListener("click", () => state.demoMode ? exitDemoMode() : enterDemoMode());
   const tr = loader.$("btnTour"); if (tr) tr.addEventListener("click", startTour);
+  const recovery = loader.$("btnSaveRecovery"); if (recovery) recovery.addEventListener("click", openSaveRecoveryModal);
   const bcp = loader.$("btnCompact"); if (bcp) bcp.addEventListener("click", () => {
     const on = !document.body.classList.contains("compact");
     document.body.classList.toggle("compact", on);

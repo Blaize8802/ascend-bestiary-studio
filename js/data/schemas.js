@@ -332,7 +332,7 @@ window.ASCEND_DATA.schemas = {
     "appearance": {
      "type": "string",
      "default": "",
-     "description": "Concise visual appearance description for bestiary display and image-generation prompts."
+     "description": "Factual physical-reference description emphasizing target anatomy and differences from kin; contains no image-generation instructions."
     },
     "proficiency_grants": {
      "type": "array",
@@ -374,6 +374,11 @@ window.ASCEND_DATA.schemas = {
       "additionalProperties": false,
       "description": "Per-species skill-tag proficiency levels and percentage modifiers. Grants stack additively across matching tags and evolution ancestry."
      }
+    },
+    "image_prompt": {
+     "type": "string",
+     "default": "",
+     "description": "Detailed visual-generation prompt distinct from factual appearance; emphasizes shared kin traits and target-specific anatomy."
     }
    }
   }

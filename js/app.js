@@ -59,7 +59,7 @@ let state = {
   specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
-function migrateDataset(p) {
+function migrateDataset(p, options = {}) {
   if (Array.isArray(p.creatures)) {
     p.creatures.forEach(c => {
     if (!c.names) c.names = { en: c.species, jp: "" };
@@ -102,8 +102,8 @@ function migrateDataset(p) {
     });
   }
   if (!Array.isArray(p)) {
-    if (!Array.isArray(p.titles) && Number(p.schema || 0) < 4) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
-    if (!Array.isArray(p.specimenRecords) && Number(p.schema || 0) < 4) p.specimenRecords = [];
+    if (!options.importing && !Array.isArray(p.titles) && Number(p.schema || 0) < 4) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
+    if (!options.importing && !Array.isArray(p.specimenRecords) && Number(p.schema || 0) < 4) p.specimenRecords = [];
     if (Array.isArray(p.specimenRecords)) {
       const specimenIds = new Set();
       p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
@@ -3363,14 +3363,14 @@ function handleImportFiles(files) {
         const data = JSON.parse(reader.result);
         if (Array.isArray(data)) {
           const first = data[0] || {};
-          if ("species" in first) addRecords("creatures", migrateDataset({ creatures:data }).creatures);
+          if ("species" in first) addRecords("creatures", migrateDataset({ creatures:data }, { importing:true }).creatures);
           else if ("source_species" in first) addRecords("evolutions", data);
           else if ("skill_id" in first) addRecords("skills", data);
           else if ("equip_id" in first) addRecords("equipment", data);
           else if ("title_id" in first) addRecords("titles", data);
-          else if ("specimen_id" in first) addRecords("specimenRecords", migrateDataset({ specimenRecords:data }).specimenRecords);
+          else if ("specimen_id" in first) addRecords("specimenRecords", migrateDataset({ specimenRecords:data }, { importing:true }).specimenRecords);
         } else if (data && typeof data === "object") {
-          migrateDataset(data);
+          migrateDataset(data, { importing:true });
           ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(kind => {
             if (Array.isArray(data[kind])) addRecords(kind, data[kind]);
           });
@@ -4309,13 +4309,13 @@ function openFieldDiffModal(kind, changedRecords, keyFn, keyOf) {
   openModal(`Changed fields — ${kind}`, `<div class="space-y-2 text-xs">${blocks}${more}</div>`);
 }
 function detectImportPlan(d) {
-  if (d && [2,3,4].includes(Number(d.schema)) && (Array.isArray(d.creatures)||Array.isArray(d.titles)||Array.isArray(d.specimenRecords))) { migrateDataset(d); if (Array.isArray(d.regions)) state.regions = d.regions; const plan={}; ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];}); if(d.trainingDefs)plan.trainingDefs=d.trainingDefs; return { plan }; }
-  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }).creatures } };
+  if (d && [2,3,4].includes(Number(d.schema)) && (Array.isArray(d.creatures)||Array.isArray(d.titles)||Array.isArray(d.specimenRecords))) { migrateDataset(d, { importing:true }); if (Array.isArray(d.regions)) state.regions = d.regions; const plan={}; ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];}); if(d.trainingDefs)plan.trainingDefs=d.trainingDefs; return { plan }; }
+  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }, { importing:true }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
   if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
-  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: migrateDataset({specimenRecords:d}).specimenRecords } };
+  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: migrateDataset({specimenRecords:d}, { importing:true }).specimenRecords } };
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }
@@ -4336,7 +4336,7 @@ function schemaIssueCounts(plan) {
   return out;
 }
 function openImportDiffModal(d) {
-  migrateDataset(d);
+  migrateDataset(d, { importing:true });
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
     ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions"].includes(k))
     : [];
@@ -8572,6 +8572,7 @@ window.__rearrangeTest = {
   getCreatureRecord: species => cloneDeep(getCreature(species)),
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),
+  detectImportPlanForTest: d => detectImportPlan(d),
   getTitles: () => cloneDeep(state.titles),
   getSpecimenRecords: () => cloneDeep(state.specimenRecords),
   setTitlesForTest: titles => { state.titles = cloneDeep(titles || []); },

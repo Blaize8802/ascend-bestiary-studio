@@ -1554,6 +1554,16 @@ function skillMapRefValue(ref) {
 }
 function skillMapBuildGraph() {
   const skills = state.skills || [], nodes = new Map(), edges = [], byId = new Map(), byName = new Map(), ghostIds = new Map();
+  const titleIds = new Set();
+  (state.titles || []).forEach((t,i) => {
+    if (!t || !t.title_id || !t.name) { issues.push({sev:"error",area:"Title",msg:"Title #"+(i+1)+" is missing title_id or name"}); return; }
+    if (titleIds.has(t.title_id)) issues.push({sev:"error",area:"Title",msg:"Duplicate title_id \\""+t.title_id+"\\""}); titleIds.add(t.title_id);
+    (t.granted_skill_ids||[]).forEach(id=>{if(!skills.some(skill=>skill.skill_id===id))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown granted skill_id \\""+id+"\\""});});
+    (t.eligible_species||[]).forEach(sp=>{if(!creatures.some(c=>c.species===sp))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown eligible species \\""+sp+"\\""});});
+    (t.acquisition?.conditions||[]).forEach(c=>{if(c.metric==="species_kills"&&!c.target_species)issues.push({sev:"error",area:"Title",msg:t.title_id+": species_kills condition requires target_species"});if(c.target_species&&!creatures.some(cr=>cr.species===c.target_species))issues.push({sev:"error",area:"Title",msg:t.title_id+": condition targets unknown species \\""+c.target_species+"\\""});});
+  });
+  const specimenIds=new Set();
+  (state.specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
   skills.forEach(s => { byId.set(s.skill_id, s); byName.set(String(s.name || "").toLowerCase(), s); nodes.set(s.skill_id, Object.assign({ ghost: false }, s)); });
   function resolve(ref) {
     const raw = skillMapRefValue(ref);
@@ -3345,9 +3355,9 @@ function handleImportFiles(files) {
     r.readAsText(files[0]); return;
   }
   let done = 0;
-  const merged = { creatures: [], evolutions: [], skills: [], equipment: [] };
-  const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set() };
-  const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id };
+  const merged = { creatures: [], evolutions: [], skills: [], equipment: [], titles: [], specimenRecords: [] };
+  const seen = { creatures: new Set(), evolutions: new Set(), skills: new Set(), equipment: new Set(), titles: new Set(), specimenRecords: new Set() };
+  const keyOf = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: r => r.specimen_id };
   files.forEach(f => {
     const r = new FileReader();
     r.onload = () => {
@@ -3358,10 +3368,12 @@ function handleImportFiles(files) {
         if (Array.isArray(d.evolutions)) d.evolutions.forEach(e => { const k = keyOf.evolutions(e); if (k && !seen.evolutions.has(k)) { seen.evolutions.add(k); merged.evolutions.push(e); } });
         if (Array.isArray(d.skills)) d.skills.forEach(s => { const k = keyOf.skills(s); if (k && !seen.skills.has(k)) { seen.skills.add(k); merged.skills.push(s); } });
         if (Array.isArray(d.equipment)) d.equipment.forEach(eq => { const k = keyOf.equipment(eq); if (k && !seen.equipment.has(k)) { seen.equipment.add(k); merged.equipment.push(eq); } });
+        if (Array.isArray(d.titles)) d.titles.forEach(t => { const k=keyOf.titles(t); if(k&&!seen.titles.has(k)){seen.titles.add(k);merged.titles.push(t);} });
+        if (Array.isArray(d.specimenRecords)) d.specimenRecords.forEach(r => { const k=keyOf.specimenRecords(r); if(k&&!seen.specimenRecords.has(k)){seen.specimenRecords.add(k);merged.specimenRecords.push(r);} });
         if (d.trainingDefs) merged.trainingDefs = d.trainingDefs;
       } catch (err) { showToast(`Failed to parse ${f.name}.`, "error"); }
       if (++done === files.length) {
-        const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length;
+        const total = merged.creatures.length + merged.evolutions.length + merged.skills.length + merged.equipment.length + merged.titles.length + merged.specimenRecords.length;
         total ? openImportDiffModal(merged) : showToast("No importable datasets found in those files.", "error");
       }
     };
@@ -3378,15 +3390,16 @@ function openImportExportModal() {
         <button id="expEvolutions" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download evolutions.json (${state.evolutions.length})</button>
         <button id="expSkills" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download skills.json (${state.skills.length})</button>
         <button id="expEquip" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download equipment.json (${state.equipment.length})</button>
+        <button id="expTitles" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download titles.json (${state.titles.length})</button>
         <button id="expTrainDefs" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100">Download training_definitions.json</button>
-        <button id="expBundle" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Download full bundle (schema 3)</button>
+        <button id="expBundle" class="w-full py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Download full bundle (schema 4)</button>
         <button id="expFilteredJson" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100" title="Export only the species matching the current search + tier/rarity/lineage filters">Download filtered selection (JSON)</button>
         <button id="expRosterCsv" class="w-full py-2 rounded-lg bg-[#161e2f] border border-[#2f3c59] text-slate-100" title="Spreadsheet-friendly CSV of the roster">Download roster CSV</button>
         <button id="btnRestoreBackup" class="w-full py-2 rounded-lg bg-sky-500/10 border border-sky-400/30 text-sky-200" title="Restore the automatic snapshot taken before the last import">Restore pre-import backup</button>
       </div>
       <div class="bg-[#0d111a] border border-[#273046] rounded-xl p-3.5 space-y-2.5">
         <div class="font-semibold text-sky-200">Import JSON</div>
-        <p class="text-slate-400">Auto-detects <code>creatures.json</code>, <code>evolutions.json</code>, <code>skills.json</code>, <code>equipment.json</code>, or <code>training_definitions.json</code>.</p>
+        <p class="text-slate-400">Auto-detects creatures, evolutions, skills, equipment, titles, specimen records, and training definitions JSON.</p>
         <button id="btnTriggerImport" class="w-full py-2.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-100 font-semibold">Choose JSON File to Import</button>
         <button id="btnResetDefaults" class="w-full py-2 rounded-lg bg-rose-500/15 border border-rose-400/30 text-rose-200">Reset to Factory Data</button>
       </div>
@@ -3396,12 +3409,13 @@ function openImportExportModal() {
   loader.$("expEvolutions").addEventListener("click", () => downloadText("evolutions.json", JSON.stringify(state.evolutions, null, 2)));
   loader.$("expSkills").addEventListener("click", () => downloadText("skills.json", JSON.stringify(state.skills, null, 2)));
   loader.$("expEquip").addEventListener("click", () => downloadText("equipment.json", JSON.stringify(state.equipment, null, 2)));
+  loader.$("expTitles").addEventListener("click", () => downloadText("titles.json", JSON.stringify(state.titles, null, 2)));
   loader.$("expTrainDefs").addEventListener("click", () => downloadText("training_definitions.json", JSON.stringify(state.trainingDefs, null, 2)));
-  loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 3, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions }, null, 2)));
+  loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 4, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, titles: state.titles, specimenRecords: state.specimenRecords, trainingDefs: state.trainingDefs, regions: state.regions }, null, 2)));
   loader.$("expFilteredJson").addEventListener("click", () => {
     const sel = getFilteredCreatures();
     if (!sel.length) { showToast("No species match the current filters.", "warn"); return; }
-    downloadText("ascend_filtered_selection.json", JSON.stringify({ schema: 3, exported_at: new Date().toISOString(), creatures: cloneDeep(sel) }, null, 2));
+    downloadText("ascend_filtered_selection.json", JSON.stringify({ schema: 4, exported_at: new Date().toISOString(), creatures: cloneDeep(sel) }, null, 2));
     showToast(`Exported ${sel.length} filtered species.`, "success");
   });
   loader.$("expRosterCsv").addEventListener("click", () => {
@@ -4256,6 +4270,8 @@ function detectImportPlan(d) {
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
   if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
   if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: d } };
+  if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
+  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: d } };
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }
@@ -4446,6 +4462,7 @@ function openSimulatorModal() {
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-1.5 max-h-40 overflow-y-auto">${state.skills.map(s => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simSkill accent-amber-400" value="${escapeHtml(s.skill_id)}" ${(cur.species_skills || []).some(e => e.skill_id === s.skill_id) ? "checked" : ""}/> ${escapeHtml(s.name)}</label>`).join("")}</div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 mt-2 max-h-36 overflow-y-auto">${Object.keys(state.trainingDefs.special_conditions || {}).map(sc => `<label class="flex items-center gap-1 text-[11px] text-slate-300"><input type="checkbox" class="simCond accent-emerald-400" value="${escapeHtml(sc)}"/> ${escapeHtml(sc)}</label>`).join("")}</div>
     </details>
+    <div class="flex flex-wrap items-end gap-2 text-xs mb-2"><label class="text-slate-400">Save individual as <input id="simSpecimenName" type="text" value="${escapeHtml(cur.species)} specimen" class="w-44 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/></label><button id="btnSimSaveSpecimen" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-semibold">Save specimen profile</button></div>
     <div class="flex flex-wrap gap-2 text-xs">
       <button id="btnSimLifecycle" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Project Lifecycle (day-by-day)</button>
       <label class="text-slate-400">Stat growth/day <input id="simGrowth" type="number" value="1" class="w-14 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></label>
@@ -4464,6 +4481,12 @@ function openSimulatorModal() {
   ["simLevel","simAge","simItem","simBW","simBT"].forEach(id => loader.$(id).addEventListener("input", rerun));
   document.querySelectorAll("#modalBody .simSkill, #modalBody .simCond").forEach(cb => cb.addEventListener("change", rerun));
   document.querySelectorAll("#modalBody input[id^='simStat_'], #modalBody input[id^='simDef_'], #modalBody input[id^='simCare_']").forEach(el => el.addEventListener("input", rerun));
+  loader.$("btnSimSaveSpecimen").addEventListener("click",()=>{
+    const species=loader.$("simSpecies").value,sp=readSimSpecimen();
+    const record=makeSpecimenRecord(loader.$("simSpecimenName").value.trim()||species+" specimen",species);
+    record.level=sp.level;record.stat_snapshot={combat:sp.combat,defense:sp.defense,care:sp.care,battles:sp.battles,age_days:sp.age_days,time_of_day:sp.time_of_day,environment:sp.environment,item:sp.item,skill_ids:[...sp.skillIds],special_conditions:[...sp.conditions]};
+    pushUndoSnapshot("Save simulator specimen");state.specimenRecords.push(record);saveStateLocal();showToast("Simulator specimen saved to the title registry.","success");openTitleStudioModal("specimens","",record.specimen_id);
+  });
   loader.$("btnSimLifecycle").addEventListener("click", runSimLifecycle);
   loader.$("btnSimChallenge").addEventListener("click", runSimChallenge);
   renderSimResults(); renderSimRadar();
@@ -6152,6 +6175,7 @@ function speciesIntelHtml(c) {
         <div><b class="text-slate-300">Origin myth:</b> ${escapeHtml(c.origin_myth || "—")}</div>
         <div><b class="text-slate-300">Rumors:</b> ${(c.rumors || []).map(r => `<div class="italic">&ldquo;${escapeHtml(r)}&rdquo;</div>`).join("") || "—"}</div>
         <div><b class="text-slate-300">Named specimens:</b> ${(c.named_specimens || []).map(s => `<b class="text-amber-200">${escapeHtml(s.name)}</b> — ${escapeHtml(s.note)}`).join("<br>") || "—"}</div>
+        <div><b class="text-slate-300">Normal Titles:</b> ${titlesEligibleForSpecies(c.species).map(t=>escapeHtml(t.name)+(t.hidden?" · hidden":"")).join(", ")||"None defined"} · <button id="btnSpeciesTitles" class="text-violet-300 underline">Manage specimen titles (${state.specimenRecords.filter(r=>r.species===c.species).length} tracked)</button></div>
         <div><b class="text-slate-300">Strengths &amp; weaknesses:</b> ${escapeHtml(strengthsWeaknessesText(c))}</div>
         <div><b class="text-slate-300">Confusable with:</b> ${confusableWith(c).map(sp => `<button class="intel-link" data-jump="${escapeHtml(sp)}">${escapeHtml(displayName(getCreature(sp)))}</button>`).join(", ") || "distinctive"}</div>
       </div>
@@ -6184,6 +6208,7 @@ function bindSpeciesIntel(container, c) {
   });
   const bw = container.querySelector("#btnBondWith"); if (bw) bw.addEventListener("click", openBondModal);
   const dd = container.querySelector("#btnDeepDuel"); if (dd) dd.addEventListener("click", openDeepDuelModal);
+  const titleBtn = container.querySelector("#btnSpeciesTitles"); if (titleBtn) titleBtn.addEventListener("click",()=>openTitleStudioModal("specimens"));
 }
 // --- deep duel (stamina, mana, initiative, status, soft caps, interactions) ---
 const deepDuelCore = (window.ASCEND_BATTLE && window.ASCEND_BATTLE.createDeepDuel) ? window.ASCEND_BATTLE.createDeepDuel({
@@ -6639,14 +6664,15 @@ function printRadarHtml(c) {
 }
 function fieldGuideHtml() {
   const pages = state.creatures.map(c => {
+    const possibleTitles = titlesEligibleForSpecies(c.species).map(t => escapeHtml(t.name)).join(", ") || "None defined";
     const stats = COMBAT_STAT_KEYS.map(k => `<tr><td>${k}</td><td>${Number((c.base_stats || {})[k]) || 0}</td></tr>`).join("");
     const defs = Object.entries(c.defense_stats || {}).map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${v}</td></tr>`).join("");
-    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))} ${primeExampleBadgeHtml(c)}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p>${c.appearance ? `<p class="appearance"><b>Appearance:</b> ${escapeHtml(c.appearance)}</p>` : ""}<table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table>${printRadarHtml(c)}<p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
+    return `<section class="page"><div class="head"><h2>${escapeHtml(displayName(c))} ${primeExampleBadgeHtml(c)}</h2><div class="sub">Tier ${c.tier} · ${escapeHtml(c.rarity)} · Danger ${escapeHtml(dangerLabel(c.danger_rank))} · ${(c.climate || {}).zone || "Any climate"} · ${((c.climate || {}).temp_min_c ?? "?")}&ndash;${((c.climate || {}).temp_max_c ?? "?")}&deg;C</div></div><p class="bio">${escapeHtml(c.flavor_bio || "")}</p><p class="titles"><b>Possible Normal Titles:</b> ${possibleTitles}</p>${c.appearance ? `<p class="appearance"><b>Appearance:</b> ${escapeHtml(c.appearance)}</p>` : ""}<table><tr><th>Stat</th><th>Value</th></tr>${stats}${defs ? `<tr><th colspan="2">Defenses</th></tr>${defs}` : ""}</table>${printRadarHtml(c)}<p class="habitat"><b>Habitat:</b> ${escapeHtml(c.habitat || "—")} · <b>Regions:</b> ${(c.region_ids || []).map(r => { const reg = state.regions.find(x => x.region_id === r); return reg ? escapeHtml(reg.name) : escapeHtml(r); }).join(", ") || "Migratory"}</p></section>`;
   }).join("");
-  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.prime-example-badge{display:inline-flex;padding:2px 6px;border:1px solid #b7791f;border-radius:999px;background:#fff0c2;color:#815500;font:700 9px/1.35 system-ui,sans-serif}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}.appearance{font-size:12px;color:#4b5563;margin:4px 0 8px}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.radar-print-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.radar-print-card{border:1px solid #d8cba8;border-radius:6px;padding:6px;text-align:center;min-width:0}.radar-print-card b{display:block;font-size:11px;margin-bottom:4px}.radar-print-card svg{width:100%;max-width:145px;height:auto}.radar-print-legend{font-size:9px;color:#7a6a4f;text-align:center;margin-bottom:8px}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Field Guide</title><style>body{font-family:Georgia,serif;background:#f5f0e6;color:#2b2118;max-width:800px;margin:0 auto;padding:24px}.page{page-break-after:always;border:1px solid #b8a888;border-radius:8px;padding:18px;margin-bottom:18px;background:#fffdf7}.head h2{margin:0;font-variant:small-caps}.prime-example-badge{display:inline-flex;padding:2px 6px;border:1px solid #b7791f;border-radius:999px;background:#fff0c2;color:#815500;font:700 9px/1.35 system-ui,sans-serif}.sub{color:#7a6a4f;font-size:12px;margin-top:2px}.bio{font-style:italic}.appearance{font-size:12px;color:#4b5563;margin:4px 0 8px}.titles{font-size:11px;color:#75654d;margin:5px 0}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d8cba8;padding:2px 10px;text-align:left}th{background:#efe6cf}.radar-print-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.radar-print-card{border:1px solid #d8cba8;border-radius:6px;padding:6px;text-align:center;min-width:0}.radar-print-card b{display:block;font-size:11px;margin-bottom:4px}.radar-print-card svg{width:100%;max-width:145px;height:auto}.radar-print-legend{font-size:9px;color:#7a6a4f;text-align:center;margin-bottom:8px}.habitat{font-size:12px;color:#5a4a33}@media print{body{background:#fff;padding:0}}</style></head><body><h1>ASCEND Field Guide</h1><p>${state.creatures.length} species — print this page to PDF (Ctrl+P) for a physical copy.</p>${pages}</body></html>`;
 }
 function shareSnapshotHtml() {
-  const payload = JSON.stringify({ creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, exported_at: new Date().toISOString() });
+  const payload = JSON.stringify({ creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, titles: state.titles, specimenRecords: state.specimenRecords, exported_at: new Date().toISOString() });
   return `<!doctype html><html><head><meta charset="utf-8"><title>ASCEND Bestiary — Read-Only Snapshot</title><style>body{background:#0b0d12;color:#e2e8f0;font-family:system-ui,sans-serif;margin:0;padding:20px}#list{max-width:300px;float:left}#list button{display:block;width:100%;text-align:left;margin:2px 0;padding:6px 10px;background:#121725;border:1px solid #222c42;color:#e2e8f0;border-radius:8px;cursor:pointer}#detail{margin-left:320px;border:1px solid #222c42;border-radius:12px;padding:16px;min-height:300px}td{padding:2px 12px 2px 0;color:#94a3b8}</style></head><body><h2>ASCEND Bestiary — Read-Only Snapshot</h2><div id="list"></div><div id="detail"><i>Pick a species…</i></div><script>const D=${payload};const L=document.getElementById("list"),Dt=document.getElementById("detail");D.creatures.forEach(c=>{const b=document.createElement("button");b.textContent=(c.prime_example?"✦ PRIME · ":"")+"T"+c.tier+" · "+c.species;b.onclick=()=>{const rows=Object.entries(c.base_stats||{}).map(([k,v])=>"<tr><td>"+k+"</td><td>"+v+"</td></tr>").join("");Dt.innerHTML="<h3>"+(c.prime_example?"✦ PRIME EXAMPLE · ":"")+c.species+" (Tier "+c.tier+", "+c.rarity+")</h3><p>"+(c.flavor_bio||"")+"</p>"+(c.appearance?"<p><b>Appearance:</b> "+c.appearance+"</p>":"")+"<table>"+rows+"</table><p><small>"+(c.habitat||"")+" · "+((c.climate||{}).zone||"")+" "+((c.climate||{}).temp_min_c??"?")+"–"+((c.climate||{}).temp_max_c??"?")+"°C</small></p>";};L.appendChild(b);});</script></body></html>`;
 }
 function changelogMarkdown() {
@@ -8333,6 +8359,7 @@ function bindExtensionEvents() {
   const ba = loader.$("btnAnalytics"); if (ba) ba.addEventListener("click", openAnalyticsModal);
   const bp = loader.$("btnPlayTools"); if (bp) bp.addEventListener("click", openPlayToolsModal);
   const bt = loader.$("btnTrainingData"); if (bt) bt.addEventListener("click", openTrainingDataModal);
+  const titleStudio = loader.$("btnTitleStudio"); if (titleStudio) titleStudio.addEventListener("click",()=>openTitleStudioModal("catalog"));
   const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Environment: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
   const fp = loader.$("filterPatron"); if (fp) fp.addEventListener("change", () => { state.filterPatron = fp.value; renderAll(); });
   const tp = loader.$("timePreviewSelect"); if (tp) { tp.value = state.timePreview || "all"; tp.addEventListener("change", () => { state.timePreview = tp.value; renderWeb(); showToast(tp.value === "all" ? "Time preview off — all paths shown." : `Previewing paths active at ${tp.value}.`, "info"); }); }
@@ -8481,6 +8508,15 @@ window.__rearrangeTest = {
   getCreatureRecord: species => cloneDeep(getCreature(species)),
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),
+  getTitles: () => cloneDeep(state.titles),
+  getSpecimenRecords: () => cloneDeep(state.specimenRecords),
+  setTitlesForTest: titles => { state.titles = cloneDeep(titles || []); },
+  setSpecimenRecordsForTest: records => { state.specimenRecords = cloneDeep(records || []); },
+  makeSpecimenRecordForTest: (name,species) => makeSpecimenRecord(name,species),
+  evaluateTitleForSpecimen: (id,record) => evaluateTitleForSpecimen(getTitleDefinition(id),record),
+  specimenAcquiredSkills: record => specimenAcquiredSkills(record).map(skill=>skill.skill_id),
+  specimenTitleEffects: record => specimenTitleEffects(record),
+  openTitleStudioModal: tab => openTitleStudioModal(tab),
   tinderPrompt: () => tinderPrompt(),
   tinderAutoAttach: target => tinderAutoAttach(target),
   fieldGuideHtml: () => fieldGuideHtml(),

@@ -386,6 +386,51 @@ async function draftPowerEstimate(c, providerFn = tinderProviderText) {
   const raw = await providerFn(powerEstimatePrompt(c));
   return parsePowerEstimate(raw);
 }
+function nearestDefensePeers(creature, limit = 4) {
+  const tags = new Set((creature.tags || []).map(x => String(x).toLowerCase()));
+  return state.creatures.filter(x => x && x.species !== creature.species).map(x => {
+    const overlap = (x.tags || []).filter(t => tags.has(String(t).toLowerCase())).length;
+    const tierDistance = Math.abs((Number(x.tier) || 1) - (Number(creature.tier) || 1));
+    const roleMatch = x.combat_style && creature.combat_style && x.combat_style.toLowerCase() === creature.combat_style.toLowerCase() ? 3 : 0;
+    const rankMatch = window.ASCEND_RULES.normalizeDangerRank(x.danger_rank).rank === window.ASCEND_RULES.normalizeDangerRank(creature.danger_rank).rank ? 2 : 0;
+    return { creature: x, score: overlap * 4 + roleMatch + rankMatch - tierDistance * 0.35 };
+  }).sort((a,b) => b.score-a.score || a.creature.species.localeCompare(b.creature.species)).slice(0,limit).map(x => x.creature);
+}
+function parseDefenseStatsEstimate(raw, expectedKeys) {
+  let value = raw;
+  if (typeof raw === "string") {
+    const clean = raw.replace(/^\`\`\`[a-z]*\\s*/i, "").replace(/\\s*\`\`\`$/, "").trim();
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a defense_stats JSON object"); value = JSON.parse(m[0]); }
+  }
+  const proposed = value?.defense_stats && typeof value.defense_stats === "object" ? value.defense_stats : value;
+  if (!proposed || typeof proposed !== "object" || Array.isArray(proposed)) throw new Error("Model did not return a defense_stats object");
+  const missing = expectedKeys.filter(k => !Object.prototype.hasOwnProperty.call(proposed, k));
+  const extra = Object.keys(proposed).filter(k => !expectedKeys.includes(k));
+  if (missing.length || extra.length) throw new Error("Defense estimate must contain exactly the 14 defined keys (missing: " + (missing.join(", ") || "none") + "; unexpected: " + (extra.join(", ") || "none") + ")");
+  const defense_stats = {};
+  expectedKeys.forEach(k => {
+    const n = Number(proposed[k]);
+    if (!Number.isFinite(n) || n < 0) throw new Error('Invalid non-negative numeric value for "' + k + '"');
+    defense_stats[k] = Math.round(n * 10) / 10;
+  });
+  return { defense_stats, rationale: String(value.rationale || value.reason || "").trim().slice(0,500), confidence: ["low","medium","high"].includes(String(value.confidence || "").toLowerCase()) ? String(value.confidence).toLowerCase() : "medium" };
+}
+async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderText) {
+  if (!creature) throw new Error("Creature not found");
+  const definitions = state.trainingDefs.defense_stats || {};
+  const keys = Object.keys(definitions);
+  if (keys.length !== 14) throw new Error("Expected exactly 14 defense-stat definitions; found " + keys.length);
+  const peers = nearestDefensePeers(creature);
+  const prompt = [
+    "Suggest a complete defense_stats object for this creature. Return JSON only in this shape: {\\"defense_stats\\": {<all 14 exact keys>: <non-negative number>}, \\"rationale\\": \\"brief explanation\\", \\"confidence\\": \\"low|medium|high\\"}.",
+    "Use the provided definitions and nearest roster examples to calibrate plausible values. Respect the creature's anatomy, size, tier, danger rank, combat role, habitat, tags, and known abilities. Do not copy a peer wholesale unless clearly appropriate. Values are game-stat magnitudes and may exceed 100; do not cap or normalize them. Return every key exactly once, with numeric values only. Do not add commentary or extra keys.",
+    "DEFENSE STAT DEFINITIONS:", JSON.stringify(definitions),
+    "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({ species:x.species, tier:x.tier, danger_rank:x.danger_rank, rarity:x.rarity, combat_style:x.combat_style, tags:x.tags, defense_stats:x.defense_stats }))),
+    "CREATURE TO ESTIMATE:", JSON.stringify({ species:creature.species, tier:creature.tier, rarity:creature.rarity, danger_rank:creature.danger_rank, habitat:creature.habitat, size_height:creature.size_height, behavior:creature.behavior, combat_style:creature.combat_style, tags:creature.tags, base_stats:creature.base_stats, species_skills:creature.species_skills, current_defense_stats:creature.defense_stats })
+  ].join("\\n\\n");
+  const raw = await providerFn(prompt);
+  return parseDefenseStatsEstimate(raw, keys);
+}
 function catalogRecordSimilarity(kind, candidate, target) {
   const overlap = (a,b) => { const A = new Set(Array.isArray(a) ? a.map(x => String(x).toLowerCase()) : []); return (Array.isArray(b) ? b : []).filter(x => A.has(String(x).toLowerCase())).length; };
   if (kind === "skill") {
@@ -2261,7 +2306,11 @@ function openEditCreatureModal(c) {
       <div><label class="block text-slate-400 mb-1">Size / Height</label><input id="ecSize" type="text" value="${escapeHtml(c.size_height)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Combat Style${ollamaMiniBtnHtml("ecCombatAi", "Write combat style with Ollama")}</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
-    <div class="text-xs"><label class="block text-slate-400 mb-1">Defense Stats (JSON)</label><textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea></div>
+    <div class="text-xs">
+      <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-400">Defense Stats (JSON)</label><button id="btnDefenseEstimateAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Suggest all 14 defense values using similar roster creatures">✦ AI suggestion</button></div>
+      <textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea>
+      <div id="ecDefenseEstimate" class="hidden mt-2 text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
+    </div>
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -2282,6 +2331,27 @@ function openEditCreatureModal(c) {
   };
   ["ecTier", "ecDefs"].forEach(id => loader.$(id).addEventListener("input", updPowerPreview));
   updPowerPreview();
+  loader.$("btnDefenseEstimateAi").addEventListener("click", async () => {
+    const button = loader.$("btnDefenseEstimateAi"), panel = loader.$("ecDefenseEstimate");
+    button.disabled = true; button.textContent = "Estimating…"; panel.classList.remove("hidden"); panel.textContent = "Comparing anatomy, role, and similar roster defenses…";
+    try {
+      const probe = JSON.parse(JSON.stringify(c));
+      probe.species = loader.$("ecName").value.trim() || c.species;
+      probe.tier = Math.max(1, Number(loader.$("ecTier").value) || 1);
+      probe.rarity = loader.$("ecRarity").value;
+      probe.danger_rank = loader.$("ecRank").value;
+      probe.tags = loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean);
+      probe.habitat = loader.$("ecHabitat").value;
+      probe.behavior = loader.$("ecBehav").value;
+      probe.combat_style = loader.$("ecCombat").value;
+      probe.size_height = loader.$("ecSize").value;
+      probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}");
+      const estimate = await draftDefenseStatsEstimate(probe);
+      panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion · ${escapeHtml(estimate.confidence)} confidence</span><button id="btnApplyDefenseEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><pre class="mt-2 whitespace-pre-wrap text-[10px] text-slate-300">${escapeHtml(JSON.stringify(estimate.defense_stats, null, 2))}</pre><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Suggestion only. Apply it to replace the JSON editor, then review and save the creature.</p>`;
+      loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { loader.$("ecDefs").value = JSON.stringify(estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats applied to the editor. Save to persist.", "success"); });
+    } catch (err) { panel.textContent = "Defense-stat suggestion failed: " + (err.message || err); }
+    finally { button.disabled = false; button.textContent = "✦ AI suggestion"; }
+  });
   loader.$("btnPowerEstimateAi").addEventListener("click", async () => {
     const button = loader.$("btnPowerEstimateAi"), panel = loader.$("ecPowerEstimate");
     button.disabled = true; button.textContent = "Estimating…"; panel.classList.remove("hidden"); panel.textContent = "Comparing this creature with the roster power ladder…";

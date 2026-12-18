@@ -24,6 +24,8 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true,
   beforeParse(window) {
     window.HTMLElement.prototype.scrollIntoView = function() {};
+    window.URL.createObjectURL = () => "blob:fake";
+    window.URL.revokeObjectURL = () => {};
     const store = new Map();
     Object.defineProperty(window, "localStorage", { configurable: true, value: {
       getItem: key => store.has(String(key)) ? store.get(String(key)) : null,
@@ -882,21 +884,45 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   d.getElementById("btnAppearanceAi") && d.getElementById("btnAppearanceCopy") && d.getElementById("btnPowerEstimateAi") ? ok("edit entry exposes appearance drafting, image prompt, and AI power estimate controls") : fail("appearance/power estimate controls missing");
   d.getElementById("btnPowerEstimateAi").click(); await sleep(60);
   d.getElementById("ecPowerEstimate")?.textContent.includes("C-Mid") ? ok("AI power estimate appears in the creature editor for review") : fail("AI power estimate did not render");
-  const defBox = d.getElementById("ecDefs"), originalDefs = defBox.value;
+  const defBox = d.getElementById("ecDefs");
+  const readDefenseMenu = () => Object.fromEntries([...defBox.querySelectorAll("[data-kv-row]")].map(row => [row.querySelector("[data-kv-key]").value, Number(row.querySelector("[data-kv-value]").value)]));
+  const originalDefs = JSON.stringify(readDefenseMenu());
+  !defBox.querySelector("textarea") && defBox.querySelectorAll("[data-kv-row]").length === 14
+    ? ok("creature defense editor lists all 14 defenses as task-oriented rows")
+    : fail("creature defense menu is incomplete or still uses JSON");
   d.getElementById("btnDefenseEstimateAi")?.click(); await sleep(80);
   const defensePanel = d.getElementById("ecDefenseEstimate");
-  defensePanel?.textContent.includes("A balanced light-armored") && defBox.value === originalDefs
-    ? ok("AI defense suggestion previews a validated 14-stat JSON without changing the editor")
+  defensePanel?.textContent.includes("A balanced light-armored") && JSON.stringify(readDefenseMenu()) === originalDefs
+    ? ok("AI defense suggestion previews a validated 14-stat set without changing the editor")
     : fail("AI defense suggestion did not preview safely: " + (defensePanel?.textContent || "missing panel"));
   d.getElementById("btnApplyDefenseEstimate")?.click();
-  const appliedDefs = JSON.parse(defBox.value);
+  const appliedDefs = readDefenseMenu();
   Object.keys(appliedDefs).length === 14 && appliedDefs["Physical DEF"] === 24
-    ? ok("AI defense suggestion applies all 14 values only after explicit approval")
-    : fail("AI defense suggestion apply failed");
+    ? ok("AI defense suggestion populates all 14 menu values only after explicit approval")
+    : fail("AI defense suggestion apply failed: " + JSON.stringify(appliedDefs));
   d.getElementById("ecBioAi").click(); await sleep(60);
   String(d.getElementById("ecBio").value).startsWith("AI-BIO") ? ok("Ollama bio button fills the species bio field") : fail("Ollama field fill broken: " + d.getElementById("ecBio").value);
   $("btnCloseModal").click(); await sleep(30);
   w.fetch = undefined;
+
+  // evolution path requirements use grouped stat/defense pickers with expressions
+  w.__rearrangeTest.openEditPathModalForTest("goblin_to_goblin_archer"); await sleep(30);
+  const epCombat = d.getElementById("epCombat"), epDef = d.getElementById("epDef");
+  !epCombat.querySelector("textarea") && !epDef.querySelector("textarea") && epCombat.querySelectorAll("[data-kv-row]").length === 2
+    ? ok("evolution editor lists existing combat thresholds in grouped stat pickers")
+    : fail("evolution combat requirement menus missing or malformed");
+  const dexRow = [...epCombat.querySelectorAll("[data-kv-row]")].find(row => row.querySelector("[data-kv-key]").value === "DEX");
+  const perRow = [...epCombat.querySelectorAll("[data-kv-row]")].find(row => row.querySelector("[data-kv-key]").value === "PER");
+  if (dexRow && perRow) { dexRow.querySelector("[data-kv-value]").value = ">= 17"; perRow.querySelector("[data-kv-value]").value = "20-30"; }
+  epDef.querySelector("[data-kv-add]").click();
+  const newReqRow = epDef.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+  newReqRow.querySelector("[data-kv-key]").value = "Magic DEF";
+  newReqRow.querySelector("[data-kv-value]").value = ">= 32";
+  d.getElementById("btnSavePath").click(); await sleep(60);
+  const editedPath = w.__rearrangeTest.getPathRecord("goblin_to_goblin_archer");
+  editedPath?.requirements?.combat_stats?.DEX === ">= 17" && editedPath?.requirements?.combat_stats?.PER === "20-30" && editedPath?.requirements?.defense_stats?.["Magic DEF"] === ">= 32"
+    ? ok("evolution menus preserve comparator and range expressions on save")
+    : fail("evolution requirement expressions were not preserved: " + JSON.stringify(editedPath?.requirements));
 
   // species skills editor: open, search, assign a skill with level, apply, undo
   const editSpBtn = d.getElementById("btnEditSpSkills");

@@ -1968,9 +1968,10 @@ function openSpeciesSkillsModal(spName) {
     <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Species skills are innate abilities. Skill-tag proficiency grants a bonus to matching skills and is inherited through evolution paths. A descendant keeps the highest level for each tag; ancestor grants do not stack. The highest matching tag bonus raises a skill's effective level, capped at that skill's max level.</div>
     <div class="rounded-lg border border-[#2d3852] bg-[#101827] p-3 space-y-2">
       <div class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Skill-tag Proficiencies</div>
+      <input id="spProfTagSearch" type="text" placeholder="Filter skill tags…" class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter proficiency tags" />
       <div class="max-h-44 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2 pr-1">${tags.map(tag => {
         const lv = proficiency.get(tag);
-        return `<label title="${escapeHtml(tagDescription(tag))}" class="flex items-center gap-2 rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><input type="checkbox" class="sp-prof-check accent-sky-400" data-tag="${escapeHtml(tag)}" ${lv ? "checked" : ""}><span class="flex-1 min-w-0 truncate">${escapeHtml(tag)}</span><input type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-tag="${escapeHtml(tag)}" ${lv ? "" : "disabled"} aria-label="${escapeHtml(tag)} proficiency level"></label>`;
+        return `<label data-prof-tag-row data-tag="${escapeHtml(tag)}" title="${escapeHtml(tagDescription(tag))}" class="flex items-center gap-2 rounded-lg bg-[#131928] border border-[#27324b] p-2 text-xs"><input type="checkbox" class="sp-prof-check accent-sky-400" data-tag="${escapeHtml(tag)}" ${lv ? "checked" : ""}><span class="flex-1 min-w-0 truncate">${escapeHtml(tag)}</span><input type="number" class="sp-prof-level w-14 px-1.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" min="1" max="20" value="${lv || 1}" data-tag="${escapeHtml(tag)}" ${lv ? "" : "disabled"} aria-label="${escapeHtml(tag)} proficiency level"></label>`;
       }).join("")}</div>
       <div class="text-[11px] text-slate-400">Inherited tag proficiency: ${inherited.length ? inherited.map(g => `<span class="inline-block mr-2 text-sky-200">${escapeHtml(g.tag)} Lv.${g.levels}</span>`).join("") : "None"}</div>
     </div>
@@ -1991,6 +1992,12 @@ function openSpeciesSkillsModal(spName) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSpSkills" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skills & Proficiencies</button></div>
   `);
   const rows = [...loader.$("spSkillList").querySelectorAll(".sp-skill-row")];
+  loader.$("spProfTagSearch").addEventListener("input", () => {
+    const q = loader.$("spProfTagSearch").value.trim().toLowerCase();
+    loader.$("modalContent").querySelectorAll("[data-prof-tag-row]").forEach(row => {
+      row.style.display = !q || row.dataset.tag.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
   loader.$("spSkillSearch").addEventListener("input", () => {
     const q = loader.$("spSkillSearch").value.trim().toLowerCase();
     rows.forEach(r => { const sk = getSkill(r.dataset.skillId); r.style.display = (!q || sk && `${sk.name} ${(sk.tags||[]).join(" ")} ${sk.effect||""} ${sk.activation} ${sk.learning_rank}`.toLowerCase().includes(q)) ? "" : "none"; });
@@ -3637,6 +3644,10 @@ function cloneCreature(c) {
 function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
   const issues = [];
   const defKeys = Object.keys(tdefs?.defense_stats || {});
+  const validSkillTags = new Set([
+    ...Object.keys(tdefs?.skill_tags || {}),
+    ...skills.flatMap(skill => Array.isArray(skill?.tags) ? skill.tags : [])
+  ]);
   (window.ASCEND_RULES.statRangeIssues || (() => []))(creatures).forEach(msg => issues.push({ sev: "error", area: "Stats", msg }));
   const seenSp = new Set();
   const seenEn = new Map();
@@ -3652,10 +3663,6 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
     (c.species_skills || []).forEach(e => { if (!skills.some(s => s.skill_id === e.skill_id)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: unknown skill_id "${e.skill_id}"` }); });
-    const validSkillTags = new Set([
-      ...Object.keys(tdefs?.skill_tags || {}),
-      ...skills.flatMap(skill => Array.isArray(skill?.tags) ? skill.tags : [])
-    ]);
     const seenProficiencies = new Set();
     (c.proficiency_grants || []).forEach((g, i) => {
       const tag = String(g?.tag || "");
@@ -7880,6 +7887,8 @@ window.__rearrangeTest = {
   getEffectiveSpeciesSkillLevel: (name, skill, level) => getEffectiveSpeciesSkillLevel(name, skill, level),
   computeCombinedStats: (name, base, entries) => computeCombinedStats(base, entries, name),
   setProficiencyGrantsForTest: (name, grants) => { const c = getCreature(name); if (c) c.proficiency_grants = cloneDeep(grants || []); },
+  validateDataset: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs),
+  offensiveRating: (attacker, defender) => offensiveRating(attacker, defender),
   skillCount: () => state.skills.length,
   graphIssues: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs).filter(i => i.area === "Graph"),
   radarGroups: () => RADAR_GROUPS.map(g => ({ label: g.label, keys: g.keys.slice() })),

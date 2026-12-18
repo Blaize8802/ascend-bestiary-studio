@@ -1,9 +1,17 @@
 /* ASCEND Bestiary Studio — offline support.
-   Network-first: always prefers the server copy when online (so updates land on
-   refresh); falls back to the cache only when the network fails. Bump CACHE on
-   deploy to drop every old asset. */
-const CACHE = "ascend-shell-v1";
-const SHELL = ["./", "./index.html", "./css/tailwind.css", "./css/styles.css", "./css/fonts.css", "./js/app.js", "./js/data.js", "./js/rules.js"];
+   Network-first: prefer fresh server assets while online; serve the last successful
+   response from this versioned shell cache when offline. Keep this list in sync with
+   index.html and the local fonts referenced by css/fonts.css. */
+const CACHE = "ascend-shell-v2";
+const SHELL = [
+  "./", "./index.html",
+  "./css/tailwind.css", "./css/fonts.css", "./css/styles.css",
+  "./fonts/cinzel-600.woff2", "./fonts/cinzel-700.woff2", "./fonts/cinzel-800.woff2",
+  "./fonts/inter-400.woff2", "./fonts/inter-500.woff2", "./fonts/inter-600.woff2", "./fonts/inter-700.woff2",
+  "./js/data/creatures.js", "./js/data/evolutions.js", "./js/data/skills.js",
+  "./js/data/equipment.js", "./js/data/training_definitions.js", "./js/data/regions.js", "./js/data/schemas.js",
+  "./js/prompts.js", "./js/i18n.js", "./js/rules.js", "./js/battle.js", "./js/app.js"
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -70,6 +70,7 @@ function migrateDataset(p, options = {}) {
     if (typeof c.starred !== "boolean") c.starred = false;
     if (typeof c.prime_example !== "boolean") c.prime_example = false;
     if (typeof c.appearance !== "string") c.appearance = "";
+    if (typeof c.image_prompt !== "string") c.image_prompt = "";
     if (Array.isArray(c.proficiency_grants)) c.proficiency_grants.forEach(g => {
       if (!g || typeof g !== "object") return;
       if (!g.tag && g.category) g.tag = g.category;
@@ -559,7 +560,55 @@ function primeSkillPromptContext(excludeSkillId = "") {
     ? "USER-CURATED PRIME SKILL EXAMPLES (quality references; adapt their clarity and internal consistency, but do not copy them):\n" + JSON.stringify(examples)
     : "USER-CURATED PRIME SKILL EXAMPLES: none have been marked yet.";
 }
-function appearanceImagePrompt(c) {
+
+function relatedSpeciesForAppearance(c, limit = 8) {
+  if (!c) return [];
+  const distance=new Map([[c.species,0]]), queue=[c.species];
+  while(queue.length){const name=queue.shift(),depth=distance.get(name);if(depth>=3)continue;
+    state.evolutions.filter(e=>e.source_species===name||e.target_species===name).forEach(e=>{
+      const next=e.source_species===name?e.target_species:e.source_species;
+      if(!distance.has(next)&&getCreature(next)){distance.set(next,depth+1);queue.push(next);}
+    });
+  }
+  return [...distance.entries()].filter(([name])=>name!==c.species).sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0])).slice(0,limit).map(([name,depth])=>{
+    const p=getCreature(name);return {species:name,relationship_distance:depth,appearance:p.appearance||"",anatomy:p.anatomy||[],size_height:p.size_height||"",tags:p.tags||[],habitat:p.habitat||""};
+  });
+}
+function appearanceContext(c){return {species:c.species,tier:c.tier,habitat:c.habitat,size_height:c.size_height,tags:c.tags||[],behavior:c.behavior,anatomy:c.anatomy||[],existing_appearance:c.appearance||"",existing_image_prompt:c.image_prompt||"",related_species:relatedSpeciesForAppearance(c)};}
+function parseAppearanceQuestions(raw){
+  let v=raw;if(typeof raw==="string"){const t=raw.replace(/^```[a-z]*\s*/i,"").replace(/\s*```$/,"").trim();try{v=JSON.parse(t);}catch(e){const m=t.match(/\[[\s\S]*\]/);if(!m)throw Error("The model did not return guided questions.");v=JSON.parse(m[0]);}}
+  const qs=Array.isArray(v)?v:v?.questions;if(!Array.isArray(qs)||!qs.length)throw Error("The model returned no guided questions.");
+  return qs.slice(0,7).map(q=>({question:String(typeof q==="string"?q:q.question||q.prompt||"").trim(),hint:String(typeof q==="object"?q.hint||"":"").trim()})).filter(q=>q.question);
+}
+function parseAppearanceJson(raw){
+  let v=raw;if(typeof raw==="string"){const t=raw.replace(/^```[a-z]*\s*/i,"").replace(/\s*```$/,"").trim();try{v=JSON.parse(t);}catch(e){const m=t.match(/\{[\s\S]*\}/);if(!m)throw Error("The model did not return appearance JSON.");v=JSON.parse(m[0]);}}
+  const appearance=String(v?.appearance||"").trim(),image_prompt=String(v?.image_prompt||"").trim();
+  if(appearance.length<35||image_prompt.length<80)throw Error("The model returned incomplete descriptions. Add more detail and try again.");
+  return {appearance,image_prompt};
+}
+function appearanceQuestionsPrompt(c){return [
+"You are a creature anatomist interviewing a bestiary author. Return JSON only: {\\"questions\\":[{\\"question\\":\\"...\\",\\"hint\\":\\"...\\"}]}. Generate 5-7 open-ended questions that ask only about missing or unclear visual details. Use related species to preserve shared lineage traits while discovering target-specific differences. Never invent anatomy.",
+"Prioritize in this exact order: anatomy and body structure; height and proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
+"Species and kin context:",JSON.stringify(appearanceContext(c))
+].join("\\n\\n");}
+async function askAppearanceQuestions(c,fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceQuestions(await fn(appearanceQuestionsPrompt(c)));}
+function appearanceDraftPrompt(c,answers=[]){return [
+"Return JSON only: {\\"appearance\\":\\"...\\",\\"image_prompt\\":\\"...\\"}.",
+"APPEARANCE: factual physical-reference description, 100-150 words. Prioritize anatomy/body structure, height/proportions, surface texture, colors/markings, build, distinctive biology, appendages, then head/face. Preserve shared kin traits but make target-specific differences unmistakable. No art style, camera, composition, rendering, or image-generation instructions.",
+"IMAGE_PROMPT: separate, highly detailed 180-280 word image-generation prompt. Describe anatomy, silhouette, proportions, textures, palette, patterns, biology and kin-specific differences. Include full-body framing, one subject, readable anatomy, neutral uncluttered background, no text/watermarks. Do not add unsupported horns, tails, limbs, or other traits.",
+"Use kin as comparison evidence, not a template. Preserve genuine similarities and only state defensible differences. Do not invent facts.",
+"Priority order: anatomy/body structure; height/proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
+"Species and kin:",JSON.stringify(appearanceContext(c)),"Author answers:",JSON.stringify(answers)
+].join("\\n\\n");}
+async function draftAppearanceProfile(c,answers=[],fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceJson(await fn(appearanceDraftPrompt(c,answers)));}
+function appearanceImagePrompt(c){
+ const saved=String(c?.image_prompt||"").trim();if(saved)return saved;
+ const appearance=String(c?.appearance||"").trim()||"appearance details not yet specified";
+ const tags=Array.isArray(c?.tags)?c.tags.join(", "):"";
+ const context=[c?.size_height?"Scale: "+c.size_height:"",c?.habitat?"Habitat: "+c.habitat:"",tags?"Visual traits: "+tags:""].filter(Boolean).join(". ");
+ return ("Full-body creature reference of "+(c?.species||"a fantasy creature")+": "+appearance+". "+context+". Preserve described anatomy and proportions; do not add unlisted traits. One subject, full body visible, neutral background, no text or watermark.").replace(/\s+/g," ").trim();
+}
+function powerEstimatePrompt(c) {
   const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
   const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
   const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
@@ -2931,7 +2980,12 @@ function openEditCreatureModal(c) {
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
-      <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-400">Appearance</label><div class="flex gap-1"><button id="btnAppearanceAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Draft using the provider and model selected in Monster Tinder">✦ AI draft</button><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]" title="Copy a ready-to-use image-generation prompt">Copy image prompt</button></div></div><textarea id="ecAppearance" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Silhouette, anatomy, textures, colors, distinctive features...">${escapeHtml(c.appearance || "")}</textarea></div>
+      <div class="sm:col-span-2 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual physical reference: shared kin traits plus this species' distinguishing anatomy.</p></div><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="LLM-guided interview comparing related species">✦ Guided LLM description</button></div>
+      <textarea id="ecAppearance" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Factual anatomy, proportions, surface, colors, build, and distinctive traits...">${escapeHtml(c.appearance || "")}</textarea>
+      <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-300 font-semibold">Image Prompt</label><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]">Copy image prompt</button></div><textarea id="ecImagePrompt" rows="6" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed visual-generation instructions with precise kin-specific differences...">${escapeHtml(c.image_prompt || "")}</textarea></div>
+      <div id="ecAppearanceGuide" class="hidden rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2"></div>
+    </div>
     </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
@@ -2997,19 +3051,23 @@ function openEditCreatureModal(c) {
   bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
-  loader.$("btnAppearanceAi").addEventListener("click", async () => {
-    const b = loader.$("btnAppearanceAi"); b.disabled = true; b.textContent = "Drafting…";
-    try {
-      const ctx = { ...c, species: loader.$("ecName").value.trim(), habitat: loader.$("ecHabitat").value, size_height: loader.$("ecSize").value, tags: loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean), appearance: loader.$("ecAppearance").value };
-      loader.$("ecAppearance").value = await draftAppearanceText(ctx);
-      showToast("Appearance draft filled for review. Save the entry to persist it.", "success");
-    } catch (err) { showToast("Appearance draft failed: " + (err.message || err), "error"); }
-    finally { b.disabled = false; b.textContent = "✦ AI draft"; }
+  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,habitat:loader.$("ecHabitat").value,size_height:loader.$("ecSize").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,image_prompt:loader.$("ecImagePrompt").value});
+  loader.$("btnAppearanceAi").addEventListener("click",async()=>{
+    const b=loader.$("btnAppearanceAi"),panel=loader.$("ecAppearanceGuide");b.disabled=true;b.textContent="Preparing…";panel.classList.remove("hidden");panel.textContent="Comparing evolution kin and preparing targeted questions…";
+    try{
+      const qs=await askAppearanceQuestions(readAppearanceContext());
+      panel.innerHTML='<strong class="text-amber-200">Species anatomy interview</strong><p class="text-[10px] text-slate-500">Answer what you know. Leave uncertain details blank; the model must not invent them.</p>'+
+      qs.map((q,i)=>'<div><label class="block text-slate-300 mb-1" for="ecAppearanceAnswer'+i+'">'+escapeHtml(q.question)+'</label>'+(q.hint?'<p class="text-[10px] text-slate-500 mb-1">'+escapeHtml(q.hint)+'</p>':'')+'<textarea id="ecAppearanceAnswer'+i+'" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"></textarea></div>').join("")+
+      '<div class="flex justify-end"><button id="btnGenerateAppearanceProfile" class="px-3 py-1.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-100 text-xs">Generate both descriptions</button></div>';
+      loader.$("btnGenerateAppearanceProfile").addEventListener("click",async()=>{
+        const go=loader.$("btnGenerateAppearanceProfile");go.disabled=true;go.textContent="Generating…";
+        try{const answers=qs.map((q,i)=>({question:q.question,answer:loader.$("ecAppearanceAnswer"+i).value.trim()}));const result=await draftAppearanceProfile(readAppearanceContext(),answers);loader.$("ecAppearance").value=result.appearance;loader.$("ecImagePrompt").value=result.image_prompt;panel.innerHTML='<p class="text-emerald-200 text-xs">Both descriptions are ready. Review and edit before saving.</p>';showToast("Appearance and image prompt drafted for review.","success");}
+        catch(err){showToast("Appearance generation failed: "+(err.message||err),"error");go.disabled=false;go.textContent="Try generation again";}
+      });
+    }catch(err){panel.textContent="Guided questions failed: "+(err.message||err);}
+    finally{b.disabled=false;b.textContent="✦ Guided LLM description";}
   });
-  loader.$("btnAppearanceCopy").addEventListener("click", () => {
-    const ctx = { ...c, species: loader.$("ecName").value.trim(), habitat: loader.$("ecHabitat").value, size_height: loader.$("ecSize").value, tags: loader.$("ecTags").value.split(",").map(x => x.trim()).filter(Boolean), appearance: loader.$("ecAppearance").value };
-    copyToClipboard(appearanceImagePrompt(ctx), "image-generation prompt");
-  });
+  loader.$("btnAppearanceCopy").addEventListener("click",()=>{const ctx=readAppearanceContext();ctx.image_prompt=loader.$("ecImagePrompt").value.trim();copyToClipboard(appearanceImagePrompt(ctx),"image-generation prompt");});
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
       const newName = loader.$("ecName").value.trim();
@@ -3025,7 +3083,7 @@ function openEditCreatureModal(c) {
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
       c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
       c.proficiency_grants = proficiencyGrants;
-      c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim();
+      c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
     } catch (e) { showToast(e.message || "Review the defense values.", "error"); }
   });
@@ -8588,6 +8646,12 @@ window.__rearrangeTest = {
   shareSnapshotHtml: () => shareSnapshotHtml(),
   printableCardSvg: c => printableCardSvg(c),
   rosterCsvText: () => rosterCsvText(),
+  migrateAppearanceForTest: creature => migrateDataset({creatures:[creature]}),
+  relatedSpeciesForAppearance: species => relatedSpeciesForAppearance(getCreature(species)),
+  appearanceQuestionsPrompt: species => appearanceQuestionsPrompt(getCreature(species)),
+  askAppearanceQuestions: (species, fn) => askAppearanceQuestions(getCreature(species), fn),
+  appearanceDraftPrompt: (species, answers) => appearanceDraftPrompt(getCreature(species), answers),
+  draftAppearanceProfile: (species, answers, fn) => draftAppearanceProfile(getCreature(species), answers, fn),
   appearanceImagePrompt: species => appearanceImagePrompt(getCreature(species)),
   draftAppearanceText: (species, fn) => draftAppearanceText(getCreature(species), fn),
   powerEstimatePrompt: species => powerEstimatePrompt(getCreature(species)),

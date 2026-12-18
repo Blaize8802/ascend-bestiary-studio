@@ -261,6 +261,7 @@ let state = {
   promptContextHistory: [],
   promptSourcePriority: createDefaultPromptSourcePriority(),
   promptProficiencyScope: {},
+  promptPanelScopes: {},
   promptCustomAspects: [],
   specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
@@ -395,6 +396,7 @@ try {
     if (Array.isArray(p.promptContextHistory)) state.promptContextHistory = p.promptContextHistory.slice(0,100);
     if (p.promptSourcePriority) state.promptSourcePriority = normalizePromptSourcePriority(p.promptSourcePriority);
     if (p.promptProficiencyScope && typeof p.promptProficiencyScope === "object") state.promptProficiencyScope = p.promptProficiencyScope;
+    if (p.promptPanelScopes && typeof p.promptPanelScopes === "object") state.promptPanelScopes = p.promptPanelScopes;
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -423,6 +425,7 @@ function buildSavePayload() {
     promptContextHistory: state.promptContextHistory,
     promptSourcePriority: normalizePromptSourcePriority(state.promptSourcePriority),
     promptProficiencyScope: state.promptProficiencyScope,
+    promptPanelScopes: state.promptPanelScopes,
     promptCustomAspects: state.promptCustomAspects,
     edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
@@ -809,6 +812,7 @@ function promptContextInstructions(type) {
   if (type === "appearance") instructions.push("Appearance is a factual anatomy reference. Danger Rank, Evolution Tier, Rarity, stats, and combat power must not influence body shape, size, coloration, or anatomy.");
   if (type === "bio") instructions.push("Progression labels may only provide subtle background context. Do not name ranks or tiers, list game mechanics, or turn rarity into unsupported biological claims.");
   if (type === "full" || type === "detailed") instructions.push("Danger Rank may guide only the implied sense of threat or tension. It must not create armor, larger anatomy, extra features, magical effects, or unsupported behavior.");
+  if (type === "analysis") instructions.push("Use selected numerical stats, defenses, skills, and danger rank for game-balance analysis. Keep Evolution Tier separate from combat power and do not treat rarity as a strength multiplier.");
   const priority = state.promptSourcePriority?.[type] || "target_species";
   if (priority === "appearance_first") instructions.push("SOURCE PRIORITY: the target species Appearance field is authoritative for anatomy; other fields and kin comparisons cannot override it.");
   else if (priority === "most_specific") instructions.push("SOURCE PRIORITY: prefer the most specific directly supported description; when two sources disagree, state uncertainty rather than merging contradictory claims.");
@@ -993,7 +997,8 @@ function powerEstimatePrompt(c) {
     `Current calculated power: ${currentPower}. Current rank: ${R.dangerBandKey(probe.danger_rank)}.`,
     "Roster-derived power ranges (rank + band):", ladder,
     "Nearest roster examples by calculated power:", JSON.stringify(peers),
-    "Creature to assess:", JSON.stringify({ species:probe.species, tier:probe.tier, danger_rank:probe.danger_rank, rarity:probe.rarity, base_stats:probe.base_stats, defense_stats:probe.defense_stats, species_skills:probe.species_skills, combat_style:probe.combat_style, tags:probe.tags, habitat:probe.habitat, tool_use:probe.tool_use })
+    "Creature to assess:", JSON.stringify({ species:probe.species, tier:probe.tier, danger_rank:probe.danger_rank, rarity:probe.rarity, base_stats:probe.base_stats, defense_stats:probe.defense_stats, species_skills:probe.species_skills, combat_style:probe.combat_style, tags:probe.tags, habitat:probe.habitat, tool_use:probe.tool_use }),
+    promptContextInstructions("analysis"), "Selected species context:", JSON.stringify(promptContextData(probe,"analysis"))
   ].join("\n\n");
 }
 function parsePowerEstimate(raw) {
@@ -1053,7 +1058,8 @@ async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderTe
     "Use the provided definitions and nearest roster examples to calibrate plausible values. Respect the creature's anatomy, size, tier, danger rank, combat role, habitat, tags, and known abilities. Do not copy a peer wholesale unless clearly appropriate. Values are game-stat magnitudes and may exceed 100; do not cap or normalize them. Return every key exactly once, with numeric values only. Do not add commentary or extra keys.",
     "DEFENSE STAT DEFINITIONS:", JSON.stringify(definitions),
     "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({ species:x.species, tier:x.tier, danger_rank:x.danger_rank, rarity:x.rarity, combat_style:x.combat_style, tags:x.tags, defense_stats:x.defense_stats }))),
-    "CREATURE TO ESTIMATE:", JSON.stringify({ species:creature.species, tier:creature.tier, rarity:creature.rarity, danger_rank:creature.danger_rank, habitat:creature.habitat, size_height:creature.size_height, behavior:creature.behavior, combat_style:creature.combat_style, tags:creature.tags, base_stats:creature.base_stats, species_skills:creature.species_skills, current_defense_stats:creature.defense_stats })
+    "CREATURE TO ESTIMATE:", JSON.stringify({ species:creature.species, tier:creature.tier, rarity:creature.rarity, danger_rank:creature.danger_rank, habitat:creature.habitat, size_height:creature.size_height, behavior:creature.behavior, combat_style:creature.combat_style, tags:creature.tags, base_stats:creature.base_stats, species_skills:creature.species_skills, current_defense_stats:creature.defense_stats }),
+    promptContextInstructions("analysis"), "Selected species context:", JSON.stringify(promptContextData(creature,"analysis"))
   ].join("\n\n");
   const raw = await providerFn(prompt);
   return parseDefenseStatsEstimate(raw, keys);
@@ -2510,7 +2516,7 @@ function enhanceSelects(root) {
 function ollamaMiniBtnHtml(id, title) {
   return `<button id="${id}" type="button" title="${title}" class="ml-1.5 px-1.5 py-0.5 rounded bg-purple-500/10 border border-purple-400/40 text-purple-200 text-[10px] hover:bg-purple-500/25 align-middle">&#10022; Ollama</button>`;
 }
-function bindOllamaField(btnId, fieldId, buildPrompt) {
+function bindOllamaField(btnId, fieldId, buildPrompt, onGenerated = null) {
   const btn = loader.$(btnId);
   if (!btn || btn.dataset.ollamaBound) return;
   btn.dataset.ollamaBound = "1";
@@ -2520,8 +2526,9 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
     if (!field) return;
     btn.disabled = true; btn.innerHTML = btn.dataset.ollamaLabel; btn.textContent = "Consulting model…";
     try {
-      const out = await ollamaChatText(`${buildPrompt()} Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.`);
-      if (out) field.value = out;
+      const promptText = buildPrompt();
+      const out = await ollamaChatText(`${promptText} Reply with ONLY that text — no quotes, no labels, no markdown, no commentary.`);
+      if (out) { field.value = out; if (typeof onGenerated === "function") onGenerated({prompt:promptText,output:out}); }
       else throw new Error("model returned an empty response");
       btn.innerHTML = btn.dataset.ollamaLabel;
     } catch (err) { showToast(`Ollama field failed: ${err.message} — click the button to retry.`, "error"); btn.textContent = "Retry ⟳"; }
@@ -3335,83 +3342,71 @@ function applySpeciesRename(c, newName) {
 }
 
 
-function promptContextPanelHtml(type) {
-  const groups = [...new Set(PROMPT_CONTEXT_ASPECTS.map(aspect => aspect.group))];
-  const groupHtml = groups.map(group => {
-    const rows = PROMPT_CONTEXT_ASPECTS.filter(aspect => aspect.group === group).map(aspect => {
-      const options = PROMPT_CONTEXT_MODES.map(mode => '<option value="' + mode.value + '">' + mode.label + '</option>').join("");
-      return '<div class="prompt-aspect-row flex flex-wrap items-center justify-between gap-2 py-1 border-b border-[#273046]" data-aspect-row="' + aspect.key + '">' +
-        '<label class="text-[10px] text-slate-300">' + escapeHtml(aspect.label) + '</label>' +
-        '<select class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" data-aspect-mode="' + aspect.key + '" aria-label="' + escapeHtml(aspect.label + " context mode") + '">' + options + '</select></div>';
-    }).join("");
-    return '<details class="prompt-aspect-group" open><summary class="text-[10px] text-slate-300 font-semibold">' + escapeHtml(group) + '</summary><div class="mt-1">' + rows + '</div></details>';
-  }).join("");
-  return '<div class="rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2">' +
-    '<div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-amber-200 text-xs">' + escapeHtml(PROMPT_CONTEXT_TYPES[type]) + ' context settings</strong><button type="button" data-context-close class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Close</button></div>' +
-    '<p class="text-[10px] text-slate-400">Automatic = use when relevant · Influence = guide without stating · Mention = include explicitly · Ignore = exclude from the prompt entirely.</p>' +
-    '<p class="text-[10px] text-slate-300" data-context-summary></p>' +
-    '<input type="search" data-context-search class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Search aspects…">' +
-    groupHtml +
-    '<div class="flex justify-end"><button type="button" data-context-reset class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Reset this prompt to recommended defaults</button></div></div>';
+
+const PROMPT_CONTEXT_FIELD_IDS={appearance:"ecAppearance",bio:"ecBio",full:"ecImagePrompt",portrait:"ecPortraitImagePrompt",detailed:"ecDetailedImagePrompt"};
+function promptContextProfilesForType(type){return [...(state.promptContextProfiles||[]),...createBuiltinPromptTaskPresets().filter(p=>p.type===type)];}
+function promptProfileExportObject(){return {schema:1,profiles:(state.promptContextProfiles||[]).filter(p=>!p.builtin),settings:normalizePromptAspectSettings(state.promptAspectSettings),customAspects:state.promptCustomAspects||[],sourcePriority:normalizePromptSourcePriority(state.promptSourcePriority)};}
+function downloadPromptContextJson(){const blob=new Blob([JSON.stringify(promptProfileExportObject(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="ascend-prompt-context-presets.json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+function promptContextPanelHtml(type,creature,scope){
+  const profiles=promptContextProfilesForType(type),groups=[...new Set(PROMPT_CONTEXT_ASPECTS.map(x=>x.group))],cfg=promptSettingsFor(type,creature?.species,scope);
+  const content=groups.map(group=>'<details open><summary class="text-[10px] text-slate-300 font-semibold">'+escapeHtml(group)+'</summary>'+PROMPT_CONTEXT_ASPECTS.filter(x=>x.group===group).map(a=>{
+    const opts=PROMPT_CONTEXT_MODES.map(m=>'<option value="'+m.value+'" '+((cfg[a.key]||"ignore")===m.value?"selected":"")+'>'+m.label+'</option>').join("");
+    const custom=a.custom?'<textarea data-custom-value="'+a.key+'" rows="2" class="w-full mt-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Value for '+escapeHtml(a.label)+'">'+escapeHtml(creature?.prompt_context_custom?.[a.key]||"")+'</textarea>':"";
+    return '<div class="py-1 border-b border-[#273046]" data-aspect-row="'+a.key+'"><div class="flex items-center justify-between gap-2"><label class="text-[10px] text-slate-300">'+escapeHtml(a.label)+'</label><div class="flex items-center gap-1"><select data-aspect-mode="'+a.key+'" class="px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]">'+opts+'</select><button type="button" data-aspect-reset="'+a.key+'" class="px-1.5 py-1 rounded border border-[#2f3b56] text-slate-400 text-[10px]" title="Reset aspect">↺</button></div></div>'+custom+'</div>';
+  }).join("")+'</details>').join("");
+  return '<div class="rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2"><div class="flex justify-between items-center"><b class="text-amber-200 text-xs">'+escapeHtml(PROMPT_CONTEXT_TYPES[type])+' context</b><button type="button" data-context-close class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Close</button></div>'+
+  '<p class="text-[10px] text-slate-400">Automatic = use when relevant · Influence = guide · Mention = state directly · Ignore = omit entirely.</p>'+
+  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400">Scope</label><select data-context-scope class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"><option value="shared" '+(scope==="shared"?"selected":"")+'>Shared defaults</option><option value="species" '+(scope==="species"?"selected":"")+'>This species only</option></select></div><div><label class="text-[10px] text-slate-400">Reusable profile / task</label><select data-profile-select class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]">'+profiles.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</option>').join("")+'</select></div></div>'+
+  '<div class="flex flex-wrap gap-1"><button type="button" data-profile-apply class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Apply</button><button type="button" data-profile-save class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Save as</button><button type="button" data-profile-rename class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Rename</button><button type="button" data-profile-delete class="px-2 py-1 rounded border border-rose-400/20 text-rose-200 text-[10px]">Delete</button></div>'+
+  '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400">Copy from prompt type</label><div class="flex gap-1"><select data-copy-type class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]">'+Object.keys(PROMPT_CONTEXT_TYPES).filter(k=>k!==type).map(k=>'<option value="'+k+'">'+escapeHtml(PROMPT_CONTEXT_TYPES[k])+'</option>').join("")+'</select><button type="button" data-copy-type-btn class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div><div><label class="text-[10px] text-slate-400">Copy from species</label><div class="flex gap-1"><input data-copy-species class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Species name"><button type="button" data-copy-species-btn class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div></div>'+
+  '<div><label class="text-[10px] text-slate-400">Conflict / source priority</label><select data-source-priority class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"><option value="target_species">Target species data wins</option><option value="appearance_first">Appearance is anatomy authority</option><option value="most_specific">Prefer specific source; flag uncertainty</option></select></div>'+
+  '<div><label class="text-[10px] text-slate-400">Species proficiency scope</label><select data-prof-scope class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"><option value="inherited">Inherited + direct</option><option value="direct">Direct only</option></select></div>'+
+  '<p data-context-summary class="text-[10px] text-slate-300"></p><p data-excluded class="text-[10px] text-rose-200"></p><input type="search" data-context-search class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Search aspects…">'+content+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Add custom aspect</div><div class="flex gap-1"><input data-custom-name class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aspect name"><button type="button" data-custom-add class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Add</button></div><p class="text-[9px] text-slate-500">New aspects appear as fields on this species after adding.</p></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Batch apply to species</div><textarea data-batch-names rows="2" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Comma or line-separated species names"></textarea><div class="flex gap-1"><button type="button" data-batch-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Preview & validate</button><button type="button" data-batch-apply disabled class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Apply all</button></div><p data-batch-result class="text-[10px] text-slate-400"></p></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Exact generator preview</span><button type="button" data-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Refresh</button></div><p data-warnings class="text-[10px] text-amber-200"></p><pre data-preview-text class="hidden max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Generation history</span><select data-history class="max-w-[65%] px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"></select></div><div class="flex gap-1"><button type="button" data-history-compare class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Compare</button><button type="button" data-history-restore class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Restore output + settings</button></div><pre data-history-diff class="hidden max-h-40 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Separate profile export / import</div><textarea data-profile-json rows="3" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[9px]" placeholder="Exported profile JSON or paste a package to import"></textarea><div class="flex gap-1 flex-wrap"><button type="button" data-export class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Export JSON</button><button type="button" data-download class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Download</button><button type="button" data-import class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Import JSON</button></div></div>'+
+  '<div class="flex justify-end"><button type="button" data-context-reset class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Reset this prompt defaults</button></div></div>';
 }
-function bindPromptContextPanel(buttonId, panelId, type) {
-  const button = loader.$(buttonId), panel = loader.$(panelId);
-  if (!button || !panel) return;
-  panel.innerHTML = promptContextPanelHtml(type);
-  const selects = [...panel.querySelectorAll("[data-aspect-mode]")];
-  const summary = panel.querySelector("[data-context-summary]");
-  const updateSummary = () => {
-    const counts = {mention:0,influence:0,auto:0,ignore:0};
-    const names = {mention:[],ignore:[]};
-    selects.forEach(select => {
-      const mode = select.value, aspect = PROMPT_CONTEXT_ASPECTS.find(item => item.key === select.dataset.aspectMode);
-      if (!aspect) return;
-      counts[mode] = (counts[mode] || 0) + 1;
-      if (names[mode]) names[mode].push(aspect.label);
-    });
-    summary.textContent = "Included: " + (counts.mention + counts.influence + counts.auto) + "/" + PROMPT_CONTEXT_ASPECTS.length +
-      " aspects · " + counts.mention + " explicit · " + counts.influence + " influence · " + counts.auto + " automatic · " + counts.ignore + " ignored. " +
-      "Explicit: " + (names.mention.join(", ") || "none") + ". Ignored: " + (names.ignore.join(", ") || "none") + ".";
+function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
+  const button=loader.$(buttonId),panel=loader.$(panelId);if(!button||!panel||button.dataset.contextBound)return;button.dataset.contextBound="1";
+  let scope=state.promptPanelScopes?.[type]||"shared",batch=[];
+  const fieldId=PROMPT_CONTEXT_FIELD_IDS[type],ctx=()=>typeof readContext==="function"?readContext():creature,sp=()=>ctx()?.species||creature?.species||"",cfg=()=>promptSettingsFor(type,sp(),scope);
+  const profile=()=>promptContextProfilesForType(type).find(p=>p.id===panel.querySelector("[data-profile-select]")?.value);
+  const summary=()=>{const count={mention:0,influence:0,auto:0,ignore:0},excluded=[];panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>{const m=sel.value,a=PROMPT_CONTEXT_ASPECTS.find(x=>x.key===sel.dataset.aspectMode);if(a){count[m]=(count[m]||0)+1;if(m==="ignore")excluded.push(a.label);}});panel.querySelector("[data-context-summary]").textContent="Included "+(count.mention+count.influence+count.auto)+"/"+PROMPT_CONTEXT_ASPECTS.length+" · explicit "+count.mention+" · influence "+count.influence+" · automatic "+count.auto+" · ignored "+count.ignore+".";panel.querySelector("[data-excluded]").textContent="Excluded: "+(excluded.join(", ")||"none")+".";
   };
-  const refreshControls = () => {
-    state.promptAspectSettings = normalizePromptAspectSettings(state.promptAspectSettings);
-    selects.forEach(select => { select.value = state.promptAspectSettings[type][select.dataset.aspectMode]; });
-    updateSummary();
+  const histories=()=>{const h=promptHistoryFor(type,sp()),sel=panel.querySelector("[data-history]");sel.innerHTML=h.map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(new Date(x.created_at).toLocaleString()+" · "+x.output.slice(0,40))+'</option>').join("")||'<option value="">No generated versions yet</option>';};
+  const refresh=()=>{panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>sel.value=cfg()[sel.dataset.aspectMode]||"ignore");panel.querySelector("[data-source-priority]").value=state.promptSourcePriority?.[type]||"target_species";panel.querySelector("[data-prof-scope]").value=state.promptProficiencyScope?.[type]||"inherited";summary();histories();const warns=promptDataWarnings(ctx(),type);panel.querySelector("[data-warnings]").textContent=warns.join(" ")||"No required-source warnings detected.";};
+  const render=()=>{
+    panel.innerHTML=promptContextPanelHtml(type,creature,scope);refresh();
+    panel.querySelector("[data-context-scope]").addEventListener("change",e=>{scope=e.target.value;state.promptPanelScopes[type]=scope;saveStateLocal();render();});
+    panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>sel.addEventListener("change",()=>{const k=sel.dataset.aspectMode;if(scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=state.promptSpeciesOverrides[sp()][type]||{};state.promptSpeciesOverrides[sp()][type][k]=sel.value;}else state.promptAspectSettings[type][k]=sel.value;saveStateLocal();summary();}));
+    panel.querySelectorAll("[data-aspect-reset]").forEach(btn=>btn.addEventListener("click",()=>{const k=btn.dataset.aspectReset;if(scope==="species"){const m=state.promptSpeciesOverrides[sp()]?.[type];if(m)delete m[k];}else state.promptAspectSettings[type][k]=PROMPT_CONTEXT_DEFAULTS[type]?.[k]||"ignore";refresh();saveStateLocal();}));
+    panel.querySelectorAll("[data-custom-value]").forEach(input=>input.addEventListener("change",()=>{creature.prompt_context_custom=creature.prompt_context_custom||{};creature.prompt_context_custom[input.dataset.customValue]=input.value.trim();saveStateLocal();}));
+    panel.querySelector("[data-source-priority]").addEventListener("change",e=>{state.promptSourcePriority[type]=e.target.value;saveStateLocal();});
+    panel.querySelector("[data-prof-scope]").addEventListener("change",e=>{state.promptProficiencyScope[type]=e.target.value;saveStateLocal();});
+    panel.querySelector("[data-context-search]").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();panel.querySelectorAll("[data-aspect-row]").forEach(r=>r.style.display=!q||r.textContent.toLowerCase().includes(q)?"":"none");panel.querySelectorAll("details").forEach(g=>g.style.display=[...g.querySelectorAll("[data-aspect-row]")].some(r=>r.style.display!=="none")?"":"none");});
+    panel.querySelector("[data-context-close]").addEventListener("click",()=>{panel.classList.add("hidden");button.setAttribute("aria-expanded","false");});
+    panel.querySelector("[data-context-reset]").addEventListener("click",()=>{if(scope==="species"){if(state.promptSpeciesOverrides[sp()])delete state.promptSpeciesOverrides[sp()][type];}else state.promptAspectSettings[type]=createDefaultPromptAspectSettings()[type];refresh();saveStateLocal();});
+    panel.querySelector("[data-profile-apply]").addEventListener("click",()=>{const p=profile();if(!p)return;if(p.type&&p.type!==type){showToast("Preset is for "+PROMPT_CONTEXT_TYPES[p.type]+".","warn");return;}promptProfileApplyToScope(p,type,sp(),scope);refresh();saveStateLocal();});
+    panel.querySelector("[data-profile-save]").addEventListener("click",()=>{const name=window.prompt("Name this profile:");if(!name?.trim())return;const settings=clonePromptSettings(state.promptAspectSettings);settings[type]=Object.assign({},cfg());const p={id:"custom_"+Date.now().toString(36),name:name.trim().slice(0,80),builtin:false,settings};state.promptContextProfiles=[...(state.promptContextProfiles||[]).filter(x=>!x.builtin),p];saveStateLocal();render();panel.querySelector("[data-profile-select]").value=p.id;});
+    panel.querySelector("[data-profile-rename]").addEventListener("click",()=>{const p=profile();if(!p||p.builtin){showToast("Built-ins cannot be renamed; use Save as.","info");return;}const name=window.prompt("Rename profile:",p.name);if(!name?.trim())return;p.name=name.trim().slice(0,80);saveStateLocal();render();panel.querySelector("[data-profile-select]").value=p.id;});
+    panel.querySelector("[data-profile-delete]").addEventListener("click",()=>{const p=profile();if(!p||p.builtin){showToast("Built-ins cannot be deleted.","info");return;}state.promptContextProfiles=(state.promptContextProfiles||[]).filter(x=>x.id!==p.id);saveStateLocal();render();});
+    panel.querySelector("[data-copy-type-btn]").addEventListener("click",()=>{const from=panel.querySelector("[data-copy-type]").value,source=promptSettingsFor(from,sp(),scope);if(scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},source);}else state.promptAspectSettings[type]=Object.assign({},source);refresh();saveStateLocal();});
+    panel.querySelector("[data-copy-species-btn]").addEventListener("click",()=>{const name=panel.querySelector("[data-copy-species]").value.trim();if(!getCreature(name)){showToast("Species not found: "+name,"error");return;}state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},promptSettingsFor(type,name,"species"));scope="species";state.promptPanelScopes[type]=scope;saveStateLocal();render();});
+    panel.querySelector("[data-batch-preview]").addEventListener("click",()=>{batch=[...new Set(panel.querySelector("[data-batch-names]").value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))];const missing=batch.filter(x=>!getCreature(x));panel.querySelector("[data-batch-result]").textContent=(batch.length-missing.length)+" found; "+missing.length+" missing. "+(missing.length?"Correct names before applying.":"Ready to apply.");panel.querySelector("[data-batch-apply]").disabled=!batch.length||missing.length>0;});
+    panel.querySelector("[data-batch-apply]").addEventListener("click",()=>{if(!batch.length||batch.some(x=>!getCreature(x))){showToast("Preview and validate the batch first.","warn");return;}const current=cfg();batch.forEach(name=>{state.promptSpeciesOverrides[name]=state.promptSpeciesOverrides[name]||{};state.promptSpeciesOverrides[name][type]=Object.assign({},current);});saveStateLocal();panel.querySelector("[data-batch-result]").textContent="Applied settings to "+batch.length+" species.";panel.querySelector("[data-batch-apply]").disabled=true;});
+    panel.querySelector("[data-preview]").addEventListener("click",()=>{const c=ctx(),payload={prompt:promptTextForType(type,c),context:promptContextData(c,type),source_priority:state.promptSourcePriority[type],proficiency_scope:state.promptProficiencyScope[type]||"inherited"};const pre=panel.querySelector("[data-preview-text]");pre.textContent=JSON.stringify(payload,null,2);pre.classList.remove("hidden");});
+    panel.querySelector("[data-history-compare]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value);if(!h){showToast("No generated version available.","info");return;}const pre=panel.querySelector("[data-history-diff]");pre.textContent="SAVED VERSION:\n"+h.output+"\n\nCURRENT EDITOR VALUE:\n"+(loader.$(fieldId)?.value||"");pre.classList.remove("hidden");});
+    panel.querySelector("[data-history-restore]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value),field=loader.$(fieldId);if(!h||!field){showToast("No restorable output selected.","warn");return;}field.value=h.output;if(h.setting_scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},h.settings);}else state.promptAspectSettings[type]=Object.assign({},h.settings);state.promptSourcePriority[type]=h.source_priority||"target_species";state.promptProficiencyScope[type]=h.proficiency_scope||"inherited";refresh();saveStateLocal();showToast("Output and context restored in editor. Save the species entry to persist the text.","success");});
+    panel.querySelector("[data-export]").addEventListener("click",()=>panel.querySelector("[data-profile-json]").value=JSON.stringify(promptProfileExportObject(),null,2));
+    panel.querySelector("[data-download]").addEventListener("click",downloadPromptContextJson);
+    panel.querySelector("[data-import]").addEventListener("click",()=>{try{const data=JSON.parse(panel.querySelector("[data-profile-json]").value);if(Array.isArray(data.customAspects))data.customAspects.forEach(x=>{try{registerPromptCustomAspect(x.label,x.description,x.key);}catch(e){}});if(Array.isArray(data.profiles))state.promptContextProfiles=normalizePromptContextProfiles([...(state.promptContextProfiles||[]).filter(p=>!p.builtin),...data.profiles]);if(data.settings)state.promptAspectSettings=normalizePromptAspectSettings(data.settings);if(data.sourcePriority)state.promptSourcePriority=normalizePromptSourcePriority(data.sourcePriority);saveStateLocal();render();showToast("Prompt profiles imported.","success");}catch(e){showToast("Import failed: "+e.message,"error");}});
+    panel.querySelector("[data-custom-add]").addEventListener("click",()=>{try{registerPromptCustomAspect(panel.querySelector("[data-custom-name]").value);saveStateLocal();render();showToast("Custom aspect added. Enter a species value in its field.","success");}catch(e){showToast(e.message,"error");}});
   };
-  selects.forEach(select => select.addEventListener("change", () => {
-    state.promptAspectSettings = normalizePromptAspectSettings(state.promptAspectSettings);
-    state.promptAspectSettings[type][select.dataset.aspectMode] = select.value;
-    saveStateLocal();
-    updateSummary();
-  }));
-  panel.querySelector("[data-context-reset]").addEventListener("click", () => {
-    state.promptAspectSettings = normalizePromptAspectSettings(null);
-    refreshControls();
-    saveStateLocal();
-    showToast(PROMPT_CONTEXT_TYPES[type] + " context settings reset to recommended defaults.", "success");
-  });
-  panel.querySelector("[data-context-close]").addEventListener("click", () => {
-    panel.classList.add("hidden");
-    button.setAttribute("aria-expanded", "false");
-  });
-  panel.querySelector("[data-context-search]").addEventListener("input", event => {
-    const query = event.target.value.trim().toLowerCase();
-    panel.querySelectorAll("[data-aspect-row]").forEach(row => {
-      row.style.display = !query || row.textContent.toLowerCase().includes(query) ? "" : "none";
-    });
-    panel.querySelectorAll(".prompt-aspect-group").forEach(group => {
-      group.style.display = [...group.querySelectorAll("[data-aspect-row]")].some(row => row.style.display !== "none") ? "" : "none";
-    });
-  });
-  button.addEventListener("click", () => {
-    const opening = panel.classList.contains("hidden");
-    panel.classList.toggle("hidden", !opening);
-    button.setAttribute("aria-expanded", String(opening));
-    if (opening) refreshControls();
-  });
-  button.setAttribute("aria-controls", panelId);
-  button.setAttribute("aria-expanded", "false");
-  refreshControls();
+  button.addEventListener("click",()=>{const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);button.setAttribute("aria-expanded",String(opening));if(opening)render();});
+  button.setAttribute("aria-controls",panelId);button.setAttribute("aria-expanded","false");render();
 }
 
 function openEditCreatureModal(c) {
@@ -3421,7 +3416,7 @@ function openEditCreatureModal(c) {
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
-      <div><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-slate-400">Danger Rank</label><button id="btnPowerEstimateAi" class="px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Ask the selected AI provider to estimate the danger rank using the roster power ladder">✦ AI estimate</button></div><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
+      <div><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-slate-400">Danger Rank</label><button id="btnAnalysisContext" type="button" class="px-1.5 py-0.5 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Context</button><button id="btnPowerEstimateAi" class="px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Ask the selected AI provider to estimate the danger rank using the roster power ladder">✦ AI estimate</button></div><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -3439,7 +3434,7 @@ function openEditCreatureModal(c) {
     </div>
     ${renderSpeciesProficiencyEditorHtml(c, "ec")}
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
-    <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
+    <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div><div id="ecAnalysisContextPanel" class="hidden mt-2"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><div class="flex items-center justify-between gap-2"><label class="block text-slate-400 mb-1">Species Bio</label><div class="flex items-center gap-1">${ollamaMiniBtnHtml("ecBioAi", "Write a detailed Species Bio with Ollama")}<button id="btnBioContext" type="button" class="px-2 py-0.5 rounded border border-[#2f3b56] text-slate-300 text-[10px]" title="Choose which species aspects this prompt uses">Context</button></div><span class="text-[10px] text-slate-500">140-190 words</span></div><p class="text-[10px] text-slate-500 mb-1">Natural history: recognition, adaptations, habitat, diet, daily behavior, survival, and ecological role.</p><textarea id="ecBio" rows="7" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Describe how this species looks, lives, feeds, behaves, and survives in its ecosystem...">${escapeHtml(c.flavor_bio)}</textarea><div id="ecBioContextPanel" class="hidden mt-2"></div></div>
       <div class="space-y-2">
@@ -3514,19 +3509,20 @@ function openEditCreatureModal(c) {
     finally { button.disabled = false; button.textContent = "✦ AI estimate"; }
   });
   const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
-  const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
-  bindOllamaField("ecBioAi", "ecBio", () => speciesBioPrompt(readSpeciesBioContext()));
+  const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,danger_rank:loader.$("ecRank").value,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
+  bindOllamaField("ecBioAi", "ecBio", () => speciesBioPrompt(readSpeciesBioContext()), result => { const ctx=readSpeciesBioContext(); registerPromptHistory("bio",ctx.species,result.prompt,result.output,promptContextData(ctx,"bio"),state.promptPanelScopes?.bio||"shared"); });
   bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
   bindOllamaField("ecHabitatAi", "ecHabitat", () => `Write a short habitat description (max 10 words) for: ${ecCtx()}.`);
   bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
   const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,danger_rank:loader.$("ecRank").value,tier:Number(loader.$("ecTier").value)||c.tier,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
-  bindPromptContextPanel("btnAppearanceContext","ecAppearanceContextPanel","appearance");
-  bindPromptContextPanel("btnBioContext","ecBioContextPanel","bio");
-  bindPromptContextPanel("btnFullArtworkContext","ecFullArtworkContextPanel","full");
-  bindPromptContextPanel("btnPortraitArtworkContext","ecPortraitContextPanel","portrait");
-  bindPromptContextPanel("btnDetailedArtworkContext","ecDetailedContextPanel","detailed");
+  bindPromptContextPanel("btnAppearanceContext","ecAppearanceContextPanel","appearance",c,readAppearanceContext);
+  bindPromptContextPanel("btnBioContext","ecBioContextPanel","bio",c,readSpeciesBioContext);
+  bindPromptContextPanel("btnFullArtworkContext","ecFullArtworkContextPanel","full",c,readAppearanceContext);
+  bindPromptContextPanel("btnPortraitArtworkContext","ecPortraitContextPanel","portrait",c,readAppearanceContext);
+  bindPromptContextPanel("btnDetailedArtworkContext","ecDetailedContextPanel","detailed",c,readAppearanceContext);
+  bindPromptContextPanel("btnAnalysisContext","ecAnalysisContextPanel","analysis",c,readAppearanceContext);
   loader.$("btnAppearanceAi").addEventListener("click",async()=>{
     const b=loader.$("btnAppearanceAi"),panel=loader.$("ecAppearanceGuide");b.disabled=true;b.textContent="Preparing…";panel.classList.remove("hidden");panel.textContent="Comparing evolution kin and preparing targeted questions…";
     try{
@@ -3536,7 +3532,7 @@ function openEditCreatureModal(c) {
       '<div class="flex justify-end"><button id="btnGenerateAppearanceProfile" class="px-3 py-1.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-100 text-xs">Generate Appearance only</button></div>';
       loader.$("btnGenerateAppearanceProfile").addEventListener("click",async()=>{
         const go=loader.$("btnGenerateAppearanceProfile");go.disabled=true;go.textContent="Generating…";
-        try{const answers=qs.map((q,i)=>({question:q.question,answer:loader.$("ecAppearanceAnswer"+i).value.trim()}));const result=await draftAppearanceProfile(readAppearanceContext(),answers);loader.$("ecAppearance").value=result.appearance;panel.innerHTML='<p class="text-emerald-200 text-xs">Appearance is ready. Your three artwork prompt fields were left untouched.</p>';showToast("Detailed Appearance drafted for review.","success");}
+        try{const answers=qs.map((q,i)=>({question:q.question,answer:loader.$("ecAppearanceAnswer"+i).value.trim()}));const ctx=readAppearanceContext(),exactPrompt=appearanceDraftPrompt(ctx,answers);const result=await draftAppearanceProfile(ctx,answers);loader.$("ecAppearance").value=result.appearance;registerPromptHistory("appearance",ctx.species,exactPrompt,result.appearance,promptContextData(ctx,"appearance"),state.promptPanelScopes?.appearance||"shared");panel.innerHTML='<p class="text-emerald-200 text-xs">Appearance is ready. Your three artwork prompt fields were left untouched.</p>';showToast("Detailed Appearance drafted for review.","success");}
         catch(err){showToast("Appearance generation failed: "+(err.message||err),"error");go.disabled=false;go.textContent="Try generation again";}
       });
     }catch(err){panel.textContent="Guided questions failed: "+(err.message||err);}
@@ -3546,7 +3542,7 @@ function openEditCreatureModal(c) {
     const button=loader.$(buttonId),field=loader.$(fieldId);
     button.addEventListener("click",async()=>{
       button.disabled=true;const oldLabel=button.textContent;button.textContent="Generating…";
-      try{field.value=await draftSpeciesArtworkPrompt(readAppearanceContext(),role);showToast(label+" prompt generated. Review it before saving.","success");}
+      try{const ctx=readAppearanceContext(),exactPrompt=artworkPromptPrompt(ctx,role);field.value=await draftSpeciesArtworkPrompt(ctx,role);registerPromptHistory(role,ctx.species,exactPrompt,field.value,promptContextData(ctx,role),state.promptPanelScopes?.[role]||"shared");showToast(label+" prompt generated. Review it before saving.","success");}
       catch(err){showToast(label+" prompt failed: "+(err.message||err),"error");}
       finally{button.disabled=false;button.textContent=oldLabel;}
     });
@@ -9142,6 +9138,13 @@ window.__rearrangeTest = {
   appearanceDraftPrompt: (species, answers) => appearanceDraftPrompt(getCreature(species), answers),
   draftAppearanceProfile: (species, answers, fn) => draftAppearanceProfile(getCreature(species), answers, fn),
   speciesBioPrompt: species => speciesBioPrompt(getCreature(species)),
+  promptContextDataForTest: (species,type) => promptContextData(getCreature(species),type),
+  getPromptAspectSettings: () => cloneDeep(state.promptAspectSettings),
+  getPromptContextProfiles: () => cloneDeep(state.promptContextProfiles),
+  setPromptAspectModeForTest: (type,aspect,mode,species) => { if(!PROMPT_CONTEXT_MODES.some(x=>x.value===mode))return; if(species){state.promptSpeciesOverrides[species]=state.promptSpeciesOverrides[species]||{};state.promptSpeciesOverrides[species][type]=state.promptSpeciesOverrides[species][type]||{};state.promptSpeciesOverrides[species][type][aspect]=mode;} else state.promptAspectSettings[type][aspect]=mode; },
+  getPromptProfileExport: () => promptProfileExportObject(),
+  registerPromptCustomAspectForTest: (name,desc) => registerPromptCustomAspect(name,desc),
+  promptDataWarningsForTest: (species,type) => promptDataWarnings(getCreature(species),type),
   getPromptAspectSettings: () => cloneDeep(state.promptAspectSettings),
   setPromptAspectModeForTest: (type, aspect, mode) => { if (state.promptAspectSettings?.[type] && PROMPT_CONTEXT_ASPECTS.some(item => item.key === aspect) && PROMPT_CONTEXT_MODES.some(item => item.value === mode)) state.promptAspectSettings[type][aspect] = mode; },
   promptContextDataForTest: (species, type) => promptContextData(getCreature(species), type),

@@ -13,8 +13,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - name: Install dependencies
+        id: deps
+        run: npm ci
       - name: Build (data + css)
+        id: build
         run: npm run build
       - name: Fail if generated files drifted from data/*.json / index.html
         run: |
@@ -27,8 +30,10 @@ jobs:
       - name: Syntax check (all JS)
         run: npm run lint
       - name: Unit tests (rules)
+        if: ${{ always() && steps.deps.outcome == 'success' && steps.build.outcome == 'success' }}
         run: npm run test:rules
       - name: Smoke test
+        if: ${{ always() && steps.deps.outcome == 'success' && steps.build.outcome == 'success' }}
         run: npm test
 
   # The crawl is the slowest check and cannot fail for a prose/docs-only edit,

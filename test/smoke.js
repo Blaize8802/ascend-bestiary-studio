@@ -167,6 +167,31 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   d.querySelectorAll("#codexIndexList .codex-idx-btn").length > 0 ? ok("codex view renders") : fail("codex list empty");
   $("btnViewSkills").click(); await sleep(30);
   d.querySelectorAll("#skillsIndexList .skill-idx-btn").length === w.ASCEND_DATA.skills.length ? ok(`skills view renders ${w.ASCEND_DATA.skills.length} skills`) : fail("skills list wrong");
+  const selectedPrimeSkillId = w.__rearrangeTest.selectedSkillId();
+  const primeToggle = d.getElementById("btnTogglePrimeSkill");
+  if (primeToggle && selectedPrimeSkillId) {
+    primeToggle.click(); await sleep(40);
+    w.__rearrangeTest.getSkillRecord(selectedPrimeSkillId)?.prime_example === true
+      ? ok("skill detail Prime button marks the selected skill as a curated example")
+      : fail("skill Prime button did not update the selected skill");
+    const primeCandidates = w.ASCEND_DATA.skills.filter(s => s.skill_id !== selectedPrimeSkillId);
+    const primeOtherId = primeCandidates[0]?.skill_id, primeTargetId = primeCandidates[1]?.skill_id;
+    w.__rearrangeTest.setPrimeSkillForTest(primeOtherId, true);
+    w.__rearrangeTest.setPrimeSkillForTest(primeTargetId, true);
+    const primeTarget = w.__rearrangeTest.getSkillRecord(primeTargetId);
+    let capturedPrimePrompt = "";
+    await w.__rearrangeTest.draftCatalogEstimate("skill", primeTarget, async prompt => {
+      capturedPrimePrompt = prompt;
+      return JSON.stringify({ record: { ...primeTarget, danger_rank: primeTarget.danger_rank || "F-Low" }, rationale: "curated prompt smoke", confidence: "high" });
+    });
+    const curatedSection = capturedPrimePrompt.split("CURATED PRIME SKILL EXAMPLES")[1]?.split("THREE NEAREST EXISTING RECORDS")[0] || "";
+    curatedSection.includes(w.__rearrangeTest.getSkillRecord(primeOtherId).name) && !curatedSection.includes(primeTarget.name)
+      ? ok("skill AI estimate prompt includes curated Prime examples and excludes the skill being estimated")
+      : fail("skill AI estimate prompt omitted curated examples or included its own record");
+    w.__rearrangeTest.setPrimeSkillForTest(primeOtherId, false);
+    w.__rearrangeTest.setPrimeSkillForTest(primeTargetId, false);
+    d.getElementById("btnTogglePrimeSkill")?.click(); await sleep(40);
+  } else fail("skill detail Prime button is missing");
   $("btnViewEquip").click(); await sleep(30);
   d.querySelectorAll("#equipIndexList .eq-idx-btn").length === w.ASCEND_DATA.equipment.length ? ok(`equipment view renders ${w.ASCEND_DATA.equipment.length} items`) : fail("equipment list wrong");
   $("btnViewFallen").click(); await sleep(30);

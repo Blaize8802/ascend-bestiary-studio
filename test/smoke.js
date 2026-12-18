@@ -532,6 +532,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("skDangerRank").value === "B-Mid" && Number(d.getElementById("skPower").value) === 47 && d.getElementById("skEstimateStatus").textContent.includes("nearby active") && d.querySelector('#skFlat [data-kv-row] [data-kv-key]').value === "Physical DEF" && d.querySelector('#skPct [data-kv-row] [data-kv-key]').value === "AGI" && d.querySelector('#skStatus [data-kv-row] [data-kv-key]').value === "Bleed"
       ? ok("skill AI estimate populates the grouped editors for review")
       : fail("skill AI estimate did not fill grouped editor values");
+    // Tags behave like committed Google Docs chips: Enter adds, duplicates collapse, and × removes.
+    const tagInput = d.getElementById("skTagInput");
+    tagInput.value = "Paralytic"; tagInput.dispatchEvent(new w.Event("input", { bubbles:true }));
+    tagInput.dispatchEvent(new w.KeyboardEvent("keydown", { key:"Enter", bubbles:true, cancelable:true }));
+    tagInput.value = "Paralytic"; tagInput.dispatchEvent(new w.Event("input", { bubbles:true }));
+    tagInput.dispatchEvent(new w.KeyboardEvent("keydown", { key:"Enter", bubbles:true, cancelable:true }));
+    d.querySelectorAll("#skTagChips [data-skill-tag]").length === 3 && d.getElementById("skTags").value.split(", ").filter(x=>x==="Paralytic").length === 1
+      ? ok("skill tag editor adds chips on Enter and prevents duplicate tags")
+      : fail("skill tag chips or duplicate prevention failed: " + d.getElementById("skTags").value);
+    d.querySelector('#skTagChips [data-skill-tag="Paralytic"] [data-remove-skill-tag]').click();
+    !d.getElementById("skTags").value.includes("Paralytic") ? ok("skill tag chip × removes the selected tag") : fail("removing a skill tag chip did not update the saved value");
+    tagInput.value = "SmokeTag"; tagInput.dispatchEvent(new w.KeyboardEvent("keydown", { key:"Enter", bubbles:true, cancelable:true }));
     w.fetch = undefined;
     const clearMenu = rootId => {
       const root = d.getElementById(rootId);
@@ -555,7 +567,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     setMenuValue("skStatus", "Bleed", 25);
     d.getElementById("btnSaveSkill").click(); await sleep(80);
     const menuSkill = w.__rearrangeTest.getSkillRecord("buff_menu_smoke");
-    menuSkill?.stat_buffs?.flat?.AGI === 2 && menuSkill?.stat_buffs?.flat?.["Physical DEF"] === 9 && menuSkill?.stat_buffs?.percent?.INT === 7 && menuSkill?.status_buildup?.Bleed === 25
+    menuSkill?.tags?.includes("SmokeTag") && menuSkill?.stat_buffs?.flat?.AGI === 2 && menuSkill?.stat_buffs?.flat?.["Physical DEF"] === 9 && menuSkill?.stat_buffs?.percent?.INT === 7 && menuSkill?.status_buildup?.Bleed === 25
       ? ok("skill menus save exact stat, defense, percent, and buildup values")
       : fail("skill menus did not preserve selected keys and amounts: " + JSON.stringify(menuSkill) + " · toast: " + d.getElementById("toastContainer").textContent + " · modal: " + d.getElementById("modalBody").textContent.slice(0, 220));
     $("btnUndoShift").click(); await sleep(50);

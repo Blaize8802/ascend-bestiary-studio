@@ -3344,7 +3344,7 @@ function initEvents() {
     const isMapMenu = panelId === "mapMenuPanel";
     if (isMapMenu && panel.parentElement !== document.body) {
       panel.classList.add("hdr-menu-portal");
-      document.body.appendChild(panel);
+      document.documentElement.appendChild(panel);
     }
     const showMenu = focusLast => {
       openHeaderMenu(btn, panel, focusLast);

@@ -64,7 +64,7 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
 
 - **State & persistence**: top of the IIFE (`state`), `saveStateLocal()`, `migrateDataset()`,
   `bootIdbRestore()`, IndexedDB fallback, undo/redo (`pushUndoSnapshot()`, `btnUndoShift`).
-  Appearance editing uses evolution-kin comparisons and an LLM-guided interview; factual `appearance` remains separate from the detailed `image_prompt`. Legacy records default the new field safely. `migrateDataset()` also repairs clone-artifact display names — cloning under a new species
+  Appearance editing uses a detailed evolution-kin interview; factual `appearance` is separate from three independent prompts (`image_prompt`, `portrait_image_prompt`, `detailed_image_prompt`). Legacy records default missing prompt fields safely. Species Bio generation targets a longer natural-history entry and long bios can expand/collapse in the species card. `migrateDataset()` also repairs clone-artifact display names — cloning under a new species
   key must set `names: { en: <new key>, jp: "" }` (see AGENTS.md).
 - **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
   `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),

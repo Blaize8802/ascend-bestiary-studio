@@ -168,7 +168,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Orc",
@@ -329,7 +331,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Kobold",
@@ -492,7 +496,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Cave Spider",
@@ -661,7 +667,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Skeleton",
@@ -830,7 +838,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Slime",
@@ -992,7 +1002,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Human",
@@ -1156,7 +1168,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Goblin Archer",
@@ -1326,7 +1340,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Goblin Beast Tamer",
@@ -1498,7 +1514,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Hobgoblin",
@@ -1658,7 +1676,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Goblin Vampire",
@@ -1848,7 +1868,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Rotting Goblin",
@@ -2020,7 +2042,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ogre",
@@ -2176,7 +2200,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Half Earth Lord",
@@ -2345,7 +2371,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Blood Lord",
@@ -2522,7 +2550,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Orc Forgeguard",
@@ -2686,7 +2716,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "High Orc",
@@ -2852,7 +2884,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Gaunt Orc",
@@ -3023,7 +3057,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Orc Warlord",
@@ -3180,7 +3216,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Orc Disaster",
@@ -3357,7 +3395,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Blood Raid Empress",
@@ -3529,7 +3569,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Crimson Boar",
@@ -3705,7 +3747,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ashen Titan",
@@ -3882,7 +3926,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Kobold Tracker",
@@ -4053,7 +4099,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Kobold Knight",
@@ -4214,7 +4262,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Scrapyard Kobold",
@@ -4382,7 +4432,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Dragonewt",
@@ -4555,7 +4607,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Storm Wyvern",
@@ -4723,7 +4777,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Fairy Dragon",
@@ -4896,7 +4952,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Shadow Kobold",
@@ -5068,7 +5126,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Apex Sky Dragon",
@@ -5236,7 +5296,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Trap Weaver",
@@ -5407,7 +5469,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Shadow Arachnid",
@@ -5575,7 +5639,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Blighted Mite",
@@ -5739,7 +5805,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Arachne Matriarch",
@@ -5909,7 +5977,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ironclad Tarantula",
@@ -6083,7 +6153,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Gossamer Fae",
@@ -6252,7 +6324,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Rift Weaver",
@@ -6429,7 +6503,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Abyssal Silk Empress",
@@ -6602,7 +6678,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Bone Deadeye",
@@ -6773,7 +6851,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Skeleton Knight",
@@ -6941,7 +7021,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Cracked Rattler",
@@ -7104,7 +7186,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Dullahan",
@@ -7271,7 +7355,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Elder Lich",
@@ -7445,7 +7531,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Astral Archlich",
@@ -7612,7 +7700,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ashen Reaper",
@@ -7787,7 +7877,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ossuary Seraph",
@@ -7955,7 +8047,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Alchemical Slime",
@@ -8121,7 +8215,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Giant Slime",
@@ -8274,7 +8370,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Foul Sludge",
@@ -8438,7 +8536,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Quicksilver Ooze",
@@ -8614,7 +8714,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Tidal Ooze",
@@ -8778,7 +8880,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Abyssal Slime",
@@ -8953,7 +9057,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Sapling Slime",
@@ -9123,7 +9229,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Ascended Vanguard",
@@ -9296,7 +9404,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Half Dragon Ascetic",
@@ -9470,7 +9580,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Crimson Apostle",
@@ -9644,7 +9756,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Half Blood Lord",
@@ -9815,7 +9929,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Crimson Valkyrie",
@@ -9988,7 +10104,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Obsidian Colossus",
@@ -10158,7 +10276,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Bone Acolyte",
@@ -10331,7 +10451,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Hallowed Lich",
@@ -10504,7 +10626,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Shadow Ooze",
@@ -10679,7 +10803,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Worldshaker Titan",
@@ -10847,7 +10973,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Empyrean Dragon Sovereign",
@@ -11010,7 +11138,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Voidlace Matriarch",
@@ -11178,7 +11308,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Sepulcher Archon",
@@ -11341,7 +11473,9 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  },
  {
   "species": "Cataclysm Sovereign",
@@ -11504,6 +11638,8 @@ window.ASCEND_DATA.creatures = [
   },
   "prime_example": false,
   "appearance": "",
-  "image_prompt": ""
+  "image_prompt": "",
+  "portrait_image_prompt": "",
+  "detailed_image_prompt": ""
  }
 ];

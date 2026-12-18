@@ -375,7 +375,17 @@
       "image_prompt": {
         "type": "string",
         "default": "",
-        "description": "Detailed visual-generation prompt distinct from factual appearance; emphasizes shared kin traits and target-specific anatomy."
+        "description": "Full-body visual-generation prompt, separate from factual appearance and emphasizing anatomy and target-specific differences from close kin."
+      },
+      "portrait_image_prompt": {
+        "type": "string",
+        "default": "",
+        "description": "Close portrait/bust prompt emphasizing face and upper-body identifying traits that distinguish the species from close kin."
+      },
+      "detailed_image_prompt": {
+        "type": "string",
+        "default": "",
+        "description": "Environmental natural-history artwork prompt showing grounded activity in the species habitat while preserving distinctive anatomy."
       }
     }
   }

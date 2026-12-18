@@ -71,6 +71,8 @@ function migrateDataset(p, options = {}) {
     if (typeof c.prime_example !== "boolean") c.prime_example = false;
     if (typeof c.appearance !== "string") c.appearance = "";
     if (typeof c.image_prompt !== "string") c.image_prompt = "";
+    if (typeof c.portrait_image_prompt !== "string") c.portrait_image_prompt = "";
+    if (typeof c.detailed_image_prompt !== "string") c.detailed_image_prompt = "";
     if (Array.isArray(c.proficiency_grants)) c.proficiency_grants.forEach(g => {
       if (!g || typeof g !== "object") return;
       if (!g.tag && g.category) g.tag = g.category;
@@ -574,39 +576,141 @@ function relatedSpeciesForAppearance(c, limit = 8) {
     const p=getCreature(name);return {species:name,relationship_distance:depth,appearance:p.appearance||"",anatomy:p.anatomy||[],size_height:p.size_height||"",tags:p.tags||[],habitat:p.habitat||""};
   });
 }
-function appearanceContext(c){return {species:c.species,tier:c.tier,habitat:c.habitat,size_height:c.size_height,tags:c.tags||[],behavior:c.behavior,anatomy:c.anatomy||[],existing_appearance:c.appearance||"",existing_image_prompt:c.image_prompt||"",related_species:relatedSpeciesForAppearance(c)};}
-function parseAppearanceQuestions(raw){
-  let v=raw;if(typeof raw==="string"){const t=raw.replace(/^```[a-z]*\s*/i,"").replace(/\s*```$/,"").trim();try{v=JSON.parse(t);}catch(e){const m=t.match(/\[[\s\S]*\]/);if(!m)throw Error("The model did not return guided questions.");v=JSON.parse(m[0]);}}
-  const qs=Array.isArray(v)?v:v?.questions;if(!Array.isArray(qs)||!qs.length)throw Error("The model returned no guided questions.");
-  return qs.slice(0,7).map(q=>({question:String(typeof q==="string"?q:q.question||q.prompt||"").trim(),hint:String(typeof q==="object"?q.hint||"":"").trim()})).filter(q=>q.question);
+function appearanceContext(c) {
+  const skills = (c.species_skills || []).map(entry => {
+    const skill = state.skills.find(item => item.skill_id === entry.skill_id);
+    return { name: skill?.name || entry.skill_id, level: entry.level || 1, tags: skill?.tags || [] };
+  });
+  return {
+    species: c.species, tier: c.tier, habitat: c.habitat, diet: c.diet, behavior: c.behavior,
+    combat_style: c.combat_style, size_height: c.size_height, tags: c.tags || [], anatomy: c.anatomy || [],
+    climate: c.climate || null, activity_budget: c.activity_budget || null, diet_web: c.diet_web || null,
+    reproduction: c.reproduction || null, life_expectancy_years: c.life_expectancy_years || null,
+    existing_appearance: c.appearance || "", existing_species_bio: c.flavor_bio || "",
+    species_skills: skills, related_species: relatedSpeciesForAppearance(c)
+  };
 }
-function parseAppearanceJson(raw){
-  let v=raw;if(typeof raw==="string"){const t=raw.replace(/^```[a-z]*\s*/i,"").replace(/\s*```$/,"").trim();try{v=JSON.parse(t);}catch(e){const m=t.match(/\{[\s\S]*\}/);if(!m)throw Error("The model did not return appearance JSON.");v=JSON.parse(m[0]);}}
-  const appearance=String(v?.appearance||"").trim(),image_prompt=String(v?.image_prompt||"").trim();
-  if(appearance.length<35||image_prompt.length<80)throw Error("The model returned incomplete descriptions. Add more detail and try again.");
-  return {appearance,image_prompt};
+function parseAppearanceQuestions(raw) {
+  let value = raw;
+  if (typeof raw === "string") {
+    const fence = String.fromCharCode(96).repeat(3);
+    const source = raw.replace(new RegExp("^" + fence + "[a-z]*\\s*", "i"), "").replace(new RegExp("\\s*" + fence + "$"), "").trim();
+    try { value = JSON.parse(source); }
+    catch (err) { const match = source.match(/\[[\s\S]*\]/); if (!match) throw Error("The model did not return guided questions."); value = JSON.parse(match[0]); }
+  }
+  const questions = Array.isArray(value) ? value : value?.questions;
+  if (!Array.isArray(questions) || !questions.length) throw Error("The model returned no guided questions.");
+  return questions.slice(0, 9).map(q => ({
+    question: String(typeof q === "string" ? q : q.question || q.prompt || "").trim(),
+    hint: String(typeof q === "object" ? q.hint || "" : "").trim()
+  })).filter(q => q.question);
 }
-function appearanceQuestionsPrompt(c){return [
-"You are a creature anatomist interviewing a bestiary author. Return JSON only: {\"questions\":[{\"question\":\"...\",\"hint\":\"...\"}]}. Generate 5-7 open-ended questions that ask only about missing or unclear visual details. Use related species to preserve shared lineage traits while discovering target-specific differences. Never invent anatomy.",
-"Prioritize in this exact order: anatomy and body structure; height and proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
-"Species and kin context:",JSON.stringify(appearanceContext(c))
-].join("\n\n");}
-async function askAppearanceQuestions(c,fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceQuestions(await fn(appearanceQuestionsPrompt(c)));}
-function appearanceDraftPrompt(c,answers=[]){return [
-"Return JSON only: {\"appearance\":\"...\",\"image_prompt\":\"...\"}.",
-"APPEARANCE: factual physical-reference description, 100-150 words. Prioritize anatomy/body structure, height/proportions, surface texture, colors/markings, build, distinctive biology, appendages, then head/face. Preserve shared kin traits but make target-specific differences unmistakable. No art style, camera, composition, rendering, or image-generation instructions.",
-"IMAGE_PROMPT: separate, highly detailed 180-280 word image-generation prompt. Describe anatomy, silhouette, proportions, textures, palette, patterns, biology and kin-specific differences. Include full-body framing, one subject, readable anatomy, neutral uncluttered background, no text/watermarks. Do not add unsupported horns, tails, limbs, or other traits.",
-"Use kin as comparison evidence, not a template. Preserve genuine similarities and only state defensible differences. Do not invent facts.",
-"Priority order: anatomy/body structure; height/proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
-"Species and kin:",JSON.stringify(appearanceContext(c)),"Author answers:",JSON.stringify(answers)
-].join("\n\n");}
-async function draftAppearanceProfile(c,answers=[],fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceJson(await fn(appearanceDraftPrompt(c,answers)));}
-function appearanceImagePrompt(c){
- const saved=String(c?.image_prompt||"").trim();if(saved)return saved;
- const appearance=String(c?.appearance||"").trim()||"appearance details not yet specified";
- const tags=Array.isArray(c?.tags)?c.tags.join(", "):"";
- const context=[c?.size_height?"Scale: "+c.size_height:"",c?.habitat?"Habitat: "+c.habitat:"",tags?"Visual traits: "+tags:""].filter(Boolean).join(". ");
- return ("Full-body creature reference of "+(c?.species||"a fantasy creature")+": "+appearance+". "+context+". Preserve described anatomy and proportions; do not add unlisted traits. One subject, full body visible, neutral background, no text, no labels, no watermark.").replace(/\s+/g," ").trim();
+function parseAppearanceJson(raw) {
+  let value = raw;
+  if (typeof raw === "string") {
+    const fence = String.fromCharCode(96).repeat(3);
+    const source = raw.replace(new RegExp("^" + fence + "[a-z]*\\s*", "i"), "").replace(new RegExp("\\s*" + fence + "$"), "").trim();
+    try { value = JSON.parse(source); }
+    catch (err) { const match = source.match(/\{[\s\S]*\}/); if (!match) throw Error("The model did not return Appearance JSON."); value = JSON.parse(match[0]); }
+  }
+  const appearance = String(value?.appearance || "").trim();
+  if (appearance.length < 80) throw Error("The model returned an incomplete Appearance description. Add more concrete anatomy details and try again.");
+  return { appearance };
+}
+function appearanceQuestionsPrompt(c) {
+  return [
+    "You are a creature anatomist interviewing a bestiary author. Return JSON only: {\"questions\":[{\"question\":\"...\",\"hint\":\"...\"}]}. Generate 7-9 specific open-ended questions that collect enough factual detail for a precise species description.",
+    "Ask about missing or unclear details only. Elicit concrete descriptions, measurements or comparisons, exact shapes, surface texture, color variation, patterns, markings, movement, distinctive structures, and differences from close evolutionary kin. Ask about observable traits rather than guessing.",
+    "Prioritize: anatomy and body structure; height and proportions; skin/fur/scales/feathers and surface texture; colors/patterns/markings; body build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
+    "Use kin to identify what is shared and what is species-specific. Never assume a trait is present because a related species has it.",
+    "Species and kin context:", JSON.stringify(appearanceContext(c))
+  ].join("\n\n");
+}
+async function askAppearanceQuestions(c, fn = tinderProviderText) {
+  if (!c) throw Error("Creature not found");
+  return parseAppearanceQuestions(await fn(appearanceQuestionsPrompt(c)));
+}
+function appearanceDraftPrompt(c, answers = []) {
+  return [
+    "Return JSON only: {\"appearance\":\"...\"}. Do not return image prompts.",
+    "APPEARANCE: write a factual, detailed physical-reference description of approximately 140-190 words. Describe this species itself, not its artwork or an image composition.",
+    "Prioritize anatomy and body structure; height and proportions; surface texture; colors, patterns and markings; build; distinctive biology; limbs, claws, horns, tails and other appendages; then head, face, eyes and ears. Make the most important ways this species differs from its closest kin unmistakable while preserving genuine shared lineage traits.",
+    "Use specific language and concrete details instead of vague terms. Do not add unsupported anatomy, color, behavior, or measurements. No art style, camera, framing, background, lighting, rendering, or image-generation instructions.",
+    "Species and kin:", JSON.stringify(appearanceContext(c)),
+    "Author answers:", JSON.stringify(answers)
+  ].join("\n\n");
+}
+async function draftAppearanceProfile(c, answers = [], fn = tinderProviderText) {
+  if (!c) throw Error("Creature not found");
+  return parseAppearanceJson(await fn(appearanceDraftPrompt(c, answers)));
+}
+function speciesBioPrompt(c) {
+  const context = {
+    species: c.species, tier: c.tier, rarity: c.rarity, habitat: c.habitat, diet: c.diet,
+    behavior: c.behavior, size_height: c.size_height, combat_style: c.combat_style, tags: c.tags || [],
+    appearance: c.appearance || "", climate: c.climate || null, activity_budget: c.activity_budget || null,
+    diet_web: c.diet_web || null, reproduction: c.reproduction || null,
+    life_expectancy_years: c.life_expectancy_years || null, maturity_days: c.maturity_days || null,
+    fear_triggers: c.fear_triggers || [], vocalization: c.vocalization || null,
+    symbionts: c.symbionts || [], territory_km2: c.territory_km2 || null,
+    wild_vs_raised_note: c.wild_vs_raised_note || ""
+  };
+  return [
+    "Write a vivid natural-history Species Bio of approximately 140-190 words, preferably as one or two readable paragraphs.",
+    "Explain how a reader recognizes this species, which physical adaptations matter, where it lives, what it eats, how it spends a typical day, how it moves or interacts with others, and how it survives in its ecosystem. Cover ecological role, hunting/foraging, defense, social habits, or reproduction only when supported by supplied facts.",
+    "Keep focus on the species rather than its evolution history or game statistics. Do not list tiers, stats, skill names, numerical bonuses, or RPG mechanics. Avoid generic filler and do not invent missing facts; use grounded phrasing when source detail is incomplete.",
+    "Use Appearance as physical evidence while the Species Bio explains how the creature lives. Keep it distinct from evolution_lore and wild_vs_raised_note.",
+    "Species context:", JSON.stringify(context)
+  ].join("\n\n");
+}
+function artworkPromptPrompt(c, role) {
+  const roles = {
+    full: {
+      title: "FULL ARTWORK",
+      framing: "Create a full-body species reference. Show the entire creature from head to feet or tail, with readable silhouette, natural posture, and all important anatomy visible. Use a restrained uncluttered background.",
+      focus: "Make body plan, proportions, textures, markings, coloration, appendages, and signature differences from close kin easy to compare."
+    },
+    portrait: {
+      title: "PORTRAIT",
+      framing: "Create a close portrait or bust for a small map node: frame the head, face, neck, and enough upper torso to communicate anatomy. Keep eyes, face shape, distinctive structures, and markings crisp at thumbnail size.",
+      focus: "Emphasize facial anatomy, skull/head shape, eye placement, expression consistent with the species, surface detail, and identifying traits that distinguish this species from close kin. Do not turn this into a full-body scene."
+    },
+    detailed: {
+      title: "DETAILED ARTWORK VIEW",
+      framing: "Create a wider environmental natural-history scene showing the creature in a believable moment within its habitat.",
+      focus: "Depict activity grounded in supplied behavior, diet, habitat, ecology, or combat style. If no specific action is supported, show a natural alert, resting, or exploratory moment rather than inventing an ability or event."
+    }
+  };
+  const spec = roles[role];
+  if (!spec) throw Error("Unknown artwork prompt type.");
+  return [
+    "Write one polished image-generation prompt of approximately 160-230 words. Output only the prompt itself.",
+    "ARTWORK ROLE: " + spec.title + ". " + spec.framing,
+    "DISTINCTIVE SPECIES DETAIL: " + spec.focus,
+    "Treat factual Appearance as the authority for anatomy. Compare related species to preserve lineage similarities while clearly emphasizing target-specific differences. Never add unsupported limbs, horns, tails, eyes, armor, colors, markings, size, equipment, magical effects, or behavior.",
+    "Maintain one consistent individual and anatomically coherent body structure. No text, labels, logos, watermarks, borders, or extra creatures unless supported by source facts.",
+    "Species and evolutionary kin context:", JSON.stringify(appearanceContext(c))
+  ].join("\n\n");
+}
+function parseArtworkPrompt(raw) {
+  const fence = String.fromCharCode(96).repeat(3);
+  const source = String(raw || "").replace(new RegExp("^" + fence + "(?:text|markdown)?\\s*", "i"), "").replace(new RegExp("\\s*" + fence + "$"), "").trim();
+  const cleaned = source.replace(/^(?:full artwork|portrait|detailed artwork view)\\s*:\\s*/i, "").trim();
+  if (cleaned.length < 120) throw Error("The model returned an incomplete artwork prompt. Add more Appearance detail and try again.");
+  return cleaned;
+}
+async function draftSpeciesArtworkPrompt(c, role, fn = tinderProviderText) {
+  if (!c) throw Error("Creature not found");
+  if (String(c.appearance || "").trim().length < 35) throw Error("Add a detailed Appearance description first. Artwork prompts use it to preserve species-specific anatomy.");
+  return parseArtworkPrompt(await fn(artworkPromptPrompt(c, role)));
+}
+function appearanceImagePrompt(c) {
+  const saved = String(c?.image_prompt || "").trim();
+  if (saved) return saved;
+  const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
+  const tags = Array.isArray(c?.tags) ? c.tags.join(", ") : "";
+  const context = [c?.size_height ? "Scale: " + c.size_height : "", c?.habitat ? "Habitat: " + c.habitat : "", tags ? "Visual traits: " + tags : ""].filter(Boolean).join(". ");
+  return ("Full-body creature reference of " + (c?.species || "a fantasy creature") + ": " + appearance + ". " + context + ". Preserve described anatomy and proportions, emphasize traits that distinguish this species from close kin, and do not add unlisted features. One subject, full body visible, restrained neutral background, no text, labels, or watermark.").replace(/\\s+/g, " ").trim();
 }
 function powerEstimatePrompt(c) {
   const appearance = String(c?.appearance || "").trim() || "appearance details not yet specified";
@@ -1412,15 +1516,17 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
             <!-- Q16: Explicitly labeled Species Bio -->
             <div class="mt-2.5 species-bio">
               <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Species Bio</div>
-              <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed ${!editDisabled ? "cursor-text hover:bg-[#1a2233]/60 rounded px-1 -mx-1" : ""}" ${!editDisabled ? `contenteditable="true" data-inline-bio="${escapeHtml(creature.species)}" title="Click to edit \u2014 saves on blur"` : ""}>${escapeHtml(creature.flavor_bio)}</p>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed ${!editDisabled ? "cursor-text hover:bg-[#1a2233]/60 rounded px-1 -mx-1" : ""}" style="${String(creature.flavor_bio || "").length > 220 ? "max-height:4.3em;overflow:hidden;" : ""}" ${!editDisabled ? `contenteditable="true" data-inline-bio="${escapeHtml(creature.species)}" title="Click to edit \u2014 saves on blur"` : ""}>${escapeHtml(creature.flavor_bio)}</p>
+              ${String(creature.flavor_bio || "").length > 220 ? `<button type="button" data-bio-toggle class="mt-1 text-[10px] text-sky-300 hover:text-sky-200 underline" aria-expanded="false">Read more</button>` : ""}
               ${creature.wild_vs_raised_note ? `<div class="species-lore-note"><span class="species-lore-label">Lore note</span><span class="species-lore-text">${escapeHtml(creature.wild_vs_raised_note)}</span></div>` : ""}
             </div>
             <div class="mt-2.5">
-              <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${(creature.appearance || creature.image_prompt) ? "" : "disabled"}>Copy image prompt</button></div>
-              <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No appearance description yet. Add one in Edit Entry.")}</p>
-              <div class="mt-2">
-                <div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Image Prompt</div>
-                <p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.image_prompt ? (creature.image_prompt.length > 260 ? creature.image_prompt.slice(0,260) + "…" : creature.image_prompt) : "No detailed image prompt yet. Generate one in Edit Entry.")}</p>
+              <div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance · physical reference</div>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No physical Appearance description yet. Add one in Edit Entry.")}</p>
+              <div class="mt-2 space-y-2">
+                <div><div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Full Artwork Prompt</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]" title="Copy the full-body artwork prompt" ${(creature.appearance || creature.image_prompt) ? "" : "disabled"}>Copy</button></div><p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.image_prompt ? (creature.image_prompt.length > 220 ? creature.image_prompt.slice(0,220) + "…" : creature.image_prompt) : "Not generated yet.")}</p></div>
+                <div><div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Portrait Prompt</div><button id="btnCopyPortraitPrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] text-slate-300 text-[10px]" ${creature.portrait_image_prompt ? "" : "disabled"}>Copy</button></div><p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.portrait_image_prompt ? (creature.portrait_image_prompt.length > 220 ? creature.portrait_image_prompt.slice(0,220) + "…" : creature.portrait_image_prompt) : "Not generated yet.")}</p></div>
+                <div><div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-sky-300 font-semibold">Detailed Artwork View Prompt</div><button id="btnCopyDetailedPrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] text-slate-300 text-[10px]" ${creature.detailed_image_prompt ? "" : "disabled"}>Copy</button></div><p class="text-[10px] text-slate-400 mt-0.5 leading-relaxed">${escapeHtml(creature.detailed_image_prompt ? (creature.detailed_image_prompt.length > 220 ? creature.detailed_image_prompt.slice(0,220) + "…" : creature.detailed_image_prompt) : "Not generated yet.")}</p></div>
               </div>
             </div>
           </div>
@@ -1553,7 +1659,17 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   const cl = container.querySelector("#btnCloneCreature"); if (cl) cl.addEventListener("click", () => cloneCreature(creature));
   const es = container.querySelector("#btnEditSpSkills"); if (es) es.addEventListener("click", () => openSpeciesSkillsModal(creature.species));
   const pin = container.querySelector("#btnPinCreature"); if (pin) pin.addEventListener("click", () => { const i = state.pinned.indexOf(creature.species); if (i >= 0) state.pinned.splice(i, 1); else state.pinned.push(creature.species); saveStateLocal(); renderAll(); });
-  const copyAppearance = container.querySelector("#btnCopyAppearancePrompt"); if (copyAppearance) copyAppearance.addEventListener("click", () => copyToClipboard(appearanceImagePrompt(creature), "image-generation prompt"));
+  const copyAppearance = container.querySelector("#btnCopyAppearancePrompt"); if (copyAppearance) copyAppearance.addEventListener("click", () => copyToClipboard(appearanceImagePrompt(creature), "full artwork prompt"));
+  const copyPortraitPrompt = container.querySelector("#btnCopyPortraitPrompt"); if (copyPortraitPrompt) copyPortraitPrompt.addEventListener("click", () => copyToClipboard(creature.portrait_image_prompt || "", "portrait prompt"));
+  const copyDetailedPrompt = container.querySelector("#btnCopyDetailedPrompt"); if (copyDetailedPrompt) copyDetailedPrompt.addEventListener("click", () => copyToClipboard(creature.detailed_image_prompt || "", "detailed artwork prompt"));
+  container.querySelectorAll("[data-bio-toggle]").forEach(button => button.addEventListener("click", () => {
+    const bio = button.previousElementSibling; if (!bio) return;
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    bio.style.maxHeight = expanded ? "4.3em" : "none";
+    bio.style.overflow = expanded ? "hidden" : "visible";
+    button.setAttribute("aria-expanded", expanded ? "false" : "true");
+    button.textContent = expanded ? "Read more" : "Show less";
+  }));
   const prime = container.querySelector("#btnTogglePrimeExample"); if (prime) prime.addEventListener("click", () => {
     const current = getCreature(creature.species); if (!current) return;
     pushUndoSnapshot(current.prime_example ? "Unmark Prime Example" : "Mark Prime Example");
@@ -2983,11 +3099,18 @@ function openEditCreatureModal(c) {
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
     <div id="ecPowerEstimate" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write species bio with Ollama")}</label><textarea id="ecBio" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(c.flavor_bio)}</textarea></div>
+      <div><div class="flex items-center justify-between gap-2"><label class="block text-slate-400 mb-1">Species Bio${ollamaMiniBtnHtml("ecBioAi", "Write a detailed Species Bio with Ollama")}</label><span class="text-[10px] text-slate-500">140-190 words</span></div><p class="text-[10px] text-slate-500 mb-1">Natural history: recognition, adaptations, habitat, diet, daily behavior, survival, and ecological role.</p><textarea id="ecBio" rows="7" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Describe how this species looks, lives, feeds, behaves, and survives in its ecosystem...">${escapeHtml(c.flavor_bio)}</textarea></div>
       <div class="space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual physical reference: shared kin traits plus this species' distinguishing anatomy.</p></div><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="LLM-guided interview comparing related species">✦ Guided LLM description</button></div>
-      <textarea id="ecAppearance" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Factual anatomy, proportions, surface, colors, build, and distinctive traits...">${escapeHtml(c.appearance || "")}</textarea>
-      <div><div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-300 font-semibold">Image Prompt</label><button id="btnAppearanceCopy" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px]">Copy image prompt</button></div><textarea id="ecImagePrompt" rows="6" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed visual-generation instructions with precise kin-specific differences...">${escapeHtml(c.image_prompt || "")}</textarea></div>
+      <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-300 font-semibold">Appearance</label><p class="text-[10px] text-slate-500">Factual anatomy reference only. Prioritize details that distinguish this species from its closest kin.</p></div><button id="btnAppearanceAi" class="px-2.5 py-1 rounded border border-amber-400/40 bg-amber-500/15 text-amber-200 text-[10px]" title="Detailed interview about anatomy and species-specific features">✦ Guided Appearance interview</button></div>
+      <textarea id="ecAppearance" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Detailed factual anatomy: body plan, proportions, textures, colors, markings, appendages, face, and traits that separate this species from its kin...">${escapeHtml(c.appearance || "")}</textarea>
+      <div class="rounded-lg border border-[#26334b] bg-[#0c1220] p-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Full Artwork Prompt</label><p class="text-[10px] text-slate-500">Whole-body reference · 160-230 words</p></div><div class="flex gap-1"><button id="btnFullArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnFullArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Full-body framing, readable silhouette, complete anatomy, and distinctive traits...">${escapeHtml(c.image_prompt || "")}</textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Portrait Prompt</label><p class="text-[10px] text-slate-500">Face and upper body · small map portrait</p></div><div class="flex gap-1"><button id="btnPortraitArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnPortraitArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecPortraitImagePrompt" rows="4" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Close portrait emphasizing head shape, eyes, face, and signature identifying features...">${escapeHtml(c.portrait_image_prompt || "")}</textarea>
+        <div class="flex flex-wrap items-center justify-between gap-2"><div><label class="block text-slate-200 font-semibold">Detailed Artwork View Prompt</label><p class="text-[10px] text-slate-500">Habitat and natural behavior · wide scene</p></div><div class="flex gap-1"><button id="btnDetailedArtworkAi" class="px-2 py-1 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]">Generate</button><button id="btnDetailedArtworkCopy" class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Copy</button></div></div>
+        <textarea id="ecDetailedImagePrompt" rows="5" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="A natural-history scene grounded in this species' habitat, diet, and behavior...">${escapeHtml(c.detailed_image_prompt || "")}</textarea>
+      </div>
       <div id="ecAppearanceGuide" class="hidden rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2"></div>
     </div>
     </div>
@@ -3049,29 +3172,44 @@ function openEditCreatureModal(c) {
     finally { button.disabled = false; button.textContent = "✦ AI estimate"; }
   });
   const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
-  bindOllamaField("ecBioAi", "ecBio", () => `Write a vivid 1-2 sentence bestiary species bio (max 40 words) for a creature: ${ecCtx()}. No name prefix, just the bio.`);
+  const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
+  bindOllamaField("ecBioAi", "ecBio", () => speciesBioPrompt(readSpeciesBioContext()));
   bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
   bindOllamaField("ecHabitatAi", "ecHabitat", () => `Write a short habitat description (max 10 words) for: ${ecCtx()}.`);
   bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
   bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
-  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,habitat:loader.$("ecHabitat").value,size_height:loader.$("ecSize").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,image_prompt:loader.$("ecImagePrompt").value});
+  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
   loader.$("btnAppearanceAi").addEventListener("click",async()=>{
     const b=loader.$("btnAppearanceAi"),panel=loader.$("ecAppearanceGuide");b.disabled=true;b.textContent="Preparing…";panel.classList.remove("hidden");panel.textContent="Comparing evolution kin and preparing targeted questions…";
     try{
       const qs=await askAppearanceQuestions(readAppearanceContext());
-      panel.innerHTML='<strong class="text-amber-200">Species anatomy interview</strong><p class="text-[10px] text-slate-500">Answer what you know. Leave uncertain details blank; the model must not invent them.</p>'+
-      qs.map((q,i)=>'<div><label class="block text-slate-300 mb-1" for="ecAppearanceAnswer'+i+'">'+escapeHtml(q.question)+'</label>'+(q.hint?'<p class="text-[10px] text-slate-500 mb-1">'+escapeHtml(q.hint)+'</p>':'')+'<textarea id="ecAppearanceAnswer'+i+'" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"></textarea></div>').join("")+
-      '<div class="flex justify-end"><button id="btnGenerateAppearanceProfile" class="px-3 py-1.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-100 text-xs">Generate both descriptions</button></div>';
+      panel.innerHTML='<strong class="text-amber-200">Detailed species anatomy interview</strong><p class="text-[10px] text-slate-500">Give concrete descriptions, measurements or comparisons, exact shapes, color variation, texture, and differences from close kin. Leave unknown details blank.</p>'+
+      qs.map((q,i)=>'<div><label class="block text-slate-300 mb-1" for="ecAppearanceAnswer'+i+'">'+escapeHtml(q.question)+'</label>'+(q.hint?'<p class="text-[10px] text-slate-500 mb-1">'+escapeHtml(q.hint)+'</p>':'')+'<textarea id="ecAppearanceAnswer'+i+'" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="Use concrete detail, comparisons, or measurements where possible."></textarea></div>').join("")+
+      '<div class="flex justify-end"><button id="btnGenerateAppearanceProfile" class="px-3 py-1.5 rounded border border-amber-400/40 bg-amber-500/15 text-amber-100 text-xs">Generate Appearance only</button></div>';
       loader.$("btnGenerateAppearanceProfile").addEventListener("click",async()=>{
         const go=loader.$("btnGenerateAppearanceProfile");go.disabled=true;go.textContent="Generating…";
-        try{const answers=qs.map((q,i)=>({question:q.question,answer:loader.$("ecAppearanceAnswer"+i).value.trim()}));const result=await draftAppearanceProfile(readAppearanceContext(),answers);loader.$("ecAppearance").value=result.appearance;loader.$("ecImagePrompt").value=result.image_prompt;panel.innerHTML='<p class="text-emerald-200 text-xs">Both descriptions are ready. Review and edit before saving.</p>';showToast("Appearance and image prompt drafted for review.","success");}
+        try{const answers=qs.map((q,i)=>({question:q.question,answer:loader.$("ecAppearanceAnswer"+i).value.trim()}));const result=await draftAppearanceProfile(readAppearanceContext(),answers);loader.$("ecAppearance").value=result.appearance;panel.innerHTML='<p class="text-emerald-200 text-xs">Appearance is ready. Your three artwork prompt fields were left untouched.</p>';showToast("Detailed Appearance drafted for review.","success");}
         catch(err){showToast("Appearance generation failed: "+(err.message||err),"error");go.disabled=false;go.textContent="Try generation again";}
       });
     }catch(err){panel.textContent="Guided questions failed: "+(err.message||err);}
-    finally{b.disabled=false;b.textContent="✦ Guided LLM description";}
+    finally{b.disabled=false;b.textContent="✦ Guided Appearance interview";}
   });
-  loader.$("btnAppearanceCopy").addEventListener("click",()=>{const ctx=readAppearanceContext();ctx.image_prompt=loader.$("ecImagePrompt").value.trim();copyToClipboard(appearanceImagePrompt(ctx),"image-generation prompt");});
+  const bindArtworkPromptButton=(buttonId,fieldId,role,label)=>{
+    const button=loader.$(buttonId),field=loader.$(fieldId);
+    button.addEventListener("click",async()=>{
+      button.disabled=true;const oldLabel=button.textContent;button.textContent="Generating…";
+      try{field.value=await draftSpeciesArtworkPrompt(readAppearanceContext(),role);showToast(label+" prompt generated. Review it before saving.","success");}
+      catch(err){showToast(label+" prompt failed: "+(err.message||err),"error");}
+      finally{button.disabled=false;button.textContent=oldLabel;}
+    });
+  };
+  bindArtworkPromptButton("btnFullArtworkAi","ecImagePrompt","full","Full artwork");
+  bindArtworkPromptButton("btnPortraitArtworkAi","ecPortraitImagePrompt","portrait","Portrait");
+  bindArtworkPromptButton("btnDetailedArtworkAi","ecDetailedImagePrompt","detailed","Detailed artwork");
+  loader.$("btnFullArtworkCopy").addEventListener("click",()=>copyToClipboard(loader.$("ecImagePrompt").value.trim(),"full artwork prompt"));
+  loader.$("btnPortraitArtworkCopy").addEventListener("click",()=>copyToClipboard(loader.$("ecPortraitImagePrompt").value.trim(),"portrait prompt"));
+  loader.$("btnDetailedArtworkCopy").addEventListener("click",()=>copyToClipboard(loader.$("ecDetailedImagePrompt").value.trim(),"detailed artwork prompt"));
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
       const newName = loader.$("ecName").value.trim();
@@ -3087,7 +3225,7 @@ function openEditCreatureModal(c) {
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
       c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
       c.proficiency_grants = proficiencyGrants;
-      c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim();
+      c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim(); c.portrait_image_prompt = loader.$("ecPortraitImagePrompt").value.trim(); c.detailed_image_prompt = loader.$("ecDetailedImagePrompt").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
     } catch (e) { showToast(e.message || "Review the defense values.", "error"); }
   });
@@ -4747,7 +4885,7 @@ function promptRulesBlock(targetFile) {
   const world = state.trainingDefs.world_lore_rules || {};
   const defKeys = Object.keys(state.trainingDefs.defense_stats || {});
   const files = [
-    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, proficiency_grants[{tag,levels}] (species skill-tag bonuses inherited by descendants), tool_use (capability: None/Crude/Simple/Skilled/Expert/Master + max_complexity of what it can use or fashion), prime_example (user-curated boolean; false for new drafts), appearance (visual description paragraph), flavor_bio (Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
+    "- data/creatures.json \u2014 the species roster: species, tier, tags, habitat, climate (temp_min_c/temp_max_c/zone where it can live), base_stats, defense_stats, species_skills, proficiency_grants[{tag,levels}] (species skill-tag bonuses inherited by descendants), tool_use (capability: None/Crude/Simple/Skilled/Expert/Master + max_complexity of what it can use or fashion), prime_example (user-curated boolean; false for new drafts), appearance (factual physical anatomy), image_prompt (full-body artwork), portrait_image_prompt (face/upper-body map portrait), detailed_image_prompt (habitat/action scene), flavor_bio (140-190 word natural-history Species Bio) vs evolution_lore/wild_vs_raised_note; entries may carry an origin block (provenance: human or variant-forge/LLM)",
     "- data/evolutions.json \u2014 evolution paths: node_id, source/target species, requirements (level, combat_stats, care_stats, battles, age_days, time_of_day, skills, defense_stats), required_quota, priority, variant_flags, stat_bonuses, evolution_lore, alternative_evolutions",
     "- data/skills.json \u2014 skills: skill_id, danger_rank (F/D/C/B/A/S/SS/SSS × Low/Mid/High), activation (Active / Passive / Active + Passive), stat_buffs, damage_types, base_power, cost, status_buildup, prerequisites",
     "- data/equipment.json \u2014 weapons/armor/accessories: danger_rank (F/D/C/B/A/S/SS/SSS × Low/Mid/High); defense_bonuses apply in combat only and NEVER count toward evolution requirements",
@@ -8656,6 +8794,10 @@ window.__rearrangeTest = {
   askAppearanceQuestions: (species, fn) => askAppearanceQuestions(getCreature(species), fn),
   appearanceDraftPrompt: (species, answers) => appearanceDraftPrompt(getCreature(species), answers),
   draftAppearanceProfile: (species, answers, fn) => draftAppearanceProfile(getCreature(species), answers, fn),
+  speciesBioPrompt: species => speciesBioPrompt(getCreature(species)),
+  artworkPromptPrompt: (species, role) => artworkPromptPrompt(getCreature(species), role),
+  draftSpeciesArtworkPrompt: (species, role, fn) => draftSpeciesArtworkPrompt(getCreature(species), role, fn),
+  parseArtworkPrompt: raw => parseArtworkPrompt(raw),
   appearanceImagePrompt: species => appearanceImagePrompt(getCreature(species)),
   draftAppearanceText: (species, fn) => draftAppearanceText(getCreature(species), fn),
   powerEstimatePrompt: species => powerEstimatePrompt(getCreature(species)),

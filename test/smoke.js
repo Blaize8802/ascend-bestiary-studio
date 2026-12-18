@@ -701,6 +701,31 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     sm.getCamera().zoom > zoomBefore ? ok("Skill Map camera zoom controls work") : fail("Skill Map zoom control did not zoom");
     $("btnViewWeb").click(); await sleep(40);
 
+    // Auto Layout should use one horizontal column per actual tier, with larger tier gaps receiving more space.
+    const autoPositions = w.__rearrangeTest.applyAutoLayoutForTest();
+    const tierValues = [...new Set(w.ASCEND_DATA.creatures.map(c => Number(c.tier) || 1))].sort((a, b) => a - b);
+    const tierColumns = tierValues.map(tier => {
+      const species = w.ASCEND_DATA.creatures.filter(c => (Number(c.tier) || 1) === tier);
+      const xs = [...new Set(species.map(c => autoPositions[c.species]?.x).filter(Number.isFinite))];
+      return { tier, x: xs[0], aligned: xs.length === 1 };
+    });
+    const tierGaps = tierColumns.slice(1).map((col, i) => ({
+      tierDelta: col.tier - tierColumns[i].tier,
+      px: col.x - tierColumns[i].x
+    }));
+    const columnsAligned = tierColumns.length > 2 && tierColumns.every(col => col.aligned && Number.isFinite(col.x));
+    const columnsOrdered = tierColumns.every((col, i) => i === 0 || col.x > tierColumns[i - 1].x);
+    const minTierGapClearance = tierGaps.length && Math.min(...tierGaps.map(g => g.px)) >= 220;
+    const spacingTracksTierGap = tierGaps.length > 1 &&
+      tierGaps.reduce((a, b) => a.tierDelta < b.tierDelta ? a : b).px <
+      tierGaps.reduce((a, b) => a.tierDelta > b.tierDelta ? a : b).px;
+    columnsAligned && columnsOrdered && minTierGapClearance
+      ? ok("Auto Layout aligns each species tier into a separate non-overlapping horizontal column")
+      : fail("Auto Layout tier columns overlap or split tiers: " + JSON.stringify(tierColumns));
+    spacingTracksTierGap
+      ? ok("Auto Layout gives wider horizontal gaps to larger numeric tier jumps")
+      : fail("Auto Layout spacing does not increase with tier difference: " + JSON.stringify(tierGaps));
+
     // rank ladder + power axis arrangements
     const laySel = $("#layoutSelect");
     [...laySel.options].some(o => o.value === "rankladder") && [...laySel.options].some(o => o.value === "poweraxis") ? ok("layout picker offers Rank ladder + Power axis") : fail("layout options missing");

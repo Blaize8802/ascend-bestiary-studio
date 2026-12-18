@@ -103,7 +103,7 @@ function migrateDataset(p) {
   }
   if (!Array.isArray(p)) {
     if (!Array.isArray(p.titles) && Number(p.schema || 0) < 4) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
-    if (!Array.isArray(p.specimenRecords)) p.specimenRecords = [];
+    if (!Array.isArray(p.specimenRecords) && Number(p.schema || 0) < 4) p.specimenRecords = [];
     const specimenIds = new Set();
     p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
       r.specimen_id = String(r.specimen_id || (creatureSlug(r.species) + "-legacy-" + (i + 1)));
@@ -4025,7 +4025,7 @@ function cloneCreature(c) {
 }
 
 // --- Validation / Data Health lint ---
-function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
+function validateDataset(creatures, evolutions, skills, equipment, tdefs, titleDefs = state.titles, specimenRecords = state.specimenRecords) {
   const issues = [];
   const defKeys = Object.keys(tdefs?.defense_stats || {});
   const validSkillTags = new Set([
@@ -4076,7 +4076,7 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     if (!p.evolution_lore) issues.push({ sev: "warn", area: "Path", msg: `${p.node_id}: missing evolution_lore (world rule: separate Origin Bio)` });
   });
   const titleIds = new Set();
-  (state.titles || []).forEach((t,i) => {
+  (titleDefs || []).forEach((t,i) => {
     if (!t || !t.title_id || !t.name) { issues.push({sev:"error",area:"Title",msg:"Title #"+(i+1)+" is missing title_id or name"}); return; }
     if (titleIds.has(t.title_id)) issues.push({sev:"error",area:"Title",msg:"Duplicate title_id \\""+t.title_id+"\\""}); titleIds.add(t.title_id);
     (t.granted_skill_ids||[]).forEach(id=>{if(!skills.some(skill=>skill.skill_id===id))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown granted skill_id \\""+id+"\\""});});
@@ -4084,7 +4084,7 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     (t.acquisition?.conditions||[]).forEach(c=>{if(c.metric==="species_kills"&&!c.target_species)issues.push({sev:"error",area:"Title",msg:t.title_id+": species_kills condition requires target_species"});if(c.target_species&&!creatures.some(cr=>cr.species===c.target_species))issues.push({sev:"error",area:"Title",msg:t.title_id+": condition targets unknown species \\""+c.target_species+"\\""});});
   });
   const specimenIds=new Set();
-  (state.specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
+  (specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
   skills.forEach(s => {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;
     if (s.activation === "Active" && hasBuffs) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Pure Active skills must have empty stat_buffs (world rule)` });
@@ -4322,7 +4322,7 @@ function openImportDiffModal(d) {
     const s = diffArraySummary(state[k], v, keyFns[k]);
     changedByKind[k] = s.changed;
     const issues = k !== "trainingDefs" && k !== "equipment"
-      ? validateDataset(k === "creatures" ? v : state.creatures, k === "evolutions" ? v : state.evolutions, k === "skills" ? v : state.skills, state.equipment, state.trainingDefs).filter(i => i.sev === "error")
+      ? validateDataset(k === "creatures" ? v : state.creatures, k === "evolutions" ? v : state.evolutions, k === "skills" ? v : state.skills, state.equipment, state.trainingDefs, k === "titles" ? v : state.titles, k === "specimenRecords" ? v : state.specimenRecords).filter(i => i.sev === "error")
       : [];
     const sch = schemaIssues[k];
     return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs space-y-1">
@@ -8510,7 +8510,7 @@ window.__rearrangeTest = {
   getEffectiveSpeciesSkillLevel: (name, skill, level) => getEffectiveSpeciesSkillLevel(name, skill, level),
   computeCombinedStats: (name, base, entries) => computeCombinedStats(base, entries, name),
   setProficiencyGrantsForTest: (name, grants) => { const c = getCreature(name); if (c) c.proficiency_grants = cloneDeep(grants || []); },
-  validateDataset: () => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs),
+  validateDataset: (titles, records) => validateDataset(state.creatures, state.evolutions, state.skills, state.equipment, state.trainingDefs, titles || state.titles, records || state.specimenRecords),
   offensiveRating: (attacker, defender) => offensiveRating(attacker, defender),
   applyAutoLayoutForTest: () => { computeAutoLayout(); return cloneDeep(state.nodePositions); },
   skillCount: () => state.skills.length,

@@ -2238,7 +2238,7 @@ function openSkillModal(existing = null) {
   tagSuggestionList.addEventListener("mousedown",e=>{const option=e.target.closest("[data-skill-tag-option]");if(option){e.preventDefault();addSkillTag(option.textContent);tagInput.focus();}});
   tagChips.addEventListener("click",e=>{const remove=e.target.closest("[data-remove-skill-tag]");if(remove){skillTags.splice(Number(remove.dataset.removeSkillTag),1);renderSkillTagChips();tagInput.focus();}});
   tagHidden.addEventListener("input",()=>setSkillTagsFromText(tagHidden.value));
-  document.addEventListener("click",e=>{if(!loader.$("skTagEditor")?.contains(e.target) && !tagSuggestions.contains(e.target))tagSuggestions.classList.add("hidden");},{once:true});
+  tagInput.addEventListener("blur",()=>setTimeout(()=>tagSuggestions.classList.add("hidden"),120));
   renderSkillTagChips();
   function syncActVisibility() {
     const a = loader.$("skAct").value;

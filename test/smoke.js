@@ -988,6 +988,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("schema-4 workspace backup preserves title definitions, specimen ownership, and legacy IV storage")
     : fail("schema-4 title/specimen backup omitted data or changed IV storage");
   const legacyIvMap = { Goblin:{ STR:1.15, AGI:0.95 } };
+  const legacyImportPlan = w.__rearrangeTest.detectImportPlanForTest({ schema:3, creatures:[] })?.plan;
+  legacyImportPlan && !Object.prototype.hasOwnProperty.call(legacyImportPlan,"titles") &&
+    !Object.prototype.hasOwnProperty.call(legacyImportPlan,"specimenRecords")
+    ? ok("legacy schema-3 bundle imports preserve the current title catalog and individual specimen registry")
+    : fail("legacy bundle import unexpectedly replaced title or individual specimen data");
   const legacyWorkspace = w.migrateDatasetForTest({ schema:3, creatures:[], specimens:legacyIvMap });
   Array.isArray(legacyWorkspace.titles) && legacyWorkspace.titles.length === bundledTitles.length &&
     Array.isArray(legacyWorkspace.specimenRecords) && legacyWorkspace.specimens.Goblin.STR === 1.15

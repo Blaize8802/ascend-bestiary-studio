@@ -2016,7 +2016,7 @@ function readKeyValueEditor(prefix, options = {}) {
     if (seen.has(key)) return fail('"' + key + '" is listed more than once. Keep one row per key.');
     if (!raw) return fail(requirementMode ? 'Enter a threshold for "' + key + '" (for example >= 20).' : 'Enter an amount for "' + key + '".');
     if (requirementMode) {
-      if (!/^(?:(?:>=|<=|>|<)\\s*)?\\d+(?:\\.\\d+)?(?:\\s*-\\s*\\d+(?:\\.\\d+)?)?$/.test(raw))
+      if (!/^(?:(?:>=|<=|>|<)\s*)?\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?$/.test(raw))
         return fail('"' + key + '" must use a threshold such as >= 20, <= 12, or a range such as 20-30.');
       out[key] = raw;
       seen.add(key);
@@ -2520,9 +2520,9 @@ function openEditCreatureModal(c) {
       <div><label class="block text-slate-400 mb-1">Size / Height</label><input id="ecSize" type="text" value="${escapeHtml(c.size_height)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Combat Style${ollamaMiniBtnHtml("ecCombatAi", "Write combat style with Ollama")}</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
-    <div class="text-xs">
-      <div class="flex items-center justify-between gap-2 mb-1"><label class="block text-slate-400">Defense Stats (JSON)</label><button id="btnDefenseEstimateAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Suggest all 14 defense values using similar roster creatures">✦ AI suggestion</button></div>
-      <textarea id="ecDefs" rows="3" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(c.defense_stats||{}))}</textarea>
+    <div class="text-xs space-y-2">
+      <div class="flex items-center justify-between gap-2"><label class="block text-slate-400">Defense profile</label><button id="btnDefenseEstimateAi" class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Suggest all 14 defense values using similar roster creatures">✦ AI suggestion</button></div>
+      ${keyValueEditorHtml("ecDefs", "14 defense values", "Choose each defense key and enter its current value. AI suggestions can populate this list for review.", c.defense_stats || {})}
       <div id="ecDefenseEstimate" class="hidden mt-2 text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     </div>
     <div id="ecPowerPreview" class="text-xs px-2.5 py-1.5 rounded bg-[#0d111a] border border-[#273046] text-slate-400"></div>
@@ -2533,17 +2533,19 @@ function openEditCreatureModal(c) {
     </div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
+  bindKeyValueEditor("ecDefs");
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   const basePower = powerScore(c);
   const updPowerPreview = () => {
     const el = loader.$("ecPowerPreview"); if (!el) return;
     const probe = JSON.parse(JSON.stringify(c));
     probe.tier = Math.max(1, Number(loader.$("ecTier").value) || 1);
-    try { probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}"); } catch { el.innerHTML = `Power preview: <span class="text-rose-300">invalid defense JSON</span> · current P${basePower}`; return; }
+    try { probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true }); } catch (err) { el.innerHTML = `Power preview: <span class="text-rose-300">${escapeHtml(err.message)}</span> · current P${basePower}`; return; }
     const p = powerScore(probe), d = Math.round((p - basePower) * 10) / 10;
     el.innerHTML = `Power preview: <b class="text-amber-200">P${p}</b> <span class="${d > 0 ? "text-emerald-300" : d < 0 ? "text-rose-300" : "text-slate-500"}">(${d >= 0 ? "+" : ""}${d})</span> · was P${basePower}`;
   };
-  ["ecTier", "ecDefs"].forEach(id => loader.$(id).addEventListener("input", updPowerPreview));
+  loader.$("ecTier").addEventListener("input", updPowerPreview);
+  loader.$("ecDefs").addEventListener("input", updPowerPreview);
   updPowerPreview();
   loader.$("btnDefenseEstimateAi").addEventListener("click", async () => {
     const button = loader.$("btnDefenseEstimateAi"), panel = loader.$("ecDefenseEstimate");
@@ -2559,10 +2561,10 @@ function openEditCreatureModal(c) {
       probe.behavior = loader.$("ecBehav").value;
       probe.combat_style = loader.$("ecCombat").value;
       probe.size_height = loader.$("ecSize").value;
-      probe.defense_stats = JSON.parse(loader.$("ecDefs").value || "{}");
+      probe.defense_stats = readKeyValueEditor("ecDefs", { nonNegative: true });
       const estimate = await draftDefenseStatsEstimate(probe);
-      panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion · ${escapeHtml(estimate.confidence)} confidence</span><button id="btnApplyDefenseEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><pre class="mt-2 whitespace-pre-wrap text-[10px] text-slate-300">${escapeHtml(JSON.stringify(estimate.defense_stats, null, 2))}</pre><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Suggestion only. Apply it to replace the JSON editor, then review and save the creature.</p>`;
-      loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { loader.$("ecDefs").value = JSON.stringify(estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats applied to the editor. Save to persist.", "success"); });
+      panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>AI suggestion · ${escapeHtml(estimate.confidence)} confidence</span><button id="btnApplyDefenseEstimate" class="px-2 py-1 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 text-[10px]">Use suggestion</button></div><pre class="mt-2 whitespace-pre-wrap text-[10px] text-slate-300">${escapeHtml(JSON.stringify(estimate.defense_stats, null, 2))}</pre><p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale || "No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Suggestion only. Apply it to populate the defense menu, then review and save the creature.</p>`;
+      loader.$("btnApplyDefenseEstimate").addEventListener("click", () => { fillKeyValueEditor("ecDefs", estimate.defense_stats); updPowerPreview(); showToast("Suggested defense stats populated in the menu. Review and save to persist.", "success"); });
     } catch (err) { panel.textContent = "Defense-stat suggestion failed: " + (err.message || err); }
     finally { button.disabled = false; button.textContent = "✦ AI suggestion"; }
   });
@@ -2609,7 +2611,7 @@ function openEditCreatureModal(c) {
     try {
       const newName = loader.$("ecName").value.trim();
       if (newName && newName !== c.species && getCreature(newName)) { showToast(`A species named "${newName}" already exists.`, "error"); return; }
-      const defs = JSON.parse(loader.$("ecDefs").value || "{}");
+      const defs = readKeyValueEditor("ecDefs", { nonNegative: true });
       pushUndoSnapshot("Edit Creature");
       if (newName && newName !== c.species) applySpeciesRename(c, newName);
       c.tier = Math.max(1, Number(loader.$("ecTier").value)||1);
@@ -2620,7 +2622,7 @@ function openEditCreatureModal(c) {
       c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
       c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
-    } catch (e) { showToast("Invalid JSON in Defense Stats.", "error"); }
+    } catch (e) { showToast(e.message || "Review the defense values.", "error"); }
   });
 }
 
@@ -2633,24 +2635,25 @@ function openEditPathModal(evo) {
       <div><label class="block text-slate-400 mb-1">Level &ge;</label><input id="epLevel" type="number" value="${req.level??1}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Combat Stats (JSON)</label><textarea id="epCombat" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(req.combat_stats||{}))}</textarea></div>
-      <div><label class="block text-slate-400 mb-1">Defense Stats Reqs (JSON)</label><textarea id="epDef" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(req.defense_stats||{}))}</textarea></div>
+      ${keyValueEditorHtml("epCombat", "Combat stat requirements", "Add each required stat with an expression such as >= 40, <= 20, or a range like 20-30.", req.combat_stats || {})}
+      ${keyValueEditorHtml("epDef", "Defense requirements", "Add each required defense with a threshold expression such as >= 35.", req.defense_stats || {})}
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">How ${escapeHtml(evo.source_species)} Becomes ${escapeHtml(evo.target_species)} (Origin Bio)${ollamaMiniBtnHtml("epLoreAi", "Write origin lore with Ollama")}</label><textarea id="epLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(evo.evolution_lore||"")}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSavePath" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Path</button></div>
   `);
+  ["epCombat", "epDef"].forEach(bindKeyValueEditor);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {
     try {
-      evo.requirements.combat_stats = JSON.parse(loader.$("epCombat").value||"{}");
-      evo.requirements.defense_stats = JSON.parse(loader.$("epDef").value||"{}");
+      evo.requirements.combat_stats = readKeyValueEditor("epCombat");
+      evo.requirements.defense_stats = readKeyValueEditor("epDef");
       evo.required_quota = Number(loader.$("epQuota").value)||1;
       evo.priority = Number(loader.$("epPriority").value)||50;
       evo.requirements.level = Number(loader.$("epLevel").value)||1;
       evo.evolution_lore = loader.$("epLore").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast("Updated path.", "success");
-    } catch (e) { showToast("Invalid JSON.", "error"); }
+    } catch (e) { showToast(e.message || "Review the evolution requirement thresholds.", "error"); }
   });
 }
 

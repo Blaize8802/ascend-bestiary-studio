@@ -191,11 +191,17 @@
         errs.push(`${path}: schema has an invalid pattern ${schema.pattern}`);
       }
     }
-    if (actual === "object" && schema.properties) {
-      (schema.required || []).forEach(k => { if (!(k in value)) errs.push(`${path}: missing required property "${k}"`); });
-      Object.entries(schema.properties).forEach(([k, sub]) => {
-        if (k in value && value[k] !== null && value[k] !== undefined) errs.push(...validateAgainstSchema(value[k], sub, `${path}.${k}`));
-      });
+    if (actual === "object") {
+      if (schema.properties) {
+        (schema.required || []).forEach(k => { if (!(k in value)) errs.push(`${path}: missing required property "${k}"`); });
+        Object.entries(schema.properties).forEach(([k, sub]) => {
+          if (k in value && value[k] !== null && value[k] !== undefined) errs.push(...validateAgainstSchema(value[k], sub, `${path}.${k}`));
+        });
+      }
+      if (schema.additionalProperties === false) {
+        const allowed = new Set(Object.keys(schema.properties || {}));
+        Object.keys(value).forEach(k => { if (!allowed.has(k)) errs.push(`${path}: unexpected property "${k}"`); });
+      }
     }
     if (actual === "array" && schema.items) value.forEach((v, i) => errs.push(...validateAgainstSchema(v, schema.items, `${path}[${i}]`)));
     return errs;

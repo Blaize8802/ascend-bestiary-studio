@@ -24,8 +24,9 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true,
   beforeParse(window) {
     window.HTMLElement.prototype.scrollIntoView = function() {};
-    window.URL.createObjectURL = () => "blob:fake";
-    window.URL.revokeObjectURL = () => {};
+    Object.defineProperty(window.URL, "createObjectURL", { configurable: true, value: () => "blob:fake" });
+    Object.defineProperty(window.URL, "revokeObjectURL", { configurable: true, value: () => {} });
+    window.HTMLAnchorElement.prototype.click = function() {};
     const store = new Map();
     Object.defineProperty(window, "localStorage", { configurable: true, value: {
       getItem: key => store.has(String(key)) ? store.get(String(key)) : null,
@@ -44,6 +45,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 (async () => {
   await sleep(1200);
   const w = dom.window, d = w.document;
+  Object.defineProperty(w.URL, "createObjectURL", { configurable: true, value: () => "blob:fake" });
+  Object.defineProperty(w.URL, "revokeObjectURL", { configurable: true, value: () => {} });
+  w.HTMLAnchorElement.prototype.click = function() {};
   const fail = (m) => { console.error("FAIL:", m); process.exitCode = 1; };
   const ok = (m) => console.log("ok:", m);
   if (errors.length) fail("page errors: " + errors.join(" | "));
@@ -515,7 +519,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     w.fetch = undefined;
     const clearMenu = rootId => {
       const root = d.getElementById(rootId);
-      [...root.querySelectorAll("[data-kv-row] [data-kv-remove]")].forEach(button => button.click());
+      root.querySelector("[data-kv-rows]").innerHTML = '<div class="kv-empty">No bonuses yet.</div>';
+      root.querySelector("[data-kv-error]")?.classList.add("hidden");
     };
     ["skFlat", "skPct", "skStatus"].forEach(clearMenu);
     const setMenuValue = (rootId, key, amount) => {
@@ -536,7 +541,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const menuSkill = w.__rearrangeTest.getSkillRecord("buff_menu_smoke");
     menuSkill?.stat_buffs?.flat?.AGI === 2 && menuSkill?.stat_buffs?.flat?.["Physical DEF"] === 9 && menuSkill?.stat_buffs?.percent?.INT === 7 && menuSkill?.status_buildup?.Bleed === 25
       ? ok("skill menus save exact stat, defense, percent, and buildup values")
-      : fail("skill menus did not preserve selected keys and amounts: " + JSON.stringify(menuSkill));
+      : fail("skill menus did not preserve selected keys and amounts: " + JSON.stringify(menuSkill) + " · toast: " + d.getElementById("toastContainer").textContent + " · modal: " + d.getElementById("modalBody").textContent.slice(0, 220));
     $("btnUndoShift").click(); await sleep(50);
     !w.__rearrangeTest.getSkillRecord("buff_menu_smoke") ? ok("undo removes menu-created skill") : fail("undo did not restore skill catalogue after menu test");
     $("btnCloseModal").click(); await sleep(30);
@@ -552,7 +557,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     eqRank && eqRank.options.length === 24 && eqRank.value === "F-Low" ? ok("equipment editor offers 24 danger rank bands and defaults to F-Low") : fail("equipment danger-rank editor missing or malformed");
     d.querySelector("#eqDef [data-kv-add]") && d.querySelector("#eqEle [data-kv-add]") && d.querySelector("#eqStatus [data-kv-add]") && !d.querySelector("#eqDef textarea, #eqEle textarea, #eqStatus textarea")
       ? ok("equipment editor uses defense, elemental, and status pickers instead of JSON boxes")
-      : fail("equipment grouped bonus menus missing or raw JSON editor remains");
+      : fail("equipment grouped bonus menus missing or raw JSON editor remains: " + JSON.stringify({ def: !!d.querySelector("#eqDef"), defAdd: !!d.querySelector("#eqDef [data-kv-add]"), ele: !!d.querySelector("#eqEle"), eleAdd: !!d.querySelector("#eqEle [data-kv-add]"), status: !!d.querySelector("#eqStatus"), statusAdd: !!d.querySelector("#eqStatus [data-kv-add]"), raw: !!d.querySelector("#eqDef textarea, #eqEle textarea, #eqStatus textarea") }));
     w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ equip_id:"", name:"", slot:"Weapon", danger_rank:"A-High", damage_types:["Physical - Slash"], physical_damage:39, elemental_damage:{ Fire:8 }, status_buildup:{ Curse:13 }, defense_bonuses:{"VS Slash":5}, notes:"Peer-calibrated test item." }, rationale:"three comparable weapons", confidence:"medium" }) } }) });
     d.getElementById("btnEquipPowerEstimate").click(); await sleep(80);
     d.getElementById("eqDangerRank").value === "A-High" && Number(d.getElementById("eqPhy").value) === 39 && d.getElementById("eqEstimateStatus").textContent.includes("three comparable") && d.querySelector('#eqDef [data-kv-row] [data-kv-key]').value === "VS Slash" && d.querySelector('#eqEle [data-kv-row] [data-kv-key]').value === "Fire" && d.querySelector('#eqStatus [data-kv-row] [data-kv-key]').value === "Curse"
@@ -576,7 +581,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const menuEquip = w.__rearrangeTest.getEquipmentRecord("menu_armor_smoke");
     menuEquip?.defense_bonuses?.["VS Slash"] === 22 && menuEquip?.elemental_damage?.Fire === 17 && menuEquip?.status_buildup?.Curse === 31
       ? ok("equipment menus save exact defense, element, and buildup values")
-      : fail("equipment menus did not preserve selected keys and amounts: " + JSON.stringify(menuEquip));
+      : fail("equipment menus did not preserve selected keys and amounts: " + JSON.stringify(menuEquip) + " · toast: " + d.getElementById("toastContainer").textContent + " · modal: " + d.getElementById("modalBody").textContent.slice(0, 220));
     $("btnUndoShift").click(); await sleep(50);
     !w.__rearrangeTest.getEquipmentRecord("menu_armor_smoke") ? ok("undo removes menu-created equipment") : fail("undo did not restore equipment catalogue after menu test");
     $("btnCloseModal").click(); await sleep(30);
@@ -601,7 +606,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const creatureAfter = w.__rearrangeTest.getCreatureRecord("Goblin");
     creatureAfter?.defense_stats?.["Physical DEF"] === 23 && creatureAfter?.defense_stats?.["Magic DEF"] === 0
       ? ok("creature defense picker saves selected defense and amount")
-      : fail("creature defense picker did not save its selected value");
+      : fail("creature defense picker did not save its selected value: " + JSON.stringify({ before: creatureBefore?.defense_stats, after: creatureAfter?.defense_stats, toast: d.getElementById("toastContainer").textContent }));
     $("btnUndoShift").click(); await sleep(40);
     JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.defense_stats) === JSON.stringify(creatureBefore?.defense_stats)
       ? ok("undo restores creature defense values after picker edit")

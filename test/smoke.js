@@ -961,6 +961,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("title acquisition evaluator supports ALL, ANY, and species-targeted conditions")
     : fail("title acquisition evaluator returned unexpected results");
   specimenForTitles.earned_title_ids = ["smoke_title_all","smoke_title_any"];
+  specimenForTitles.title_awards = {
+    smoke_title_all:{title_name:"Smoke ALL (earned)",granted_skill_ids:[titleSkillId],effects:[{type:"damage_bonus_percent",target:"all",value:10,trigger:"first_strike"}]},
+    smoke_title_any:{title_name:"Smoke ANY (earned)",granted_skill_ids:[],effects:[{type:"damage_bonus_percent",target:"all",value:5,trigger:"first_strike"}]}
+  };
   const acquiredTitleSkills = w.__rearrangeTest.specimenAcquiredSkills(specimenForTitles);
   acquiredTitleSkills.includes(titleSkillId)
     ? ok("title-granted skills are acquired by the individual specimen")
@@ -969,6 +973,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   stackedTitleEffects.some(e => e.type === "damage_bonus_percent" && e.target === "all" && e.trigger === "first_strike" && e.value === 15)
     ? ok("effects from multiple earned titles aggregate by type, target, and trigger")
     : fail("title effects did not aggregate additively");
+  const titlesBeforeRemoval = [...originalTitles];
+  w.__rearrangeTest.setTitlesForTest(titlesBeforeRemoval);
+  const archivedSkills = w.__rearrangeTest.specimenAcquiredSkills(specimenForTitles);
+  const archivedEffects = w.__rearrangeTest.specimenTitleEffects(specimenForTitles);
+  archivedSkills.includes(titleSkillId) && archivedEffects.some(e=>e.value===15)
+    ? ok("earned skill/effect snapshots survive title catalog changes or removal")
+    : fail("earned title snapshot changed after catalog replacement");
+  w.__rearrangeTest.setTitlesForTest([...originalTitles,...syntheticTitles]);
   w.__rearrangeTest.setSpecimenRecordsForTest([specimenForTitles]);
   const titleBackup = w.__rearrangeTest.buildSavePayload();
   Array.isArray(titleBackup.titles) && titleBackup.titles.some(t=>t.title_id==="smoke_title_all") &&

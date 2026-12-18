@@ -34,14 +34,14 @@ never markup), tool_use data completeness, danger-rank filter (F empties the web
 performance (< 18s; generous
 for shared CI runners).
 
-## ux-crawl.js — 122 checks + error capture
+## ux-crawl.js — 142 checks + error capture
 
 Boots the app, dismisses the onboarding tour, then systematically: toggles every toolbar control,
 applies all four layouts, opens and REOPENS every modal (stale-cache regression check),
 exercises in-modal runners (Balance Lab, invasion, all training exports, play tools, simulator,
 export downloads), drives the Species Intel panel (allocator, IV roll, bond, deep duel), cycles
 themes/lang/season/time, switches views, opens the node context menu, fuzzy-searches, runs
-undo/redo ×5, opens the Ctrl+K command palette, then asserts render sanity (nodes positioned
+undo/redo ×5, opens the Ctrl+K command palette, verifies dialog semantics, Up/Down + Home/End selection, filtering, Enter activation, Escape and outside-click dismissal with focus restoration, then asserts render sanity (nodes positioned
 with content, stylesheets + CSS rules parsed, utility classes applied) and runs a hand-rolled
 a11y lint (inputs labeled, buttons named, images alt'd, modal dialog role). Collects `window.onerror`, jsdom errors, and
 `console.error`; exits non-zero on any failure or runtime error.

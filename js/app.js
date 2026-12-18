@@ -1924,6 +1924,103 @@ function openSpeciesSkillsModal(spName) {
   });
 }
 
+function keyValueEditorGroups(prefix, values = {}) {
+  const defenses = Object.keys(state.trainingDefs?.defense_stats || {});
+  if (prefix === "skFlat" || prefix === "skPct") return [
+    { label: "Core stats", keys: COMBAT_STAT_KEYS },
+    { label: "Resource pools", keys: POOL_KEYS },
+    { label: "Defense stats", keys: defenses }
+  ];
+  if (prefix === "eqDef") return [{ label: "Defense stats", keys: defenses }];
+  if (prefix === "eqEle") return [{
+    label: "Elemental damage types",
+    keys: (state.trainingDefs?.damage_types || DAMAGE_TYPES).filter(k => !String(k).startsWith("Physical - "))
+  }];
+  const statuses = ["Bleed", "Curse", "Poison", "Burn", "Freeze", "Stun", "Sleep", "Slow"];
+  return [{ label: "Status effects", keys: [...new Set([...statuses, ...Object.keys(values || {})])] }];
+}
+function keyValueOptionsHtml(groups, selected = "") {
+  const all = new Set(groups.flatMap(g => g.keys));
+  const extra = selected && !all.has(selected) ? [{ label: "Existing custom key", keys: [selected] }] : [];
+  return '<option value="">Choose…</option>' + [...groups, ...extra].map(group =>
+    '<optgroup label="' + escapeHtml(group.label) + '">' + group.keys.map(key =>
+      '<option value="' + escapeHtml(key) + '" ' + (key === selected ? "selected" : "") + '>' + escapeHtml(key) + '</option>'
+    ).join("") + '</optgroup>'
+  ).join("");
+}
+function keyValueRowHtml(prefix, key = "", value = "") {
+  const groups = keyValueEditorGroups(prefix, key ? { [key]: value } : {});
+  return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#101624] border border-[#29354d] p-2" data-kv-row>' +
+    '<select data-kv-key aria-label="Bonus type" class="min-w-[150px] flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
+    '<input data-kv-value type="number" step="any" value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="Bonus amount per level" placeholder="Amount" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
+    '<button type="button" data-kv-remove class="px-2 py-1 rounded border border-rose-400/30 text-rose-200 hover:bg-rose-500/10" aria-label="Remove bonus row">Remove</button>' +
+  '</div>';
+}
+function keyValueEditorHtml(prefix, title, description, values = {}) {
+  const rows = Object.entries(values || {}).filter(([key]) => typeof key === "string").map(([key, value]) => keyValueRowHtml(prefix, key, value)).join("");
+  return '<section id="' + prefix + '" class="kv-editor min-w-0 rounded-lg bg-[#0b111c] border border-[#2b3852] p-2.5 space-y-2" data-kv-editor="' + prefix + '">' +
+    '<div class="flex items-start justify-between gap-2"><div><div class="font-semibold text-slate-200">' + escapeHtml(title) + '</div><p class="text-[10px] text-slate-400 mt-0.5">' + escapeHtml(description) + '</p></div>' +
+    '<button type="button" data-kv-add class="shrink-0 px-2.5 py-1 rounded-lg border border-emerald-400/40 bg-emerald-500/10 text-emerald-200">+ Add</button></div>' +
+    '<div data-kv-rows class="space-y-1.5">' + (rows || '<div class="kv-empty text-[11px] text-slate-500 py-1">No bonuses yet. Add a stat or effect to get started.</div>') + '</div>' +
+    '<p data-kv-error class="hidden text-[11px] text-rose-300" role="alert"></p>' +
+  '</section>';
+}
+function bindKeyValueEditor(prefix) {
+  const root = loader.$(prefix);
+  if (!root || root.dataset.kvBound) return;
+  root.dataset.kvBound = "1";
+  const rows = root.querySelector("[data-kv-rows]");
+  root.addEventListener("click", event => {
+    const add = event.target.closest("[data-kv-add]");
+    if (add) {
+      const empty = rows.querySelector(".kv-empty");
+      if (empty) empty.remove();
+      rows.insertAdjacentHTML("beforeend", keyValueRowHtml(prefix));
+      const selects = rows.querySelectorAll("[data-kv-key]");
+      selects[selects.length - 1]?.focus();
+      root.querySelector("[data-kv-error]").classList.add("hidden");
+      return;
+    }
+    const remove = event.target.closest("[data-kv-remove]");
+    if (remove) {
+      remove.closest("[data-kv-row]")?.remove();
+      if (!rows.querySelector("[data-kv-row]")) rows.innerHTML = '<div class="kv-empty text-[11px] text-slate-500 py-1">No bonuses yet. Add a stat or effect to get started.</div>';
+    }
+  });
+}
+function readKeyValueEditor(prefix, options = {}) {
+  const root = loader.$(prefix);
+  if (!root) return {};
+  const out = {}, seen = new Set();
+  const fail = message => {
+    const error = root.querySelector("[data-kv-error]");
+    if (error) { error.textContent = message; error.classList.remove("hidden"); }
+    throw new Error(message);
+  };
+  for (const row of root.querySelectorAll("[data-kv-row]")) {
+    const key = row.querySelector("[data-kv-key]").value.trim();
+    const raw = row.querySelector("[data-kv-value]").value.trim();
+    if (!key && !raw) continue;
+    if (!key) return fail("Choose a stat or effect for every populated row.");
+    if (seen.has(key)) return fail('"' + key + '" is listed more than once. Keep one row per key.');
+    if (!raw) return fail('Enter an amount for "' + key + '".');
+    const amount = Number(raw);
+    if (!Number.isFinite(amount)) return fail('"' + key + '" must have a valid numeric amount.');
+    if (options.nonNegative && amount < 0) return fail('"' + key + '" cannot be negative.');
+    seen.add(key);
+    if (amount !== 0) out[key] = amount;
+  }
+  root.querySelector("[data-kv-error]")?.classList.add("hidden");
+  return out;
+}
+function fillKeyValueEditor(prefix, values = {}) {
+  const root = loader.$(prefix);
+  if (!root) return;
+  const rows = root.querySelector("[data-kv-rows]");
+  rows.innerHTML = Object.entries(values || {}).map(([key, value]) => keyValueRowHtml(prefix, key, value)).join("") ||
+    '<div class="kv-empty text-[11px] text-slate-500 py-1">No bonuses yet. Add a stat or effect to get started.</div>';
+  root.querySelector("[data-kv-error]")?.classList.add("hidden");
+}
 function openSkillModal(existing = null) {
   const isNew = !existing;
   const sk = existing || { skill_id: "", name: "", tags: ["Weapon","Active"], activation: "Active", learning_rank: "Common", danger_rank: "F-Low", max_level: 5, milestone_evolution: null, effort_trigger: "", prerequisites: [], effect: "", damage_types: ["Physical - Slash"], base_power: 30, cost: "15 Stamina", status_buildup: {}, stat_buffs: { flat: {}, percent: {} } };
@@ -1947,10 +2044,10 @@ function openSkillModal(existing = null) {
       <div><label class="block text-slate-400 mb-1">Base Power</label><input id="skPower" type="number" value="${sk.base_power||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Cost</label><input id="skCost" type="text" value="${escapeHtml(sk.cost||"15 Stamina")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
-    <div id="skBuffWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-[#0d111a] border border-emerald-500/25 rounded-lg p-2.5">
-      <div><label class="block text-slate-400 mb-1">Flat Stat/Def Buffs per Level (JSON)</label><textarea id="skFlat" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(sk.stat_buffs?.flat||{}))}</textarea></div>
-      <div><label class="block text-slate-400 mb-1">% Buffs per Level (JSON)</label><textarea id="skPct" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(sk.stat_buffs?.percent||{}))}</textarea></div>
-      <div><label class="block text-slate-400 mb-1">Status Buildup (JSON)</label><textarea id="skStatus" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(sk.status_buildup||{}))}</textarea></div>
+    <div id="skBuffWrap" class="space-y-2.5 text-xs">
+      ${keyValueEditorHtml("skFlat", "Flat stat & defense bonuses per level", "Choose a core stat, resource pool, or defense. Negative values are allowed for trade-offs.", sk.stat_buffs?.flat || {})}
+      ${keyValueEditorHtml("skPct", "Percentage bonuses per level", "Enter the percentage added per skill level. Use negative values for penalties.", sk.stat_buffs?.percent || {})}
+      ${keyValueEditorHtml("skStatus", "Status buildup", "Choose the status effect and buildup amount applied by this skill.", sk.status_buildup || {})}
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Effort Trigger${ollamaMiniBtnHtml("skTriggerAi", "Write effort trigger with Ollama")}</label><input id="skTrigger" type="text" value="${escapeHtml(sk.effort_trigger||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Effect${ollamaMiniBtnHtml("skEffectAi", "Write skill effect with Ollama")}</label><textarea id="skEffect" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(sk.effect)}</textarea></div>
@@ -2025,10 +2122,10 @@ function openEquipModal(existing = null) {
       <div><label class="block text-slate-400 mb-1">Damage Types (comma-sep)</label><input id="eqDmg" type="text" value="${escapeHtml((eq.damage_types||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Physical Damage</label><input id="eqPhy" type="number" value="${eq.physical_damage||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Defense Bonuses (JSON)</label><textarea id="eqDef" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(eq.defense_bonuses||{}))}</textarea></div>
-      <div><label class="block text-slate-400 mb-1">Elemental Damage (JSON)</label><textarea id="eqEle" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(eq.elemental_damage||{}))}</textarea></div>
-      <div><label class="block text-slate-400 mb-1">Status Buildup (JSON)</label><textarea id="eqStatus" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] font-mono text-slate-100">${escapeHtml(JSON.stringify(eq.status_buildup||{}))}</textarea></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 text-xs">
+      ${keyValueEditorHtml("eqDef", "Defense bonuses", "Pick a defense and enter the flat bonus granted by this item.", eq.defense_bonuses || {})}
+      ${keyValueEditorHtml("eqEle", "Elemental damage", "Pick an element and enter its damage contribution.", eq.elemental_damage || {})}
+      ${keyValueEditorHtml("eqStatus", "Status buildup", "Pick a status effect and enter its buildup amount.", eq.status_buildup || {})}
     </div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">Notes${ollamaMiniBtnHtml("eqNotesAi", "Write item notes with Ollama")}</label><textarea id="eqNotes" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(eq.notes)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveEquip" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Item</button></div>

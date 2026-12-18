@@ -7797,6 +7797,7 @@ window.__rearrangeTest = {
   firstPathId: () => state.evolutions[0]?.node_id || null,
   openEditPathModalForTest: id => { const path = state.evolutions.find(x => x.node_id === id) || state.evolutions[0]; if (path) openEditPathModal(path); },
   saveStateLocal: () => saveStateLocal(),
+  getRecoveryPayload: () => saveRecoveryPayload(),
   saveStatus: () => ({ dirty: !!state.dirty, error: state.saveError || "", indicator: loader.$("savedIndicator")?.textContent || "" })
 };
 })();

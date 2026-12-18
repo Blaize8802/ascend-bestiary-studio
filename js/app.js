@@ -587,13 +587,13 @@ function parseAppearanceJson(raw){
   return {appearance,image_prompt};
 }
 function appearanceQuestionsPrompt(c){return [
-"You are a creature anatomist interviewing a bestiary author. Return JSON only: {\\"questions\\":[{\\"question\\":\\"...\\",\\"hint\\":\\"...\\"}]}. Generate 5-7 open-ended questions that ask only about missing or unclear visual details. Use related species to preserve shared lineage traits while discovering target-specific differences. Never invent anatomy.",
+"You are a creature anatomist interviewing a bestiary author. Return JSON only: {\"questions\":[{\"question\":\"...\",\"hint\":\"...\"}]}. Generate 5-7 open-ended questions that ask only about missing or unclear visual details. Use related species to preserve shared lineage traits while discovering target-specific differences. Never invent anatomy.",
 "Prioritize in this exact order: anatomy and body structure; height and proportions; skin/fur/scales/feathers/textures; colors/patterns/markings; build; distinctive biological features; limbs/claws/horns/tails/other appendages; head/face/eyes/ears.",
 "Species and kin context:",JSON.stringify(appearanceContext(c))
 ].join("\n\n");}
 async function askAppearanceQuestions(c,fn=tinderProviderText){if(!c)throw Error("Creature not found");return parseAppearanceQuestions(await fn(appearanceQuestionsPrompt(c)));}
 function appearanceDraftPrompt(c,answers=[]){return [
-"Return JSON only: {\\"appearance\\":\\"...\\",\\"image_prompt\\":\\"...\\"}.",
+"Return JSON only: {\"appearance\":\"...\",\"image_prompt\":\"...\"}.",
 "APPEARANCE: factual physical-reference description, 100-150 words. Prioritize anatomy/body structure, height/proportions, surface texture, colors/markings, build, distinctive biology, appendages, then head/face. Preserve shared kin traits but make target-specific differences unmistakable. No art style, camera, composition, rendering, or image-generation instructions.",
 "IMAGE_PROMPT: separate, highly detailed 180-280 word image-generation prompt. Describe anatomy, silhouette, proportions, textures, palette, patterns, biology and kin-specific differences. Include full-body framing, one subject, readable anatomy, neutral uncluttered background, no text/watermarks. Do not add unsupported horns, tails, limbs, or other traits.",
 "Use kin as comparison evidence, not a template. Preserve genuine similarities and only state defensible differences. Do not invent facts.",
@@ -1416,7 +1416,7 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
               ${creature.wild_vs_raised_note ? `<div class="species-lore-note"><span class="species-lore-label">Lore note</span><span class="species-lore-text">${escapeHtml(creature.wild_vs_raised_note)}</span></div>` : ""}
             </div>
             <div class="mt-2.5">
-              <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${creature.appearance ? "" : "disabled"}>Copy image prompt</button></div>
+              <div class="flex items-center justify-between gap-2"><div class="text-[10px] uppercase tracking-wider text-amber-300/80 font-semibold">Appearance</div><button id="btnCopyAppearancePrompt" class="px-2 py-0.5 rounded border border-[#2f3b56] bg-[#161c2c] text-slate-300 text-[10px] hover:border-amber-400/50" title="Copy a ready-to-use image-generation prompt" ${(creature.appearance || creature.image_prompt) ? "" : "disabled"}>Copy image prompt</button></div>
               <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(creature.appearance || "No appearance description yet. Add one in Edit Entry.")}</p>
               <div class="mt-2 pt-2 border-t border-[#273046]">
                 <div class="text-[10px] uppercase tracking-wider text-sky-300/80 font-semibold">Image Prompt</div>

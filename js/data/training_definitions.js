@@ -161,8 +161,10 @@ window.ASCEND_DATA.trainingDefs = {
   "Passive": "Always-active stat, resistance, or metabolic enhancement.",
   "Active": "Triggered combat technique or tactical ability.",
   "Survival": "Foraging, stealth, tracking, and harsh-environment endurance.",
-  "Cursed": "Forbidden, necrotic, or unstable power often tied to Fallen forms.",
-  "Tamer": "Bonding, discipline, and raised-monster synergy techniques."
+  "Tamer": "Bonding, discipline, and raised-monster synergy techniques.",
+  "Curse": "Debuff-focused magic: hexes, curses, and spells that weaken, impair, drain, or afflict enemies.",
+  "Paralytic": "Skills that paralyze, immobilize, numb, or interrupt an enemy's movement.",
+  "Poisonous": "Skills that inflict poison, venom, toxins, or other toxic effects."
  },
  "world_lore_rules": {
   "llm_lock_warning": "DO NOT change, contradict, or remove these world rules without explicitly asking the user first.",

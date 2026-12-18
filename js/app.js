@@ -176,17 +176,113 @@ function buildSavePayload() {
   payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
   return payload;
 }
+function setSaveIndicator(kind, message, detail = "") {
+  const ind = loader.$("savedIndicator"), action = loader.$("btnSaveRecovery");
+  const styles = {
+    saved: "text-[10px] text-emerald-300",
+    backup: "text-[10px] text-sky-300",
+    unsaved: "text-[10px] text-amber-300",
+    saving: "text-[10px] text-sky-300",
+    error: "text-[10px] text-rose-300"
+  };
+  if (ind) {
+    ind.textContent = message;
+    ind.className = styles[kind] || styles.unsaved;
+    ind.title = detail || message;
+    ind.setAttribute("aria-live", "polite");
+  }
+  if (action) {
+    action.hidden = !["backup", "error"].includes(kind);
+    action.textContent = kind === "error" ? "Fix save" : "Save details";
+    action.setAttribute("aria-label", kind === "error" ? "Open save recovery options" : "Open save status and backup options");
+  }
+}
+function saveFailureMessage(localError, idbError) {
+  const parts = [];
+  if (localError) parts.push("Browser storage: " + (localError.message || String(localError)));
+  if (idbError) parts.push("Database backup: " + (idbError.message || String(idbError)));
+  return parts.join(" · ") || "The browser did not confirm that your changes were stored.";
+}
+function saveRecoveryPayload() {
+  try { return JSON.stringify(buildSavePayload(), null, 2); }
+  catch (e) { return JSON.stringify({ error: e.message || String(e), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment }, null, 2); }
+}
+function openSaveRecoveryModal() {
+  const failed = !!state.saveError;
+  const message = state.saveError || "Your workspace is saved. Download a full JSON backup before clearing browser data or moving to another browser.";
+  openModal(failed ? "Save failed — recovery options" : "Workspace save status", `
+    <div class="space-y-3 text-xs">
+      <div class="${failed ? "bg-rose-500/10 border-rose-400/40 text-rose-100" : "bg-sky-500/10 border-sky-400/30 text-sky-100"} border rounded-lg p-3">
+        <div class="font-semibold mb-1">${failed ? "Your latest edits are still unsaved." : "Current storage status"}</div>
+        <p class="break-words">${escapeHtml(message)}</p>
+        <p class="mt-2 text-slate-300">${failed ? "Keep this tab open. Retry after freeing browser storage, enabling site data, or changing browser storage permissions. You can also download a recovery copy now." : "A downloaded backup is portable and can be restored using Studio → Export Center → Restore Backup."}</p>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="btnSaveRecoveryExport" class="px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 text-sky-100">Download recovery JSON</button>
+        <button id="btnSaveRecoveryRetry" class="px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 text-amber-100" ${failed ? "" : "disabled"}>Retry save</button>
+        <button id="btnSaveRecoveryClose" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300">Close</button>
+      </div>
+    </div>`);
+  loader.$("btnSaveRecoveryExport").addEventListener("click", () => {
+    downloadText("ascend-recovery-" + new Date().toISOString().slice(0, 10) + ".json", saveRecoveryPayload());
+    showToast("Recovery JSON prepared. Keep the downloaded copy somewhere safe.", "success");
+  });
+  loader.$("btnSaveRecoveryRetry").addEventListener("click", () => {
+    closeModal();
+    saveStateLocal();
+  });
+  loader.$("btnSaveRecoveryClose").addEventListener("click", closeModal);
+}
+function finishSave(revision, message, kind = "saved", detail = "") {
+  if (revision !== state.saveRevision) return;
+  state.dirty = false;
+  state.saveError = "";
+  state.lastSavedAt = new Date();
+  setSaveIndicator(kind, message, detail);
+}
+function failSave(revision, localError, idbError) {
+  if (revision !== state.saveRevision) return;
+  state.dirty = true;
+  state.saveError = saveFailureMessage(localError, idbError);
+  setSaveIndicator("error", "Save failed · Review", state.saveError);
+  showToast("Your latest changes could not be saved. Keep this tab open and download a recovery copy.", "error");
+}
 function saveStateLocal() {
   if (state.demoMode) return;
+  const revision = state.saveRevision = (Number(state.saveRevision) || 0) + 1;
+  let payload;
+  try { payload = buildSavePayload(); }
+  catch (err) { failSave(revision, err, null); return; }
+
+  let localError = null, localSaved = false;
   try {
-    const payload = buildSavePayload();
-    idbSaveImages(state.creatures);
-    idbSave(payload);
-    try { localStorage.setItem("ascend_bestiary_v4", JSON.stringify(window.ASCEND_RULES.stripForLocal(payload))); } catch (e) { idbQuotaFallback(); }
-    state.dirty = false; state.lastSavedAt = new Date();
-    const ind = loader.$("savedIndicator");
-    if (ind) { ind.textContent = window.ASCEND_I18N.t("m_saved"); ind.className = "text-[10px] text-emerald-300"; }
-  } catch (e) {}
+    const localPayload = window.ASCEND_RULES.stripForLocal(payload);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(localPayload));
+    localSaved = true;
+  } catch (err) { localError = err; }
+
+  const hasEmbeddedImages = window.ASCEND_RULES.payloadHasBase64(payload);
+  setSaveIndicator("saving", "Saving…", "Writing a browser backup.");
+  idbSave(payload, result => {
+    if (revision !== state.saveRevision) return;
+    if (localSaved) {
+      if (hasEmbeddedImages && !result.ok) {
+        state.dirty = true;
+        state.saveError = "Workspace data reached localStorage, but embedded creature images could not be backed up: " + (result.error?.message || "IndexedDB is unavailable.");
+        setSaveIndicator("backup", "Saved with image warning", state.saveError);
+        showToast("Workspace saved, but embedded images need a backup. Download a recovery JSON.", "warn");
+      } else if (!result.ok) {
+        finishSave(revision, "Saved locally · backup unavailable", "backup", result.error?.message || "Local workspace save succeeded; the optional IndexedDB backup failed.");
+      } else finishSave(revision, window.ASCEND_I18N.t("m_saved"));
+      return;
+    }
+    if (result.ok) {
+      finishSave(revision, "Saved to browser database", "backup", "localStorage was unavailable; the full IndexedDB autosave succeeded.");
+      showToast("Saved to the browser database because localStorage was unavailable.", "warn");
+      return;
+    }
+    failSave(revision, localError, result.error);
+  });
 }
 
 function markDirty() {

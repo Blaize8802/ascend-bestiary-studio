@@ -179,6 +179,8 @@ function buildSavePayload() {
 }
 function setSaveIndicator(kind, message, detail = "") {
   state.saveStatusKind = kind;
+  state.saveStatusMessage = message;
+  state.saveStatusDetail = detail;
   const ind = loader.$("savedIndicator"), action = loader.$("btnSaveRecovery");
   const styles = {
     saved: "text-[10px] text-emerald-300",
@@ -212,11 +214,12 @@ function saveRecoveryPayload() {
 function openSaveRecoveryModal() {
   const failed = !!state.saveError;
   const retryable = failed || state.saveStatusKind === "backup";
-  const message = state.saveError || "Your workspace is saved locally. The optional browser-database backup is unavailable; download a full JSON copy for portability.";
+  const message = state.saveError || state.saveStatusDetail || "Your workspace is saved. Download a full JSON backup before clearing browser data or moving to another browser.";
+  const heading = failed ? "Your latest edits are not fully saved." : state.saveStatusMessage || "Current storage status";
   openModal(failed ? "Save failed — recovery options" : "Workspace save status", `
     <div class="space-y-3 text-xs">
       <div class="${failed ? "bg-rose-500/10 border-rose-400/40 text-rose-100" : "bg-sky-500/10 border-sky-400/30 text-sky-100"} border rounded-lg p-3">
-        <div class="font-semibold mb-1">${failed ? "Your latest edits are still unsaved." : "Current storage status"}</div>
+        <div class="font-semibold mb-1">${escapeHtml(heading)}</div>
         <p class="break-words">${escapeHtml(message)}</p>
         <p class="mt-2 text-slate-300">${failed ? "Keep this tab open. Retry after freeing browser storage, enabling site data, or changing browser storage permissions. You can also download a recovery copy now." : "A downloaded backup is portable and can be restored using Studio → Export Center → Restore Backup."}</p>
       </div>
@@ -271,10 +274,11 @@ function saveStateLocal() {
     if (revision !== state.saveRevision) return;
     if (localSaved) {
       if (hasEmbeddedImages && !result.ok) {
+        const firstImageWarning = !state.saveError;
         state.dirty = true;
         state.saveError = "Workspace data reached localStorage, but embedded creature images could not be backed up: " + (result.error?.message || "IndexedDB is unavailable.");
         setSaveIndicator("backup", "Saved with image warning", state.saveError);
-        showToast("Workspace saved, but embedded images need a backup. Download a recovery JSON.", "warn");
+        if (firstImageWarning) showToast("Workspace saved, but embedded images need a backup. Download a recovery JSON.", "warn");
       } else if (!result.ok) {
         finishSave(revision, "Saved locally · backup unavailable", "backup", result.error?.message || "Local workspace save succeeded; the optional IndexedDB backup failed.");
       } else finishSave(revision, window.ASCEND_I18N.t("m_saved"));
@@ -282,7 +286,6 @@ function saveStateLocal() {
     }
     if (result.ok) {
       finishSave(revision, "Saved to browser database", "backup", "localStorage was unavailable; the full IndexedDB autosave succeeded.");
-      showToast("Saved to the browser database because localStorage was unavailable.", "warn");
       return;
     }
     failSave(revision, localError, result.error);

@@ -184,6 +184,13 @@
       if (schema.maximum != null && value > schema.maximum) errs.push(`${path}: ${value} is above maximum ${schema.maximum}`);
     }
     if (actual === "string" && schema.minLength && value.length < schema.minLength) errs.push(`${path}: shorter than minLength ${schema.minLength}`);
+    if (actual === "string" && schema.pattern) {
+      try {
+        if (!(new RegExp(schema.pattern)).test(value)) errs.push(`${path}: does not match pattern ${schema.pattern}`);
+      } catch (e) {
+        errs.push(`${path}: schema has an invalid pattern ${schema.pattern}`);
+      }
+    }
     if (actual === "object" && schema.properties) {
       (schema.required || []).forEach(k => { if (!(k in value)) errs.push(`${path}: missing required property "${k}"`); });
       Object.entries(schema.properties).forEach(([k, sub]) => {

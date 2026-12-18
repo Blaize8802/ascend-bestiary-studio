@@ -3,6 +3,19 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const serviceWorkerSource = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
+const shellMatch = serviceWorkerSource.match(/const SHELL = \\[([\\s\\S]*?)\\];/);
+if (!shellMatch) throw new Error("service worker shell asset list is missing");
+const shellAssets = JSON.parse("[" + shellMatch[1] + "]");
+const missingShellAssets = shellAssets.filter(asset => !fs.existsSync(path.join(__dirname, "..", asset.replace(/^\\.\\//, ""))));
+if (missingShellAssets.length) throw new Error("service worker precache references missing assets: " + missingShellAssets.join(", "));
+const localScripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => "./" + m[1]);
+const uncachedScripts = localScripts.filter(src => !shellAssets.includes(src));
+if (uncachedScripts.length) throw new Error("service worker does not precache app scripts: " + uncachedScripts.join(", "));
+const localStyles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => "./" + m[1]);
+const uncachedStyles = localStyles.filter(src => !shellAssets.includes(src));
+if (uncachedStyles.length) throw new Error("service worker does not precache stylesheets: " + uncachedStyles.join(", "));
+
 const errors = [];
 const dom = new JSDOM(html, {
   url: "file://" + path.resolve(__dirname, "..") + "/index.html",

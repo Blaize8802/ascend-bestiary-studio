@@ -590,7 +590,7 @@ function parseCatalogEstimate(raw, kind, original) {
   const rec = Object.assign({}, JSON.parse(JSON.stringify(original)), proposed);
   rec.danger_rank = rank.toUpperCase().replace(/-(LOW|MID|HIGH)$/, (_, b) => "-" + b[0] + b.slice(1).toLowerCase());
   if (kind === "skill") {
-    rec.skill_id = original.skill_id; rec.name = original.name; rec.activation = original.activation; rec.learning_rank = original.learning_rank;
+    rec.skill_id = original.skill_id; rec.name = original.name; rec.activation = original.activation; rec.learning_rank = original.learning_rank; rec.prime_example = !!original.prime_example;
     if (!Array.isArray(rec.tags) || !rec.tags.every(x => typeof x === "string") || !Array.isArray(rec.damage_types) || !rec.damage_types.every(x => typeof x === "string") || !rec.stat_buffs || typeof rec.stat_buffs !== "object" || Array.isArray(rec.stat_buffs) || !rec.stat_buffs.flat || typeof rec.stat_buffs.flat !== "object" || Array.isArray(rec.stat_buffs.flat) || !rec.stat_buffs.percent || typeof rec.stat_buffs.percent !== "object" || Array.isArray(rec.stat_buffs.percent) || !rec.status_buildup || typeof rec.status_buildup !== "object" || Array.isArray(rec.status_buildup) || !Number.isFinite(Number(rec.base_power)) || !Number.isFinite(Number(rec.max_level))) throw new Error("Skill estimate is missing valid tags, damage types, stat/status objects, base power, or max level");
     rec.base_power = Math.max(0, Number(rec.base_power)); rec.max_level = Math.max(1, Number(rec.max_level));
     if (typeof rec.effect !== "string" || typeof rec.cost !== "string") throw new Error("Skill estimate needs text effect and cost fields");
@@ -1672,7 +1672,7 @@ function renderSkillsPage() {
   const filtered = getFilteredSkills();
   loader.$("skillsCountBadge").textContent = `${filtered.length} skills`;
   const listEl = loader.$("skillsIndexList");
-  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No skills match your filters.", "Try a different rank, tag, or activation type.") : capSlice(filtered, state, "showAllSkills").map(s => `<button class="skill-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${s.skill_id===state.selectedSkillId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-skill-id="${escapeHtml(s.skill_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.activation)} · Max Lv.${s.max_level}</div></div><div class="flex items-center gap-1">${dangerRankBadgeHtml(s.danger_rank)}<span class="px-1.5 py-0.5 rounded text-[10px] shrink-0 ${getRankBadgeClass(s.learning_rank)}">${escapeHtml(s.learning_rank)}</span></div></button>`).join("");
+  listEl.innerHTML = filtered.length === 0 ? emptyStateHtml("No skills match your filters.", "Try a different rank, tag, or activation type.") : capSlice(filtered, state, "showAllSkills").map(s => `<button class="skill-idx-btn w-full flex items-center justify-between gap-2 p-2.5 rounded-lg text-left border transition ${s.skill_id===state.selectedSkillId?"bg-amber-500/15 border-amber-400/50":"bg-[#121725] border-[#222c42] hover:border-[#39496b]"}" data-skill-id="${escapeHtml(s.skill_id)}"><div class="min-w-0 flex-1"><div class="text-xs font-semibold text-slate-100 truncate">${isPrimeSkill(s) ? "✦ " : ""}${escapeHtml(s.name)}</div><div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(s.activation)} · Max Lv.${s.max_level}</div></div><div class="flex items-center gap-1">${dangerRankBadgeHtml(s.danger_rank)}<span class="px-1.5 py-0.5 rounded text-[10px] shrink-0 ${getRankBadgeClass(s.learning_rank)}">${escapeHtml(s.learning_rank)}</span></div></button>`).join("");
   if (filtered.length) listEl.insertAdjacentHTML("beforeend", capButtonHtml("showAllSkills", filtered.length));
 
   const pane = loader.$("skillDetailPane"), sk = getSkill(state.selectedSkillId) || filtered[0];
@@ -7799,6 +7799,7 @@ window.__rearrangeTest = {
   printRadarHtml: c => printRadarHtml(c),
   primeExamples: () => state.creatures.filter(isPrimeExample).map(c => c.species),
   primeSkillPromptExamples: excludeId => primeSkillPromptExamples(excludeId),
+  selectedSkillId: () => state.selectedSkillId,
   setPrimeSkillForTest: (id, value) => { const s = state.skills.find(x => x.skill_id === id); if (s) s.prime_example = !!value; },
   getCreature: species => getCreature(species),
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },

@@ -556,6 +556,52 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnUndoShift").click(); await sleep(50);
     !w.__rearrangeTest.getEquipmentRecord("menu_armor_smoke") ? ok("undo removes menu-created equipment") : fail("undo did not restore equipment catalogue after menu test");
     $("btnCloseModal").click(); await sleep(30);
+
+    // Creature defense and evolution requirement JSON fields use task-oriented pickers too.
+    w.__rearrangeTest.openEditCreatureModalForTest("Goblin"); await sleep(30);
+    const creatureBefore = w.__rearrangeTest.getCreatureRecord("Goblin");
+    d.querySelector("#ecDefs [data-kv-add]") && !d.querySelector("#ecDefs textarea")
+      ? ok("creature editor uses grouped defense-stat pickers instead of JSON")
+      : fail("creature defense picker missing or raw JSON remains");
+    const ecRoot = d.getElementById("ecDefs");
+    ecRoot.querySelector("[data-kv-add]").click();
+    const ecRow = ecRoot.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+    ecRow.querySelector("[data-kv-key]").value = "Physical DEF";
+    ecRow.querySelector("[data-kv-value]").value = "23";
+    d.getElementById("btnSaveCreature").click(); await sleep(70);
+    const creatureAfter = w.__rearrangeTest.getCreatureRecord("Goblin");
+    creatureAfter?.defense_stats?.["Physical DEF"] === 23
+      ? ok("creature defense picker saves selected defense and amount")
+      : fail("creature defense picker did not save its selected value");
+    $("btnUndoShift").click(); await sleep(40);
+    JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.defense_stats) === JSON.stringify(creatureBefore?.defense_stats)
+      ? ok("undo restores creature defense values after picker edit")
+      : fail("undo did not restore creature defense values");
+    w.__rearrangeTest.openEditPathModalForTest(w.__rearrangeTest.firstPathId()); await sleep(30);
+    const pathId = w.__rearrangeTest.firstPathId();
+    const pathBefore = w.__rearrangeTest.getPathRecord(pathId);
+    d.querySelector("#epCombat [data-kv-add]") && d.querySelector("#epDef [data-kv-add]") && !d.querySelector("#epCombat textarea")
+      ? ok("evolution editor uses stat and defense threshold pickers instead of JSON")
+      : fail("evolution threshold pickers missing or raw JSON remains");
+    const addThreshold = (rootId, key, value) => {
+      const root = d.getElementById(rootId);
+      root.querySelector("[data-kv-add]").click();
+      const row = root.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+      row.querySelector("[data-kv-key]").value = key;
+      row.querySelector("[data-kv-value]").value = value;
+    };
+    addThreshold("epCombat", "AGI", ">= 40");
+    addThreshold("epDef", "Physical DEF", "20-30");
+    d.getElementById("btnSavePath").click(); await sleep(70);
+    const pathAfter = w.__rearrangeTest.getPathRecord(pathId);
+    pathAfter?.requirements?.combat_stats?.AGI === ">= 40" && pathAfter?.requirements?.defense_stats?.["Physical DEF"] === "20-30"
+      ? ok("evolution threshold pickers save comparator and range expressions")
+      : fail("evolution threshold expressions did not round-trip");
+    $("btnUndoShift").click(); await sleep(40);
+    JSON.stringify(w.__rearrangeTest.getPathRecord(pathId)?.requirements) === JSON.stringify(pathBefore?.requirements)
+      ? ok("undo restores evolution requirements after picker edit")
+      : fail("undo did not restore evolution requirements");
+    $("btnCloseModal").click(); await sleep(30);
     rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
     $("btnViewWeb").click(); await sleep(50);
 

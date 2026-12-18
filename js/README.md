@@ -64,7 +64,7 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
 
 - **State & persistence**: top of the IIFE (`state`), `saveStateLocal()`, `migrateDataset()`,
   `bootIdbRestore()`, IndexedDB fallback, undo/redo (`pushUndoSnapshot()`, `btnUndoShift`).
-  `migrateDataset()` also repairs clone-artifact display names — cloning under a new species
+  Appearance editing uses evolution-kin comparisons and an LLM-guided interview; factual `appearance` remains separate from the detailed `image_prompt`. Legacy records default the new field safely. `migrateDataset()` also repairs clone-artifact display names — cloning under a new species
   key must set `names: { en: <new key>, jp: "" }` (see AGENTS.md).
 - **Web map**: `renderWeb()`, `selectSpecies()`, layouts (`relaxLayout`, `layoutTierShelves`,
   `layoutByRegion`, `layoutRadial`), overlays (env, diff, edge labels, node power, density),

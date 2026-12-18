@@ -2649,6 +2649,7 @@ function openEditPathModal(evo) {
   bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {
     try {
+      pushUndoSnapshot("Edit Evolution Path");
       evo.requirements.combat_stats = readKeyValueEditor("epCombat");
       evo.requirements.defense_stats = readKeyValueEditor("epDef");
       evo.required_quota = Number(loader.$("epQuota").value)||1;

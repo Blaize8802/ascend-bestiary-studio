@@ -1,0 +1,252 @@
+[
+  {
+    "title_id": "gross_feeder",
+    "name": "Gross Feeder",
+    "description": "Earned by repeatedly consuming dangerous or poisonous substances. Example title for resistance-oriented achievements.",
+    "title_group": "Survival",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "ingestion-survivor",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "poison_ingestions",
+          "operator": ">=",
+          "value": 3
+        }
+      ]
+    },
+    "granted_skill_ids": [],
+    "effects": [
+      {
+        "type": "resistance_bonus_percent",
+        "target": "Poison",
+        "value": 10,
+        "trigger": "always"
+      },
+      {
+        "type": "resistance_bonus_percent",
+        "target": "Corrosion",
+        "value": 10,
+        "trigger": "always"
+      }
+    ],
+    "balance_note": "Illustrative starting values; tune to your world."
+  },
+  {
+    "title_id": "assassin",
+    "name": "Assassin",
+    "description": "Awarded for mastering surprise attacks. Its bonus is restricted to the opening strike.",
+    "title_group": "Combat",
+    "rarity": "Rare",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "ambush",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "surprise_attacks",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    "granted_skill_ids": [
+      "shadow_stalker"
+    ],
+    "effects": [
+      {
+        "type": "damage_bonus_percent",
+        "target": "all",
+        "value": 20,
+        "trigger": "first_strike"
+      }
+    ],
+    "balance_note": "Illustrative starting value; tune to your world."
+  },
+  {
+    "title_id": "monster_killer",
+    "name": "Monster Killer",
+    "description": "Awarded for defeating a substantial number of monsters. The damage bonus applies against monster targets.",
+    "title_group": "Combat",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "monster-hunter",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "monsters_killed",
+          "operator": ">=",
+          "value": 25
+        }
+      ]
+    },
+    "granted_skill_ids": [],
+    "effects": [
+      {
+        "type": "damage_bonus_percent",
+        "target": "monsters",
+        "value": 10,
+        "trigger": "always"
+      }
+    ],
+    "balance_note": "Illustrative starting value; tune to your world."
+  },
+  {
+    "title_id": "monster_slaughterer",
+    "name": "Monster Slaughterer",
+    "description": "A higher achievement in the monster-hunter progression family. Earlier titles remain owned when this is earned.",
+    "title_group": "Combat",
+    "rarity": "Rare",
+    "hidden": true,
+    "eligible_species": [],
+    "progression_group": "monster-hunter",
+    "progression_rank": 2,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "monsters_killed",
+          "operator": ">=",
+          "value": 100
+        }
+      ]
+    },
+    "granted_skill_ids": [],
+    "effects": [
+      {
+        "type": "damage_bonus_percent",
+        "target": "monsters",
+        "value": 15,
+        "trigger": "always"
+      }
+    ],
+    "balance_note": "Illustrative starting value; tune to your world."
+  },
+  {
+    "title_id": "poison_technique_user",
+    "name": "Poison Technique User",
+    "description": "Awarded for repeated use of poison techniques.",
+    "title_group": "Technique",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "poison-technique",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "poison_uses",
+          "operator": ">=",
+          "value": 25
+        }
+      ]
+    },
+    "granted_skill_ids": [
+      "venom_glands"
+    ],
+    "effects": [
+      {
+        "type": "skill_power_percent",
+        "target": "Poison",
+        "value": 10,
+        "trigger": "always"
+      }
+    ],
+    "balance_note": "Illustrative starting value; tune to your world."
+  },
+  {
+    "title_id": "thread_user",
+    "name": "Thread User",
+    "description": "Awarded for repeated practical use of thread-based techniques.",
+    "title_group": "Technique",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "thread-technique",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "thread_uses",
+          "operator": ">=",
+          "value": 50
+        }
+      ]
+    },
+    "granted_skill_ids": [
+      "spider_silk_weaving"
+    ],
+    "effects": [
+      {
+        "type": "skill_power_percent",
+        "target": "Thread",
+        "value": 10,
+        "trigger": "always"
+      }
+    ],
+    "balance_note": "Illustrative starting value; tune to your world."
+  },
+  {
+    "title_id": "rescuer",
+    "name": "Rescuer",
+    "description": "Awarded for repeatedly rescuing others from danger.",
+    "title_group": "Support",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "rescue",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "rescues",
+          "operator": ">=",
+          "value": 10
+        }
+      ]
+    },
+    "granted_skill_ids": [
+      "spider_protection"
+    ],
+    "effects": [],
+    "balance_note": "No direct numeric effect is assigned in this example."
+  },
+  {
+    "title_id": "medicine_technique_user",
+    "name": "Medicine Technique User",
+    "description": "Awarded for consistent healing and medical treatment.",
+    "title_group": "Support",
+    "rarity": "Common",
+    "hidden": false,
+    "eligible_species": [],
+    "progression_group": "medicine",
+    "progression_rank": 1,
+    "acquisition": {
+      "logic": "all",
+      "conditions": [
+        {
+          "metric": "healing_actions",
+          "operator": ">=",
+          "value": 30
+        }
+      ]
+    },
+    "granted_skill_ids": [
+      "spider_hp_auto_recovery"
+    ],
+    "effects": [],
+    "balance_note": "No direct numeric effect is assigned in this example."
+  }
+]

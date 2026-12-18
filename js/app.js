@@ -399,8 +399,8 @@ function nearestDefensePeers(creature, limit = 4) {
 function parseDefenseStatsEstimate(raw, expectedKeys) {
   let value = raw;
   if (typeof raw === "string") {
-    const clean = raw.replace(/^(?:```[a-z]*\\s*)/i, "").replace(/\\s*```$/, "").trim();
-    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a defense_stats JSON object"); value = JSON.parse(m[0]); }
+    const clean = raw.replace(/^(?:```[a-z]*\s*)/i, "").replace(/\s*```$/, "").trim();
+    try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\{[\s\\S]*\}/); if (!m) throw new Error("Model did not return a defense_stats JSON object"); value = JSON.parse(m[0]); }
   }
   const proposed = value?.defense_stats && typeof value.defense_stats === "object" ? value.defense_stats : value;
   if (!proposed || typeof proposed !== "object" || Array.isArray(proposed)) throw new Error("Model did not return a defense_stats object");
@@ -427,7 +427,7 @@ async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderTe
     "DEFENSE STAT DEFINITIONS:", JSON.stringify(definitions),
     "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({ species:x.species, tier:x.tier, danger_rank:x.danger_rank, rarity:x.rarity, combat_style:x.combat_style, tags:x.tags, defense_stats:x.defense_stats }))),
     "CREATURE TO ESTIMATE:", JSON.stringify({ species:creature.species, tier:creature.tier, rarity:creature.rarity, danger_rank:creature.danger_rank, habitat:creature.habitat, size_height:creature.size_height, behavior:creature.behavior, combat_style:creature.combat_style, tags:creature.tags, base_stats:creature.base_stats, species_skills:creature.species_skills, current_defense_stats:creature.defense_stats })
-  ].join("\\n\\n");
+  ].join("\n\n");
   const raw = await providerFn(prompt);
   return parseDefenseStatsEstimate(raw, keys);
 }

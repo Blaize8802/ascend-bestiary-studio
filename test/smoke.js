@@ -994,6 +994,21 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const rows = [...d.querySelectorAll("#spSkillList .sp-skill-row")];
     const search = d.getElementById("spSkillSearch");
     rows.length === w.__rearrangeTest.skillCount() && search ? ok(`species skills editor lists all ${rows.length} live skills with search`) : fail("skills editor list broken");
+    const profTagSearch = d.getElementById("spProfTagSearch");
+    const profTagRows = [...d.querySelectorAll("[data-prof-tag-row]")];
+    const visibleProfTags = () => profTagRows.filter(row => row.style.display !== "none").map(row => row.dataset.tag);
+    profTagSearch && ["Paralytic", "Racial", "Passive", "Poisonous"].every(tag => visibleProfTags().includes(tag))
+      ? ok("species proficiency editor offers actual skill tags, including Paralytic and Poisonous")
+      : fail("species proficiency tag selector missing expected tags");
+    if (profTagSearch) {
+      profTagSearch.value = "poison";
+      profTagSearch.dispatchEvent(new w.Event("input", { bubbles: true }));
+      visibleProfTags().includes("Poisonous") && !visibleProfTags().includes("Paralytic")
+        ? ok("species proficiency tag search filters the selectable tags")
+        : fail("species proficiency tag search failed: " + JSON.stringify(visibleProfTags()));
+      profTagSearch.value = "";
+      profTagSearch.dispatchEvent(new w.Event("input", { bubbles: true }));
+    }
     search.value = "ambush";
     search.dispatchEvent(new w.Event("input", { bubbles: true }));
     await sleep(20);

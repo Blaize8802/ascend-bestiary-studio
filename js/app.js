@@ -382,9 +382,23 @@ function showToast(msg, type = "info") {
   setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 320); }, 4200);
 }
 
-function closeHeaderMenus() {
+function closeHeaderMenus(restoreFocus = false) {
+  const openPanel = Array.from(document.querySelectorAll(".hdr-menu-panel")).find(p => !p.classList.contains("hidden"));
   document.querySelectorAll(".hdr-menu-panel").forEach(p => p.classList.add("hidden"));
   document.querySelectorAll(".hdr-menu > button").forEach(b => b.setAttribute("aria-expanded", "false"));
+  if (restoreFocus && openPanel) {
+    const trigger = document.querySelector(`.hdr-menu > button[aria-controls="${openPanel.id}"]`);
+    if (trigger) trigger.focus();
+  }
+}
+
+function openHeaderMenu(button, panel, focusLast = false) {
+  closeHeaderMenus();
+  panel.classList.remove("hidden");
+  button.setAttribute("aria-expanded", "true");
+  const items = Array.from(panel.querySelectorAll(".hdr-menu-item:not([disabled])"));
+  const target = focusLast ? items[items.length - 1] : items[0];
+  if (target) target.focus();
 }
 
 const RECENT_SEARCH_KEY = "ascend_recent_searches";
@@ -3293,15 +3307,49 @@ function initEvents() {
   [["btnToolsMenu", "toolsMenuPanel"], ["btnStudioMenu", "studioMenuPanel"], ["btnMapMenu", "mapMenuPanel"]].forEach(([btnId, panelId]) => {
     const btn = loader.$(btnId), panel = loader.$(panelId);
     if (!btn || !panel) return;
-    btn.addEventListener("click", (e) => {
+    btn.addEventListener("click", e => {
       e.stopPropagation();
       const wasOpen = !panel.classList.contains("hidden");
-      closeHeaderMenus();
-      if (!wasOpen) { panel.classList.remove("hidden"); btn.setAttribute("aria-expanded", "true"); }
+      if (wasOpen) closeHeaderMenus();
+      else openHeaderMenu(btn, panel);
     });
-    panel.addEventListener("click", (e) => { if (e.target.closest("button")) closeHeaderMenus(); });
+    btn.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        openHeaderMenu(btn, panel, e.key === "ArrowUp");
+      } else if (e.key === "Escape" && !panel.classList.contains("hidden")) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHeaderMenus(true);
+      }
+    });
+    panel.addEventListener("keydown", e => {
+      const items = Array.from(panel.querySelectorAll(".hdr-menu-item:not([disabled])"));
+      const index = items.indexOf(document.activeElement);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHeaderMenus(true);
+        return;
+      }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!items.length) return;
+        let next = index < 0 ? 0 : index;
+        if (e.key === "ArrowDown") next = (next + 1) % items.length;
+        if (e.key === "ArrowUp") next = (next - 1 + items.length) % items.length;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = items.length - 1;
+        items[next].focus();
+      }
+    });
+    panel.addEventListener("click", e => {
+      if (e.target.closest(".hdr-menu-item")) closeHeaderMenus(true);
+    }, true);
   });
-  document.addEventListener("click", (e) => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
+  document.addEventListener("click", e => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
+  document.addEventListener("focusin", e => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
 
   bindRecentSearches(loader.$("searchInput"));
 
@@ -7831,13 +7879,13 @@ function bindExtensionEvents() {
   const ba = loader.$("btnAnalytics"); if (ba) ba.addEventListener("click", openAnalyticsModal);
   const bp = loader.$("btnPlayTools"); if (bp) bp.addEventListener("click", openPlayToolsModal);
   const bt = loader.$("btnTrainingData"); if (bt) bt.addEventListener("click", openTrainingDataModal);
-  const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Env: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
+  const be = loader.$("btnEnvOverlay"); if (be) be.addEventListener("click", () => { state.envOverlay = !state.envOverlay; be.textContent = `Environment: ${state.envOverlay ? "ON" : "OFF"}`; be.classList.toggle("bg-sky-500/20", state.envOverlay); renderWeb(); });
   const fp = loader.$("filterPatron"); if (fp) fp.addEventListener("change", () => { state.filterPatron = fp.value; renderAll(); });
   const tp = loader.$("timePreviewSelect"); if (tp) { tp.value = state.timePreview || "all"; tp.addEventListener("change", () => { state.timePreview = tp.value; renderWeb(); showToast(tp.value === "all" ? "Time preview off — all paths shown." : `Previewing paths active at ${tp.value}.`, "info"); }); }
   const bc = loader.$("btnCameras"); if (bc) bc.addEventListener("click", openCameraPresetsModal);
   const bd = loader.$("btnDiffView"); if (bd) bd.addEventListener("click", () => {
     state.diffView = !state.diffView;
-    bd.textContent = `Diff: ${state.diffView ? "ON" : "OFF"}`;
+    bd.textContent = `Change highlights: ${state.diffView ? "ON" : "OFF"}`;
     bd.classList.toggle("bg-amber-500/20", state.diffView);
     if (state.diffView && !state.importSnapshot) setImportBaseline();
     renderWeb();
@@ -7887,10 +7935,10 @@ function bindExtensionEvents() {
     else if (lay.value === "relax") relaxLayout();
     if (lay.value !== "manual") lay.value = "manual";
   });
-  const el = loader.$("btnEdgeLabels"); if (el) el.addEventListener("click", () => { state.edgeLabels = !state.edgeLabels; el.textContent = `Labels: ${state.edgeLabels ? "ON" : "OFF"}`; el.classList.toggle("bg-sky-500/20", state.edgeLabels); renderWeb(); });
+  const el = loader.$("btnEdgeLabels"); if (el) el.addEventListener("click", () => { state.edgeLabels = !state.edgeLabels; el.textContent = `Requirement labels: ${state.edgeLabels ? "ON" : "OFF"}`; el.classList.toggle("bg-sky-500/20", state.edgeLabels); renderWeb(); });
   const np = loader.$("btnNodePower"); if (np) np.addEventListener("click", () => { state.nodePowerSize = !state.nodePowerSize; np.textContent = `Node size: ${state.nodePowerSize ? "POWER" : "FIXED"}`; np.classList.toggle("bg-sky-500/20", state.nodePowerSize); renderWeb(); });
-  const dh = loader.$("btnDensity"); if (dh) dh.addEventListener("click", () => { state.densityHeat = !state.densityHeat; dh.textContent = `Density: ${state.densityHeat ? "ON" : "OFF"}`; dh.classList.toggle("bg-sky-500/20", state.densityHeat); renderWeb(); });
-  const ll = loader.$("btnLayoutLock"); if (ll) ll.addEventListener("click", () => { state.layoutLock = !state.layoutLock; ll.textContent = `Lock: ${state.layoutLock ? "ON" : "OFF"}`; ll.classList.toggle("bg-rose-500/20", state.layoutLock); showToast(state.layoutLock ? "Layout locked — node dragging disabled." : "Layout unlocked.", "info"); });
+  const dh = loader.$("btnDensity"); if (dh) dh.addEventListener("click", () => { state.densityHeat = !state.densityHeat; dh.textContent = `Density shading: ${state.densityHeat ? "ON" : "OFF"}`; dh.classList.toggle("bg-sky-500/20", state.densityHeat); renderWeb(); });
+  const ll = loader.$("btnLayoutLock"); if (ll) ll.addEventListener("click", () => { state.layoutLock = !state.layoutLock; ll.textContent = `Layout lock: ${state.layoutLock ? "ON" : "OFF"}`; ll.classList.toggle("bg-rose-500/20", state.layoutLock); showToast(state.layoutLock ? "Layout locked — node dragging disabled." : "Layout unlocked.", "info"); });
   const ex = loader.$("btnExportCenter"); if (ex) ex.addEventListener("click", openExportCenterModal);
   const ss = loader.$("btnSaveSlots"); if (ss) ss.addEventListener("click", openSaveSlotsModal);
   const dm = loader.$("btnDemoMode"); if (dm) dm.addEventListener("click", () => state.demoMode ? exitDemoMode() : enterDemoMode());

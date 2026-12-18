@@ -1023,13 +1023,27 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const lvl = target.querySelector(".sp-skill-lvl");
     !lvl.disabled && lvl.value === "1" ? ok("level stepper enables when a skill is checked") : fail("level stepper broken");
     lvl.value = "2";
+    const poisonousCheck = d.querySelector('.sp-prof-check[data-tag="Poisonous"]');
+    const poisonousLevel = d.querySelector('.sp-prof-level[data-tag="Poisonous"]');
     const before = JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin"));
+    const beforeGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
+    if (poisonousCheck && poisonousLevel) {
+      poisonousCheck.checked = true;
+      poisonousCheck.dispatchEvent(new w.Event("change", { bubbles: true }));
+      poisonousLevel.value = "2";
+    }
     d.getElementById("btnSaveSpSkills").click(); await sleep(60);
     const after = w.__rearrangeTest.getSpSkills("Goblin");
     const added = after.find(e => e.skill_id === targetId);
     after.length === after.length && added && added.level === 2 ? ok(`assigned skill saved (${(w.ASCEND_DATA.skills.find(s => s.skill_id === targetId) || {}).name} Lv.2)`) : fail("assigned skill missing after save: " + JSON.stringify(after));
+    const savedTagGrant = w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants?.find(g => g.tag === "Poisonous");
+    poisonousCheck && poisonousLevel && savedTagGrant?.levels === 2
+      ? ok("species editor saves skill proficiency as a {tag, levels} grant")
+      : fail("species editor did not save the Poisonous tag grant: " + JSON.stringify(savedTagGrant));
     d.getElementById("btnUndoShift").click(); await sleep(50);
-    JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin")) === before ? ok("skills edit undone cleanly") : fail("undo after skills edit broken");
+    JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin")) === before && JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []) === beforeGrants
+      ? ok("undo restores both species skills and tag proficiency grants")
+      : fail("undo after species skill/tag proficiency edit broken");
     const checked = rows.find(r => r.querySelector(".sp-skill-check").checked);
     const checkedId = checked.dataset.skillId;
     checked.querySelector(".sp-skill-check").checked = false;

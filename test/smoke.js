@@ -1012,6 +1012,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("btnUndoShift").click(); await sleep(50);
   } else fail("no Edit Skills button in inspector");
 
+  // Imported Stat & Ability Skills: all source entries remain searchable in the live skill catalogue.
+  const spiderSkills = w.ASCEND_DATA.skills.filter(s => s.source_url === "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills");
+  const spiderGroups = new Set(spiderSkills.map(s => s.source_group));
+  spiderSkills.length === 38 && spiderGroups.size === 14 && spiderSkills.every(s => s.activation === "Passive" && s.source_tier >= 1 && s.source_tier <= 3 && s.source_japanese_name && s.stat_buffs && Object.keys(s.stat_buffs.flat || {}).length === 0)
+    ? ok("all 38 imported Stat & Ability Skills retain source group, tier, Japanese name, and un-invented bonus values")
+    : fail("Stat & Ability Skills import incomplete or contains inferred numeric buffs: " + spiderSkills.length + "/" + spiderGroups.size);
+  ["HP Auto-Recovery","Ultimate Life","Skanda","Technique User"].every(n => spiderSkills.some(s => s.name === n))
+    ? ok("Stat & Ability Skills catalogue includes representative recovery, stat, and translation entries")
+    : fail("Stat & Ability Skills catalogue is missing representative entries");
+
   const bootMs = Date.now() - w.__BOOT_T0__;
   bootMs < 18000 ? ok(`perf: full boot + render in ${bootMs}ms (< 18000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 

@@ -910,7 +910,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];
-  ["creatures","evolutions","skills","equipment","regions","trainingDefs"].every(k => bundledSchemas.includes(k)) ? ok(`all 6 schemas bundled (${bundledSchemas.join(", ")})`) : fail("schemas incomplete: " + bundledSchemas.join(","));
+  ["creatures","evolutions","skills","equipment","regions","trainingDefs","titles"].every(k => bundledSchemas.includes(k)) ? ok(`all 7 schemas bundled (${bundledSchemas.join(", ")})`) : fail("schemas incomplete: " + bundledSchemas.join(","));
   if (w.ASCEND_RULES) {
     const cyc = w.ASCEND_RULES.findEvolutionCycles(w.ASCEND_DATA.evolutions);
     const unreach = w.ASCEND_RULES.findUnreachableSpecies(w.ASCEND_DATA.creatures, w.ASCEND_DATA.evolutions);
@@ -922,8 +922,61 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     !pruned.historyRing && !w.ASCEND_RULES.payloadHasBase64(pruned) ? ok("localStorage save payload pruned (no ring, no base64)") : fail("storage pruning broken");
   } else fail("ASCEND_RULES module not exposed");
   const schemas = w.ASCEND_DATA?.schemas || {};
-  schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
+  schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment && schemas.titles ? ok("JSON schemas bundled for build/lint/editors, including titles") : fail("schemas missing from bundle");
   schemas.skills?.items?.properties?.prime_example?.type === "boolean" ? ok("skills schema accepts the optional Prime Skill flag") : fail("Prime Skill schema property missing");
+  const bundledTitles = w.ASCEND_DATA?.titles || [];
+  const titleSchemaValid = bundledTitles.length > 0 && bundledTitles.every(t => w.ASCEND_RULES.validateAgainstSchema(t, schemas.titles?.items, "title").length === 0);
+  titleSchemaValid ? ok(`all ${bundledTitles.length} starter Normal Titles satisfy the bundled title schema`) : fail("starter title definitions fail schema validation");
+  new Set(bundledTitles.map(t => t.title_id)).size === bundledTitles.length
+    ? ok("Normal Title catalog contains unique stable IDs")
+    : fail("Normal Title catalog has duplicate IDs");
+
+  // Normal-title achievement evaluator, specimen-only skill grants, additive effects, and persistence.
+  const originalTitles = w.__rearrangeTest.getTitles();
+  const originalSpecimenRecords = w.__rearrangeTest.getSpecimenRecords();
+  const titleSkillId = w.ASCEND_DATA.skills[0]?.skill_id;
+  const syntheticTitles = [
+    { title_id:"smoke_title_all", name:"Smoke ALL", description:"", title_group:"Test", rarity:"Common", hidden:false, eligible_species:[],
+      acquisition:{logic:"all",conditions:[{metric:"monsters_killed",operator:">=",value:5},{metric:"drakes_killed",operator:">=",value:2}]},
+      granted_skill_ids:[titleSkillId], effects:[{type:"damage_bonus_percent",target:"all",value:10,trigger:"first_strike"}] },
+    { title_id:"smoke_title_any", name:"Smoke ANY", description:"", title_group:"Test", rarity:"Common", hidden:false, eligible_species:[],
+      acquisition:{logic:"any",conditions:[{metric:"poison_uses",operator:">=",value:3},{metric:"rescues",operator:">=",value:2}]},
+      granted_skill_ids:[], effects:[{type:"damage_bonus_percent",target:"all",value:5,trigger:"first_strike"}] },
+    { title_id:"smoke_title_target", name:"Smoke Target", description:"", title_group:"Test", rarity:"Common", hidden:false, eligible_species:[],
+      acquisition:{logic:"all",conditions:[{metric:"species_kills",operator:">=",value:4,target_species:"Goblin"}]},
+      granted_skill_ids:[], effects:[] }
+  ];
+  const specimenForTitles = w.__rearrangeTest.makeSpecimenRecordForTest("Smoke Test Individual","Goblin");
+  specimenForTitles.metrics.monsters_killed = 5;
+  specimenForTitles.metrics.drakes_killed = 1;
+  specimenForTitles.metrics.poison_uses = 3;
+  specimenForTitles.metrics.by_species.Goblin = 4;
+  w.__rearrangeTest.setTitlesForTest([...originalTitles,...syntheticTitles]);
+  const allIncomplete = w.__rearrangeTest.evaluateTitleForSpecimen("smoke_title_all",specimenForTitles);
+  specimenForTitles.metrics.drakes_killed = 2;
+  const allComplete = w.__rearrangeTest.evaluateTitleForSpecimen("smoke_title_all",specimenForTitles);
+  const anyComplete = w.__rearrangeTest.evaluateTitleForSpecimen("smoke_title_any",specimenForTitles);
+  const targetComplete = w.__rearrangeTest.evaluateTitleForSpecimen("smoke_title_target",specimenForTitles);
+  !allIncomplete.complete && allComplete.complete && anyComplete.complete && targetComplete.complete
+    ? ok("title acquisition evaluator supports ALL, ANY, and species-targeted conditions")
+    : fail("title acquisition evaluator returned unexpected results");
+  specimenForTitles.earned_title_ids = ["smoke_title_all","smoke_title_any"];
+  const acquiredTitleSkills = w.__rearrangeTest.specimenAcquiredSkills(specimenForTitles);
+  acquiredTitleSkills.includes(titleSkillId)
+    ? ok("title-granted skills are acquired by the individual specimen")
+    : fail("title-granted specimen skill was not resolved");
+  const stackedTitleEffects = w.__rearrangeTest.specimenTitleEffects(specimenForTitles);
+  stackedTitleEffects.some(e => e.type === "damage_bonus_percent" && e.target === "all" && e.trigger === "first_strike" && e.value === 15)
+    ? ok("effects from multiple earned titles aggregate by type, target, and trigger")
+    : fail("title effects did not aggregate additively");
+  w.__rearrangeTest.setSpecimenRecordsForTest([specimenForTitles]);
+  const titleBackup = w.__rearrangeTest.buildSavePayload();
+  Array.isArray(titleBackup.titles) && titleBackup.titles.some(t=>t.title_id==="smoke_title_all") &&
+    titleBackup.specimenRecords?.[0]?.earned_title_ids?.includes("smoke_title_any") && titleBackup.specimens
+    ? ok("schema-4 workspace backup preserves title definitions, specimen ownership, and legacy IV storage")
+    : fail("schema-4 title/specimen backup omitted data or changed IV storage");
+  w.__rearrangeTest.setTitlesForTest(originalTitles);
+  w.__rearrangeTest.setSpecimenRecordsForTest(originalSpecimenRecords);
 
   // evolution rearranging: cycle guard, edge context menu, functional rewire (undone after)
   const R = w.ASCEND_RULES;

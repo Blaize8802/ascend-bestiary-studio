@@ -312,6 +312,25 @@ body.compact .codex-page { max-height: calc(100vh - 9rem) !important; }
 #speciesIntel details summary { user-select: none; }
 
 
+/* Supporting species context: a quiet lore aside, not an alert or status banner. */
+.species-lore-note {
+  margin-top: 0.375rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid #30394a;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.species-lore-label {
+  margin-right: 0.25rem;
+  color: #7e8ca4;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.species-lore-text { font-style: italic; }
+
 /* User-curated Prime Example marker and inspector control */
 .prime-example-badge { display:inline-flex; align-items:center; gap:3px; padding:2px 6px; border:1px solid rgba(245,158,11,.48); border-radius:999px; background:rgba(245,158,11,.13); color:#fcd34d; font:700 9px/1.35 system-ui,sans-serif; letter-spacing:.04em; white-space:nowrap; vertical-align:middle; }
 .prime-example-toggle { padding:4px 9px; border:1px solid rgba(245,158,11,.45); border-radius:7px; background:rgba(245,158,11,.12); color:#fcd34d; font-size:11px; font-weight:700; }

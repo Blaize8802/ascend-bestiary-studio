@@ -99,7 +99,19 @@ function closeModal2() { const b = d.querySelector("#btnCloseModal"); if (b) b.c
     for (const id of ["btnAllocate", "btnRollIv", "btnBondWith", "btnDeepDuel"]) {
       const el = d.querySelector("#" + id); if (!el) { fail("intel missing " + id); continue; }
       try { el.click(); await sleep(50); if (!modalOpen() && id !== "btnRollIv") fail(`intel modal did not open: ${id}`);
-        if (id === "btnAllocate") { const s = d.querySelector('input[id^="al_"]'); if (s) { s.value = 20; s.dispatchEvent(new w.Event("input")); } const ap = $("btnAlApply"); if (ap) ap.click(); await sleep(30); }
+        if (id === "btnAllocate") {
+          const expectedStats = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC","MaxHealth","MaxStamina","MaxMana"];
+          const renderedStats = expectedStats.filter(k => !!$("al_" + k));
+          renderedStats.length === expectedStats.length
+            ? ok("Stat Allocator shows all 15 ASCEND stats, including missing/zero-valued species stats")
+            : fail("Stat Allocator omitted zero-value stats: " + expectedStats.filter(k => !$("al_" + k)).join(", "));
+          ["INT","WIS","WIL","PER","CHA","LCK","ARC"].forEach(k => {
+            const input = $("al_" + k + "n");
+            if (input && Number(input.value) === 0) ok("Stat Allocator initializes absent " + k + " at zero");
+          });
+          const s = d.querySelector('input[id^="al_"]'); if (s) { s.value = 20; s.dispatchEvent(new w.Event("input")); }
+          const ap = $("btnAlApply"); if (ap) ap.click(); await sleep(30);
+        }
         if (id === "btnBondWith") { const bc = $("btnBondConfirm"); if (bc) bc.click(); await sleep(30); }
         if (id === "btnDeepDuel") { const run = $("btnDdRun"); if (run) run.click(); await sleep(40); }
         if (modalOpen()) closeModal2(); await sleep(30); ok("intel " + id);

@@ -4,10 +4,10 @@ const { JSDOM } = require("jsdom");
 
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
 const serviceWorkerSource = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
-const shellMatch = serviceWorkerSource.match(/const SHELL = \\[([\\s\\S]*?)\\];/);
+const shellMatch = serviceWorkerSource.match(/const SHELL = \[([\s\S]*?)\];/);
 if (!shellMatch) throw new Error("service worker shell asset list is missing");
 const shellAssets = JSON.parse("[" + shellMatch[1] + "]");
-const missingShellAssets = shellAssets.filter(asset => !fs.existsSync(path.join(__dirname, "..", asset.replace(/^\\.\\//, ""))));
+const missingShellAssets = shellAssets.filter(asset => !fs.existsSync(path.join(__dirname, "..", asset.replace(/^\.\//, ""))));
 if (missingShellAssets.length) throw new Error("service worker precache references missing assets: " + missingShellAssets.join(", "));
 const localScripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(m => "./" + m[1]);
 const uncachedScripts = localScripts.filter(src => !shellAssets.includes(src));

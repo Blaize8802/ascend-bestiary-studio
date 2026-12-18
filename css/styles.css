@@ -182,7 +182,13 @@ input::placeholder, textarea::placeholder { color: #8b98ad; }
 
 /* The Map panel is portalled to body and positioned against the viewport,
    so header scrolling/overflow cannot clip it above the Evolution Web. */
-#mapMenuPanel.hdr-menu-portal { z-index: 39; }
+#mapMenuPanel.hdr-menu-portal {
+  z-index: 39;
+  color: #e2e8f0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+/* The portal sits outside body to escape clipping; mirror the experimental theme tint. */
+html.light #mapMenuPanel.hdr-menu-portal { filter: invert(0.92) hue-rotate(180deg); }
 
 @media (max-width: 760px) {
   #webInspector.inspector-collapsed {

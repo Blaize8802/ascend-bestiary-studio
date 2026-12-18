@@ -23,7 +23,7 @@ and live LLM prompt templates — all driven by plain JSON data files.
 
 | Species | Paths | Skills | Equipment | Images | Origin myths | Region coverage |
 |---------|-------|--------|-----------|--------|--------------|-----------------|
-| 68 | 61 | 30 | 15 | 0/68 | 68/68 | 68/68 |
+| 68 | 61 | 68 | 15 | 0/68 | 68/68 | 68/68 |
 
 The original version of this app was one 1,299-line HTML file with everything inline.
 It has been refactored into a proper project and extended with ~50 improvements.
@@ -59,7 +59,7 @@ js/data/                    GENERATED from data/*.json (one file per entity) —
 js/prompts.js               the LLM prompt pack (constant)
 data/creatures.json         source of truth: 68 species
 data/evolutions.json        61 evolution paths
-data/skills.json            30 skills
+data/skills.json            68 skills
 data/equipment.json         15 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones

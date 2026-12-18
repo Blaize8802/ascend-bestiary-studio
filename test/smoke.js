@@ -3,6 +3,7 @@ const path = require("path");
 const { JSDOM } = require("jsdom");
 
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const uiCss = fs.readFileSync(path.join(__dirname, "../css/styles.css"), "utf8");
 const serviceWorkerSource = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
 const shellMatch = serviceWorkerSource.match(/const SHELL = \[([\s\S]*?)\];/);
 if (!shellMatch) throw new Error("service worker shell asset list is missing");
@@ -81,6 +82,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   await sleep(50);
   if (!$("inspectorContent").textContent.includes("Rotting Goblin")) fail("clicking node did not select Rotting Goblin");
   else ok("node click selects species + inspector renders");
+
+  // The collapse control must remain available while the inspector is collapsed.
+  const inspectorToggle = $("btnCollapseInspector");
+  inspectorToggle?.click();
+  const collapsedInspector = $("webInspector");
+  const collapsedCssStart = uiCss.indexOf("#webInspector.inspector-collapsed {");
+  const collapsedCssBlock = collapsedCssStart >= 0 ? uiCss.slice(collapsedCssStart, uiCss.indexOf("}", collapsedCssStart)) : "";
+  collapsedInspector?.classList.contains("inspector-collapsed") &&
+    collapsedCssBlock.includes("display: block;") &&
+    inspectorToggle?.getAttribute("aria-expanded") === "false"
+    ? ok("species inspector collapses to a visible, reopenable rail")
+    : fail("species inspector collapse hides its only reopen control");
+  inspectorToggle?.click();
+  !collapsedInspector?.classList.contains("inspector-collapsed") &&
+    inspectorToggle?.getAttribute("aria-expanded") === "true" &&
+    $("inspectorContent").textContent.includes("Rotting Goblin")
+    ? ok("species inspector reopens with the selected species details intact")
+    : fail("species inspector could not restore selected species details");
 
   // breadcrumbs
   if ($("breadcrumbs").textContent.includes("Goblin") && $("breadcrumbs").querySelectorAll(".crumb-btn").length >= 1) ok("breadcrumbs show lineage"); else fail("breadcrumbs: " + $("breadcrumbs").textContent);
@@ -212,6 +231,23 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   $("btnSimulator").click(); await sleep(30);
   if ($("simResults") && $("simResults").children.length > 0) ok("simulator evaluates paths (" + $("simResults").children.length + ")"); else fail("simulator results empty");
   $("btnCloseModal").click();
+
+  // Map is portalled out of the scrolling header so the dropdown cannot be clipped by the web.
+  $("btnMapMenu").click(); await sleep(20);
+  const mapPanel = $("mapMenuPanel");
+  mapPanel?.parentElement === d.body &&
+    mapPanel.classList.contains("hdr-menu-portal") &&
+    !mapPanel.classList.contains("hidden") &&
+    mapPanel.style.position === "fixed" &&
+    $("btnMapMenu").getAttribute("aria-expanded") === "true"
+    ? ok("Map dropdown opens as a viewport-level overlay")
+    : fail("Map dropdown is still trapped inside the scrolling header");
+  d.body.dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await sleep(20);
+  mapPanel?.classList.contains("hidden") &&
+    $("btnMapMenu").getAttribute("aria-expanded") === "false"
+    ? ok("Map dropdown closes cleanly on outside click")
+    : fail("Map dropdown did not close after outside click");
 
   // search (debounced)
   const si = $("searchInput");

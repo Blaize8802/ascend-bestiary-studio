@@ -104,23 +104,25 @@ function migrateDataset(p) {
   if (!Array.isArray(p)) {
     if (!Array.isArray(p.titles) && Number(p.schema || 0) < 4) p.titles = JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || []));
     if (!Array.isArray(p.specimenRecords) && Number(p.schema || 0) < 4) p.specimenRecords = [];
-    const specimenIds = new Set();
-    p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
-      r.specimen_id = String(r.specimen_id || (creatureSlug(r.species) + "-legacy-" + (i + 1)));
-      if (specimenIds.has(r.specimen_id)) r.specimen_id += "-" + (i + 1);
-      specimenIds.add(r.specimen_id);
-      r.name = String(r.name || r.species + " specimen");
-      r.level = Number.isFinite(Number(r.level)) ? Math.max(0, Number(r.level)) : 1;
-      r.metrics = r.metrics && typeof r.metrics === "object" ? r.metrics : {};
-      r.metrics.by_species = r.metrics.by_species && typeof r.metrics.by_species === "object" ? r.metrics.by_species : {};
-      ["monsters_killed","poison_uses","thread_uses","surprise_attacks","healing_actions","rescues","allies_protected","poison_ingestions","drakes_killed"].forEach(k => { const n = Number(r.metrics[k]); r.metrics[k] = Number.isFinite(n) ? Math.max(0,n) : 0; });
-      r.earned_title_ids = Array.isArray(r.earned_title_ids) ? [...new Set(r.earned_title_ids.map(String))] : [];
-      r.acquired_skill_ids = Array.isArray(r.acquired_skill_ids) ? [...new Set(r.acquired_skill_ids.map(String))] : [];
-      r.event_log = Array.isArray(r.event_log) ? r.event_log : [];
-      r.stat_snapshot = r.stat_snapshot && typeof r.stat_snapshot === "object" ? r.stat_snapshot : {};
-      r.title_awards = r.title_awards && typeof r.title_awards === "object" ? r.title_awards : {};
-      return r;
-    });
+    if (Array.isArray(p.specimenRecords)) {
+      const specimenIds = new Set();
+      p.specimenRecords = p.specimenRecords.filter(r => r && typeof r === "object" && typeof r.species === "string" && r.species.trim()).map((r, i) => {
+        r.specimen_id = String(r.specimen_id || (creatureSlug(r.species) + "-legacy-" + (i + 1)));
+        if (specimenIds.has(r.specimen_id)) r.specimen_id += "-" + (i + 1);
+        specimenIds.add(r.specimen_id);
+        r.name = String(r.name || r.species + " specimen");
+        r.level = Number.isFinite(Number(r.level)) ? Math.max(0, Number(r.level)) : 1;
+        r.metrics = r.metrics && typeof r.metrics === "object" ? r.metrics : {};
+        r.metrics.by_species = r.metrics.by_species && typeof r.metrics.by_species === "object" ? r.metrics.by_species : {};
+        ["monsters_killed","poison_uses","thread_uses","surprise_attacks","healing_actions","rescues","allies_protected","poison_ingestions","drakes_killed"].forEach(k => { const n = Number(r.metrics[k]); r.metrics[k] = Number.isFinite(n) ? Math.max(0,n) : 0; });
+        r.earned_title_ids = Array.isArray(r.earned_title_ids) ? [...new Set(r.earned_title_ids.map(String))] : [];
+        r.acquired_skill_ids = Array.isArray(r.acquired_skill_ids) ? [...new Set(r.acquired_skill_ids.map(String))] : [];
+        r.event_log = Array.isArray(r.event_log) ? r.event_log : [];
+        r.stat_snapshot = r.stat_snapshot && typeof r.stat_snapshot === "object" ? r.stat_snapshot : {};
+        r.title_awards = r.title_awards && typeof r.title_awards === "object" ? r.title_awards : {};
+        return r;
+      });
+    }
   }
   if (Array.isArray(p.skills)) p.skills.forEach(s => {
     if (typeof s.prime_example !== "boolean") s.prime_example = false;

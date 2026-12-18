@@ -1884,7 +1884,7 @@ function openSpeciesSkillsModal(spName) {
   const assigned = new Map((c.species_skills || []).filter(e => getSkill(e.skill_id)).map(e => [e.skill_id, Number(e.level) || 1]));
   const maxLv = sk => Math.max(1, Number(sk.max_level) || 5);
   openModal(`Edit Species Skills — ${c.species}`, `
-    <div class="text-xs text-slate-400 rounded-lg bg-[#101624] border border-[#2d3852] p-3">Checked skills are gained upon evolving into <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements. Level scales the stat buffs (cap = the skill's max level).</div>
+    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">Checked skills are gained upon evolving into <b class="text-slate-200">${escapeHtml(c.species)}</b> and count toward evolution requirements. Level scales the stat buffs (cap = the skill's max level).</div>
     <input id="spSkillSearch" type="text" placeholder="Type to search ${state.skills.length} skills…" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="Filter skills" />
     <div id="spSkillList" class="max-h-[45vh] overflow-y-auto space-y-1.5 pr-1">${state.skills.map(sk => {
       const lv = assigned.get(sk.skill_id);
@@ -1964,15 +1964,15 @@ function keyValueRowHtml(prefix, key = "", value = "") {
   const fieldType = requirementMode ? "text" : "number";
   const fieldStep = requirementMode ? "" : ' step="any"';
   const placeholder = requirementMode ? ">= 20" : defenseProfile ? "Defense value" : "Amount";
-  return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#101624] border border-[#29354d] p-2" data-kv-row>' +
-    '<select data-kv-key aria-label="Stat or defense key" class="min-w-[150px] flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
+  return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#0d111a] border border-[#2d3852] p-2" data-kv-row>' +
+    '<select data-kv-key aria-label="Stat or defense key" class="min-w-40 flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
     '<input data-kv-value type="' + fieldType + '"' + fieldStep + ' value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="' + fieldLabel + '" placeholder="' + placeholder + '" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
     '<button type="button" data-kv-remove class="px-2 py-1 rounded border border-rose-400/30 text-rose-200 hover:bg-rose-500/10" aria-label="Remove row">Remove</button>' +
   '</div>';
 }
 function keyValueEditorHtml(prefix, title, description, values = {}) {
   const rows = Object.entries(values || {}).filter(([key]) => typeof key === "string").map(([key, value]) => keyValueRowHtml(prefix, key, value)).join("");
-  return '<section id="' + prefix + '" class="kv-editor min-w-0 rounded-lg bg-[#0b111c] border border-[#2b3852] p-2.5 space-y-2" data-kv-editor="' + prefix + '">' +
+  return '<section id="' + prefix + '" class="kv-editor min-w-0 rounded-lg bg-[#0d111a] border border-[#2d3852] p-2.5 space-y-2" data-kv-editor="' + prefix + '">' +
     '<div class="flex items-start justify-between gap-2"><div><div class="font-semibold text-slate-200">' + escapeHtml(title) + '</div><p class="text-[10px] text-slate-400 mt-0.5">' + escapeHtml(description) + '</p></div>' +
     '<button type="button" data-kv-add class="shrink-0 px-2.5 py-1 rounded-lg border border-emerald-400/40 bg-emerald-500/10 text-emerald-200">+ Add</button></div>' +
     '<div data-kv-rows class="space-y-1.5">' + (rows || '<div class="kv-empty text-[11px] text-slate-500 py-1">No bonuses yet. Add a stat or effect to get started.</div>') + '</div>' +
@@ -2326,7 +2326,7 @@ function openRewireModal(idx, newSrc, newTgt) {
   const fixedTier = Number((Number(src.tier) + 1).toFixed(1));
   const req = evo.requirements ? JSON.stringify(evo.requirements) : "";
   openModal(`Rewire Path: ${evo.source_species} &rarr; ${evo.target_species}`, `
-    <div class="text-xs space-y-1 rounded-lg bg-[#101624] border border-[#2d3852] p-3">
+    <div class="text-xs space-y-1 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">
       <div class="text-slate-400">Before: <b class="text-slate-200">${escapeHtml(evo.source_species)} &rarr; ${escapeHtml(evo.target_species)}</b> (Tier ${src ? getCreature(evo.source_species)?.tier ?? "?" : "?"} &rarr; ${getCreature(evo.target_species)?.tier ?? "?"})</div>
       <div class="text-emerald-300">After: <b>${escapeHtml(newSrc)} &rarr; ${escapeHtml(newTgt)}</b> (Tier ${src.tier} &rarr; <span id="rwTierPreview">${tgt.tier}</span>)</div>
       ${req ? `<div class="text-slate-500">Requirements carried over: <code class="text-[10px]">${escapeHtml(req)}</code></div>` : ""}
@@ -2382,7 +2382,7 @@ function openMoveSpeciesIntoPathModal(idx) {
   if (!evo) return;
   const candidates = state.creatures.map(c => c.species).filter(s => s !== evo.source_species && s !== evo.target_species);
   openModal(`Move Species Into Path: ${evo.source_species} &rarr; ${evo.target_species}`, `
-    <div class="text-xs text-slate-400 rounded-lg bg-[#101624] border border-[#2d3852] p-3">The chosen species is <b>moved</b>: its current incoming/outgoing paths are removed and it is wired <b class="text-slate-200">${escapeHtml(evo.source_species)} &rarr; SPECIES &rarr; ${escapeHtml(evo.target_species)}</b>.</div>
+    <div class="text-xs text-slate-400 rounded-lg bg-[#0d111a] border border-[#2d3852] p-3">The chosen species is <b>moved</b>: its current incoming/outgoing paths are removed and it is wired <b class="text-slate-200">${escapeHtml(evo.source_species)} &rarr; SPECIES &rarr; ${escapeHtml(evo.target_species)}</b>.</div>
     <div><label class="block text-xs text-slate-400 mb-1">Species to move</label><select id="mvSpecies" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs">${candidates.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)} (Tier ${getCreature(s).tier})</option>`).join("")}</select></div>
     <label class="flex items-center gap-2 text-xs text-slate-200"><input id="mvShift" type="checkbox" /> Shift ${escapeHtml(evo.target_species)}'s lineage +1</label>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnConfirmMove" class="px-4 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 font-semibold text-xs">Move Species</button></div>
@@ -7424,9 +7424,9 @@ function renderTinderModelAdvice() {
   const el = loader.$("tinderModelAdvice"); if (!el) return;
   const s = tinderSettings(), models = tinderModelCache.models || [];
   const picks = recommendTinderModels(models, s.provider);
-  const pullHints = s.provider === "ollama" ? `<div class="mt-2 border-t border-[#29354d] pt-2"><div class="text-[10px] text-slate-400 mb-1">Optional local Ollama pull examples · check the current library tag and choose a size your RAM can support</div><div class="flex flex-wrap gap-1.5"><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull qwen3:8b</code><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull qwen3:14b</code><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull llama3.3:70b</code></div></div>` : "";
+  const pullHints = s.provider === "ollama" ? `<div class="mt-2 border-t border-[#2d3852] pt-2"><div class="text-[10px] text-slate-400 mb-1">Optional local Ollama pull examples · check the current library tag and choose a size your RAM can support</div><div class="flex flex-wrap gap-1.5"><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull qwen3:8b</code><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull qwen3:14b</code><code class="text-[10px] text-slate-300 bg-[#0b0d12] rounded px-1.5 py-1">ollama pull llama3.3:70b</code></div></div>` : "";
   if (!picks.length) { el.innerHTML = `<span class="text-slate-500">${s.provider === "ollama" ? "No local models detected yet. Pull one of the optional examples below, then reconnect." : "Connect to list available models and get suggestions."}</span>${pullHints}`; return; }
-  el.innerHTML = `<div class="text-[10px] text-slate-500 mb-1">Model suggestions · family-name heuristic, not a benchmark</div><div class="flex flex-wrap gap-2">${picks.map((p,i) => `<div class="min-w-48 flex-1 rounded-lg border ${i===0 ? "border-amber-400/30 bg-amber-500/5" : "border-[#29354d] bg-[#0d111a]"} p-2"><div class="flex items-center justify-between gap-2"><b class="text-[11px] text-slate-200">${i===0 ? "Balanced pick" : "Alternative"} · ${escapeHtml(p.name)}</b><button data-tinder-use-model="${escapeHtml(p.name)}" class="text-[10px] px-2 py-0.5 rounded border border-[#394760] text-slate-300 hover:border-amber-400/50">Use</button></div><div class="text-[10px] text-amber-200 mt-0.5">${escapeHtml(p.label)}</div><p class="text-[10px] text-slate-500 mt-1">${escapeHtml(p.reason)}</p></div>`).join("")}</div>${pullHints}`;
+  el.innerHTML = `<div class="text-[10px] text-slate-500 mb-1">Model suggestions · family-name heuristic, not a benchmark</div><div class="flex flex-wrap gap-2">${picks.map((p,i) => `<div class="min-w-48 flex-1 rounded-lg border ${i===0 ? "border-amber-400/30 bg-amber-500/5" : "border-[#2d3852] bg-[#0d111a]"} p-2"><div class="flex items-center justify-between gap-2"><b class="text-[11px] text-slate-200">${i===0 ? "Balanced pick" : "Alternative"} · ${escapeHtml(p.name)}</b><button data-tinder-use-model="${escapeHtml(p.name)}" class="text-[10px] px-2 py-0.5 rounded border border-[#394760] text-slate-300 hover:border-amber-400/50">Use</button></div><div class="text-[10px] text-amber-200 mt-0.5">${escapeHtml(p.label)}</div><p class="text-[10px] text-slate-500 mt-1">${escapeHtml(p.reason)}</p></div>`).join("")}</div>${pullHints}`;
   el.querySelectorAll("[data-tinder-use-model]").forEach(btn => btn.addEventListener("click", () => {
     const model = btn.getAttribute("data-tinder-use-model");
     if (s.provider === "web") s.webModel = model; else s.model = model;
@@ -7538,7 +7538,7 @@ function openTinderModal() {
       <button id="btnTinderPing" class="px-2.5 py-1 rounded-lg bg-[#161c2c] border border-[#2f3b56] text-slate-300 hover:border-emerald-400/50 transition" title="Time a tiny request to the model and report the Ollama version">Ping</button>
       <span id="tinderDot" class="text-[11px] text-slate-500 pb-1.5">idle</span>
     </div>
-    <div id="tinderModelAdvice" class="mb-2 rounded-lg border border-[#29354d] bg-[#0d111a] p-2 text-xs"><span class="text-slate-500">Connect to list available models and get suggestions.</span></div>
+    <div id="tinderModelAdvice" class="mb-2 rounded-lg border border-[#2d3852] bg-[#0d111a] p-2 text-xs"><span class="text-slate-500">Connect to list available models and get suggestions.</span></div>
     <div class="text-[11px] text-slate-500 mb-1">${s.provider === "web"
       ? `Runs against <b>${escapeHtml(tinderWebBase() || "your web endpoint")}</b> via the OpenAI-compatible chat API — requests go straight from your browser to the provider. The API key stays in this browser (localStorage) and is stripped from backups/exports. Same review flow as the local tinder: templates, merge-on-approve, arrow keys.`
       : `Runs fully against your local Ollama — no cloud calls.`} Templates from the AI Prompts pack run with the full task-header/rules/contract sandwich; their records (species, skills, equipment, paths, tags) arrive as review cards — approve merges them into the right file (undoable). Arrow keys work.</div>

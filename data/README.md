@@ -20,7 +20,7 @@ General rules for all files:
 
 Identity & presentation: `species`, `tier` (≥1, decimals allowed), `tags[]`, `habitat`, `diet`,
 `behavior`, `size_height`, `combat_style`, `danger_rank`, `rarity` (Common/Rare/Mythic/Fallen),
-`discovery_status` (discovered/secret), `prime_example` (boolean; user-curated Prime Example, defaults false), `flavor_bio` (Species Bio), `images[]`, `variants[]`,
+`discovery_status` (discovered/secret), `prime_example` (boolean; user-curated Prime Example, defaults false), `proficiency_grants[]` (`{tag, levels}`; inherited skill-tag bonuses), `flavor_bio` (Species Bio), `images[]`, `variants[]`,
 `names` (EN/JP display names), `origin_myth`, `rumors[]`, `named_specimens[]`.
 
 Stats: `base_stats` (core ASCEND keys; sparse allowed), `defense_stats` (all 14 keys),
@@ -50,7 +50,7 @@ Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised
   `required_quota`, `priority` (1–100), `dojo_locked`, `requirements` (`{level, combat_stats,
   care_stats, battles, age_days, time_of_day, item_trigger, skills[], special_conditions[],
   environment, defense_stats}`), `variant_flags`, `stat_bonuses`, `evolution_lore`,
-  `alternative_evolutions[]`, `co_evo` (on some paths), and `proficiency_grants[]` (`{kind: skill|magic|attribute, name, levels}`; path rewards shown on the evolution detail and editable with structured controls).
+  `alternative_evolutions[]`, and `co_evo` (on some paths).
 - **skills.json**: `skill_id`, `name`, `tags[]`, `activation` (`Active` / `Passive` /
   `Active + Passive`), `learning_rank`, `innate_note`, `max_level`, `milestone_evolution`,
   `effort_trigger`, `prerequisites[]`, `effect`, `stat_buffs` (`{flat, percent}`),

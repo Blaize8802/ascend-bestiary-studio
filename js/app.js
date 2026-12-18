@@ -1977,6 +1977,50 @@ function openSpeciesSkillsModal(spName) {
   });
 }
 
+function numericSliderFieldHtml(id, label, value, options = {}) {
+  const min = Number(options.min ?? 0), step = Number(options.step ?? 1), current = Number(value) || 0;
+  const baseMax = Number(options.max ?? Math.max(100, Math.ceil(Math.max(current, min + 1) * 1.25 / 10) * 10));
+  const max = Math.max(baseMax, current);
+  return '<div class="numeric-slider-field space-y-1" data-numeric-slider-field="' + id + '">' +
+    '<label class="block text-slate-400 mb-1" for="' + id + '">' + escapeHtml(label) + '</label>' +
+    '<div class="flex items-center gap-2"><input id="' + id + '" type="number" min="' + min + '" max="' + max + '" step="' + step + '" value="' + current + '" class="w-24 shrink-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
+    '<input type="range" data-linked-range-for="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + current + '" aria-label="' + escapeHtml(label) + ' slider" class="min-w-0 flex-1 accent-sky-400" /></div></div>';
+}
+function bindNumericSliderFields(root = loader.$("modalContent")) {
+  if (!root) return;
+  root.querySelectorAll("[data-linked-range-for]").forEach(range => {
+    const number = root.querySelector("#" + CSS.escape(range.dataset.linkedRangeFor));
+    if (!number || range.dataset.sliderBound) return;
+    range.dataset.sliderBound = "1";
+    const expand = raw => {
+      const value = Number(raw);
+      if (!Number.isFinite(value)) return;
+      if (value > Number(range.max)) range.max = number.max = String(Math.ceil(value / 10) * 10);
+      if (value < Number(range.min)) range.min = number.min = String(Math.floor(value / 10) * 10);
+    };
+    range.addEventListener("input", () => { number.value = range.value; number.dispatchEvent(new Event("change", { bubbles: true })); });
+    number.addEventListener("input", () => {
+      if (number.value === "") return;
+      const value = Number(number.value);
+      if (!Number.isFinite(value)) return;
+      expand(value);
+      range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), value)));
+    });
+    number.addEventListener("change", () => {
+      if (number.value === "") number.value = String(number.min || 0);
+      const value = Number(number.value);
+      expand(value);
+      range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), value)));
+    });
+  });
+}
+function setNumericSliderFieldValue(id, value) {
+  const number = loader.$(id);
+  if (!number) return;
+  number.value = value;
+  number.dispatchEvent(new Event("input", { bubbles: true }));
+  number.dispatchEvent(new Event("change", { bubbles: true }));
+}
 function defenseStatSliderMax(key, value = 0) {
   const rosterMax = Math.max(0, ...(state.creatures || []).map(c => Number(c?.defense_stats?.[key]) || 0));
   const reference = Math.max(Number(value) || 0, rosterMax);
@@ -2064,11 +2108,15 @@ function keyValueRowHtml(prefix, key = "", value = "") {
   const defenseProfile = prefix === "ecDefs";
   const fieldLabel = requirementMode ? "Required threshold" : defenseProfile ? "Defense value" : "Bonus amount";
   const fieldType = requirementMode ? "text" : "number";
-  const fieldStep = requirementMode ? "" : ' step="any"';
+  const signed = prefix === "skFlat" || prefix === "skPct";
+  const numericValue = Number(value) || 0, rangeMax = Math.max(100, Math.ceil(Math.abs(numericValue) * 1.25 / 10) * 10);
+  const rangeMin = signed ? -rangeMax : 0;
+  const fieldStep = requirementMode ? "" : ' step="any" min="' + rangeMin + '" max="' + rangeMax + '"';
   const placeholder = requirementMode ? ">= 20" : defenseProfile ? "Defense value" : "Amount";
   return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#0d111a] border border-[#2d3852] p-2" data-kv-row>' +
     '<select data-kv-key aria-label="Stat or defense key" class="min-w-40 flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
-    '<input data-kv-value type="' + fieldType + '"' + fieldStep + ' value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="' + fieldLabel + '" placeholder="' + placeholder + '" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
+    '<div class="flex flex-1 min-w-40 items-center gap-2"><input data-kv-value type="' + fieldType + '"' + fieldStep + ' value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="' + fieldLabel + '" placeholder="' + placeholder + '" class="w-24 shrink-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
+    (requirementMode ? "" : '<input data-kv-range type="range" min="' + rangeMin + '" max="' + rangeMax + '" step="any" value="' + numericValue + '" aria-label="' + fieldLabel + ' slider" class="min-w-0 flex-1 accent-sky-400" />') + '</div>' +
     '<button type="button" data-kv-remove class="px-2 py-1 rounded border border-rose-400/30 text-rose-200 hover:bg-rose-500/10" aria-label="Remove row">Remove</button>' +
   '</div>';
 }
@@ -2086,6 +2134,20 @@ function bindKeyValueEditor(prefix) {
   if (!root || root.dataset.kvBound) return;
   root.dataset.kvBound = "1";
   const rows = root.querySelector("[data-kv-rows]");
+  root.addEventListener("input", event => {
+    const row = event.target.closest("[data-kv-row]");
+    if (!row) return;
+    const number = row.querySelector("[data-kv-value]"), range = row.querySelector("[data-kv-range]");
+    if (!number || !range) return;
+    if (event.target === range) number.value = range.value;
+    else if (event.target === number && number.value !== "") {
+      const value = Number(number.value);
+      if (!Number.isFinite(value)) return;
+      if (value > Number(range.max)) range.max = number.max = String(Math.ceil(value / 10) * 10);
+      if (value < Number(range.min)) range.min = number.min = String(Math.floor(value / 10) * 10);
+      range.value = String(Math.min(Number(range.max), Math.max(Number(range.min), value)));
+    }
+  });
   root.addEventListener("click", event => {
     const add = event.target.closest("[data-kv-add]");
     if (add) {
@@ -2160,12 +2222,12 @@ function openSkillModal(existing = null) {
     <div id="skEstimateStatus" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Skill Tags (comma-sep)${ollamaMiniBtnHtml("skTagsAi", "Suggest skill tags with Ollama")}</label><input id="skTags" type="text" value="${escapeHtml((sk.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Max Level</label><input id="skMaxLvl" type="number" min="1" value="${sk.max_level||5}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("skMaxLvl", "Max Level", sk.max_level || 5, { min: 1, max: 20 })}
       <div><label class="block text-slate-400 mb-1">Milestone Upgrade</label><input id="skMilestone" type="text" value="${escapeHtml(sk.milestone_evolution?.evolves_to||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div id="skActionWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs bg-[#0d111a] border border-rose-500/25 rounded-lg p-2.5">
       <div><label class="block text-slate-400 mb-1">Damage Types (comma-sep)</label><input id="skDmgTypes" type="text" value="${escapeHtml((sk.damage_types||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Base Power</label><input id="skPower" type="number" value="${sk.base_power||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("skPower", "Base Power", sk.base_power || 0, { min: 0, max: 500 })}
       <div><label class="block text-slate-400 mb-1">Cost</label><input id="skCost" type="text" value="${escapeHtml(sk.cost||"15 Stamina")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div id="skBuffWrap" class="space-y-2.5 text-xs">
@@ -2178,6 +2240,7 @@ function openSkillModal(existing = null) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSkill" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skill</button></div>
   `);
   ["skFlat", "skPct", "skStatus"].forEach(bindKeyValueEditor);
+  bindNumericSliderFields();
   function syncActVisibility() {
     const a = loader.$("skAct").value;
     loader.$("skActionWrap").classList.toggle("hidden", a === "Passive");
@@ -2198,7 +2261,7 @@ function openSkillModal(existing = null) {
       const act = loader.$("skAct").value;
       const original = { ...JSON.parse(JSON.stringify(sk)), skill_id:isNew ? loader.$("skName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id, name:loader.$("skName").value.trim(), activation:act, learning_rank:loader.$("skRank").value, danger_rank:loader.$("skDangerRank").value, tags:loader.$("skTags").value.split(",").map(x=>x.trim()).filter(Boolean), max_level:Number(loader.$("skMaxLvl").value)||5, milestone_evolution:loader.$("skMilestone").value.trim()?{at_level:Number(loader.$("skMaxLvl").value)||5,evolves_to:loader.$("skMilestone").value.trim()}:null, effort_trigger:loader.$("skTrigger").value.trim(), effect:loader.$("skEffect").value.trim(), damage_types:act==="Passive"?[]:loader.$("skDmgTypes").value.split(",").map(x=>x.trim()).filter(Boolean), base_power:act==="Passive"?0:Number(loader.$("skPower").value)||0, cost:act==="Passive"?"None (Passive)":loader.$("skCost").value.trim(), status_buildup:readKeyValueEditor("skStatus", { nonNegative: true }), stat_buffs:{flat:readKeyValueEditor("skFlat"),percent:readKeyValueEditor("skPct")} };
       const estimate = await draftCatalogEstimate("skill", original); const r = estimate.record;
-      loader.$("skDangerRank").value=r.danger_rank; loader.$("skTags").value=(r.tags||[]).join(", "); loader.$("skMaxLvl").value=r.max_level; loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); loader.$("skPower").value=r.base_power; loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; fillKeyValueEditor("skFlat", r.stat_buffs?.flat || {}); fillKeyValueEditor("skPct", r.stat_buffs?.percent || {}); fillKeyValueEditor("skStatus", r.status_buildup || {});
+      loader.$("skDangerRank").value=r.danger_rank; loader.$("skTags").value=(r.tags||[]).join(", "); setNumericSliderFieldValue("skMaxLvl", r.max_level); loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); setNumericSliderFieldValue("skPower", r.base_power); loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; fillKeyValueEditor("skFlat", r.stat_buffs?.flat || {}); fillKeyValueEditor("skPct", r.stat_buffs?.percent || {}); fillKeyValueEditor("skStatus", r.status_buildup || {});
       syncActVisibility(); panel.innerHTML=`<b class="text-amber-200">AI estimate: ${escapeHtml(r.danger_rank)}</b> · ${escapeHtml(estimate.confidence)} confidence · compared with ${estimate.peers.length} peers.<p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale||"No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Fields are filled for review only. Save Skill when satisfied.</p>`;
       showToast("Skill estimate filled for review; nothing has been saved yet.", "success");
     } catch(err) { panel.textContent="AI estimate failed: "+(err.message||err); }
@@ -2246,7 +2309,7 @@ function openEquipModal(existing = null) {
     <div id="eqEstimateStatus" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       <div><label class="block text-slate-400 mb-1">Damage Types (comma-sep)</label><input id="eqDmg" type="text" value="${escapeHtml((eq.damage_types||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Physical Damage</label><input id="eqPhy" type="number" value="${eq.physical_damage||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("eqPhy", "Physical Damage", eq.physical_damage || 0, { min: 0, max: 500 })}
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 text-xs">
       ${keyValueEditorHtml("eqDef", "Defense bonuses", "Pick a defense and enter the flat bonus granted by this item.", eq.defense_bonuses || {})}
@@ -2257,6 +2320,7 @@ function openEquipModal(existing = null) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveEquip" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Item</button></div>
   `);
   ["eqDef", "eqEle", "eqStatus"].forEach(bindKeyValueEditor);
+  bindNumericSliderFields();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("eqNameAi", "eqName", () => `Invent ONE short evocative equipment item name (2-4 words) for a creature bestiary item in slot "${loader.$("eqSlot").value}" with damage types "${loader.$("eqDmg").value}". Reply with the name only as text.`);
   bindOllamaField("eqNotesAi", "eqNotes", () => `Write concise bestiary equipment notes (1-2 sentences, practical + flavorful) for item "${loader.$("eqName").value.trim()}", slot "${loader.$("eqSlot").value}", damage types "${loader.$("eqDmg").value}", physical damage ${loader.$("eqPhy").value}, defense bonuses "${JSON.stringify(readKeyValueEditor("eqDef"))}".`);
@@ -2265,7 +2329,7 @@ function openEquipModal(existing = null) {
     try {
       const original={...JSON.parse(JSON.stringify(eq)),equip_id:isNew?loader.$("eqName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"):eq.equip_id,name:loader.$("eqName").value.trim(),slot:loader.$("eqSlot").value,danger_rank:loader.$("eqDangerRank").value,damage_types:loader.$("eqDmg").value.split(",").map(x=>x.trim()).filter(Boolean),physical_damage:Number(loader.$("eqPhy").value)||0,defense_bonuses:readKeyValueEditor("eqDef"),elemental_damage:readKeyValueEditor("eqEle", { nonNegative: true }),status_buildup:readKeyValueEditor("eqStatus", { nonNegative: true }),notes:loader.$("eqNotes").value.trim()};
       const estimate=await draftCatalogEstimate("equipment",original); const r=estimate.record;
-      loader.$("eqDangerRank").value=r.danger_rank; loader.$("eqDmg").value=(r.damage_types||[]).join(", "); loader.$("eqPhy").value=r.physical_damage; fillKeyValueEditor("eqDef", r.defense_bonuses || {}); fillKeyValueEditor("eqEle", r.elemental_damage || {}); fillKeyValueEditor("eqStatus", r.status_buildup || {}); loader.$("eqNotes").value=r.notes||"";
+      loader.$("eqDangerRank").value=r.danger_rank; loader.$("eqDmg").value=(r.damage_types||[]).join(", "); setNumericSliderFieldValue("eqPhy", r.physical_damage); fillKeyValueEditor("eqDef", r.defense_bonuses || {}); fillKeyValueEditor("eqEle", r.elemental_damage || {}); fillKeyValueEditor("eqStatus", r.status_buildup || {}); loader.$("eqNotes").value=r.notes||"";
       panel.innerHTML=`<b class="text-amber-200">AI estimate: ${escapeHtml(r.danger_rank)}</b> · ${escapeHtml(estimate.confidence)} confidence · compared with ${estimate.peers.length} peers.<p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale||"No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Fields are filled for review only. Save Item when satisfied.</p>`;
       showToast("Equipment estimate filled for review; nothing has been saved yet.", "success");
     } catch(err) { panel.textContent="AI estimate failed: "+(err.message||err); }
@@ -2613,7 +2677,7 @@ function openEditCreatureModal(c) {
   openModal(`Edit Bestiary Entry: ${c.species}`, `
     <div class="text-xs mb-1"><label class="block text-slate-400 mb-1">Species Name (renames the map node, evolution paths, pins and recents)</label><input id="ecName" type="text" value="${escapeHtml(c.species)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Tier (&ge;1)</label><input id="ecTier" type="number" step="0.1" min="1" value="${c.tier}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("ecTier", "Tier (≥1)", c.tier, { min: 1, max: 100, step: 0.1 })}
       <div><label class="block text-slate-400 mb-1">Rarity</label><select id="ecRarity" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${RARITY_OPTIONS.map(r=>`<option value="${r}" ${c.rarity===r?"selected":""}>${r}</option>`).join("")}</select></div>
       <div><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-slate-400">Danger Rank</label><button id="btnPowerEstimateAi" class="px-1.5 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 text-amber-200 text-[10px]" title="Ask the selected AI provider to estimate the danger rank using the roster power ladder">✦ AI estimate</button></div><select id="ecRank" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" title="Rank + Low/Mid/High power band — similar rank = similar power. Tier stays evolution progress.">${(() => { const R = window.ASCEND_RULES, DR = R.DANGER_RANKS, DB = R.DANGER_BANDS; const key = R.dangerBandKey(c.danger_rank); const opts = []; DR.forEach(r => DB.forEach(b => opts.push(`${r}-${b}`))); return opts.map(r => `<option ${r === key ? "selected" : ""}>${r}</option>`).join(""); })()}</select></div>
       <div><label class="block text-slate-400 mb-1">Discovery</label><select id="ecDisc" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"><option value="discovered" ${c.discovery_status==="discovered"?"selected":""}>discovered</option><option value="secret" ${c.discovery_status==="secret"?"selected":""}>secret</option></select></div>
@@ -2640,6 +2704,7 @@ function openEditCreatureModal(c) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   bindDefenseStatsEditor("ecDefs", () => updPowerPreview());
+  bindNumericSliderFields();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   const basePower = powerScore(c);
   const updPowerPreview = () => {
@@ -2735,9 +2800,9 @@ function openEditPathModal(evo) {
   const req = evo.requirements || {};
   openModal(`Edit Path: ${evo.source_species} → ${evo.target_species}`, `
     <div class="grid grid-cols-3 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Quota</label><input id="epQuota" type="number" value="${evo.required_quota}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Priority</label><input id="epPriority" type="number" value="${evo.priority}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
-      <div><label class="block text-slate-400 mb-1">Level &ge;</label><input id="epLevel" type="number" value="${req.level??1}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      ${numericSliderFieldHtml("epQuota", "Quota", evo.required_quota, { min: 1, max: 100 })}
+      ${numericSliderFieldHtml("epPriority", "Priority", evo.priority, { min: 1, max: 100 })}
+      ${numericSliderFieldHtml("epLevel", "Level ≥", req.level ?? 1, { min: 1, max: 100 })}
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
       ${keyValueEditorHtml("epCombat", "Combat stat requirements", "Add each required stat with an expression such as >= 40, <= 20, or a range like 20-30.", req.combat_stats || {})}
@@ -2747,6 +2812,7 @@ function openEditPathModal(evo) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSavePath" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Path</button></div>
   `);
   ["epCombat", "epDef"].forEach(bindKeyValueEditor);
+  bindNumericSliderFields();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {

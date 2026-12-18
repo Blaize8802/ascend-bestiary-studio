@@ -6893,6 +6893,10 @@ function openTitleStudioModal(tab, selectedTitleId, selectedSpecimenId) {
       if(!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(id)||!name){showToast("Enter a snake_case title ID and display name.","warn");return;}
       const conditions=[...root.querySelectorAll(".ts-condition-row")].map(row=>({metric:row.querySelector(".ts-cond-metric").value,operator:row.querySelector(".ts-cond-op").value,value:Number(row.querySelector(".ts-cond-value").value),target_species:row.querySelector(".ts-cond-target").value.trim()})).filter(c=>Number.isFinite(c.value)&&c.value>=0).map(c=>{if(!c.target_species)delete c.target_species;return c;});
       if(!conditions.length){showToast("Add at least one acquisition requirement.","warn");return;}
+      const missingTarget=conditions.find(c=>c.metric==="species_kills"&&!c.target_species);
+      if(missingTarget){showToast("Specific species defeated requires a target species.","warn");return;}
+      const invalidTarget=conditions.find(c=>c.target_species&&!getCreature(c.target_species));
+      if(invalidTarget){showToast("Unknown condition target species: "+invalidTarget.target_species,"error");return;}
       const grants=[...new Set(loader.$("tsSkills").value.split(",").map(x=>x.trim()).filter(Boolean))],unknownSkills=grants.filter(id=>!state.skills.some(skill=>skill.skill_id===id));
       if(unknownSkills.length){showToast("Unknown skill ID(s): "+unknownSkills.join(", "),"error");return;}
       const eligible=[...new Set(loader.$("tsEligible").value.split(",").map(x=>x.trim()).filter(Boolean))],unknownSpecies=eligible.filter(sp=>!getCreature(sp));

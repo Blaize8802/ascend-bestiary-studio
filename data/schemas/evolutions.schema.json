@@ -4,21 +4,97 @@
   "type": "array",
   "items": {
     "type": "object",
-    "required": ["node_id", "source_species", "target_species", "required_quota"],
+    "required": [
+      "node_id",
+      "source_species",
+      "target_species",
+      "required_quota"
+    ],
     "properties": {
-      "node_id": { "type": "string", "minLength": 1 },
-      "source_species": { "type": "string", "minLength": 1 },
-      "target_species": { "type": "string", "minLength": 1 },
-      "path_tags": { "type": "array", "items": { "type": "string" } },
-      "required_quota": { "type": "number", "minimum": 1 },
-      "priority": { "type": "number", "minimum": 1, "maximum": 100 },
-      "dojo_locked": { "type": "boolean" },
-      "requirements": { "type": "object" },
-      "variant_flags": { "type": "object" },
-      "stat_bonuses": { "type": "object" },
-      "evolution_lore": { "type": "string" },
-      "alternative_evolutions": { "type": "array", "items": { "type": "string" } },
-      "co_evo": { "type": ["object", "null"] }
+      "node_id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source_species": {
+        "type": "string",
+        "minLength": 1
+      },
+      "target_species": {
+        "type": "string",
+        "minLength": 1
+      },
+      "path_tags": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "required_quota": {
+        "type": "number",
+        "minimum": 1
+      },
+      "priority": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "dojo_locked": {
+        "type": "boolean"
+      },
+      "requirements": {
+        "type": "object"
+      },
+      "variant_flags": {
+        "type": "object"
+      },
+      "stat_bonuses": {
+        "type": "object"
+      },
+      "evolution_lore": {
+        "type": "string"
+      },
+      "alternative_evolutions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "co_evo": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "proficiency_grants": {
+        "type": "array",
+        "description": "Proficiency levels granted when this evolution path is taken. Names may reference catalogue skills or custom magic/attribute disciplines.",
+        "items": {
+          "type": "object",
+          "required": [
+            "kind",
+            "name",
+            "levels"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "skill",
+                "magic",
+                "attribute"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "levels": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      }
     }
   }
 }

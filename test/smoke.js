@@ -219,7 +219,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ? ok("autosave failure stays dirty and exposes a visible recovery action")
       : fail("autosave failure was incorrectly marked saved or recovery action missing: " + JSON.stringify(failedSave));
     d.getElementById("btnSaveRecovery").click(); await sleep(25);
-    d.getElementById("modalBody").textContent.includes("latest edits are still unsaved") && d.getElementById("btnSaveRecoveryExport")
+    d.getElementById("modalBody").textContent.includes("latest edits are not fully saved") && d.getElementById("btnSaveRecoveryExport")
       ? ok("save recovery modal explains the failure and offers a JSON export")
       : fail("save recovery modal did not expose actionable guidance");
     let recoveryDownload = null;

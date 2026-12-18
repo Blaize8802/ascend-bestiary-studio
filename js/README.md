@@ -20,6 +20,20 @@ One file per entity in `js/data/` (`creatures.js`, `evolutions.js`, `skills.js`,
 17k-line blob). `schemas` holds the JSON Schemas from `data/schemas/` (used by boot lint +
 Data Health).
 
+## Persistence and structured editor controls
+
+`saveStateLocal()` only marks a workspace saved after localStorage or the IndexedDB
+transaction confirms the write. If both stores fail, the header shows a retry/recovery action
+and the user can download the current workspace as recovery JSON. IndexedDB snapshots carry
+`saved_at` timestamps so boot restore can select a newer database copy when the local copy
+is stale.
+
+`keyValueEditorHtml()` / `bindKeyValueEditor()` / `readKeyValueEditor()` /
+`fillKeyValueEditor()` provide grouped key-and-value controls for skill flat and percentage
+buffs, skill status buildup, equipment defense/element/status maps, creature defense sheets,
+and evolution combat/defense thresholds. Evolution threshold editors preserve `>=`, `<=`,
+`>`, `<`, and range expressions.
+
 ## rules.js — pure logic (`window.ASCEND_RULES`)
 
 No DOM access, shared with tests via CommonJS export. Contains: path evaluation

@@ -12,7 +12,7 @@ commit — see [Documentation maintenance protocol](#documentation-maintenance-p
 ## 1. What this project is
 
 A single-page, no-server studio (open `index.html` in a browser) for designing a Digimon World:
-Next Order-style bestiary: an evolution web of 68 species connected by 56 evolution paths, plus a
+Next Order-style bestiary: an evolution web of 68 species connected by 61 evolution paths, plus a
 codex, skills, equipment, a simulator, data-health linting, and LLM prompt/training-data tooling.
 All world data lives in plain JSON files in `data/`; the app is vanilla JS.
 
@@ -44,7 +44,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | Path | What it is | Editable? |
 |---|---|---|
 | `index.html` | App shell markup (modals, panels, toolbar) | Yes |
-| `js/app.js` | ALL application logic (one IIFE, ~4800 lines) | Yes |
+| `js/app.js` | ALL application logic (one IIFE, ~7500 lines) | Yes |
 | `js/prompts.js` | The LLM prompt pack (`EXPAND_PROMPTS_MD` constant) | Yes |
 | `js/i18n.js` | UI-chrome string tables (`ASCEND_I18N`: en/jp) + `t()` + `applyChrome()`; extend tables to cover more UI | Yes |
 | `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation (types, required, enum, bounds, lengths, patterns, closed objects, explicit null handling), balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
@@ -68,7 +68,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/smoke.js` | jsdom smoke test (219 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, creature/skill/equipment AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
-| `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
+| `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
 | `docs/ollama.md` | User guide for the AI connects: local Ollama + web (OpenAI-compatible) providers (install, CORS, tinder + field buttons, model picks) | Keep in sync with tinder UI |

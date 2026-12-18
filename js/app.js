@@ -105,13 +105,14 @@ function normalizePromptSourcePriority(source) {
   });
   return result;
 }
-function registerPromptCustomAspect(name, description = "", keyOverride = "") {
+function registerPromptCustomAspect(name, description = "", keyOverride = "", aliases = []) {
   const label = String(name || "").trim().slice(0,60);
   if (!label) throw Error("Enter a name for the custom aspect.");
   const key = keyOverride || ("custom_" + label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,36));
   if (!/^custom_[a-z0-9_]{1,40}$/.test(key)) throw Error("Custom aspect key is invalid.");
   if (PROMPT_CONTEXT_ASPECTS.some(aspect => aspect.key === key)) throw Error("An aspect with that name already exists.");
-  const aspect = { key, label, group:"Custom aspects", custom:true, description:String(description || "").trim().slice(0,180) };
+  const aliasList = [...new Set((Array.isArray(aliases) ? aliases : String(aliases || "").split(",")).map(value=>String(value||"").trim().slice(0,60)).filter(value=>value && value.toLowerCase()!==label.toLowerCase()))];
+  const aspect = { key, label, aliases:aliasList, group:"Custom aspects", custom:true, description:String(description || "").trim().slice(0,180) };
   PROMPT_CONTEXT_ASPECTS.push(aspect);
   Object.keys(PROMPT_CONTEXT_TYPES).forEach(type => {
     PROMPT_CONTEXT_DEFAULTS[type][key] = "ignore";
@@ -201,7 +202,7 @@ function promptDataWarnings(c, type) {
   });
   const settings = promptSettingsFor(type,c?.species,"species");
   const missingMention = PROMPT_CONTEXT_ASPECTS.filter(aspect => settings[aspect.key] === "mention").filter(aspect => {
-    const val = aspect.custom ? c?.prompt_context_custom?.[aspect.key] : (c?.[aspect.key] ?? (aspect.key === "appearance" ? c?.appearance : null));
+    const val = aspect.custom ? (c?.prompt_context_custom?.[aspect.key] || aspect.aliases?.map(alias=>c?.prompt_context_custom?.[alias]).find(value=>String(value||"").trim())) : (c?.[aspect.key] ?? (aspect.key === "appearance" ? c?.appearance : null));
     return val === undefined || val === null || val === "" || (Array.isArray(val) && !val.length);
   }).map(aspect => aspect.label);
   if (missingMention.length) warnings.push("Selected for explicit mention but no source value exists: " + missingMention.join(", ") + ".");
@@ -389,7 +390,7 @@ try {
     if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
     if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
     if (typeof p.layoutLock === "boolean") state.layoutLock = p.layoutLock;
-    if (Array.isArray(p.promptCustomAspects)) p.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key); } catch (err) {} });
+    if (Array.isArray(p.promptCustomAspects)) p.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key, aspect?.aliases || []); } catch (err) {} });
     if (p.promptAspectSettings) state.promptAspectSettings = normalizePromptAspectSettings(p.promptAspectSettings);
     if (p.promptContextProfiles) state.promptContextProfiles = normalizePromptContextProfiles(p.promptContextProfiles);
     if (p.promptSpeciesOverrides && typeof p.promptSpeciesOverrides === "object") state.promptSpeciesOverrides = p.promptSpeciesOverrides;
@@ -839,12 +840,12 @@ function promptContextData(c, type = "appearance") {
     territory_km2:c.territory_km2 || null, wild_vs_raised_note:c.wild_vs_raised_note || "",
     behavior:c.behavior || "", combat_style:c.combat_style || "", species_skills:skills,
     skill_tags:skillTags, proficiency_grants:(state.promptProficiencyScope?.[type] === "direct" ? (c.proficiency_grants || []) : (typeof getInheritedSpeciesProficiencies === "function" ? getInheritedSpeciesProficiencies(c.species) : (c.proficiency_grants || []))),
-    species_titles:c.species_titles || c.titles || [], related_species:relatedSpeciesForAppearance(c), evolution_lore:evolutionLore,
+    species_titles:Array.isArray(c.species_titles) ? c.species_titles : [], related_species:relatedSpeciesForAppearance(c), evolution_lore:evolutionLore,
     base_stats:c.base_stats || {}, defense_stats:c.defense_stats || {}, species_bio:c.flavor_bio || ""
   };
   const result = { explicitly_mention:{}, influence_only:{}, automatic:{} };
   PROMPT_CONTEXT_ASPECTS.forEach(aspect => {
-    if (aspect.custom) values[aspect.key] = c.prompt_context_custom?.[aspect.key] || "";
+    if (aspect.custom) values[aspect.key] = c.prompt_context_custom?.[aspect.key] || aspect.aliases?.map(alias=>c.prompt_context_custom?.[alias]).find(value=>String(value||"").trim()) || "";
     const value = values[aspect.key];
     if (value === undefined || value === null || value === "") return;
     if (Array.isArray(value) && !value.length) return;
@@ -3362,7 +3363,7 @@ function promptContextPanelHtml(type,creature,scope){
   '<div><label class="text-[10px] text-slate-400">Conflict / source priority</label><select data-source-priority class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"><option value="target_species">Target species data wins</option><option value="appearance_first">Appearance is anatomy authority</option><option value="most_specific">Prefer specific source; flag uncertainty</option></select></div>'+
   '<div><label class="text-[10px] text-slate-400">Species proficiency scope</label><select data-prof-scope class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"><option value="inherited">Inherited + direct</option><option value="direct">Direct only</option></select></div>'+
   '<p data-context-summary class="text-[10px] text-slate-300"></p><p data-excluded class="text-[10px] text-rose-200"></p><input type="search" data-context-search class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Search aspects…">'+content+
-  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Add custom aspect</div><div class="flex gap-1"><input data-custom-name class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aspect name"><button type="button" data-custom-add class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Add</button></div><p class="text-[9px] text-slate-500">New aspects appear as fields on this species after adding.</p></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Add custom aspect</div><div class="flex flex-wrap gap-1"><input data-custom-name class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aspect name"><input data-custom-aliases class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aliases (comma-separated)"><button type="button" data-custom-add class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Add</button></div><p class="text-[9px] text-slate-500">Aliases accept older field names for the same value.</p></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Batch apply to species</div><textarea data-batch-names rows="2" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Comma or line-separated species names"></textarea><div class="flex gap-1"><button type="button" data-batch-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Preview & validate</button><button type="button" data-batch-apply disabled class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Apply all</button></div><p data-batch-result class="text-[10px] text-slate-400"></p></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Exact generator preview</span><button type="button" data-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Refresh</button></div><p data-warnings class="text-[10px] text-amber-200"></p><pre data-preview-text class="hidden max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Generation history</span><select data-history class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"></select></div><div class="flex gap-1"><button type="button" data-history-compare class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Compare</button><button type="button" data-history-restore class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Restore output + settings</button></div><pre data-history-diff class="hidden max-h-40 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
@@ -3402,8 +3403,8 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
     panel.querySelector("[data-history-restore]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value),field=loader.$(fieldId);if(!h||!field){showToast("No restorable output selected.","warn");return;}field.value=h.output;if(h.setting_scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},h.settings);}else state.promptAspectSettings[type]=Object.assign({},h.settings);state.promptSourcePriority[type]=h.source_priority||"target_species";state.promptProficiencyScope[type]=h.proficiency_scope||"inherited";refresh();saveStateLocal();showToast("Output and context restored in editor. Save the species entry to persist the text.","success");});
     panel.querySelector("[data-export]").addEventListener("click",()=>panel.querySelector("[data-profile-json]").value=JSON.stringify(promptProfileExportObject(),null,2));
     panel.querySelector("[data-download]").addEventListener("click",downloadPromptContextJson);
-    panel.querySelector("[data-import]").addEventListener("click",()=>{try{const data=JSON.parse(panel.querySelector("[data-profile-json]").value);if(Array.isArray(data.customAspects))data.customAspects.forEach(x=>{try{registerPromptCustomAspect(x.label,x.description,x.key);}catch(e){}});if(Array.isArray(data.profiles))state.promptContextProfiles=normalizePromptContextProfiles([...(state.promptContextProfiles||[]).filter(p=>!p.builtin),...data.profiles]);if(data.settings)state.promptAspectSettings=normalizePromptAspectSettings(data.settings);if(data.sourcePriority)state.promptSourcePriority=normalizePromptSourcePriority(data.sourcePriority);saveStateLocal();render();showToast("Prompt profiles imported.","success");}catch(e){showToast("Import failed: "+e.message,"error");}});
-    panel.querySelector("[data-custom-add]").addEventListener("click",()=>{try{registerPromptCustomAspect(panel.querySelector("[data-custom-name]").value);saveStateLocal();render();showToast("Custom aspect added. Enter a species value in its field.","success");}catch(e){showToast(e.message,"error");}});
+    panel.querySelector("[data-import]").addEventListener("click",()=>{try{const data=JSON.parse(panel.querySelector("[data-profile-json]").value);if(Array.isArray(data.customAspects))data.customAspects.forEach(x=>{try{registerPromptCustomAspect(x.label,x.description,x.key,x.aliases||[]);}catch(e){}});if(Array.isArray(data.profiles))state.promptContextProfiles=normalizePromptContextProfiles([...(state.promptContextProfiles||[]).filter(p=>!p.builtin),...data.profiles]);if(data.settings)state.promptAspectSettings=normalizePromptAspectSettings(data.settings);if(data.sourcePriority)state.promptSourcePriority=normalizePromptSourcePriority(data.sourcePriority);saveStateLocal();render();showToast("Prompt profiles imported.","success");}catch(e){showToast("Import failed: "+e.message,"error");}});
+    panel.querySelector("[data-custom-add]").addEventListener("click",()=>{try{registerPromptCustomAspect(panel.querySelector("[data-custom-name]").value,"","",panel.querySelector("[data-custom-aliases]").value);saveStateLocal();render();showToast("Custom aspect added. Enter a species value in its field.","success");}catch(e){showToast(e.message,"error");}});
   };
   button.addEventListener("click",()=>{const opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);button.setAttribute("aria-expanded",String(opening));if(opening)render();});
   button.setAttribute("aria-controls",panelId);button.setAttribute("aria-expanded","false");
@@ -3425,6 +3426,7 @@ function openEditCreatureModal(c) {
       <div><label class="block text-slate-400 mb-1">Diet${ollamaMiniBtnHtml("ecDietAi", "Write diet with Ollama")}</label><input id="ecDiet" type="text" value="${escapeHtml(c.diet)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Behavior${ollamaMiniBtnHtml("ecBehavAi", "Write behavior with Ollama")}</label><input id="ecBehav" type="text" value="${escapeHtml(c.behavior)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Size / Height</label><input id="ecSize" type="text" value="${escapeHtml(c.size_height)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><label class="block text-slate-400 mb-1">Species Titles / Epithets</label><input id="ecSpeciesTitles" type="text" value="${escapeHtml((Array.isArray(c.species_titles)?c.species_titles:[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" placeholder="e.g. Burrow King, Iron-Fanged Scavenger" /><p class="text-[9px] text-slate-500">Species descriptors only; separate from titles earned by individual specimens.</p></div>
       <div><label class="block text-slate-400 mb-1">Combat Style${ollamaMiniBtnHtml("ecCombatAi", "Write combat style with Ollama")}</label><input id="ecCombat" type="text" value="${escapeHtml(c.combat_style)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
     <div class="text-xs space-y-2">
@@ -3509,14 +3511,14 @@ function openEditCreatureModal(c) {
     finally { button.disabled = false; button.textContent = "✦ AI estimate"; }
   });
   const ecCtx = () => `"${loader.$("ecName").value.trim()}", Tier ${loader.$("ecTier").value}, rarity ${loader.$("ecRarity").value}, habitat "${loader.$("ecHabitat").value}", diet "${loader.$("ecDiet").value}", behavior "${loader.$("ecBehav").value}", combat style "${loader.$("ecCombat").value}", tags "${loader.$("ecTags").value}"`;
-  const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,danger_rank:loader.$("ecRank").value,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
+  const readSpeciesBioContext = () => ({...c,species:loader.$("ecName").value.trim()||c.species,tier:Number(loader.$("ecTier").value)||c.tier,danger_rank:loader.$("ecRank").value,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),species_titles:loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value});
   bindOllamaField("ecBioAi", "ecBio", () => speciesBioPrompt(readSpeciesBioContext()), result => { const ctx=readSpeciesBioContext(); registerPromptHistory("bio",ctx.species,result.prompt,result.output,promptContextData(ctx,"bio"),state.promptPanelScopes?.bio||"shared"); });
-  bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.`);
-  bindOllamaField("ecHabitatAi", "ecHabitat", () => `Write a short habitat description (max 10 words) for: ${ecCtx()}.`);
-  bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.`);
-  bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.`);
-  bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.`);
-  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,danger_rank:loader.$("ecRank").value,tier:Number(loader.$("ecTier").value)||c.tier,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
+  bindOllamaField("ecTagsAi", "ecTags", () => `Suggest 3-5 comma-separated creature tags for: ${ecCtx()}. Lowercase, no duplicates, no numbering.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
+  bindOllamaField("ecHabitatAi", "ecHabitat", () => `Write a short habitat description (max 10 words) for: ${ecCtx()}.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
+  bindOllamaField("ecDietAi", "ecDiet", () => `Write a short diet description (max 8 words) for: ${ecCtx()}.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
+  bindOllamaField("ecBehavAi", "ecBehav", () => `Write a short behavior summary (max 8 words) for: ${ecCtx()}.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
+  bindOllamaField("ecCombatAi", "ecCombat", () => `Write a short combat style summary (max 10 words) for: ${ecCtx()}.\n\n${promptContextInstructions("analysis")}\n\nConfigured species context: ${JSON.stringify(promptContextData(readAppearanceContext(),"analysis"))}`);
+  const readAppearanceContext=()=>({...c,species:loader.$("ecName").value.trim()||c.species,danger_rank:loader.$("ecRank").value,tier:Number(loader.$("ecTier").value)||c.tier,rarity:loader.$("ecRarity").value,habitat:loader.$("ecHabitat").value,diet:loader.$("ecDiet").value,behavior:loader.$("ecBehav").value,size_height:loader.$("ecSize").value,combat_style:loader.$("ecCombat").value,tags:loader.$("ecTags").value.split(",").map(x=>x.trim()).filter(Boolean),species_titles:loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean),appearance:loader.$("ecAppearance").value,flavor_bio:loader.$("ecBio").value,image_prompt:loader.$("ecImagePrompt").value,portrait_image_prompt:loader.$("ecPortraitImagePrompt").value,detailed_image_prompt:loader.$("ecDetailedImagePrompt").value});
   bindPromptContextPanel("btnAppearanceContext","ecAppearanceContextPanel","appearance",c,readAppearanceContext);
   bindPromptContextPanel("btnBioContext","ecBioContextPanel","bio",c,readSpeciesBioContext);
   bindPromptContextPanel("btnFullArtworkContext","ecFullArtworkContextPanel","full",c,readAppearanceContext);
@@ -3566,7 +3568,7 @@ function openEditCreatureModal(c) {
       c.discovery_status = loader.$("ecDisc").value; c.tags = loader.$("ecTags").value.split(",").map(s=>s.trim()).filter(Boolean);
       c.habitat = loader.$("ecHabitat").value.trim(); c.diet = loader.$("ecDiet").value.trim();
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
-      c.combat_style = loader.$("ecCombat").value.trim(); c.defense_stats = defs;
+      c.combat_style = loader.$("ecCombat").value.trim(); c.species_titles = loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean); c.defense_stats = defs;
       c.proficiency_grants = proficiencyGrants;
       c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim(); c.portrait_image_prompt = loader.$("ecPortraitImagePrompt").value.trim(); c.detailed_image_prompt = loader.$("ecDetailedImagePrompt").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");

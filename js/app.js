@@ -5509,7 +5509,8 @@ function openBondModal() {
   });
 }
 function openAllocatorModal(c) {
-  const keys = Object.keys(c.base_stats || {});
+  // Always expose the complete ASCEND stat sheet; absent species keys are valid zero-value stats.
+  const keys = ALL_STAT_KEYS;
   const sliders = keys.map(k => `<div><label class="block text-[10px] text-slate-400">${k}: <span id="al_${k}v">${c.base_stats[k]}</span></label><div class="flex items-center gap-1.5"><input id="al_${k}" type="range" min="0" max="${Math.max(60, Math.ceil((Number(c.base_stats[k]) || 0) * 2))}" value="${Number(c.base_stats[k]) || 0}" class="w-full" /><input id="al_${k}n" type="number" min="0" max="255" value="${Number(c.base_stats[k]) || 0}" class="w-16 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-xs" aria-label="${k} exact value" /></div></div>`).join("");
   openModal(`Stat Allocator — ${escapeHtml(displayName(c))}`, `
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">${sliders}</div>

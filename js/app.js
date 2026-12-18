@@ -7786,7 +7786,10 @@ window.__rearrangeTest = {
   normalizeTinderCreature: c => tinderNormalize(c),
   getSkillRecord: id => cloneDeep(state.skills.find(x => x.skill_id === id) || null),
   getEquipmentRecord: id => cloneDeep(state.equipment.find(x => x.equip_id === id) || null),
+  getCreatureRecord: species => cloneDeep(getCreature(species) || null),
+  openEditCreatureModalForTest: species => { const creature = getCreature(species) || state.creatures[0]; if (creature) openEditCreatureModal(creature); },
   getPathRecord: id => cloneDeep(state.evolutions.find(x => x.node_id === id) || null),
+  firstPathId: () => state.evolutions[0]?.node_id || null,
   openEditPathModalForTest: id => { const path = state.evolutions.find(x => x.node_id === id) || state.evolutions[0]; if (path) openEditPathModal(path); },
   saveStateLocal: () => saveStateLocal(),
   saveStatus: () => ({ dirty: !!state.dirty, error: state.saveError || "", indicator: loader.$("savedIndicator")?.textContent || "" })

@@ -3,11 +3,11 @@
 Self-contained Node scripts (no test framework; plain jsdom). All must pass before any commit:
 `npm test` (smoke + rules + battle unit tests) and `node test/ux-crawl.js` (crawl).
 
-## rules.test.js — 68 checks (pure logic)
+## rules.test.js — 74 checks (pure logic)
 
 Unit tests for `js/rules.js` (loaded via CommonJS, no DOM): djb2 hashing, split/condition
 evaluation, `evaluatePath` lookups, cycle detection, `wouldCreateCycle` rewire guards,
-reachability, schema validation, balance
+reachability, schema validation (including string patterns), balance
 report math, stat-range rules, seeded PRNG, and storage pruning. Run alone with
 `npm run test:rules`.
 
@@ -17,9 +17,9 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
-## smoke.js — 217 checks
+## smoke.js — 219 checks
 
-Boots the real app in jsdom (`runScripts: "dangerously"`), then asserts the important surfaces:
+Checks that the service worker precache contains every existing app script and stylesheet, then boots the real app in jsdom (`runScripts: "dangerously"`) and asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar partition (Body/Mind/Pools), inspector and tier z-score groups, compare/Tinder/print/Balance Lab/simulator radar parity, compare arena benchmark rendering, Prime Example toggle/undo persistence, unlimited multi-marking, UI badges, CSV/JSON/print/snapshot exports, Tinder exemplar selection and AI-flag reset, breadcrumbs,
 all five views, keyboard shortcuts, themes, the prompts modal (usage guide, template cards,
 output contract, salvage tool round-trip), training data (provenance, strict toggle), balance
@@ -60,7 +60,7 @@ jsdom caveats (already handled — don't "fix" them in app code):
 
 ---
 
-Rules tests: 68 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
+Rules tests: 74 checks (path eval, cycles + rewire cycle guards, schema, balance report incl. rarity pyramid + per-tier
 coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:

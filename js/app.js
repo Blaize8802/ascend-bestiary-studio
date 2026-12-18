@@ -422,7 +422,7 @@ async function draftDefenseStatsEstimate(creature, providerFn = tinderProviderTe
   if (keys.length !== 14) throw new Error("Expected exactly 14 defense-stat definitions; found " + keys.length);
   const peers = nearestDefensePeers(creature);
   const prompt = [
-    "Suggest a complete defense_stats object for this creature. Return JSON only in this shape: {\\"defense_stats\\": {<all 14 exact keys>: <non-negative number>}, \\"rationale\\": \\"brief explanation\\", \\"confidence\\": \\"low|medium|high\\"}.",
+    "Suggest a complete defense_stats object for this creature. Return JSON only in this shape: {\"defense_stats\": {<all 14 exact keys>: <non-negative number>}, \"rationale\": \"brief explanation\", \"confidence\": \"low|medium|high\"}.",
     "Use the provided definitions and nearest roster examples to calibrate plausible values. Respect the creature's anatomy, size, tier, danger rank, combat role, habitat, tags, and known abilities. Do not copy a peer wholesale unless clearly appropriate. Values are game-stat magnitudes and may exceed 100; do not cap or normalize them. Return every key exactly once, with numeric values only. Do not add commentary or extra keys.",
     "DEFENSE STAT DEFINITIONS:", JSON.stringify(definitions),
     "SIMILAR ROSTER CREATURES:", JSON.stringify(peers.map(x => ({ species:x.species, tier:x.tier, danger_rank:x.danger_rank, rarity:x.rarity, combat_style:x.combat_style, tags:x.tags, defense_stats:x.defense_stats }))),

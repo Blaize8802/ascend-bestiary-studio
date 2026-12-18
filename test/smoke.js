@@ -177,6 +177,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   primePrompt.includes('"prime_example":false') && primeAttach.includes('"prime_example":false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
   const appearanceContract = w.ASCEND_DATA.creatures.every(c => typeof c.appearance === "string" && typeof c.image_prompt === "string" && typeof c.portrait_image_prompt === "string" && typeof c.detailed_image_prompt === "string") && w.ASCEND_DATA.schemas.creatures.items.required.includes("appearance") && ["image_prompt","portrait_image_prompt","detailed_image_prompt"].every(k => w.ASCEND_DATA.schemas.creatures.items.properties[k]?.type === "string");
   appearanceContract ? ok("all seed creatures and schema include factual Appearance and three independent artwork prompt fields") : fail("species visual prompt field contract missing");
+  w.ASCEND_DATA.schemas.creatures.items.properties.species_titles?.type === "array" && w.ASCEND_DATA.schemas.creatures.items.properties.species_titles.items?.type === "string"
+    ? ok("species epithets have an optional string-array field in the creature schema") : fail("species title field is missing from the creature schema");
   const appearancePrompt = w.__rearrangeTest.appearanceImagePrompt("Rotting Goblin");
   const appearanceKin = w.__rearrangeTest.relatedSpeciesForAppearance("Rotting Goblin");
   appearanceKin.length > 0 ? ok("appearance context includes related evolution kin") : fail("appearance kin comparison context missing");

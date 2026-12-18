@@ -375,6 +375,13 @@ window.ASCEND_DATA.schemas = {
       "description": "Per-species skill-tag proficiency levels and percentage modifiers. Grants stack additively across matching tags and evolution ancestry."
      }
     },
+    "species_titles": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Optional species-level epithets or descriptors. Separate from titles earned by individual specimens."
+    },
     "image_prompt": {
      "type": "string",
      "default": "",

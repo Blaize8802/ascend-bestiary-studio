@@ -2181,7 +2181,7 @@ function openSkillModal(existing = null) {
     </div>
     <div id="skEstimateStatus" class="hidden text-xs px-2.5 py-2 rounded bg-[#111827] border border-amber-400/20 text-slate-300"></div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-      <div><label class="block text-slate-400 mb-1">Skill Tags (comma-sep)${ollamaMiniBtnHtml("skTagsAi", "Suggest skill tags with Ollama")}</label><input id="skTags" type="text" value="${escapeHtml((sk.tags||[]).join(", "))}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
+      <div><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-slate-400">Skill Tags</label>${ollamaMiniBtnHtml("skTagsAi", "Suggest skill tags with Ollama")}</div><div id="skTagEditor" class="min-h-[38px] flex flex-wrap items-center gap-1.5 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] focus-within:border-amber-400/60"><div id="skTagChips" class="contents"></div><input id="skTagInput" type="text" autocomplete="off" placeholder="Add or search tags…" class="min-w-[110px] flex-1 bg-transparent outline-none text-slate-100 text-xs py-0.5" /></div><input id="skTags" type="hidden" value="${escapeHtml((sk.tags||[]).join(", "))}" /><div id="skTagSuggestions" class="hidden relative z-20"><div class="absolute left-0 right-0 mt-1 max-h-40 overflow-y-auto rounded-lg border border-[#34415e] bg-[#111827] shadow-xl p-1" role="listbox"></div></div><p class="text-[10px] text-slate-500 mt-1">Type to search existing tags. Press Enter or comma to add; select a suggestion or remove a chip with ×.</p></div>
       <div><label class="block text-slate-400 mb-1">Max Level</label><input id="skMaxLvl" type="number" min="1" value="${sk.max_level||5}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Milestone Upgrade</label><input id="skMilestone" type="text" value="${escapeHtml(sk.milestone_evolution?.evolves_to||"")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
@@ -2200,6 +2200,46 @@ function openSkillModal(existing = null) {
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSkill" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skill</button></div>
   `);
   ["skFlat", "skPct", "skStatus"].forEach(bindKeyValueEditor);
+  // Google Docs-style skill tags: committed chips, autocomplete, keyboard entry, and deduplication.
+  const tagInput = loader.$("skTagInput"), tagChips = loader.$("skTagChips"), tagSuggestions = loader.$("skTagSuggestions"), tagSuggestionList = tagSuggestions.querySelector("[role=listbox]"), tagHidden = loader.$("skTags");
+  let skillTags = [...new Set((sk.tags || []).map(x => String(x).trim()).filter(Boolean))], activeTagSuggestion = -1;
+  const knownSkillTags = () => [...new Set([...state.skills.flatMap(x => Array.isArray(x.tags) ? x.tags : []), ...Object.keys(state.trainingDefs?.skill_tags || {})])].sort((x,y)=>x.localeCompare(y));
+  const syncSkillTags = () => { tagHidden.value = skillTags.join(", "); };
+  function renderSkillTagChips() {
+    tagChips.innerHTML = skillTags.map((tag,i) => `<span class="inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-500/10 text-amber-100 pl-2 pr-1 py-1 text-[11px]" data-skill-tag="${escapeHtml(tag)}"><span>${escapeHtml(tag)}</span><button type="button" class="rounded px-1 text-amber-200/70 hover:text-white hover:bg-amber-400/20" data-remove-skill-tag="${i}" aria-label="Remove ${escapeHtml(tag)}" title="Remove tag">×</button></span>`).join("");
+    syncSkillTags();
+  }
+  function setSkillTagsFromText(value) {
+    skillTags = [...new Map(String(value || "").split(",").map(x=>x.trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
+    renderSkillTagChips();
+  }
+  function addSkillTag(value) {
+    const tag = String(value || "").trim().replace(/,+$/,"").trim();
+    if (!tag) return;
+    if (!skillTags.some(x=>x.toLowerCase()===tag.toLowerCase())) skillTags.push(tag);
+    tagInput.value = ""; activeTagSuggestion = -1; renderSkillTagChips(); renderSkillTagSuggestions();
+  }
+  function renderSkillTagSuggestions() {
+    const query = tagInput.value.trim().toLowerCase();
+    const matches = knownSkillTags().filter(x=>!skillTags.some(y=>y.toLowerCase()===x.toLowerCase()) && (!query || x.toLowerCase().includes(query))).slice(0,10);
+    if (!query || !matches.length) { tagSuggestions.classList.add("hidden"); tagSuggestionList.innerHTML=""; activeTagSuggestion=-1; return; }
+    tagSuggestionList.innerHTML = matches.map((x,i)=>`<button type="button" role="option" aria-selected="${i===activeTagSuggestion}" data-skill-tag-option="${i}" class="w-full text-left px-2.5 py-1.5 rounded text-xs ${i===activeTagSuggestion?"bg-amber-500/20 text-amber-100":"text-slate-300 hover:bg-[#202b40]"}">${escapeHtml(x)}</button>`).join("");
+    tagSuggestions.classList.remove("hidden");
+  }
+  tagInput.addEventListener("input",()=>{activeTagSuggestion=-1;renderSkillTagSuggestions();});
+  tagInput.addEventListener("keydown",e=>{
+    const options=[...tagSuggestionList.querySelectorAll("[data-skill-tag-option]")];
+    if(e.key==="ArrowDown" && options.length){e.preventDefault();activeTagSuggestion=(activeTagSuggestion+1)%options.length;renderSkillTagSuggestions();}
+    else if(e.key==="ArrowUp" && options.length){e.preventDefault();activeTagSuggestion=(activeTagSuggestion<=0?options.length-1:activeTagSuggestion-1);renderSkillTagSuggestions();}
+    else if(e.key==="Enter" || e.key===","){e.preventDefault();addSkillTag(options[activeTagSuggestion]?.textContent || tagInput.value);}
+    else if(e.key==="Backspace" && !tagInput.value && skillTags.length){skillTags.pop();renderSkillTagChips();}
+    else if(e.key==="Escape"){tagSuggestions.classList.add("hidden");activeTagSuggestion=-1;}
+  });
+  tagSuggestionList.addEventListener("mousedown",e=>{const option=e.target.closest("[data-skill-tag-option]");if(option){e.preventDefault();addSkillTag(option.textContent);tagInput.focus();}});
+  tagChips.addEventListener("click",e=>{const remove=e.target.closest("[data-remove-skill-tag]");if(remove){skillTags.splice(Number(remove.dataset.removeSkillTag),1);renderSkillTagChips();tagInput.focus();}});
+  tagHidden.addEventListener("input",()=>setSkillTagsFromText(tagHidden.value));
+  document.addEventListener("click",e=>{if(!loader.$("skTagEditor")?.contains(e.target) && !tagSuggestions.contains(e.target))tagSuggestions.classList.add("hidden");},{once:true});
+  renderSkillTagChips();
   function syncActVisibility() {
     const a = loader.$("skAct").value;
     loader.$("skActionWrap").classList.toggle("hidden", a === "Passive");
@@ -2220,7 +2260,7 @@ function openSkillModal(existing = null) {
       const act = loader.$("skAct").value;
       const original = { ...JSON.parse(JSON.stringify(sk)), skill_id:isNew ? loader.$("skName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id, name:loader.$("skName").value.trim(), activation:act, learning_rank:loader.$("skRank").value, danger_rank:loader.$("skDangerRank").value, tags:loader.$("skTags").value.split(",").map(x=>x.trim()).filter(Boolean), max_level:Number(loader.$("skMaxLvl").value)||5, milestone_evolution:loader.$("skMilestone").value.trim()?{at_level:Number(loader.$("skMaxLvl").value)||5,evolves_to:loader.$("skMilestone").value.trim()}:null, effort_trigger:loader.$("skTrigger").value.trim(), effect:loader.$("skEffect").value.trim(), damage_types:act==="Passive"?[]:loader.$("skDmgTypes").value.split(",").map(x=>x.trim()).filter(Boolean), base_power:act==="Passive"?0:Number(loader.$("skPower").value)||0, cost:act==="Passive"?"None (Passive)":loader.$("skCost").value.trim(), status_buildup:readKeyValueEditor("skStatus", { nonNegative: true }), stat_buffs:{flat:readKeyValueEditor("skFlat"),percent:readKeyValueEditor("skPct")} };
       const estimate = await draftCatalogEstimate("skill", original); const r = estimate.record;
-      loader.$("skDangerRank").value=r.danger_rank; loader.$("skTags").value=(r.tags||[]).join(", "); loader.$("skMaxLvl").value=r.max_level; loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); loader.$("skPower").value=r.base_power; loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; fillKeyValueEditor("skFlat", r.stat_buffs?.flat || {}); fillKeyValueEditor("skPct", r.stat_buffs?.percent || {}); fillKeyValueEditor("skStatus", r.status_buildup || {});
+      loader.$("skDangerRank").value=r.danger_rank; setSkillTagsFromText((r.tags||[]).join(", ")); loader.$("skMaxLvl").value=r.max_level; loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); loader.$("skPower").value=r.base_power; loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; fillKeyValueEditor("skFlat", r.stat_buffs?.flat || {}); fillKeyValueEditor("skPct", r.stat_buffs?.percent || {}); fillKeyValueEditor("skStatus", r.status_buildup || {});
       syncActVisibility(); panel.innerHTML=`<b class="text-amber-200">AI estimate: ${escapeHtml(r.danger_rank)}</b> · ${escapeHtml(estimate.confidence)} confidence · compared with ${estimate.peers.length} peers.<p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale||"No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Fields are filled for review only. Save Skill when satisfied.</p>`;
       showToast("Skill estimate filled for review; nothing has been saved yet.", "success");
     } catch(err) { panel.textContent="AI estimate failed: "+(err.message||err); }

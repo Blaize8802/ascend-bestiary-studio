@@ -190,6 +190,23 @@ function registerPromptHistory(type, species, promptText, outputText, context, s
   saveStateLocal();
   return item;
 }
+
+function diffPromptVersions(savedText,currentText) {
+  const saved=String(savedText||"").split("\n"), current=String(currentText||"").split("\n");
+  if(saved.length*current.length>90000) return "SAVED VERSION:\n"+saved.join("\n")+"\n\nCURRENT VERSION:\n"+current.join("\n");
+  const dp=Array.from({length:saved.length+1},()=>new Uint16Array(current.length+1));
+  for(let i=saved.length-1;i>=0;i--) for(let j=current.length-1;j>=0;j--)
+    dp[i][j]=saved[i]===current[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const out=["  Shared lines are prefixed with two spaces; - marks removed lines; + marks added lines."];
+  let i=0,j=0;
+  while(i<saved.length||j<current.length) {
+    if(i<saved.length&&j<current.length&&saved[i]===current[j]) {out.push("  "+saved[i]);i++;j++;}
+    else if(i<saved.length&&(j>=current.length||dp[i+1][j]>=dp[i][j+1])) out.push("- "+saved[i++]);
+    else out.push("+ "+current[j++]);
+  }
+  return out.join("\n");
+}
+
 function promptHistoryFor(type, species) {
   return (state.promptContextHistory || []).filter(item => item.type === type && item.species === species).slice(0,20);
 }
@@ -208,6 +225,10 @@ function promptDataWarnings(c, type) {
   if (missingMention.length) warnings.push("Selected for explicit mention but no source value exists: " + missingMention.join(", ") + ".");
   const kin = relatedSpeciesForAppearance(c,4);
   if (kin.some(x=>x.appearance) && c?.appearance && kin.some(x=>String(x.appearance).trim() !== String(c.appearance).trim())) warnings.push("Evolutionary kin have different Appearance descriptions. Use the target species' own Appearance as the anatomy authority; never copy a kin-only trait.");
+  const reviewedAt = Date.parse(c?.prompt_context_reviewed_at || "");
+  const reviewAgeDays = Number.isFinite(reviewedAt) ? Math.floor((Date.now()-reviewedAt)/86400000) : null;
+  if (reviewAgeDays === null) warnings.push("Source data has not been marked reviewed; verify the current fields before relying on this prompt.");
+  else if (reviewAgeDays > 180) warnings.push("Source data was last reviewed " + reviewAgeDays + " days ago; re-check for outdated values.");
   return warnings;
 }
 function promptTextForType(type,c) {
@@ -3365,7 +3386,7 @@ function promptContextPanelHtml(type,creature,scope){
   '<p data-context-summary class="text-[10px] text-slate-300"></p><p data-excluded class="text-[10px] text-rose-200"></p><input type="search" data-context-search class="w-full px-2.5 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Search aspects…">'+content+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Add custom aspect</div><div class="flex flex-wrap gap-1"><input data-custom-name class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aspect name"><input data-custom-aliases class="min-w-0 flex-1 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Aliases (comma-separated)"><button type="button" data-custom-add class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Add</button></div><p class="text-[9px] text-slate-500">Aliases accept older field names for the same value.</p></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Batch apply to species</div><textarea data-batch-names rows="2" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]" placeholder="Comma or line-separated species names"></textarea><div class="flex gap-1"><button type="button" data-batch-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Preview & validate</button><button type="button" data-batch-apply disabled class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Apply all</button></div><p data-batch-result class="text-[10px] text-slate-400"></p></div>'+
-  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Exact generator preview</span><button type="button" data-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Refresh</button></div><p data-warnings class="text-[10px] text-amber-200"></p><pre data-preview-text class="hidden max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
+  '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Exact generator preview</span><button type="button" data-preview class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Refresh</button></div><p data-warnings class="text-[10px] text-amber-200"></p><button type="button" data-mark-reviewed class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Mark source data reviewed today</button><pre data-preview-text class="hidden max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="flex justify-between"><span class="text-[10px]">Generation history</span><select data-history class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[10px]"></select></div><div class="flex gap-1"><button type="button" data-history-compare class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Compare</button><button type="button" data-history-restore class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Restore output + settings</button></div><pre data-history-diff class="hidden max-h-40 overflow-auto whitespace-pre-wrap break-words text-[9px] text-slate-300 bg-[#0b0d12] p-2 rounded"></pre></div>'+
   '<div class="rounded border border-[#2f3b56] p-2 space-y-1"><div class="text-[10px]">Separate profile export / import</div><textarea data-profile-json rows="3" class="w-full px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[9px]" placeholder="Exported profile JSON or paste a package to import"></textarea><div class="flex gap-1 flex-wrap"><button type="button" data-export class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Export JSON</button><button type="button" data-download class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Download</button><button type="button" data-import class="px-2 py-1 rounded border border-amber-400/30 text-amber-100 text-[10px]">Import JSON</button></div></div>'+
   '<div class="flex justify-end"><button type="button" data-context-reset class="px-2 py-1 rounded border border-[#2f3b56] text-slate-300 text-[10px]">Reset this prompt defaults</button></div></div>';
@@ -3385,6 +3406,7 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
     panel.querySelectorAll("[data-aspect-mode]").forEach(sel=>sel.addEventListener("change",()=>{const k=sel.dataset.aspectMode;if(scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=state.promptSpeciesOverrides[sp()][type]||{};state.promptSpeciesOverrides[sp()][type][k]=sel.value;}else state.promptAspectSettings[type][k]=sel.value;saveStateLocal();summary();}));
     panel.querySelectorAll("[data-aspect-reset]").forEach(btn=>btn.addEventListener("click",()=>{const k=btn.dataset.aspectReset;if(scope==="species"){const m=state.promptSpeciesOverrides[sp()]?.[type];if(m)delete m[k];}else state.promptAspectSettings[type][k]=PROMPT_CONTEXT_DEFAULTS[type]?.[k]||"ignore";refresh();saveStateLocal();}));
     panel.querySelectorAll("[data-custom-value]").forEach(input=>input.addEventListener("change",()=>{creature.prompt_context_custom=creature.prompt_context_custom||{};creature.prompt_context_custom[input.dataset.customValue]=input.value.trim();saveStateLocal();}));
+    panel.querySelector("[data-mark-reviewed]").addEventListener("click",()=>{const record=getCreature(sp());if(!record){showToast("Species record not found.","error");return;}record.prompt_context_reviewed_at=new Date().toISOString();saveStateLocal();refresh();showToast(sp()+" source data marked reviewed.","success");});
     panel.querySelector("[data-source-priority]").addEventListener("change",e=>{state.promptSourcePriority[type]=e.target.value;saveStateLocal();});
     panel.querySelector("[data-prof-scope]").addEventListener("change",e=>{state.promptProficiencyScope[type]=e.target.value;saveStateLocal();});
     panel.querySelector("[data-context-search]").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();panel.querySelectorAll("[data-aspect-row]").forEach(r=>r.style.display=!q||r.textContent.toLowerCase().includes(q)?"":"none");panel.querySelectorAll("details").forEach(g=>g.style.display=[...g.querySelectorAll("[data-aspect-row]")].some(r=>r.style.display!=="none")?"":"none");});
@@ -3399,7 +3421,7 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
     panel.querySelector("[data-batch-preview]").addEventListener("click",()=>{batch=[...new Set(panel.querySelector("[data-batch-names]").value.split(/[,\n]/).map(x=>x.trim()).filter(Boolean))];const missing=batch.filter(x=>!getCreature(x));panel.querySelector("[data-batch-result]").textContent=(batch.length-missing.length)+" found; "+missing.length+" missing. "+(missing.length?"Correct names before applying.":"Ready to apply.");panel.querySelector("[data-batch-apply]").disabled=!batch.length||missing.length>0;});
     panel.querySelector("[data-batch-apply]").addEventListener("click",()=>{if(!batch.length||batch.some(x=>!getCreature(x))){showToast("Preview and validate the batch first.","warn");return;}const current=cfg();batch.forEach(name=>{state.promptSpeciesOverrides[name]=state.promptSpeciesOverrides[name]||{};state.promptSpeciesOverrides[name][type]=Object.assign({},current);});saveStateLocal();panel.querySelector("[data-batch-result]").textContent="Applied settings to "+batch.length+" species.";panel.querySelector("[data-batch-apply]").disabled=true;});
     panel.querySelector("[data-preview]").addEventListener("click",()=>{const c=ctx(),payload={prompt:promptTextForType(type,c),context:promptContextData(c,type),source_priority:state.promptSourcePriority[type],proficiency_scope:state.promptProficiencyScope[type]||"inherited"};const pre=panel.querySelector("[data-preview-text]");pre.textContent=JSON.stringify(payload,null,2);pre.classList.remove("hidden");});
-    panel.querySelector("[data-history-compare]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value);if(!h){showToast("No generated version available.","info");return;}const pre=panel.querySelector("[data-history-diff]");pre.textContent="SAVED VERSION:\n"+h.output+"\n\nCURRENT EDITOR VALUE:\n"+(loader.$(fieldId)?.value||"");pre.classList.remove("hidden");});
+    panel.querySelector("[data-history-compare]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value);if(!h){showToast("No generated version available.","info");return;}const pre=panel.querySelector("[data-history-diff]");pre.textContent=diffPromptVersions(h.output,loader.$(fieldId)?.value||"");pre.classList.remove("hidden");});
     panel.querySelector("[data-history-restore]").addEventListener("click",()=>{const h=promptHistoryFor(type,sp()).find(x=>x.id===panel.querySelector("[data-history]").value),field=loader.$(fieldId);if(!h||!field){showToast("No restorable output selected.","warn");return;}field.value=h.output;if(h.setting_scope==="species"){state.promptSpeciesOverrides[sp()]=state.promptSpeciesOverrides[sp()]||{};state.promptSpeciesOverrides[sp()][type]=Object.assign({},h.settings);}else state.promptAspectSettings[type]=Object.assign({},h.settings);state.promptSourcePriority[type]=h.source_priority||"target_species";state.promptProficiencyScope[type]=h.proficiency_scope||"inherited";refresh();saveStateLocal();showToast("Output and context restored in editor. Save the species entry to persist the text.","success");});
     panel.querySelector("[data-export]").addEventListener("click",()=>panel.querySelector("[data-profile-json]").value=JSON.stringify(promptProfileExportObject(),null,2));
     panel.querySelector("[data-download]").addEventListener("click",downloadPromptContextJson);
@@ -9149,6 +9171,7 @@ window.__rearrangeTest = {
   setPromptCustomValueForTest: (species,key,value) => { const c=getCreature(species); if(c){c.prompt_context_custom=c.prompt_context_custom||{};c.prompt_context_custom[key]=value;} },
   setSpeciesTitlesForTest: (species,titles) => { const c=getCreature(species); if(c)c.species_titles=Array.isArray(titles)?titles.slice():[]; },
   promptDataWarningsForTest: (species,type) => promptDataWarnings(getCreature(species),type),
+  setPromptReviewDateForTest: (species,value) => { const c=getCreature(species); if(c)c.prompt_context_reviewed_at=value; },
   getPromptAspectSettings: () => cloneDeep(state.promptAspectSettings),
   setPromptAspectModeForTest: (type, aspect, mode) => { if (state.promptAspectSettings?.[type] && PROMPT_CONTEXT_ASPECTS.some(item => item.key === aspect) && PROMPT_CONTEXT_MODES.some(item => item.value === mode)) state.promptAspectSettings[type][aspect] = mode; },
   promptContextDataForTest: (species, type) => promptContextData(getCreature(species), type),

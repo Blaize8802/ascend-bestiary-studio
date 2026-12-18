@@ -232,6 +232,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   mentionedRankContext.explicitly_mention.danger_rank
     ? ok("Mention mode places the selected aspect in the explicit context bucket") : fail("Mention mode did not create explicit context");
   w.__rearrangeTest.setPromptAspectModeForTest("full", "danger_rank", "influence");
+  const unreviewedWarnings=w.__rearrangeTest.promptDataWarningsForTest("Rotting Goblin","full");
+  unreviewedWarnings.some(x=>x.includes("has not been marked reviewed"))
+    ? ok("prompt data warnings flag species without a source-review date") : fail("unreviewed source freshness warning missing");
+  w.__rearrangeTest.setPromptReviewDateForTest("Rotting Goblin",new Date().toISOString());
+  !w.__rearrangeTest.promptDataWarningsForTest("Rotting Goblin","full").some(x=>x.includes("has not been marked reviewed"))
+    ? ok("marking source data reviewed clears the freshness warning") : fail("source-review date failed to clear the freshness warning");
   const bioPrompt = w.__rearrangeTest.speciesBioPrompt("Rotting Goblin");
   bioPrompt.includes("140-190 words") && bioPrompt.includes("natural-history") && bioPrompt.includes("habitat") ? ok("Species Bio generator requests longer natural history") : fail("Species Bio prompt contract incomplete");
   const fullArtPrompt = w.__rearrangeTest.artworkPromptPrompt("Rotting Goblin","full");
@@ -1329,8 +1335,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const promptPanel = d.getElementById("ecFullArtworkContextPanel");
       const rankControl = promptPanel.querySelector('[data-aspect-mode="danger_rank"]');
       const profiles = promptPanel.querySelector("[data-profile-select]");
+      const reviewButton = promptPanel.querySelector("[data-mark-reviewed]");
       const batchInput = promptPanel.querySelector("[data-batch-names]");
-      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank") && profiles?.options.length >= 6
+      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank") && profiles?.options.length >= 6 && reviewButton
         ? ok("prompt context panel exposes grouped aspects and built-in profiles")
         : fail("prompt aspect settings panel missing recommended defaults or profiles");
       batchInput.value = "Goblin, Species That Does Not Exist";

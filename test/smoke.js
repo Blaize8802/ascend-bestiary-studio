@@ -235,7 +235,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // Map is portalled out of the scrolling header so the dropdown cannot be clipped by the web.
   $("btnMapMenu").click(); await sleep(20);
   const mapPanel = $("mapMenuPanel");
-  mapPanel?.parentElement === d.body &&
+  mapPanel?.parentElement === d.documentElement &&
     mapPanel.classList.contains("hdr-menu-portal") &&
     !mapPanel.classList.contains("hidden") &&
     mapPanel.style.position === "fixed" &&

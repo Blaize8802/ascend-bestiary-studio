@@ -399,7 +399,7 @@ function nearestDefensePeers(creature, limit = 4) {
 function parseDefenseStatsEstimate(raw, expectedKeys) {
   let value = raw;
   if (typeof raw === "string") {
-    const clean = raw.replace(/^\`\`\`[a-z]*\\s*/i, "").replace(/\\s*\`\`\`$/, "").trim();
+    const clean = raw.replace(/^(?:```[a-z]*\\s*)/i, "").replace(/\\s*```$/, "").trim();
     try { value = JSON.parse(clean); } catch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); if (!m) throw new Error("Model did not return a defense_stats JSON object"); value = JSON.parse(m[0]); }
   }
   const proposed = value?.defense_stats && typeof value.defense_stats === "object" ? value.defense_stats : value;

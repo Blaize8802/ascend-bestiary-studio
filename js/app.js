@@ -2053,6 +2053,7 @@ function openSkillModal(existing = null) {
     <div class="text-xs"><label class="block text-slate-400 mb-1">Effect${ollamaMiniBtnHtml("skEffectAi", "Write skill effect with Ollama")}</label><textarea id="skEffect" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(sk.effect)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveSkill" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Skill</button></div>
   `);
+  ["skFlat", "skPct", "skStatus"].forEach(bindKeyValueEditor);
   function syncActVisibility() {
     const a = loader.$("skAct").value;
     loader.$("skActionWrap").classList.toggle("hidden", a === "Passive");
@@ -2071,9 +2072,9 @@ function openSkillModal(existing = null) {
     b.disabled = true; b.textContent = "Estimating…"; panel.classList.remove("hidden"); panel.textContent = "Comparing with the three nearest catalogue skills…";
     try {
       const act = loader.$("skAct").value;
-      const original = { ...JSON.parse(JSON.stringify(sk)), skill_id:isNew ? loader.$("skName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id, name:loader.$("skName").value.trim(), activation:act, learning_rank:loader.$("skRank").value, danger_rank:loader.$("skDangerRank").value, tags:loader.$("skTags").value.split(",").map(x=>x.trim()).filter(Boolean), max_level:Number(loader.$("skMaxLvl").value)||5, milestone_evolution:loader.$("skMilestone").value.trim()?{at_level:Number(loader.$("skMaxLvl").value)||5,evolves_to:loader.$("skMilestone").value.trim()}:null, effort_trigger:loader.$("skTrigger").value.trim(), effect:loader.$("skEffect").value.trim(), damage_types:act==="Passive"?[]:loader.$("skDmgTypes").value.split(",").map(x=>x.trim()).filter(Boolean), base_power:act==="Passive"?0:Number(loader.$("skPower").value)||0, cost:act==="Passive"?"None (Passive)":loader.$("skCost").value.trim(), status_buildup:JSON.parse(loader.$("skStatus").value||"{}"), stat_buffs:{flat:JSON.parse(loader.$("skFlat").value||"{}"),percent:JSON.parse(loader.$("skPct").value||"{}")} };
+      const original = { ...JSON.parse(JSON.stringify(sk)), skill_id:isNew ? loader.$("skName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id, name:loader.$("skName").value.trim(), activation:act, learning_rank:loader.$("skRank").value, danger_rank:loader.$("skDangerRank").value, tags:loader.$("skTags").value.split(",").map(x=>x.trim()).filter(Boolean), max_level:Number(loader.$("skMaxLvl").value)||5, milestone_evolution:loader.$("skMilestone").value.trim()?{at_level:Number(loader.$("skMaxLvl").value)||5,evolves_to:loader.$("skMilestone").value.trim()}:null, effort_trigger:loader.$("skTrigger").value.trim(), effect:loader.$("skEffect").value.trim(), damage_types:act==="Passive"?[]:loader.$("skDmgTypes").value.split(",").map(x=>x.trim()).filter(Boolean), base_power:act==="Passive"?0:Number(loader.$("skPower").value)||0, cost:act==="Passive"?"None (Passive)":loader.$("skCost").value.trim(), status_buildup:readKeyValueEditor("skStatus", { nonNegative: true }), stat_buffs:{flat:readKeyValueEditor("skFlat"),percent:readKeyValueEditor("skPct")} };
       const estimate = await draftCatalogEstimate("skill", original); const r = estimate.record;
-      loader.$("skDangerRank").value=r.danger_rank; loader.$("skTags").value=(r.tags||[]).join(", "); loader.$("skMaxLvl").value=r.max_level; loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); loader.$("skPower").value=r.base_power; loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; loader.$("skFlat").value=JSON.stringify(r.stat_buffs?.flat||{}); loader.$("skPct").value=JSON.stringify(r.stat_buffs?.percent||{}); loader.$("skStatus").value=JSON.stringify(r.status_buildup||{});
+      loader.$("skDangerRank").value=r.danger_rank; loader.$("skTags").value=(r.tags||[]).join(", "); loader.$("skMaxLvl").value=r.max_level; loader.$("skMilestone").value=r.milestone_evolution?.evolves_to||""; loader.$("skDmgTypes").value=(r.damage_types||[]).join(", "); loader.$("skPower").value=r.base_power; loader.$("skCost").value=r.cost; loader.$("skTrigger").value=r.effort_trigger||""; loader.$("skEffect").value=r.effect||""; fillKeyValueEditor("skFlat", r.stat_buffs?.flat || {}); fillKeyValueEditor("skPct", r.stat_buffs?.percent || {}); fillKeyValueEditor("skStatus", r.status_buildup || {});
       syncActVisibility(); panel.innerHTML=`<b class="text-amber-200">AI estimate: ${escapeHtml(r.danger_rank)}</b> · ${escapeHtml(estimate.confidence)} confidence · compared with ${estimate.peers.length} peers.<p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale||"No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Fields are filled for review only. Save Skill when satisfied.</p>`;
       showToast("Skill estimate filled for review; nothing has been saved yet.", "success");
     } catch(err) { panel.textContent="AI estimate failed: "+(err.message||err); }
@@ -2083,8 +2084,9 @@ function openSkillModal(existing = null) {
     const name = loader.$("skName").value.trim(); if (!name) { showToast("Enter a skill name.", "warn"); return; }
     try {
       const act = loader.$("skAct").value;
-      const flat = act === "Active" ? {} : JSON.parse(loader.$("skFlat").value || "{}");
-      const percent = act === "Active" ? {} : JSON.parse(loader.$("skPct").value || "{}");
+      const flat = act === "Active" ? {} : readKeyValueEditor("skFlat");
+      const percent = act === "Active" ? {} : readKeyValueEditor("skPct");
+      const statusBuildup = readKeyValueEditor("skStatus", { nonNegative: true });
       const maxLvl = Number(loader.$("skMaxLvl").value) || 5, ms = loader.$("skMilestone").value.trim();
       const id = isNew ? name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id;
       pushUndoSnapshot(isNew ? "New Skill" : "Edit Skill");
@@ -2098,11 +2100,11 @@ function openSkillModal(existing = null) {
         damage_types: act === "Passive" ? [] : loader.$("skDmgTypes").value.split(",").map(s=>s.trim()).filter(Boolean),
         base_power: act === "Passive" ? 0 : Number(loader.$("skPower").value) || 0,
         cost: act === "Passive" ? "None (Passive)" : loader.$("skCost").value.trim(),
-        status_buildup: JSON.parse(loader.$("skStatus").value || "{}"), stat_buffs: { flat, percent }
+        status_buildup: statusBuildup, stat_buffs: { flat, percent }
       };
       if (isNew) state.skills.push(updated); else Object.assign(sk, updated);
       state.selectedSkillId = id; saveStateLocal(); closeModal(); renderAll(); showToast(`Saved skill "${name}".`, "success");
-    } catch (err) { showToast("Invalid JSON in Stat Buffs.", "error"); }
+    } catch (err) { showToast(err.message || "Review the skill bonus values.", "error"); }
   });
 }
 
@@ -2130,15 +2132,16 @@ function openEquipModal(existing = null) {
     <div class="text-xs"><label class="block text-slate-400 mb-1">Notes${ollamaMiniBtnHtml("eqNotesAi", "Write item notes with Ollama")}</label><textarea id="eqNotes" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(eq.notes)}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveEquip" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Item</button></div>
   `);
+  ["eqDef", "eqEle", "eqStatus"].forEach(bindKeyValueEditor);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("eqNameAi", "eqName", () => `Invent ONE short evocative equipment item name (2-4 words) for a creature bestiary item in slot "${loader.$("eqSlot").value}" with damage types "${loader.$("eqDmg").value}". Reply with the name only as text.`);
-  bindOllamaField("eqNotesAi", "eqNotes", () => `Write concise bestiary equipment notes (1-2 sentences, practical + flavorful) for item "${loader.$("eqName").value.trim()}", slot "${loader.$("eqSlot").value}", damage types "${loader.$("eqDmg").value}", physical damage ${loader.$("eqPhy").value}, defense bonuses "${loader.$("eqDef").value.slice(0,120)}".`);
+  bindOllamaField("eqNotesAi", "eqNotes", () => `Write concise bestiary equipment notes (1-2 sentences, practical + flavorful) for item "${loader.$("eqName").value.trim()}", slot "${loader.$("eqSlot").value}", damage types "${loader.$("eqDmg").value}", physical damage ${loader.$("eqPhy").value}, defense bonuses "${JSON.stringify(readKeyValueEditor("eqDef"))}".`);
   loader.$("btnEquipPowerEstimate").addEventListener("click", async () => {
     const b=loader.$("btnEquipPowerEstimate"), panel=loader.$("eqEstimateStatus"); b.disabled=true; b.textContent="Estimating…"; panel.classList.remove("hidden"); panel.textContent="Comparing with the three nearest catalogue items…";
     try {
-      const original={...JSON.parse(JSON.stringify(eq)),equip_id:isNew?loader.$("eqName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"):eq.equip_id,name:loader.$("eqName").value.trim(),slot:loader.$("eqSlot").value,danger_rank:loader.$("eqDangerRank").value,damage_types:loader.$("eqDmg").value.split(",").map(x=>x.trim()).filter(Boolean),physical_damage:Number(loader.$("eqPhy").value)||0,defense_bonuses:JSON.parse(loader.$("eqDef").value||"{}"),elemental_damage:JSON.parse(loader.$("eqEle").value||"{}"),status_buildup:JSON.parse(loader.$("eqStatus").value||"{}"),notes:loader.$("eqNotes").value.trim()};
+      const original={...JSON.parse(JSON.stringify(eq)),equip_id:isNew?loader.$("eqName").value.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_"):eq.equip_id,name:loader.$("eqName").value.trim(),slot:loader.$("eqSlot").value,danger_rank:loader.$("eqDangerRank").value,damage_types:loader.$("eqDmg").value.split(",").map(x=>x.trim()).filter(Boolean),physical_damage:Number(loader.$("eqPhy").value)||0,defense_bonuses:readKeyValueEditor("eqDef"),elemental_damage:readKeyValueEditor("eqEle", { nonNegative: true }),status_buildup:readKeyValueEditor("eqStatus", { nonNegative: true }),notes:loader.$("eqNotes").value.trim()};
       const estimate=await draftCatalogEstimate("equipment",original); const r=estimate.record;
-      loader.$("eqDangerRank").value=r.danger_rank; loader.$("eqDmg").value=(r.damage_types||[]).join(", "); loader.$("eqPhy").value=r.physical_damage; loader.$("eqDef").value=JSON.stringify(r.defense_bonuses||{}); loader.$("eqEle").value=JSON.stringify(r.elemental_damage||{}); loader.$("eqStatus").value=JSON.stringify(r.status_buildup||{}); loader.$("eqNotes").value=r.notes||"";
+      loader.$("eqDangerRank").value=r.danger_rank; loader.$("eqDmg").value=(r.damage_types||[]).join(", "); loader.$("eqPhy").value=r.physical_damage; fillKeyValueEditor("eqDef", r.defense_bonuses || {}); fillKeyValueEditor("eqEle", r.elemental_damage || {}); fillKeyValueEditor("eqStatus", r.status_buildup || {}); loader.$("eqNotes").value=r.notes||"";
       panel.innerHTML=`<b class="text-amber-200">AI estimate: ${escapeHtml(r.danger_rank)}</b> · ${escapeHtml(estimate.confidence)} confidence · compared with ${estimate.peers.length} peers.<p class="mt-1 text-slate-400">${escapeHtml(estimate.rationale||"No rationale supplied.")}</p><p class="mt-1 text-[10px] text-slate-500">Fields are filled for review only. Save Item when satisfied.</p>`;
       showToast("Equipment estimate filled for review; nothing has been saved yet.", "success");
     } catch(err) { panel.textContent="AI estimate failed: "+(err.message||err); }
@@ -2147,13 +2150,13 @@ function openEquipModal(existing = null) {
   loader.$("btnSaveEquip").addEventListener("click", () => {
     const name = loader.$("eqName").value.trim(); if (!name) return;
     try {
-      const defB = JSON.parse(loader.$("eqDef").value || "{}"), eleD = JSON.parse(loader.$("eqEle").value || "{}"), statB = JSON.parse(loader.$("eqStatus").value || "{}");
+      const defB = readKeyValueEditor("eqDef"), eleD = readKeyValueEditor("eqEle", { nonNegative: true }), statB = readKeyValueEditor("eqStatus", { nonNegative: true });
       const id = isNew ? name.toLowerCase().replace(/[^a-z0-9]+/g,"_") : eq.equip_id;
       pushUndoSnapshot(isNew ? "New Equip" : "Edit Equip");
       const upd = { equip_id: id, name, slot: loader.$("eqSlot").value, danger_rank: loader.$("eqDangerRank").value, damage_types: loader.$("eqDmg").value.split(",").map(s=>s.trim()).filter(Boolean), physical_damage: Number(loader.$("eqPhy").value)||0, elemental_damage: eleD, status_buildup: statB, defense_bonuses: defB, notes: loader.$("eqNotes").value.trim() };
       if (isNew) state.equipment.push(upd); else Object.assign(eq, upd);
       state.selectedEquipId = id; saveStateLocal(); closeModal(); renderAll(); showToast(`Saved "${name}".`, "success");
-    } catch (e) { showToast("Invalid JSON in equipment bonus fields.", "error"); }
+    } catch (e) { showToast(e.message || "Review the equipment bonus values.", "error"); }
   });
 }
 

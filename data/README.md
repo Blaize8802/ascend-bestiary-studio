@@ -81,3 +81,8 @@ Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised
 *Maintaining this doc: update the dictionary whenever a field is added/renamed/removed; keep
 shape summaries in sync with migrations (`migrateDataset()` in `js/app.js` is the behavior
 authority). Changelog: 2025 — created (includes tool_use dictionary).*
+
+
+### Imported Stat & Ability Skills
+
+The catalogue includes 38 passive Stat & Ability Skills from the *So I'm a Spider, So What?* Stat & Ability Skills page. These records carry `source_group`, `source_tier` (1–3), `source_japanese_name`, and `source_url`. The source does not provide complete numeric bonus values or ASCEND balance values, so imported records keep empty `stat_buffs` and describe the documented effects in `effect`; do not infer exact values from tier. Their initial `danger_rank` is the neutral `F-Low` placeholder pending balance review.

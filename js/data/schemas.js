@@ -800,5 +800,172 @@ window.ASCEND_DATA.schemas = {
    }
   },
   "additionalProperties": false
+ },
+ "titles": {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ASCEND titles.json",
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "title_id",
+    "name",
+    "description",
+    "title_group",
+    "rarity",
+    "acquisition",
+    "granted_skill_ids",
+    "effects"
+   ],
+   "properties": {
+    "title_id": {
+     "type": "string",
+     "minLength": 1,
+     "pattern": "^[a-z0-9]+(?:_[a-z0-9]+)*$"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1
+    },
+    "description": {
+     "type": "string"
+    },
+    "title_group": {
+     "type": "string",
+     "minLength": 1
+    },
+    "rarity": {
+     "enum": [
+      "Common",
+      "Rare",
+      "Mythic",
+      "Fallen"
+     ]
+    },
+    "hidden": {
+     "type": "boolean"
+    },
+    "eligible_species": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "progression_group": {
+     "type": "string"
+    },
+    "progression_rank": {
+     "type": "number",
+     "minimum": 1
+    },
+    "acquisition": {
+     "type": "object",
+     "required": [
+      "logic",
+      "conditions"
+     ],
+     "properties": {
+      "logic": {
+       "enum": [
+        "all",
+        "any"
+       ]
+      },
+      "conditions": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "metric",
+         "operator",
+         "value"
+        ],
+        "properties": {
+         "metric": {
+          "enum": [
+           "monsters_killed",
+           "poison_uses",
+           "thread_uses",
+           "surprise_attacks",
+           "healing_actions",
+           "rescues",
+           "allies_protected",
+           "poison_ingestions",
+           "drakes_killed",
+           "species_kills"
+          ]
+         },
+         "operator": {
+          "enum": [
+           ">=",
+           ">",
+           "=",
+           "<=",
+           "<"
+          ]
+         },
+         "value": {
+          "type": "number",
+          "minimum": 0
+         },
+         "target_species": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "granted_skill_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "effects": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "type",
+       "target",
+       "value"
+      ],
+      "properties": {
+       "type": {
+        "enum": [
+         "stat_flat",
+         "stat_percent",
+         "damage_bonus_percent",
+         "resistance_bonus_percent",
+         "skill_power_percent"
+        ]
+       },
+       "target": {
+        "type": "string",
+        "minLength": 1
+       },
+       "value": {
+        "type": "number"
+       },
+       "trigger": {
+        "enum": [
+         "always",
+         "first_strike",
+         "vs_monsters"
+        ]
+       }
+      },
+      "additionalProperties": false
+     }
+    },
+    "balance_note": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  }
  }
 };

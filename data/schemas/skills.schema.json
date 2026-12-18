@@ -53,7 +53,8 @@
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "description": "Learning/acquisition requirement: the practice, study, training, experience, or innate condition needed to learn or unlock the skill. Not an activation condition, combat-use trigger, or effect trigger."
       },
       "prerequisites": {
         "type": "array",

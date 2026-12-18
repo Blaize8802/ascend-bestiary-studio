@@ -1239,9 +1239,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   cappedSkillLevel === 2 ? ok("tag proficiency never raises a skill above its max level") : fail("tag proficiency exceeded max skill level: " + cappedSkillLevel);
 
   const inheritedTagLevel = w.__rearrangeTest.getInheritedSpeciesProficiencies("Goblin Archer").find(g => g.tag === "Racial")?.levels;
-  inheritedTagLevel === 1
-    ? ok("skill-tag proficiency is inherited through the evolution ancestry")
-    : fail("inherited Racial proficiency was not found on Goblin Archer: " + inheritedTagLevel);
+  inheritedTagLevel === 2
+    ? ok("skill-tag proficiency is inherited from its parent and retains the parent's current level")
+    : fail("inherited Racial proficiency did not retain the parent's current level: " + inheritedTagLevel);
 
   w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Racial", levels: 2 }]);
   const racialPassiveTotal = w.__rearrangeTest.computeCombinedStats("Goblin", { CON: 10 }, [{ skill_id: "adamant_carapace", level: 1 }]).CON.total;

@@ -92,6 +92,8 @@ eq("schema: missing required detected", R.validateAgainstSchema({}, schema).leng
 eq("schema: union type accepts null", R.validateAgainstSchema({ species: "x", tier: 1 }, { type: "object", properties: { climate: { type: ["object", "null"] } } }), []);
 eq("schema: matching pattern accepted", R.validateAgainstSchema({ rank: "SSS-High" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }), []);
 eq("schema: nonmatching pattern rejected", R.validateAgainstSchema({ rank: "SSS-X" }, { type: "object", properties: { rank: { type: "string", pattern: "^(SSS|SS)-(Low|Mid|High)$" } } }).length, 1);
+eq("schema: closed object accepts declared properties", R.validateAgainstSchema({ tags: {} }, { type: "object", properties: { tags: { type: "object" } }, additionalProperties: false }), []);
+eq("schema: closed object rejects unknown properties", R.validateAgainstSchema({ tags: {}, typo_tag: {} }, { type: "object", properties: { tags: { type: "object" } }, additionalProperties: false }).length, 1);
 eq("schema: creature legacy plus ranks accepted", R.validateAgainstSchema([{ danger_rank: "D+" }, { danger_rank: "C+" }, { danger_rank: "B+" }, { danger_rank: "SSS-Mid" }], { type: "array", items: { type: "object", properties: { danger_rank: { type: "string", pattern: "^(F|E|D\\+?|C\\+?|B\\+?|A|S|SS|SSS)(-(Low|Mid|High))?$" } } } }), []);
 
 // --- balanceReport

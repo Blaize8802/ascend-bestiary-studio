@@ -173,10 +173,12 @@ function buildSavePayload() {
   pushHistoryRing();
   payload.historyRing = state.historyRing;
   payload.schema = 3;
+  payload.saved_at = new Date().toISOString();
   payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
   return payload;
 }
 function setSaveIndicator(kind, message, detail = "") {
+  state.saveStatusKind = kind;
   const ind = loader.$("savedIndicator"), action = loader.$("btnSaveRecovery");
   const styles = {
     saved: "text-[10px] text-emerald-300",
@@ -209,7 +211,8 @@ function saveRecoveryPayload() {
 }
 function openSaveRecoveryModal() {
   const failed = !!state.saveError;
-  const message = state.saveError || "Your workspace is saved. Download a full JSON backup before clearing browser data or moving to another browser.";
+  const retryable = failed || state.saveStatusKind === "backup";
+  const message = state.saveError || "Your workspace is saved locally. The optional browser-database backup is unavailable; download a full JSON copy for portability.";
   openModal(failed ? "Save failed — recovery options" : "Workspace save status", `
     <div class="space-y-3 text-xs">
       <div class="${failed ? "bg-rose-500/10 border-rose-400/40 text-rose-100" : "bg-sky-500/10 border-sky-400/30 text-sky-100"} border rounded-lg p-3">
@@ -219,7 +222,7 @@ function openSaveRecoveryModal() {
       </div>
       <div class="flex flex-wrap justify-end gap-2">
         <button id="btnSaveRecoveryExport" class="px-3 py-1.5 rounded-lg border border-sky-400/40 bg-sky-500/10 text-sky-100">Download recovery JSON</button>
-        <button id="btnSaveRecoveryRetry" class="px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 text-amber-100" ${failed ? "" : "disabled"}>Retry save</button>
+        <button id="btnSaveRecoveryRetry" class="px-3 py-1.5 rounded-lg border border-amber-400/40 bg-amber-500/10 text-amber-100" ${retryable ? "" : "disabled"}>Retry save</button>
         <button id="btnSaveRecoveryClose" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300">Close</button>
       </div>
     </div>`);
@@ -243,9 +246,10 @@ function finishSave(revision, message, kind = "saved", detail = "") {
 function failSave(revision, localError, idbError) {
   if (revision !== state.saveRevision) return;
   state.dirty = true;
+  const firstFailure = !state.saveError;
   state.saveError = saveFailureMessage(localError, idbError);
   setSaveIndicator("error", "Save failed · Review", state.saveError);
-  showToast("Your latest changes could not be saved. Keep this tab open and download a recovery copy.", "error");
+  if (firstFailure) showToast("Your latest changes could not be saved. Keep this tab open and download a recovery copy.", "error");
 }
 function saveStateLocal() {
   if (state.demoMode) return;
@@ -7699,19 +7703,30 @@ function bindExtensionEvents() {
 
 // --- IndexedDB boot restore (localStorage empty only) ---
 function bootIdbRestore() {
-  let hadLocal = false;
-  try { hadLocal = !!localStorage.getItem("ascend_bestiary_v4"); } catch (e) {}
-  if (hadLocal) return;
+  let localSavedAt = 0, hadLocal = false;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    hadLocal = !!raw;
+    if (raw) {
+      const localPayload = JSON.parse(raw);
+      localSavedAt = Date.parse(localPayload.saved_at || "") || 0;
+    }
+  } catch (e) {}
   idbLoad(payload => {
-    if (payload && Array.isArray(payload.historyRing)) state.historyRing = payload.historyRing;
     if (!payload || !Array.isArray(payload.creatures) || !payload.creatures.length) { mergeImagesFromIdb(); return; }
+    const databaseSavedAt = Date.parse(payload.saved_at || "") || 0;
+    // Prefer localStorage unless IndexedDB has a provably newer, timestamped save.
+    // This also recovers from quota/security errors where an old local copy remains.
+    if (hadLocal && (!databaseSavedAt || databaseSavedAt <= localSavedAt)) { mergeImagesFromIdb(); return; }
+    if (Array.isArray(payload.historyRing)) state.historyRing = payload.historyRing;
     state.creatures = payload.creatures;
     if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
     if (Array.isArray(payload.skills)) state.skills = payload.skills;
     if (Array.isArray(payload.equipment)) state.equipment = payload.equipment;
     if (payload.nodePositions) state.nodePositions = payload.nodePositions;
     if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
-    renderAll(); setImportBaseline(); showToast("Restored autosave from IndexedDB.", "success");
+    renderAll(); setImportBaseline();
+    showToast(hadLocal ? "Recovered a newer autosave from the browser database." : "Restored autosave from IndexedDB.", "success");
     mergeImagesFromIdb();
   });
   mergeImagesFromIdb();

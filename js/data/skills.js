@@ -334,7 +334,8 @@ window.ASCEND_DATA.skills = [
   "skill_id": "crimson_bloodlust",
   "name": "Crimson Bloodlust",
   "tags": [
-   "Cursed",
+   "Magic",
+   "Curse",
    "Active"
   ],
   "activation": "Active",
@@ -370,7 +371,8 @@ window.ASCEND_DATA.skills = [
   "skill_id": "starvation_frenzy",
   "name": "Starvation Frenzy",
   "tags": [
-   "Cursed",
+   "Magic",
+   "Curse",
    "Passive"
   ],
   "activation": "Passive",
@@ -599,7 +601,7 @@ window.ASCEND_DATA.skills = [
   "skill_id": "necrotic_aura",
   "name": "Necrotic Aura",
   "tags": [
-   "Cursed",
+   "Curse",
    "Magic",
    "Passive"
   ],
@@ -672,7 +674,7 @@ window.ASCEND_DATA.skills = [
   "name": "Skill Mimicry",
   "tags": [
    "Magic",
-   "Cursed",
+   "Curse",
    "Active"
   ],
   "activation": "Active",
@@ -915,7 +917,7 @@ window.ASCEND_DATA.skills = [
   "name": "Apocalypse Edict",
   "tags": [
    "Magic",
-   "Cursed",
+   "Curse",
    "Active"
   ],
   "activation": "Active",

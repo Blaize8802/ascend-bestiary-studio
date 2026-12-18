@@ -72,7 +72,7 @@ function createDefaultPromptAspectSettings() {
   const settings = {};
   Object.keys(PROMPT_CONTEXT_TYPES).forEach(type => {
     settings[type] = {};
-    PROMPT_CONTEXT_ASPECTS.forEach(aspect => { settings[type][aspect.key] = "auto"; });
+    PROMPT_CONTEXT_ASPECTS.forEach(aspect => { settings[type][aspect.key] = "ignore"; });
     Object.assign(settings[type], PROMPT_CONTEXT_DEFAULTS[type] || {});
   });
   return settings;

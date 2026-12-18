@@ -187,6 +187,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const appearanceResult = await w.__rearrangeTest.draftAppearanceProfile("Rotting Goblin", [], async () => JSON.stringify({appearance:"A compact goblinoid with a broad ribcage, short forearms, mottled olive hide, asymmetrical ears, a sloped brow, and coarse ridges along the shoulders."}));
   appearanceResult.appearance.includes("broad ribcage") ? ok("Appearance parser validates the physical description only") : fail("appearance profile parser failed");
   const promptSettings = w.__rearrangeTest.getPromptAspectSettings();
+  const irrelevantAppearanceContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "appearance");
+  !irrelevantAppearanceContext.explicitly_mention.diet && !irrelevantAppearanceContext.influence_only.diet && !irrelevantAppearanceContext.automatic.diet && !irrelevantAppearanceContext.influence_only.behavior
+    ? ok("unconfigured aspects default to Ignore instead of silently entering prompt context") : fail("unconfigured prompt aspects were not safely excluded by default");
   const appearanceContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "appearance");
   const bioContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "bio");
   const fullContext = w.__rearrangeTest.promptContextDataForTest("Rotting Goblin", "full");

@@ -1075,7 +1075,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("evolution menus preserve comparator and range expressions on save")
     : fail("evolution requirement expressions were not preserved: " + JSON.stringify(editedPath?.requirements));
 
-  // species skills editor: open, search, assign a skill with level, apply, undo
+  // species skills editor: shared proficiency editor, decimals, sliders, modifiers, and undo
   const editSpBtn = d.getElementById("btnEditSpSkills");
   if (editSpBtn) {
     editSpBtn.click(); await sleep(40);
@@ -1108,26 +1108,48 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const targetId = target.dataset.skillId;
     target.querySelector(".sp-skill-check").checked = true;
     target.querySelector(".sp-skill-check").dispatchEvent(new w.Event("change", { bubbles: true }));
-    const lvl = target.querySelector(".sp-skill-lvl");
-    !lvl.disabled && lvl.value === "1" ? ok("level stepper enables when a skill is checked") : fail("level stepper broken");
-    lvl.value = "2";
-    const poisonousCheck = d.querySelector('.sp-prof-check[data-tag="Poisonous"]');
-    const poisonousLevel = d.querySelector('.sp-prof-level[data-tag="Poisonous"]');
+    const skillLevel = target.querySelector(".sp-skill-lvl");
+    !skillLevel.disabled && skillLevel.value === "1" ? ok("species skill level field enables when a skill is checked") : fail("species skill level field did not enable");
+    skillLevel.value = "2";
+
+    const poisonousRow = d.querySelector('[data-prof-tag-row][data-tag="Poisonous"]');
+    const poisonousCheck = poisonousRow?.querySelector(".sp-prof-check");
+    const poisonousLevel = poisonousRow?.querySelector('.sp-prof-number[data-prof-field="levels"]');
+    const poisonousSlider = poisonousRow?.querySelector('.sp-prof-range[data-prof-field="levels"]');
     const before = JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin"));
     const beforeGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
-    if (poisonousCheck && poisonousLevel) {
+    if (poisonousCheck && poisonousLevel && poisonousSlider) {
       poisonousCheck.checked = true;
       poisonousCheck.dispatchEvent(new w.Event("change", { bubbles: true }));
-      poisonousLevel.value = "2";
+      poisonousSlider.value = "2.25";
+      poisonousSlider.dispatchEvent(new w.Event("input", { bubbles: true }));
+      const sliderSync = poisonousLevel.value === "2.25";
+      poisonousLevel.value = "2.75";
+      poisonousLevel.dispatchEvent(new w.Event("input", { bubbles: true }));
+      const numberSync = poisonousSlider.value === "2.75";
+      const learning = poisonousRow.querySelector('.sp-prof-number[data-prof-field="learning_bonus_percent"]');
+      const cost = poisonousRow.querySelector('.sp-prof-number[data-prof-field="resource_cost_percent"]');
+      const power = poisonousRow.querySelector('.sp-prof-number[data-prof-field="power_effect_buff_percent"]');
+      learning.value = "15.25"; learning.dispatchEvent(new w.Event("input", { bubbles: true }));
+      cost.value = "250"; cost.dispatchEvent(new w.Event("input", { bubbles: true }));
+      power.value = "45.75"; power.dispatchEvent(new w.Event("input", { bubbles: true }));
+      cost.min === "" && cost.max === "" && poisonousRow.querySelector('.sp-prof-range[data-prof-field="resource_cost_percent"]').max === "200" &&
+        poisonousRow.querySelector('.sp-prof-range[data-prof-field="resource_cost_percent"]').value === "200" && cost.value === "250"
+        ? ok("percentage number fields accept values beyond ±200 while sliders stay bounded")
+        : fail("percentage editor incorrectly clamps a value outside slider range");
+      sliderSync && numberSync
+        ? ok("proficiency level slider and decimal field synchronize to hundredths")
+        : fail("proficiency level slider and number field did not synchronize");
     }
     d.getElementById("btnSaveSpSkills").click(); await sleep(60);
     const after = w.__rearrangeTest.getSpSkills("Goblin");
     const added = after.find(e => e.skill_id === targetId);
-    after.length === after.length && added && added.level === 2 ? ok(`assigned skill saved (${(w.ASCEND_DATA.skills.find(s => s.skill_id === targetId) || {}).name} Lv.2)`) : fail("assigned skill missing after save: " + JSON.stringify(after));
+    added && added.level === 2 ? ok(`assigned skill saved (${(w.ASCEND_DATA.skills.find(s => s.skill_id === targetId) || {}).name} Lv.2)`) : fail("assigned skill missing after save: " + JSON.stringify(after));
     const savedTagGrant = w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants?.find(g => g.tag === "Poisonous");
-    poisonousCheck && poisonousLevel && savedTagGrant?.levels === 2
-      ? ok("species editor saves skill proficiency as a {tag, levels} grant")
-      : fail("species editor did not save the Poisonous tag grant: " + JSON.stringify(savedTagGrant));
+    savedTagGrant?.levels === 2.75 && savedTagGrant.learning_bonus_percent === 15.25 &&
+      savedTagGrant.resource_cost_percent === 250 && savedTagGrant.power_effect_buff_percent === 45.75
+      ? ok("species editor saves decimal levels and all per-tag percentage modifiers")
+      : fail("species editor proficiency values were not saved: " + JSON.stringify(savedTagGrant));
     d.getElementById("btnUndoShift").click(); await sleep(50);
     JSON.stringify(w.__rearrangeTest.getSpSkills("Goblin")) === before && JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []) === beforeGrants
       ? ok("undo restores both species skills and tag proficiency grants")
@@ -1138,26 +1160,81 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     checked.querySelector(".sp-skill-check").dispatchEvent(new w.Event("change", { bubbles: true }));
     d.getElementById("btnSaveSpSkills").click(); await sleep(60);
     const afterRemove = w.__rearrangeTest.getSpSkills("Goblin");
-    !afterRemove.some(e => e.skill_id === checkedId) && afterRemove.every(e => e.skill_id !== checkedId) ? ok(`unchecked skill removed (${(w.ASCEND_DATA.skills.find(s => s.skill_id === checkedId) || {}).name})`) : fail("unchecked skill still present after save: " + JSON.stringify(afterRemove));
+    !afterRemove.some(e => e.skill_id === checkedId) ? ok(`unchecked skill removed (${(w.ASCEND_DATA.skills.find(s => s.skill_id === checkedId) || {}).name})`) : fail("unchecked skill still present after save: " + JSON.stringify(afterRemove));
     d.getElementById("btnUndoShift").click(); await sleep(50);
   } else fail("no Edit Skills button in inspector");
 
-  // Species proficiencies target skill tags, inherit per tag, and affect matching skill strength.
+  // The main creature editor uses the same proficiency control and stores direct grants.
+  const editCreatureButton = d.getElementById("btnEditCreature");
+  if (editCreatureButton) {
+    const beforeCreatureGrants = JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []);
+    editCreatureButton.click(); await sleep(40);
+    const mainEditor = d.getElementById("ecProfEditor");
+    const racialRow = mainEditor?.querySelector('[data-prof-tag-row][data-tag="Racial"]');
+    const racialCheck = racialRow?.querySelector(".sp-prof-check");
+    if (racialCheck) {
+      racialCheck.checked = true; racialCheck.dispatchEvent(new w.Event("change", { bubbles: true }));
+      const levels = racialRow.querySelector('.sp-prof-number[data-prof-field="levels"]');
+      levels.value = "1.75";
+      racialRow.querySelector('.sp-prof-number[data-prof-field="learning_bonus_percent"]').value = "12.5";
+      racialRow.querySelector('.sp-prof-number[data-prof-field="resource_cost_percent"]').value = "-20.25";
+      racialRow.querySelector('.sp-prof-number[data-prof-field="power_effect_buff_percent"]').value = "33.5";
+      d.getElementById("btnSaveCreature").click(); await sleep(60);
+      const saved = w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants?.find(g => g.tag === "Racial");
+      saved?.levels === 1.75 && saved.learning_bonus_percent === 12.5 && saved.resource_cost_percent === -20.25 && saved.power_effect_buff_percent === 33.5
+        ? ok("main creature editor reuses and saves the shared proficiency controls")
+        : fail("main creature editor did not persist shared proficiency controls: " + JSON.stringify(saved));
+      d.getElementById("btnUndoShift").click(); await sleep(50);
+      JSON.stringify(w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || []) === beforeCreatureGrants
+        ? ok("undo restores proficiency grants edited from main creature editor")
+        : fail("main creature editor proficiency undo failed");
+    } else fail("main creature editor is missing the shared skill-tag proficiency editor");
+  } else fail("main creature editor button not found for shared-proficiency regression test");
+
+  // Species proficiency bonuses add across tags and evolution ancestry.
   const proficiencyTags = w.__rearrangeTest.getSpeciesSkillTagOptions();
   ["Paralytic", "Racial", "Passive", "Poisonous"].every(tag => proficiencyTags.includes(tag))
     ? ok("species proficiency options include Paralytic, Racial, Passive, and Poisonous skill tags")
     : fail("species proficiency options are missing expected skill tags: " + JSON.stringify(proficiencyTags));
   const legacyGrant = w.migrateDatasetForTest({ creatures: [{ species: "Legacy Creature", proficiency_grants: [{ category: "Racial", levels: 2 }] }] }).creatures[0].proficiency_grants[0];
-  legacyGrant?.tag === "Racial" && legacyGrant?.levels === 2 && !("category" in legacyGrant)
-    ? ok("legacy category proficiency grants migrate to tag-based grants")
+  legacyGrant?.tag === "Racial" && legacyGrant?.levels === 2 && legacyGrant.learning_bonus_percent === 0 &&
+    legacyGrant.resource_cost_percent === 0 && legacyGrant.power_effect_buff_percent === 0 && !("category" in legacyGrant)
+    ? ok("legacy category proficiency grants migrate and receive zeroed modifier defaults")
     : fail("legacy proficiency migration failed: " + JSON.stringify(legacyGrant));
 
   const originalGoblinGrants = w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || [];
-  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Racial", levels: 1 }, { tag: "Passive", levels: 2 }]);
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [
+    { tag: "Racial", levels: 1, learning_bonus_percent: 10, resource_cost_percent: 20, power_effect_buff_percent: 30 },
+    { tag: "Passive", levels: 2, learning_bonus_percent: 5, resource_cost_percent: -15, power_effect_buff_percent: 40 }
+  ]);
   const multiTagLevel = w.__rearrangeTest.getEffectiveSpeciesSkillLevel("Goblin", { tags: ["Racial", "Passive"], max_level: 10 }, 1);
-  multiTagLevel === 3
-    ? ok("matching skill tags apply only the strongest species proficiency bonus")
-    : fail("multiple matching tags should use the strongest grant, not stack: " + multiTagLevel);
+  multiTagLevel === 4
+    ? ok("matching skill tags add their proficiency levels together")
+    : fail("matching skill-tag levels did not add: " + multiTagLevel);
+  const combinedModifiers = w.__rearrangeTest.getSpeciesSkillProficiencyModifiers("Goblin", { tags: ["Racial", "Passive"] });
+  combinedModifiers.levels === 3 && combinedModifiers.learning_bonus_percent === 15 &&
+    combinedModifiers.resource_cost_percent === 5 && combinedModifiers.power_effect_buff_percent === 70
+    ? ok("all three percentage modifiers add across every matching tag")
+    : fail("matching tag modifiers did not add: " + JSON.stringify(combinedModifiers));
+  const learningMultiplier = w.__rearrangeTest.getSpeciesSkillLearningRateMultiplier("Goblin", { tags: ["Racial", "Passive"] });
+  Math.abs(learningMultiplier - 1.15) < 0.0001
+    ? ok("learning bonus converts to the expected learning-rate multiplier")
+    : fail("learning-rate multiplier was not computed correctly: " + learningMultiplier);
+  const adjustedPower = w.__rearrangeTest.getAdjustedSkillPower({ base_power: 100, max_level: 10, tags: ["Racial", "Passive"] }, "Goblin", 1);
+  adjustedPower === 680
+    ? ok("power/effect bonus scales the proficiency-adjusted skill power")
+    : fail("power/effect bonus did not scale skill power: " + adjustedPower);
+  const adjustedCost = w.__rearrangeTest.getAdjustedSkillCost("10 Stamina + 4 Mana", 50);
+  adjustedCost === "15 Stamina + 6 Mana"
+    ? ok("resource-cost bonus scales each named resource amount")
+    : fail("resource-cost bonus calculation failed: " + adjustedCost);
+  w.__rearrangeTest.getAdjustedSkillCost("10 Stamina", -250) === "0 Stamina"
+    ? ok("resource-cost reductions never create negative resource requirements")
+    : fail("resource-cost reduction allowed a negative cost");
+  const adjustedStatus = w.__rearrangeTest.getAdjustedStatusBuildup({ tags: ["Racial", "Passive"], status_buildup: { Poison: 5 } }, "Goblin");
+  adjustedStatus.Poison === 8.5
+    ? ok("power/effect bonus also scales skill status buildup")
+    : fail("power/effect bonus did not scale status buildup: " + JSON.stringify(adjustedStatus));
   const cappedSkillLevel = w.__rearrangeTest.getEffectiveSpeciesSkillLevel("Goblin", { tags: ["Racial"], max_level: 2 }, 2);
   cappedSkillLevel === 2 ? ok("tag proficiency never raises a skill above its max level") : fail("tag proficiency exceeded max skill level: " + cappedSkillLevel);
 
@@ -1185,6 +1262,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "NotARealSkillTag", levels: 2 }]);
   const badSkillTagGrant = w.__rearrangeTest.validateDataset().some(issue => issue.msg.includes("invalid skill tag"));
   badSkillTagGrant ? ok("Data Health rejects unknown skill-tag proficiency grants") : fail("Data Health accepted an unknown skill-tag proficiency");
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Racial", levels: 1, learning_bonus_percent: "not-a-number" }]);
+  const badProficiencyPercent = w.__rearrangeTest.validateDataset().some(issue => issue.msg.includes("learning_bonus_percent must be a finite number"));
+  badProficiencyPercent ? ok("Data Health rejects non-numeric proficiency percentage values") : fail("Data Health accepted a non-numeric proficiency percentage");
   w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", originalGoblinGrants);
 
   // Imported Stat & Ability Skills: all source entries remain searchable in the live skill catalogue.

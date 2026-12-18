@@ -821,6 +821,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   } else fail("ASCEND_RULES module not exposed");
   const schemas = w.ASCEND_DATA?.schemas || {};
   schemas.creatures && schemas.skills && schemas.evolutions && schemas.equipment ? ok("JSON schemas bundled for build/lint/editors") : fail("schemas missing from bundle");
+  schemas.skills?.items?.properties?.prime_example?.type === "boolean" ? ok("skills schema accepts the optional Prime Skill flag") : fail("Prime Skill schema property missing");
 
   // evolution rearranging: cycle guard, edge context menu, functional rewire (undone after)
   const R = w.ASCEND_RULES;

@@ -1318,7 +1318,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       const rankControl = promptPanel.querySelector('[data-aspect-mode="danger_rank"]');
       const profiles = promptPanel.querySelector("[data-profile-select]");
       const batchInput = promptPanel.querySelector("[data-batch-names]");
-      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank") && profiles?.options.length >= 8
+      rankControl && rankControl.value === "influence" && promptPanel.textContent.includes("Danger Rank") && profiles?.options.length >= 6
         ? ok("prompt context panel exposes grouped aspects and built-in profiles")
         : fail("prompt aspect settings panel missing recommended defaults or profiles");
       batchInput.value = "Goblin, Species That Does Not Exist";

@@ -27,7 +27,7 @@ const SKILL_ACT_OPTIONS = ["Passive","Active","Active + Passive"];
 const EQUIP_SLOTS = ["Weapon","Armor","Accessory"];
 const DAMAGE_TYPES = ["Physical - Regular","Physical - Strike","Physical - Slash","Physical - Thrust","Magic","Fire","Lightning","Holy","Void","Water"];
 
-const PROMPT_CONTEXT_TYPES = { appearance:"Appearance", bio:"Species Bio", full:"Full Artwork", portrait:"Portrait", detailed:"Detailed Artwork" };
+const PROMPT_CONTEXT_TYPES = { appearance:"Appearance", bio:"Species Bio", full:"Full Artwork", portrait:"Portrait", detailed:"Detailed Artwork", analysis:"Species Analysis" };
 const PROMPT_CONTEXT_MODES = [{value:"auto",label:"Automatic"},{value:"influence",label:"Influence"},{value:"mention",label:"Mention"},{value:"ignore",label:"Ignore"}];
 const PROMPT_CONTEXT_ASPECTS = [
   {key:"species",label:"Species identity",group:"Identity"},
@@ -56,6 +56,7 @@ const PROMPT_CONTEXT_ASPECTS = [
   {key:"species_skills",label:"Species skills",group:"Behavior & abilities"},
   {key:"skill_tags",label:"Skill tags",group:"Behavior & abilities"},
   {key:"proficiency_grants",label:"Species proficiencies",group:"Behavior & abilities"},
+  {key:"species_titles",label:"Species titles",group:"Behavior & abilities"},
   {key:"related_species",label:"Evolutionary kin",group:"Lineage & power"},
   {key:"evolution_lore",label:"Evolution lore",group:"Lineage & power"},
   {key:"base_stats",label:"Base stats",group:"Lineage & power"},
@@ -66,7 +67,8 @@ const PROMPT_CONTEXT_DEFAULTS = {
   bio:{species:"mention",danger_rank:"influence",tier:"influence",rarity:"influence",appearance:"influence",anatomy:"influence",size_height:"influence",tags:"influence",habitat:"mention",climate:"influence",diet:"mention",diet_web:"influence",activity_budget:"mention",reproduction:"influence",life_expectancy_years:"influence",maturity_days:"influence",fear_triggers:"influence",vocalization:"mention",symbionts:"influence",territory_km2:"influence",wild_vs_raised_note:"influence",behavior:"mention",combat_style:"influence",related_species:"influence",species_skills:"ignore",skill_tags:"ignore",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"ignore"},
   full:{species:"mention",appearance:"mention",anatomy:"mention",size_height:"mention",tags:"influence",related_species:"influence",habitat:"influence",behavior:"influence",combat_style:"influence",danger_rank:"influence",species_skills:"influence",skill_tags:"influence",tier:"ignore",rarity:"ignore",base_stats:"ignore",defense_stats:"ignore",proficiency_grants:"ignore",evolution_lore:"ignore"},
   portrait:{species:"mention",appearance:"mention",anatomy:"mention",tags:"influence",related_species:"influence",danger_rank:"ignore",tier:"ignore",rarity:"ignore",size_height:"ignore",habitat:"ignore",behavior:"ignore",combat_style:"ignore",species_skills:"ignore",skill_tags:"ignore",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"ignore"},
-  detailed:{species:"mention",appearance:"mention",anatomy:"mention",habitat:"mention",behavior:"mention",activity_budget:"mention",diet:"influence",climate:"influence",diet_web:"influence",combat_style:"influence",species_skills:"influence",skill_tags:"influence",related_species:"influence",danger_rank:"influence",tier:"ignore",rarity:"ignore",size_height:"influence",tags:"influence",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"influence"}
+  detailed:{species:"mention",appearance:"mention",anatomy:"mention",habitat:"mention",behavior:"mention",activity_budget:"mention",diet:"influence",climate:"influence",diet_web:"influence",combat_style:"influence",species_skills:"influence",skill_tags:"influence",related_species:"influence",danger_rank:"influence",tier:"ignore",rarity:"ignore",size_height:"influence",tags:"influence",proficiency_grants:"ignore",base_stats:"ignore",defense_stats:"ignore",evolution_lore:"influence"},
+  analysis:{species:"mention",danger_rank:"influence",tier:"influence",rarity:"influence",appearance:"influence",anatomy:"influence",size_height:"influence",tags:"influence",habitat:"influence",behavior:"influence",combat_style:"influence",species_skills:"influence",skill_tags:"influence",proficiency_grants:"influence",related_species:"influence",base_stats:"mention",defense_stats:"mention",species_titles:"influence",evolution_lore:"ignore"}
 };
 function createDefaultPromptAspectSettings() {
   const settings = {};
@@ -88,6 +90,140 @@ function normalizePromptAspectSettings(saved) {
     });
   });
   return normalized;
+}
+
+function clonePromptSettings(settings) {
+  return JSON.parse(JSON.stringify(normalizePromptAspectSettings(settings)));
+}
+function createDefaultPromptSourcePriority() {
+  return Object.fromEntries(Object.keys(PROMPT_CONTEXT_TYPES).map(type => [type, "target_species"]));
+}
+function normalizePromptSourcePriority(source) {
+  const result = createDefaultPromptSourcePriority();
+  Object.keys(result).forEach(type => {
+    if (["target_species","appearance_first","most_specific"].includes(source?.[type])) result[type] = source[type];
+  });
+  return result;
+}
+function registerPromptCustomAspect(name, description = "", keyOverride = "") {
+  const label = String(name || "").trim().slice(0,60);
+  if (!label) throw Error("Enter a name for the custom aspect.");
+  const key = keyOverride || ("custom_" + label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,36));
+  if (!/^custom_[a-z0-9_]{1,40}$/.test(key)) throw Error("Custom aspect key is invalid.");
+  if (PROMPT_CONTEXT_ASPECTS.some(aspect => aspect.key === key)) throw Error("An aspect with that name already exists.");
+  const aspect = { key, label, group:"Custom aspects", custom:true, description:String(description || "").trim().slice(0,180) };
+  PROMPT_CONTEXT_ASPECTS.push(aspect);
+  Object.keys(PROMPT_CONTEXT_TYPES).forEach(type => {
+    PROMPT_CONTEXT_DEFAULTS[type][key] = "ignore";
+    state.promptAspectSettings[type][key] = "ignore";
+  });
+  state.promptCustomAspects = [...(state.promptCustomAspects || []), aspect];
+  return aspect;
+}
+function createBuiltinPromptContextProfiles() {
+  const base = createDefaultPromptAspectSettings();
+  const strict = clonePromptSettings(base);
+  ["bio","full","detailed","analysis"].forEach(type => {
+    ["danger_rank","tier","rarity","species_skills","skill_tags","proficiency_grants","base_stats","defense_stats","evolution_lore"].forEach(key => { strict[type][key] = "ignore"; });
+  });
+  const evolution = clonePromptSettings(base);
+  Object.keys(evolution).forEach(type => {
+    evolution[type].tier = "influence";
+    evolution[type].evolution_lore = ["bio","detailed","analysis"].includes(type) ? "mention" : "influence";
+    evolution[type].related_species = "mention";
+  });
+  const artistic = clonePromptSettings(base);
+  ["full","detailed"].forEach(type => {
+    ["habitat","behavior","combat_style","species_skills","skill_tags","related_species","danger_rank","climate","activity_budget"].forEach(key => { artistic[type][key] = "influence"; });
+    artistic[type].tier = "ignore"; artistic[type].rarity = "ignore";
+  });
+  return [
+    {id:"builtin_strict_natural_history",name:"Strict Natural History",builtin:true,settings:strict},
+    {id:"builtin_fantasy_bestiary",name:"Fantasy Bestiary",builtin:true,settings:base},
+    {id:"builtin_evolution_focused",name:"Evolution-Focused",builtin:true,settings:evolution},
+    {id:"builtin_artistic_interpretation",name:"Artistic Interpretation",builtin:true,settings:artistic}
+  ];
+}
+function createBuiltinPromptTaskPresets() {
+  const make = (type, rules) => {
+    const settings = createDefaultPromptAspectSettings();
+    Object.keys(settings[type]).forEach(key => { settings[type][key] = "ignore"; });
+    Object.assign(settings[type], rules);
+    return settings;
+  };
+  return [
+    {id:"task_anatomy_only",name:"Anatomy Only",type:"appearance",settings:make("appearance",{species:"mention",appearance:"mention",anatomy:"mention",size_height:"mention",tags:"influence",related_species:"mention"})},
+    {id:"task_habitat_study",name:"Habitat Study",type:"detailed",settings:make("detailed",{species:"mention",habitat:"mention",climate:"mention",diet:"influence",diet_web:"mention",behavior:"mention",activity_budget:"mention",reproduction:"influence",related_species:"influence",appearance:"influence"})},
+    {id:"task_combat_silhouette",name:"Combat Silhouette",type:"full",settings:make("full",{species:"mention",appearance:"mention",anatomy:"mention",size_height:"mention",combat_style:"influence",danger_rank:"influence",behavior:"influence",species_skills:"influence",tags:"influence",related_species:"influence"})},
+    {id:"task_field_guide_plate",name:"Field-Guide Plate",type:"full",settings:make("full",{species:"mention",appearance:"mention",anatomy:"mention",size_height:"mention",tags:"influence",habitat:"influence",related_species:"mention"})}
+  ];
+}
+function normalizePromptContextProfiles(saved) {
+  const base = createBuiltinPromptContextProfiles();
+  const custom = Array.isArray(saved) ? saved.filter(profile => profile && typeof profile.id === "string" && !profile.builtin && typeof profile.name === "string")
+    .map(profile => ({id:profile.id.slice(0,80),name:profile.name.slice(0,80),builtin:false,settings:normalizePromptAspectSettings(profile.settings)})) : [];
+  return [...base,...custom];
+}
+function promptSettingsFor(type, species = "", scope = "shared") {
+  const global = clonePromptSettings(state.promptAspectSettings)[type] || {};
+  if (scope === "species" && species) return Object.assign(global, state.promptSpeciesOverrides?.[species]?.[type] || {});
+  return global;
+}
+function effectivePromptContextMode(c, type, aspectKey) {
+  const override = c?.species && state.promptSpeciesOverrides?.[c.species]?.[type]?.[aspectKey];
+  return override || state.promptAspectSettings?.[type]?.[aspectKey] || PROMPT_CONTEXT_DEFAULTS[type]?.[aspectKey] || "ignore";
+}
+function registerPromptHistory(type, species, promptText, outputText, context, scope = "shared") {
+  if (!String(outputText || "").trim()) return;
+  const settings = scope === "species"
+    ? Object.assign({}, state.promptAspectSettings[type] || {}, state.promptSpeciesOverrides?.[species]?.[type] || {})
+    : clonePromptSettings(state.promptAspectSettings)[type];
+  const item = {
+    id:"prompt_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,7),
+    type, species, created_at:new Date().toISOString(), prompt:String(promptText || ""),
+    output:String(outputText || ""), context:JSON.parse(JSON.stringify(context || {})),
+    settings:JSON.parse(JSON.stringify(settings || {})), source_priority:state.promptSourcePriority?.[type] || "target_species",
+    proficiency_scope:state.promptProficiencyScope?.[type] || "inherited", setting_scope:scope
+  };
+  state.promptContextHistory = [item,...(state.promptContextHistory || [])].slice(0,100);
+  saveStateLocal();
+  return item;
+}
+function promptHistoryFor(type, species) {
+  return (state.promptContextHistory || []).filter(item => item.type === type && item.species === species).slice(0,20);
+}
+function promptDataWarnings(c, type) {
+  const warnings = [];
+  const required = type === "appearance" ? ["appearance"] : type === "bio" ? ["habitat","diet","behavior"] : type === "analysis" ? ["appearance","base_stats","defense_stats"] : ["appearance"];
+  required.forEach(key => {
+    const val = key === "appearance" ? c?.appearance : c?.[key];
+    if (val === undefined || val === null || val === "" || (Array.isArray(val) && !val.length)) warnings.push("Missing " + (PROMPT_CONTEXT_ASPECTS.find(x=>x.key===key)?.label || key) + " data; output quality may be limited.");
+  });
+  const settings = promptSettingsFor(type,c?.species,"species");
+  const missingMention = PROMPT_CONTEXT_ASPECTS.filter(aspect => settings[aspect.key] === "mention").filter(aspect => {
+    const val = aspect.custom ? c?.prompt_context_custom?.[aspect.key] : (c?.[aspect.key] ?? (aspect.key === "appearance" ? c?.appearance : null));
+    return val === undefined || val === null || val === "" || (Array.isArray(val) && !val.length);
+  }).map(aspect => aspect.label);
+  if (missingMention.length) warnings.push("Selected for explicit mention but no source value exists: " + missingMention.join(", ") + ".");
+  const kin = relatedSpeciesForAppearance(c,4);
+  if (kin.some(x=>x.appearance) && c?.appearance && kin.some(x=>String(x.appearance).trim() !== String(c.appearance).trim())) warnings.push("Evolutionary kin have different Appearance descriptions. Use the target species' own Appearance as the anatomy authority; never copy a kin-only trait.");
+  return warnings;
+}
+function promptTextForType(type,c) {
+  if (type === "appearance") return appearanceDraftPrompt(c, []);
+  if (type === "bio") return speciesBioPrompt(c);
+  if (type === "full") return artworkPromptPrompt(c,"full");
+  if (type === "portrait") return artworkPromptPrompt(c,"portrait");
+  if (type === "detailed") return artworkPromptPrompt(c,"detailed");
+  if (type === "analysis") return powerEstimatePrompt(c);
+  return "";
+}
+function promptProfileApplyToScope(profile,type,species,scope) {
+  const next = normalizePromptAspectSettings(profile.settings);
+  if (scope === "species") {
+    state.promptSpeciesOverrides[species] = state.promptSpeciesOverrides[species] || {};
+    state.promptSpeciesOverrides[species][type] = Object.assign({},next[type]);
+  } else state.promptAspectSettings[type] = Object.assign({},next[type]);
 }
 
 let state = {
@@ -120,6 +256,12 @@ let state = {
   lang: "en", season: "summer", cameraPresets: [], goldenSet: [], trainingJournal: [],
   savedTeams: [], creatureVersions: {}, importSnapshot: null, tourStep: -1, dpoRejectedEdits: {},
   promptAspectSettings: createDefaultPromptAspectSettings(),
+  promptContextProfiles: createBuiltinPromptContextProfiles(),
+  promptSpeciesOverrides: {},
+  promptContextHistory: [],
+  promptSourcePriority: createDefaultPromptSourcePriority(),
+  promptProficiencyScope: {},
+  promptCustomAspects: [],
   specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
@@ -246,7 +388,13 @@ try {
     if (typeof p.nodePowerSize === "boolean") state.nodePowerSize = p.nodePowerSize;
     if (typeof p.densityHeat === "boolean") state.densityHeat = p.densityHeat;
     if (typeof p.layoutLock === "boolean") state.layoutLock = p.layoutLock;
+    if (Array.isArray(p.promptCustomAspects)) p.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key); } catch (err) {} });
     if (p.promptAspectSettings) state.promptAspectSettings = normalizePromptAspectSettings(p.promptAspectSettings);
+    if (p.promptContextProfiles) state.promptContextProfiles = normalizePromptContextProfiles(p.promptContextProfiles);
+    if (p.promptSpeciesOverrides && typeof p.promptSpeciesOverrides === "object") state.promptSpeciesOverrides = p.promptSpeciesOverrides;
+    if (Array.isArray(p.promptContextHistory)) state.promptContextHistory = p.promptContextHistory.slice(0,100);
+    if (p.promptSourcePriority) state.promptSourcePriority = normalizePromptSourcePriority(p.promptSourcePriority);
+    if (p.promptProficiencyScope && typeof p.promptProficiencyScope === "object") state.promptProficiencyScope = p.promptProficiencyScope;
     if (p.ui) {
       if (p.ui.viewMode) state.viewMode = p.ui.viewMode;
       if (typeof p.ui.zoom === "number") state.zoom = p.ui.zoom;
@@ -270,6 +418,12 @@ function buildSavePayload() {
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
     dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens, specimenRecords: state.specimenRecords, titles: state.titles,
     promptAspectSettings: normalizePromptAspectSettings(state.promptAspectSettings),
+    promptContextProfiles: normalizePromptContextProfiles(state.promptContextProfiles).filter(profile=>!profile.builtin),
+    promptSpeciesOverrides: state.promptSpeciesOverrides,
+    promptContextHistory: state.promptContextHistory,
+    promptSourcePriority: normalizePromptSourcePriority(state.promptSourcePriority),
+    promptProficiencyScope: state.promptProficiencyScope,
+    promptCustomAspects: state.promptCustomAspects,
     edgeLabels: state.edgeLabels, nodePowerSize: state.nodePowerSize, densityHeat: state.densityHeat, layoutLock: state.layoutLock,
     ui: { viewMode: state.viewMode, zoom: state.zoom, pan: state.pan, showPortraits: state.showPortraits, playerPreview: state.playerPreview, theme: state.theme, envOverlay: state.envOverlay,
       filters: { searchQuery: state.searchQuery, filterTier: state.filterTier, filterRarity: state.filterRarity, filterRoot: state.filterRoot, filterRank: state.filterRank, filterPatron: state.filterPatron, timePreview: state.timePreview,
@@ -655,6 +809,10 @@ function promptContextInstructions(type) {
   if (type === "appearance") instructions.push("Appearance is a factual anatomy reference. Danger Rank, Evolution Tier, Rarity, stats, and combat power must not influence body shape, size, coloration, or anatomy.");
   if (type === "bio") instructions.push("Progression labels may only provide subtle background context. Do not name ranks or tiers, list game mechanics, or turn rarity into unsupported biological claims.");
   if (type === "full" || type === "detailed") instructions.push("Danger Rank may guide only the implied sense of threat or tension. It must not create armor, larger anatomy, extra features, magical effects, or unsupported behavior.");
+  const priority = state.promptSourcePriority?.[type] || "target_species";
+  if (priority === "appearance_first") instructions.push("SOURCE PRIORITY: the target species Appearance field is authoritative for anatomy; other fields and kin comparisons cannot override it.");
+  else if (priority === "most_specific") instructions.push("SOURCE PRIORITY: prefer the most specific directly supported description; when two sources disagree, state uncertainty rather than merging contradictory claims.");
+  else instructions.push("SOURCE PRIORITY: target-species fields take precedence over related-species information. Kin data may clarify shared lineage, but cannot transfer unsupported traits.");
   return instructions.join("\n");
 }
 function promptContextData(c, type = "appearance") {
@@ -676,17 +834,18 @@ function promptContextData(c, type = "appearance") {
     vocalization:c.vocalization || null, symbionts:c.symbionts || [],
     territory_km2:c.territory_km2 || null, wild_vs_raised_note:c.wild_vs_raised_note || "",
     behavior:c.behavior || "", combat_style:c.combat_style || "", species_skills:skills,
-    skill_tags:skillTags, proficiency_grants:typeof getInheritedSpeciesProficiencies === "function" ? getInheritedSpeciesProficiencies(c.species) : (c.proficiency_grants || []),
-    related_species:relatedSpeciesForAppearance(c), evolution_lore:evolutionLore,
+    skill_tags:skillTags, proficiency_grants:(state.promptProficiencyScope?.[type] === "direct" ? (c.proficiency_grants || []) : (typeof getInheritedSpeciesProficiencies === "function" ? getInheritedSpeciesProficiencies(c.species) : (c.proficiency_grants || []))),
+    species_titles:c.species_titles || c.titles || [], related_species:relatedSpeciesForAppearance(c), evolution_lore:evolutionLore,
     base_stats:c.base_stats || {}, defense_stats:c.defense_stats || {}, species_bio:c.flavor_bio || ""
   };
   const result = { explicitly_mention:{}, influence_only:{}, automatic:{} };
   PROMPT_CONTEXT_ASPECTS.forEach(aspect => {
+    if (aspect.custom) values[aspect.key] = c.prompt_context_custom?.[aspect.key] || "";
     const value = values[aspect.key];
     if (value === undefined || value === null || value === "") return;
     if (Array.isArray(value) && !value.length) return;
     if (typeof value === "object" && !Array.isArray(value) && !Object.keys(value).length) return;
-    const mode = state.promptAspectSettings?.[type]?.[aspect.key] || PROMPT_CONTEXT_DEFAULTS[type]?.[aspect.key] || "auto";
+    const mode = effectivePromptContextMode(c,type,aspect.key);
     if (mode === "mention") result.explicitly_mention[aspect.key] = value;
     else if (mode === "influence") result.influence_only[aspect.key] = value;
     else if (mode === "auto") result.automatic[aspect.key] = value;

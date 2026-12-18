@@ -74,6 +74,12 @@ function migrateDataset(p) {
       if (!g || typeof g !== "object") return;
       if (!g.tag && g.category) g.tag = g.category;
       delete g.category;
+      const level = Number(g.levels);
+      g.levels = Number.isFinite(level) ? Math.min(20, Math.max(1, Math.round(level * 100) / 100)) : 1;
+      ["learning_bonus_percent", "resource_cost_percent", "power_effect_buff_percent"].forEach(field => {
+        const value = g[field] === undefined || g[field] === null || g[field] === "" ? 0 : Number(g[field]);
+        g[field] = Number.isFinite(value) ? Math.round(value * 100) / 100 : 0;
+      });
     });
     if (typeof c.id !== "string" || !c.id) c.id = creatureSlug(c && c.species);
     });
@@ -722,24 +728,65 @@ function renderPortraitHtml(c, sizeClass = "w-14 h-14") {
   return `<img src="${escapeHtml(uri)}" alt="${escapeHtml(c.species)}" class="${sizeClass} rounded-lg object-cover border border-[#334155] shrink-0" />`;
 }
 
-function getScaledBuffs(sk, lvl = 1) {
-  const flat = {}, percent = {};
-  if (!sk || sk.activation === "Active") return { flat, percent };
-  Object.entries(sk.stat_buffs?.flat || {}).forEach(([k, v]) => { flat[k] = Number(v) * lvl; });
-  Object.entries(sk.stat_buffs?.percent || {}).forEach(([k, v]) => { percent[k] = Number(v) * lvl; });
-  return { flat, percent };
+function roundProficiencyValue(value) {
+  return Math.round((Number(value) || 0) * 100) / 100;
 }
-
-function getSpeciesSkillProficiencyBonus(species, skill) {
-  if (!species || !skill) return 0;
+function getSpeciesSkillProficiencyModifiers(species, skill) {
+  const modifiers = {
+    levels: 0, learning_bonus_percent: 0, resource_cost_percent: 0, power_effect_buff_percent: 0
+  };
+  if (!species || !skill) return modifiers;
   const tags = new Set(Array.isArray(skill.tags) ? skill.tags : []);
-  return getInheritedSpeciesProficiencies(species).reduce((bonus, grant) =>
-    tags.has(grant.tag) ? Math.max(bonus, grant.levels) : bonus, 0);
+  getInheritedSpeciesProficiencies(species).forEach(grant => {
+    if (!tags.has(grant.tag)) return;
+    Object.keys(modifiers).forEach(field => {
+      modifiers[field] += Number(grant[field]) || 0;
+    });
+  });
+  Object.keys(modifiers).forEach(field => { modifiers[field] = roundProficiencyValue(modifiers[field]); });
+  return modifiers;
+}
+function getSpeciesSkillProficiencyBonus(species, skill) {
+  return getSpeciesSkillProficiencyModifiers(species, skill).levels;
 }
 function getEffectiveSpeciesSkillLevel(species, skill, baseLevel = 1) {
   const maxLevel = Math.max(1, Number(skill?.max_level) || 5);
   const base = Math.max(1, Number(baseLevel) || 1);
-  return Math.min(maxLevel, base + getSpeciesSkillProficiencyBonus(species, skill));
+  return Math.min(maxLevel, roundProficiencyValue(base + getSpeciesSkillProficiencyBonus(species, skill)));
+}
+function getSpeciesSkillLearningRateMultiplier(species, skill) {
+  const bonus = getSpeciesSkillProficiencyModifiers(species, skill).learning_bonus_percent;
+  return Math.max(0, 1 + bonus / 100);
+}
+function getAdjustedSkillPower(skill, species, baseLevel = 1) {
+  if (!skill) return 0;
+  const effectiveLevel = getEffectiveSpeciesSkillLevel(species, skill, baseLevel);
+  const proficiency = getSpeciesSkillProficiencyModifiers(species, skill);
+  const basePower = Number(skill.base_power) || 0;
+  const levelScale = effectiveLevel / Math.max(1, Number(baseLevel) || 1);
+  const effectScale = Math.max(0, 1 + proficiency.power_effect_buff_percent / 100);
+  return roundProficiencyValue(basePower * levelScale * effectScale);
+}
+function getAdjustedSkillCost(cost, resourceCostPercent = 0) {
+  const factor = Math.max(0, 1 + (Number(resourceCostPercent) || 0) / 100);
+  return String(cost || "None").replace(/(\d+(?:\.\d+)?)(?=\s*[A-Za-z])/g, amount =>
+    String(roundProficiencyValue(Math.max(0, Number(amount) * factor)))
+  );
+}
+function getAdjustedStatusBuildup(skill, species) {
+  const proficiency = getSpeciesSkillProficiencyModifiers(species, skill);
+  const factor = Math.max(0, 1 + proficiency.power_effect_buff_percent / 100);
+  return Object.fromEntries(Object.entries(skill?.status_buildup || {}).map(([key, value]) =>
+    [key, roundProficiencyValue((Number(value) || 0) * factor)]
+  ));
+}
+function getScaledBuffs(sk, lvl = 1, species = "") {
+  const flat = {}, percent = {};
+  if (!sk || sk.activation === "Active") return { flat, percent };
+  const effectScale = Math.max(0, 1 + getSpeciesSkillProficiencyModifiers(species, sk).power_effect_buff_percent / 100);
+  Object.entries(sk.stat_buffs?.flat || {}).forEach(([k, v]) => { flat[k] = roundProficiencyValue(Number(v) * lvl * effectScale); });
+  Object.entries(sk.stat_buffs?.percent || {}).forEach(([k, v]) => { percent[k] = roundProficiencyValue(Number(v) * lvl * effectScale); });
+  return { flat, percent };
 }
 function computeCombinedStats(baseObj, speciesSkills, speciesName = "") {
   const totalFlat = {}, totalPct = {};
@@ -747,7 +794,7 @@ function computeCombinedStats(baseObj, speciesSkills, speciesName = "") {
     const sk = getSkill(entry.skill_id);
     if (!sk) return;
     const effectiveLevel = getEffectiveSpeciesSkillLevel(speciesName, sk, entry.level || 1);
-    const sc = getScaledBuffs(sk, effectiveLevel);
+    const sc = getScaledBuffs(sk, effectiveLevel, speciesName);
     Object.entries(sc.flat).forEach(([k, v]) => { totalFlat[k] = (totalFlat[k] || 0) + v; });
     Object.entries(sc.percent).forEach(([k, v]) => { totalPct[k] = (totalPct[k] || 0) + v; });
   });
@@ -2020,14 +2067,28 @@ function getSpeciesProficiencyChain(species, seen = new Set()) {
 function getInheritedSpeciesProficiencies(species) {
   const totals = new Map();
   const validTags = new Set(getSpeciesSkillTagOptions());
-  getSpeciesProficiencyChain(species).forEach(entry => (entry.grants || []).forEach(g => {
-    const tag = String(g?.tag || "");
-    const level = g?.levels;
-    if (validTags.has(tag) && Number.isInteger(level) && level >= 1 && level <= 20) {
-      totals.set(tag, Math.max(totals.get(tag) || 0, level));
-    }
-  }));
-  return [...totals.entries()].map(([tag, levels]) => ({ tag, levels }));
+  const visitedSpecies = new Set();
+  getSpeciesProficiencyChain(species).forEach(entry => {
+    if (visitedSpecies.has(entry.species)) return;
+    visitedSpecies.add(entry.species);
+    (entry.grants || []).forEach(g => {
+      const tag = String(g?.tag || "");
+      const level = Number(g?.levels);
+      if (!validTags.has(tag) || !Number.isFinite(level) || level < 1 || level > 20) return;
+      const current = totals.get(tag) || {
+        tag, levels: 0, learning_bonus_percent: 0, resource_cost_percent: 0, power_effect_buff_percent: 0
+      };
+      current.levels += level;
+      ["learning_bonus_percent", "resource_cost_percent", "power_effect_buff_percent"].forEach(field => {
+        const value = g?.[field] === undefined || g?.[field] === null ? 0 : Number(g[field]);
+        if (Number.isFinite(value)) current[field] += value;
+      });
+      totals.set(tag, current);
+    });
+  });
+  return [...totals.values()].map(grant => Object.fromEntries(
+    Object.entries(grant).map(([key, value]) => [key, typeof value === "number" ? Math.round(value * 100) / 100 : value])
+  ));
 }
 function openSpeciesSkillsModal(spName) {
   const c = getCreature(spName);
@@ -3838,7 +3899,11 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
       const tag = String(g?.tag || "");
       const level = g?.levels;
       if (!validSkillTags.has(tag)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: proficiency grant #${i + 1} has invalid skill tag "${tag}"` });
-      if (!Number.isInteger(level) || level < 1 || level > 20) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${tag || `proficiency grant #${i + 1}`} level must be a whole number from 1 to 20` });
+      if (!Number.isFinite(Number(level)) || level < 1 || level > 20 || Math.abs(Number(level) * 100 - Math.round(Number(level) * 100)) > 1e-6) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${tag || `proficiency grant #${i + 1}`} level must be between 1.00 and 20.00 with at most two decimal places` });
+      ["learning_bonus_percent", "resource_cost_percent", "power_effect_buff_percent"].forEach(field => {
+        const value = g?.[field] === undefined || g?.[field] === null ? 0 : Number(g[field]);
+        if (!Number.isFinite(value)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${tag || `proficiency grant #${i + 1}`} ${field} must be a finite number` });
+      });
       if (tag && validSkillTags.has(tag)) {
         if (seenProficiencies.has(tag)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: duplicate proficiency skill tag "${tag}"` });
         seenProficiencies.add(tag);
@@ -4700,7 +4765,7 @@ function offensiveRating(atk, foe) {
     if (!skill) return null;
     const baseLevel = Math.max(1, Number(entry.level) || 1);
     const effectiveLevel = getEffectiveSpeciesSkillLevel(atk.species, skill, baseLevel);
-    return { skill, power: (Number(skill.base_power) || 0) * effectiveLevel / baseLevel };
+    return { skill, power: getAdjustedSkillPower(skill, atk.species, baseLevel) };
   }).filter(entry => entry && (entry.skill.base_power || 0) > 0);
   const raw = skills.length ? skills.reduce((sum, entry) => sum + entry.power, 0) / skills.length : (Number((atk.base_stats || {}).STR) || 5) * 3;
   const dtypes = [...new Set(skills.flatMap(entry => entry.skill.damage_types || []))];

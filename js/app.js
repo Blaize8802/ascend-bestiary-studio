@@ -1935,7 +1935,8 @@ function keyValueEditorGroups(prefix, values = {}) {
     { label: "Resource pools", keys: POOL_KEYS },
     { label: "Defense stats", keys: defenses }
   ];
-  if (prefix === "eqDef") return [{ label: "Defense stats", keys: defenses }];
+  if (prefix === "eqDef" || prefix === "ecDefs" || prefix === "epDef") return [{ label: "Defense stats", keys: defenses }];
+  if (prefix === "epCombat") return [{ label: "Combat stats & pools", keys: ALL_STAT_KEYS }];
   if (prefix === "eqEle") return [{
     label: "Elemental damage types",
     keys: (state.trainingDefs?.damage_types || DAMAGE_TYPES).filter(k => !String(k).startsWith("Physical - "))
@@ -1954,10 +1955,15 @@ function keyValueOptionsHtml(groups, selected = "") {
 }
 function keyValueRowHtml(prefix, key = "", value = "") {
   const groups = keyValueEditorGroups(prefix, key ? { [key]: value } : {});
+  const requirementMode = prefix === "epCombat" || prefix === "epDef";
+  const fieldLabel = requirementMode ? "Required threshold" : "Bonus amount";
+  const fieldType = requirementMode ? "text" : "number";
+  const fieldStep = requirementMode ? "" : ' step="any"';
+  const placeholder = requirementMode ? ">= 20" : "Amount";
   return '<div class="kv-editor-row flex flex-wrap items-center gap-2 rounded-lg bg-[#101624] border border-[#29354d] p-2" data-kv-row>' +
-    '<select data-kv-key aria-label="Bonus type" class="min-w-[150px] flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
-    '<input data-kv-value type="number" step="any" value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="Bonus amount per level" placeholder="Amount" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
-    '<button type="button" data-kv-remove class="px-2 py-1 rounded border border-rose-400/30 text-rose-200 hover:bg-rose-500/10" aria-label="Remove bonus row">Remove</button>' +
+    '<select data-kv-key aria-label="Stat or defense key" class="min-w-[150px] flex-1 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">' + keyValueOptionsHtml(groups, key) + '</select>' +
+    '<input data-kv-value type="' + fieldType + '"' + fieldStep + ' value="' + (value === "" ? "" : escapeHtml(value)) + '" aria-label="' + fieldLabel + '" placeholder="' + placeholder + '" class="w-28 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" />' +
+    '<button type="button" data-kv-remove class="px-2 py-1 rounded border border-rose-400/30 text-rose-200 hover:bg-rose-500/10" aria-label="Remove row">Remove</button>' +
   '</div>';
 }
 function keyValueEditorHtml(prefix, title, description, values = {}) {
@@ -1995,6 +2001,7 @@ function bindKeyValueEditor(prefix) {
 function readKeyValueEditor(prefix, options = {}) {
   const root = loader.$(prefix);
   if (!root) return {};
+  const requirementMode = prefix === "epCombat" || prefix === "epDef";
   const out = {}, seen = new Set();
   const fail = message => {
     const error = root.querySelector("[data-kv-error]");
@@ -2007,7 +2014,14 @@ function readKeyValueEditor(prefix, options = {}) {
     if (!key && !raw) continue;
     if (!key) return fail("Choose a stat or effect for every populated row.");
     if (seen.has(key)) return fail('"' + key + '" is listed more than once. Keep one row per key.');
-    if (!raw) return fail('Enter an amount for "' + key + '".');
+    if (!raw) return fail(requirementMode ? 'Enter a threshold for "' + key + '" (for example >= 20).' : 'Enter an amount for "' + key + '".');
+    if (requirementMode) {
+      if (!/^(?:(?:>=|<=|>|<)\\s*)?\\d+(?:\\.\\d+)?(?:\\s*-\\s*\\d+(?:\\.\\d+)?)?$/.test(raw))
+        return fail('"' + key + '" must use a threshold such as >= 20, <= 12, or a range such as 20-30.');
+      out[key] = raw;
+      seen.add(key);
+      continue;
+    }
     const amount = Number(raw);
     if (!Number.isFinite(amount)) return fail('"' + key + '" must have a valid numeric amount.');
     if (options.nonNegative && amount < 0) return fail('"' + key + '" cannot be negative.');

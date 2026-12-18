@@ -2073,7 +2073,7 @@ function renderSpeciesProficiencyEditorHtml(creature, prefix) {
   const grants = new Map((creature.proficiency_grants || []).map(g => [g.tag, g]));
   const inherited = getInheritedSpeciesProficiencies(creature.species);
   const fmt = value => String(roundProficiencyValue(value));
-  const fieldHtml = (field, label, value, min, max) => {
+  const fieldHtml = (field, label, value, min, max, enabled) => {
     const sliderValue = Math.max(min, Math.min(max, Number(value) || 0));
     return `<div class="min-w-0 rounded-md bg-[#0b1220] border border-[#25324a] p-1.5">
       <div class="text-[10px] text-slate-400 mb-1">${label}</div>
@@ -2094,10 +2094,10 @@ function renderSpeciesProficiencyEditorHtml(creature, prefix) {
         <span class="ml-auto text-[9px] text-slate-500">${enabled ? "Local grant" : "Not granted locally"}</span>
       </label>
       <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-1.5">
-        ${fieldHtml("levels", "Proficiency level", enabled ? grant.levels ?? 1 : 1, 1, 20)}
-        ${fieldHtml("learning_bonus_percent", "Learning bonus (%)", grant.learning_bonus_percent ?? 0, -200, 200)}
-        ${fieldHtml("resource_cost_percent", "Resource cost (%)", grant.resource_cost_percent ?? 0, -200, 200)}
-        ${fieldHtml("power_effect_buff_percent", "Power / effect buff (%)", grant.power_effect_buff_percent ?? 0, -200, 200)}
+        ${fieldHtml("levels", "Proficiency level", enabled ? grant.levels ?? 1 : 1, 1, 20, enabled)}
+        ${fieldHtml("learning_bonus_percent", "Learning bonus (%)", grant.learning_bonus_percent ?? 0, -200, 200, enabled)}
+        ${fieldHtml("resource_cost_percent", "Resource cost (%)", grant.resource_cost_percent ?? 0, -200, 200, enabled)}
+        ${fieldHtml("power_effect_buff_percent", "Power / effect buff (%)", grant.power_effect_buff_percent ?? 0, -200, 200, enabled)}
       </div>
     </div>`;
   }).join("");
@@ -8242,6 +8242,7 @@ window.__rearrangeTest = {
   selectedSkillId: () => state.selectedSkillId,
   setPrimeSkillForTest: (id, value) => { const s = state.skills.find(x => x.skill_id === id); if (s) s.prime_example = !!value; },
   getCreature: species => getCreature(species),
+  getCreatureRecord: species => cloneDeep(getCreature(species)),
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),
   tinderPrompt: () => tinderPrompt(),

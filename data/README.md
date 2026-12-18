@@ -50,7 +50,7 @@ Provenance & meta: `origin` blocks (human vs variant-forge/LLM), `wild_vs_raised
   `required_quota`, `priority` (1–100), `dojo_locked`, `requirements` (`{level, combat_stats,
   care_stats, battles, age_days, time_of_day, item_trigger, skills[], special_conditions[],
   environment, defense_stats}`), `variant_flags`, `stat_bonuses`, `evolution_lore`,
-  `alternative_evolutions[]`, `co_evo` (on some paths).
+  `alternative_evolutions[]`, `co_evo` (on some paths), and `proficiency_grants[]` (`{kind: skill|magic|attribute, name, levels}`; path rewards shown on the evolution detail and editable with structured controls).
 - **skills.json**: `skill_id`, `name`, `tags[]`, `activation` (`Active` / `Passive` /
   `Active + Passive`), `learning_rank`, `innate_note`, `max_level`, `milestone_evolution`,
   `effort_trigger`, `prerequisites[]`, `effect`, `stat_buffs` (`{flat, percent}`),

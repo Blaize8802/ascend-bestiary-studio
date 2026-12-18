@@ -101,6 +101,28 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("species inspector reopens with the selected species details intact")
     : fail("species inspector could not restore selected species details");
 
+  // Wild-vs-Raised context is lore, not a warning banner competing with the species card.
+  const gauntNode = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Gaunt Orc");
+  if (gauntNode) {
+    gauntNode.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    gauntNode.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
+    await sleep(45);
+  }
+  const loreNote = $("inspectorContent").querySelector(".species-bio .species-lore-note");
+  loreNote && loreNote.textContent.includes("Common in the wild: harsh neglect") &&
+    loreNote.querySelector(".italic") &&
+    !loreNote.classList.contains("rounded-lg") &&
+    !loreNote.classList.contains("bg-rose-500/10") &&
+    !loreNote.classList.contains("bg-amber-500/10")
+    ? ok("Wild vs. Raised context appears as a subdued lore note below Species Bio")
+    : fail("Wild vs. Raised context still renders as a prominent callout or is missing");
+  const rotNodeAgain = [...d.querySelectorAll(".web-node")].find(n => n.dataset.species === "Rotting Goblin");
+  if (rotNodeAgain) {
+    rotNodeAgain.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    rotNodeAgain.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
+    await sleep(35);
+  }
+
   // breadcrumbs
   if ($("breadcrumbs").textContent.includes("Goblin") && $("breadcrumbs").querySelectorAll(".crumb-btn").length >= 1) ok("breadcrumbs show lineage"); else fail("breadcrumbs: " + $("breadcrumbs").textContent);
 

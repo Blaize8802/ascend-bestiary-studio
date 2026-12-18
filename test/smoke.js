@@ -717,6 +717,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   w.fetch = async (url, opts) => {
     const p = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
     if (p.includes("Estimate the best danger rank")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ danger_rank: "C-Mid", rationale: "matches peers", confidence: "medium" }) } }) };
+    if (p.includes("Suggest a complete defense_stats object")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ defense_stats: { "Physical DEF":24,"VS Strike":20,"VS Slash":30,"VS Thrust":24,"Magic DEF":20,"Flame DEF":19,"Lightning DEF":20,"Holy DEF":18,"Void DEF":19,"Water DEF":20,"Poise":28,"Bleed Resist":52,"Poison Resist":51,"Curse Resist":44 }, rationale: "A balanced light-armored creature with modest resistances.", confidence: "high" }) } }) };
     if (p.includes("species bio")) return { ok: true, status: 200, json: async () => ({ message: { content: "```text\nAI-BIO: wrought by the local model.\n```" } }) };
     return { ok: true, status: 200, json: async () => ({ message: { content: "AI-FIELD-TEXT" } }) };
   };
@@ -730,6 +731,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   d.getElementById("btnAppearanceAi") && d.getElementById("btnAppearanceCopy") && d.getElementById("btnPowerEstimateAi") ? ok("edit entry exposes appearance drafting, image prompt, and AI power estimate controls") : fail("appearance/power estimate controls missing");
   d.getElementById("btnPowerEstimateAi").click(); await sleep(60);
   d.getElementById("ecPowerEstimate")?.textContent.includes("C-Mid") ? ok("AI power estimate appears in the creature editor for review") : fail("AI power estimate did not render");
+  const defBox = d.getElementById("ecDefs"), originalDefs = defBox.value;
+  d.getElementById("btnDefenseEstimateAi")?.click(); await sleep(80);
+  const defensePanel = d.getElementById("ecDefenseEstimate");
+  defensePanel?.textContent.includes("A balanced light-armored") && defBox.value === originalDefs
+    ? ok("AI defense suggestion previews a validated 14-stat JSON without changing the editor")
+    : fail("AI defense suggestion did not preview safely: " + (defensePanel?.textContent || "missing panel"));
+  d.getElementById("btnApplyDefenseEstimate")?.click();
+  const appliedDefs = JSON.parse(defBox.value);
+  Object.keys(appliedDefs).length === 14 && appliedDefs["Physical DEF"] === 24
+    ? ok("AI defense suggestion applies all 14 values only after explicit approval")
+    : fail("AI defense suggestion apply failed");
   d.getElementById("ecBioAi").click(); await sleep(60);
   String(d.getElementById("ecBio").value).startsWith("AI-BIO") ? ok("Ollama bio button fills the species bio field") : fail("Ollama field fill broken: " + d.getElementById("ecBio").value);
   $("btnCloseModal").click(); await sleep(30);

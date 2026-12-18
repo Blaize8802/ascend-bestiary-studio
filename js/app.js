@@ -2667,13 +2667,13 @@ function proficiencyGrantRowsHtml(grants = []) {
   return `
     <datalist id="epGrantNames">${unique.map(n => `<option value="${escapeHtml(n)}"></option>`).join("")}</datalist>
     <div id="epGrantRows" class="space-y-1.5">${rows.map((g,i) => `
-      <div class="ep-grant-row grid grid-cols-12 gap-1.5 items-center" data-grant-index="${i}">
-        <select class="ep-grant-kind col-span-3 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type">
+      <div class="ep-grant-row grid gap-1.5 items-center" style="grid-template-columns:90px minmax(0,1fr) 64px auto" data-grant-index="${i}">
+        <select class="ep-grant-kind px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type">
           <option value="skill" ${g.kind==="skill"?"selected":""}>Skill</option><option value="magic" ${g.kind==="magic"?"selected":""}>Magic</option><option value="attribute" ${g.kind==="attribute"?"selected":""}>Attribute</option>
         </select>
-        <input class="ep-grant-name col-span-5 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" value="${escapeHtml(g.name || "")}" placeholder="e.g. Taboo" aria-label="Proficiency name"/>
-        <input class="ep-grant-levels col-span-2 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="${Math.max(1,Number(g.levels)||1)}" aria-label="Proficiency levels"/>
-        <button type="button" class="ep-grant-remove col-span-2 px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>
+        <input class="ep-grant-name min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" value="${escapeHtml(g.name || "")}" placeholder="e.g. Taboo" aria-label="Proficiency name"/>
+        <input class="ep-grant-levels min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="${Math.max(1,Number(g.levels)||1)}" aria-label="Proficiency levels"/>
+        <button type="button" class="ep-grant-remove px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>
       </div>`).join("")}</div>
     <button type="button" id="epGrantAdd" class="mt-2 px-2.5 py-1.5 rounded border border-sky-400/30 bg-sky-500/10 text-sky-200 text-[11px]">+ Add proficiency grant</button>
     <p class="text-[10px] text-slate-500 mt-1">Grants are applied as proficiency levels on this evolution path. Use Skill for catalogue skills, Magic for magic disciplines, and Attribute for resistances or other traits.</p>`;
@@ -2685,7 +2685,8 @@ function bindProficiencyGrantEditor() {
   bindRows();
   add.addEventListener("click", () => {
     const row = document.createElement("div");
-    row.className = "ep-grant-row grid grid-cols-12 gap-1.5 items-center";
+    row.className = "ep-grant-row grid gap-1.5 items-center";
+    row.style.gridTemplateColumns = "90px minmax(0,1fr) 64px auto";
     row.innerHTML = '<select class="ep-grant-kind col-span-3 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type"><option value="skill">Skill</option><option value="magic">Magic</option><option value="attribute">Attribute</option></select><input class="ep-grant-name col-span-5 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" placeholder="e.g. Taboo" aria-label="Proficiency name"/><input class="ep-grant-levels col-span-2 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="1" aria-label="Proficiency levels"/><button type="button" class="ep-grant-remove col-span-2 px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>';
     host.appendChild(row); bindRows(); row.querySelector(".ep-grant-name").focus();
   });

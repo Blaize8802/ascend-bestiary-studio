@@ -975,6 +975,20 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     titleBackup.specimenRecords?.[0]?.earned_title_ids?.includes("smoke_title_any") && titleBackup.specimens
     ? ok("schema-4 workspace backup preserves title definitions, specimen ownership, and legacy IV storage")
     : fail("schema-4 title/specimen backup omitted data or changed IV storage");
+  const legacyIvMap = { Goblin:{ STR:1.15, AGI:0.95 } };
+  const legacyWorkspace = w.migrateDatasetForTest({ schema:3, creatures:[], specimens:legacyIvMap });
+  Array.isArray(legacyWorkspace.titles) && legacyWorkspace.titles.length === bundledTitles.length &&
+    Array.isArray(legacyWorkspace.specimenRecords) && legacyWorkspace.specimens.Goblin.STR === 1.15
+    ? ok("legacy schema-3 saves migrate the title catalog without touching the original IV specimen map")
+    : fail("legacy title migration changed the IV map or omitted defaults");
+  const partialV4 = w.migrateDatasetForTest({ schema:4, titles:originalTitles });
+  !Object.prototype.hasOwnProperty.call(partialV4,"specimenRecords")
+    ? ok("partial schema-4 imports do not fabricate empty specimen arrays")
+    : fail("partial schema-4 import migration injected an empty specimen registry");
+  const importedTitleArray = w.migrateDatasetForTest([...bundledTitles]);
+  Array.isArray(importedTitleArray) && importedTitleArray.length === bundledTitles.length
+    ? ok("standalone title-array imports pass migration without object-shape errors")
+    : fail("standalone title-array migration failed");
   w.__rearrangeTest.setTitlesForTest(originalTitles);
   w.__rearrangeTest.setSpecimenRecordsForTest(originalSpecimenRecords);
 

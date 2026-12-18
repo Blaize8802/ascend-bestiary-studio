@@ -222,7 +222,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("modalBody").textContent.includes("latest edits are still unsaved") && d.getElementById("btnSaveRecoveryExport")
       ? ok("save recovery modal explains the failure and offers a JSON export")
       : fail("save recovery modal did not expose actionable guidance");
+    let recoveryDownload = null;
+    w.downloadText = (name, content) => { recoveryDownload = { name, content }; };
     d.getElementById("btnSaveRecoveryExport").click(); await sleep(20);
+    recoveryDownload?.name.endsWith(".json") && JSON.parse(recoveryDownload.content).creatures.length
+      ? ok("recovery export hands a complete workspace JSON to the download helper")
+      : fail("recovery export did not produce a complete JSON backup");
     d.getElementById("btnSaveRecoveryClose").click(); await sleep(20);
 
     ls.setItem = originalSetItem;
@@ -497,6 +502,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ? ok("skill AI estimate populates the grouped editors for review")
       : fail("skill AI estimate did not fill grouped editor values");
     w.fetch = undefined;
+    const clearMenu = rootId => {
+      const root = d.getElementById(rootId);
+      [...root.querySelectorAll("[data-kv-row] [data-kv-remove]")].forEach(button => button.click());
+    };
+    ["skFlat", "skPct", "skStatus"].forEach(clearMenu);
     const setMenuValue = (rootId, key, amount) => {
       const root = d.getElementById(rootId);
       root.querySelector("[data-kv-add]").click();
@@ -529,7 +539,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnAddEquip").click(); await sleep(40);
     const eqRank = d.getElementById("eqDangerRank");
     eqRank && eqRank.options.length === 24 && eqRank.value === "F-Low" ? ok("equipment editor offers 24 danger rank bands and defaults to F-Low") : fail("equipment danger-rank editor missing or malformed");
-    d.querySelector("#eqDef [data-kv-add]") && d.querySelector("#eqEle [data-kv-add]") && d.querySelector("#eqStatus [data-kv-add]") && !d.querySelector("#modalBody textarea")
+    d.querySelector("#eqDef [data-kv-add]") && d.querySelector("#eqEle [data-kv-add]") && d.querySelector("#eqStatus [data-kv-add]") && !d.querySelector("#eqDef textarea, #eqEle textarea, #eqStatus textarea")
       ? ok("equipment editor uses defense, elemental, and status pickers instead of JSON boxes")
       : fail("equipment grouped bonus menus missing or raw JSON editor remains");
     w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ equip_id:"", name:"", slot:"Weapon", danger_rank:"A-High", damage_types:["Physical - Slash"], physical_damage:39, elemental_damage:{ Fire:8 }, status_buildup:{ Curse:13 }, defense_bonuses:{"VS Slash":5}, notes:"Peer-calibrated test item." }, rationale:"three comparable weapons", confidence:"medium" }) } }) });
@@ -540,6 +550,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     w.fetch = undefined;
     d.getElementById("eqName").value = "Menu Armor Smoke";
     d.getElementById("eqSlot").value = "Armor";
+    ["eqDef", "eqEle", "eqStatus"].forEach(clearMenu);
     const addEquipValue = (rootId, key, amount) => {
       const root = d.getElementById(rootId);
       root.querySelector("[data-kv-add]").click();

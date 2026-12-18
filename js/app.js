@@ -1266,6 +1266,7 @@ function renderRequirementsDrawerHtml(creature, incoming, pathIdx, activePath, e
           <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2"><span class="text-slate-400">Item Trigger:</span> ${itemTrig?`${escapeHtml(itemTrig.item)} (${escapeHtml(itemTrig.mode)})`:"None"}</div>
         </div>
         <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Skills Required (click to open):</span> ${(req.skills||[]).length ? `<div class="flex flex-wrap gap-1 mt-1">${(req.skills||[]).map(s => { const m = findSkillByNameOrId(s); return m ? `<button class="btn-jump-skill px-2 py-0.5 rounded bg-[#182135] border border-[#2d3b59] text-amber-200" data-skill-id="${escapeHtml(m.skill_id)}">${escapeHtml(m.name)}</button>` : `<span class="px-2 py-0.5 rounded bg-rose-500/10 border border-rose-500/40 text-rose-200">${escapeHtml(s)} (undefined)</span>`; }).join("")}</div>` : `<span class="text-slate-500">None</span>`}</div>
+        ${(activePath.proficiency_grants||[]).length ? `<div class="bg-[#121725] border border-[#2d3b59] rounded-lg p-2 text-[11px]"><span class="text-sky-200 font-semibold">Proficiency granted on evolution:</span><div class="flex flex-wrap gap-1 mt-1">${activePath.proficiency_grants.map(g => `<span class="px-2 py-0.5 rounded bg-sky-500/10 border border-[#2d3b59] text-sky-100">${escapeHtml(g.name)} +${Number(g.levels)||1} ${escapeHtml(g.kind)}</span>`).join("")}</div></div>` : ""}
         ${(req.special_conditions||[]).length ? `<div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Special Conditions:</span><div class="mt-1 space-y-0.5">${(req.special_conditions||[]).map(sc => `<div><span class="text-emerald-300 mr-1">\u2713</span><b class="text-slate-200">${escapeHtml(sc)}</b><span class="text-slate-500"> \u2014 ${escapeHtml((state.trainingDefs.special_conditions||{})[sc]||"custom condition")}</span></div>`).join("")}</div></div>` : ""}
         <div class="bg-[#121725] border border-[#252f47] rounded-lg p-2 text-[11px]"><span class="text-slate-400">Quota Checklist:</span> meet <b class="text-amber-200">${activePath.required_quota}</b> of <b>${countPathConditions(activePath)}</b> listed conditions. Use the <b>Simulator</b> to check a live specimen against every path.</div>
         <!-- Q16-Q17: Separate Evolution Origin Bio -->
@@ -2659,6 +2660,53 @@ function openEditCreatureModal(c) {
   });
 }
 
+function proficiencyGrantRowsHtml(grants = []) {
+  const rows = Array.isArray(grants) ? grants : [];
+  const options = (state.skills || []).map(x => x.name).concat(["Taboo", "Heretic Magic", "Rot Resistance", "Skanda"]);
+  const unique = [...new Set(options)].sort((a,b) => a.localeCompare(b));
+  return `
+    <datalist id="epGrantNames">${unique.map(n => `<option value="${escapeHtml(n)}"></option>`).join("")}</datalist>
+    <div id="epGrantRows" class="space-y-1.5">${rows.map((g,i) => `
+      <div class="ep-grant-row grid gap-1.5 items-center" style="grid-template-columns:90px minmax(0,1fr) 64px auto" data-grant-index="${i}">
+        <select class="ep-grant-kind px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type">
+          <option value="skill" ${g.kind==="skill"?"selected":""}>Skill</option><option value="magic" ${g.kind==="magic"?"selected":""}>Magic</option><option value="attribute" ${g.kind==="attribute"?"selected":""}>Attribute</option>
+        </select>
+        <input class="ep-grant-name min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" value="${escapeHtml(g.name || "")}" placeholder="e.g. Taboo" aria-label="Proficiency name"/>
+        <input class="ep-grant-levels min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="${Math.max(1,Number(g.levels)||1)}" aria-label="Proficiency levels"/>
+        <button type="button" class="ep-grant-remove px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>
+      </div>`).join("")}</div>
+    <button type="button" id="epGrantAdd" class="mt-2 px-2.5 py-1.5 rounded border border-sky-400/30 bg-sky-500/10 text-sky-200 text-[11px]">+ Add proficiency grant</button>
+    <p class="text-[10px] text-slate-500 mt-1">Grants are applied as proficiency levels on this evolution path. Use Skill for catalogue skills, Magic for magic disciplines, and Attribute for resistances or other traits.</p>`;
+}
+function bindProficiencyGrantEditor() {
+  const host = loader.$("epGrantRows"), add = loader.$("epGrantAdd");
+  if (!host || !add) return;
+  const bindRows = () => host.querySelectorAll(".ep-grant-remove").forEach(btn => btn.addEventListener("click", () => btn.closest(".ep-grant-row")?.remove()));
+  bindRows();
+  add.addEventListener("click", () => {
+    const row = document.createElement("div");
+    row.className = "ep-grant-row grid gap-1.5 items-center";
+    row.style.gridTemplateColumns = "90px minmax(0,1fr) 64px auto";
+    row.innerHTML = '<select class="ep-grant-kind px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" aria-label="Grant type"><option value="skill">Skill</option><option value="magic">Magic</option><option value="attribute">Attribute</option></select><input class="ep-grant-name min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" list="epGrantNames" placeholder="e.g. Taboo" aria-label="Proficiency name"/><input class="ep-grant-levels col-span-2 min-w-0 px-2 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100 text-[11px]" type="number" min="1" step="1" value="1" aria-label="Proficiency levels"/><button type="button" class="ep-grant-remove col-span-2 px-1 py-1.5 rounded border border-rose-500/30 text-rose-300 text-[10px]" aria-label="Remove grant">Remove</button>';
+    host.appendChild(row); bindRows(); row.querySelector(".ep-grant-name").focus();
+  });
+}
+function readProficiencyGrantEditor() {
+  const rows = [...(loader.$("epGrantRows")?.querySelectorAll(".ep-grant-row") || [])];
+  const grants = [], seen = new Set();
+  rows.forEach((row, i) => {
+    const kind = row.querySelector(".ep-grant-kind").value;
+    const name = row.querySelector(".ep-grant-name").value.trim();
+    const levels = Number(row.querySelector(".ep-grant-levels").value);
+    if (!name) throw new Error(`Proficiency grant ${i+1}: enter a name or remove the empty row.`);
+    if (!["skill","magic","attribute"].includes(kind)) throw new Error(`Proficiency grant ${i+1}: choose a valid grant type.`);
+    if (!Number.isInteger(levels) || levels < 1) throw new Error(`Proficiency grant ${i+1}: levels must be a positive whole number.`);
+    const key = kind + ":" + name.toLowerCase();
+    if (seen.has(key)) throw new Error(`Duplicate proficiency grant: ${name}.`);
+    seen.add(key); grants.push({ kind, name, levels });
+  });
+  return grants;
+}
 function openEditPathModal(evo) {
   const req = evo.requirements || {};
   openModal(`Edit Path: ${evo.source_species} → ${evo.target_species}`, `
@@ -2671,16 +2719,19 @@ function openEditPathModal(evo) {
       ${keyValueEditorHtml("epCombat", "Combat stat requirements", "Add each required stat with an expression such as >= 40, <= 20, or a range like 20-30.", req.combat_stats || {})}
       ${keyValueEditorHtml("epDef", "Defense requirements", "Add each required defense with a threshold expression such as >= 35.", req.defense_stats || {})}
     </div>
+    <div class="bg-[#121725] border border-[#2d3b59] rounded-lg p-2.5 text-xs"><div class="font-semibold text-sky-200 mb-1">Evolution Proficiency Grants</div>${proficiencyGrantRowsHtml(evo.proficiency_grants || [])}</div>
     <div class="text-xs"><label class="block text-slate-400 mb-1">How ${escapeHtml(evo.source_species)} Becomes ${escapeHtml(evo.target_species)} (Origin Bio)${ollamaMiniBtnHtml("epLoreAi", "Write origin lore with Ollama")}</label><textarea id="epLore" rows="2" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">${escapeHtml(evo.evolution_lore||"")}</textarea></div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSavePath" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save Path</button></div>
   `);
   ["epCombat", "epDef"].forEach(bindKeyValueEditor);
+  bindProficiencyGrantEditor();
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   bindOllamaField("epLoreAi", "epLore", () => `Write ONE sentence of evolution origin lore (max 30 words) for a creature bestiary: "${evo.source_species}" evolves into "${evo.target_species}" at level ${loader.$("epLevel").value}.`);
   loader.$("btnSavePath").addEventListener("click", () => {
     try {
       pushUndoSnapshot("Edit Evolution Path");
       evo.requirements.combat_stats = readKeyValueEditor("epCombat");
+      evo.proficiency_grants = readProficiencyGrantEditor();
       evo.requirements.defense_stats = readKeyValueEditor("epDef");
       evo.required_quota = Number(loader.$("epQuota").value)||1;
       evo.priority = Number(loader.$("epPriority").value)||50;
@@ -3603,6 +3654,13 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     if (!creatures.some(c => c.species === p.source_species)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: source species "${p.source_species}" does not exist (dangling path)` });
     if (!creatures.some(c => c.species === p.target_species)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: target species "${p.target_species}" does not exist (dangling path)` });
     if (!p.evolution_lore) issues.push({ sev: "warn", area: "Path", msg: `${p.node_id}: missing evolution_lore (world rule: separate Origin Bio)` });
+    const grantKeys = new Set();
+    (p.proficiency_grants || []).forEach((g, i) => {
+      const key = String(g.kind || "") + ":" + String(g.name || "").trim().toLowerCase();
+      if (!["skill","magic","attribute"].includes(g.kind) || !String(g.name || "").trim() || !Number.isInteger(Number(g.levels)) || Number(g.levels) < 1) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: proficiency grant #${i+1} needs a valid kind, name, and positive whole-number levels` });
+      if (grantKeys.has(key)) issues.push({ sev: "error", area: "Path", msg: `${p.node_id}: duplicate proficiency grant "${g.name}"` });
+      grantKeys.add(key);
+    });
   });
   skills.forEach(s => {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;

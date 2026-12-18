@@ -630,6 +630,18 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     w.__rearrangeTest.openEditPathModalForTest(w.__rearrangeTest.firstPathId()); await sleep(30);
     const pathId = w.__rearrangeTest.firstPathId();
     const pathBefore = w.__rearrangeTest.getPathRecord(pathId);
+    d.getElementById("epGrantRows") && d.getElementById("epGrantAdd") ? ok("evolution editor exposes structured proficiency grant controls") : fail("proficiency grant controls missing");
+    const addGrant = (kind, name, levels) => {
+      d.getElementById("epGrantAdd").click();
+      const row = d.querySelector("#epGrantRows .ep-grant-row:last-child");
+      row.querySelector(".ep-grant-kind").value = kind;
+      row.querySelector(".ep-grant-name").value = name;
+      row.querySelector(".ep-grant-levels").value = String(levels);
+    };
+    addGrant("skill", "Taboo", 2);
+    addGrant("magic", "Heretic Magic", 1);
+    addGrant("attribute", "Rot Resistance", 1);
+    addGrant("skill", "Skanda", 3);
     d.querySelector("#epCombat [data-kv-add]") && d.querySelector("#epDef [data-kv-add]") && !d.querySelector("#epCombat textarea")
       ? ok("evolution editor uses stat and defense threshold pickers instead of JSON")
       : fail("evolution threshold pickers missing or raw JSON remains");
@@ -645,7 +657,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     addThreshold("epDef", "Physical DEF", "20-30");
     d.getElementById("btnSavePath").click(); await sleep(70);
     const pathAfter = w.__rearrangeTest.getPathRecord(pathId);
-    pathAfter?.requirements?.combat_stats?.AGI === ">= 40" && pathAfter?.requirements?.defense_stats?.["Physical DEF"] === "20-30"
+    pathAfter?.proficiency_grants?.length === 4 && pathAfter.proficiency_grants.some(g => g.name === "Heretic Magic" && g.kind === "magic") && pathAfter.proficiency_grants.some(g => g.name === "Rot Resistance" && g.kind === "attribute") ? ok("evolution path saves skill, magic, and attribute proficiency grants") : fail("proficiency grants did not round-trip: " + JSON.stringify(pathAfter?.proficiency_grants));
+        pathAfter?.requirements?.combat_stats?.AGI === ">= 40" && pathAfter?.requirements?.defense_stats?.["Physical DEF"] === "20-30"
       ? ok("evolution threshold pickers save comparator and range expressions")
       : fail("evolution threshold expressions did not round-trip");
     $("btnUndoShift").click(); await sleep(40);

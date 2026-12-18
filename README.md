@@ -12,7 +12,7 @@ and live LLM prompt templates — all driven by plain JSON data files.
 
 | Workflow | Runs | What it checks |
 |---|---|---|
-| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 68 rules tests, 217-check smoke test, 122-check UX crawl (crawl skipped for docs-only changes) |
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 77 rules tests, 219-check smoke test, 135-check UX crawl (crawl skipped for docs-only changes) |
 | [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
 | [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
 
@@ -64,9 +64,9 @@ data/equipment.json         6 items
 data/training_definitions.json  tags, feats, world rules, affinities, age stages
 data/regions.json            9 regions mapped to climate zones
 tools/build-data.js         regenerates js/data/ from data/
-test/smoke.js               jsdom smoke test (217 checks)
-test/ux-crawl.js            jsdom full-UI crawl (113 checks)
-docs/original.html          the original single-file version (kept for reference)
+test/smoke.js               jsdom smoke test (219 checks)
+test/ux-crawl.js            jsdom full-UI crawl (135 checks)
+docs/original-single-file.html  the original single-file version (kept for reference)
 AGENTS.md                   guide for LLM coding assistants (read first)
 ```
 
@@ -99,7 +99,7 @@ If you change markup or class lists in `index.html`/`js/app.js`, run `npm run bu
 - Confirm dialogs for destructive actions; multi-level undo/redo (Ctrl+Z / Ctrl+Shift+Z); unsaved-changes guard; save indicator
 
 **UX**
-- Keyboard: `/` search, `E` mode toggle, `R` random, `F` fit, `Esc` close, arrow keys walk the tree, Ctrl+Z/Y undo/redo
+- Keyboard: `/` search, `E` mode toggle, `R` random, `F` fit, `Esc` close, arrow keys walk the tree / navigate command-palette results, Ctrl+K or F2 opens the palette, Ctrl+Z/Y undo/redo
 - Minimap with click/drag navigation; Fit-to-screen; Focus Lineage (dims everything unrelated)
 - Shift-click multi-select + group drag; bulk edit modal (tags, stats, rarity, danger rank)
 - Hover tooltips on web nodes; lineage breadcrumbs; pinned species strip; recently-edited dropdown
@@ -152,7 +152,7 @@ checks without asking the data owner.
 
 **Training studio**: SFT exports in OpenAI/Anthropic/Bedrock formats with per-origin quality weights and token estimates; attribute-conditioned augmentation export; curriculum ordering; golden set; eval harness (held-out prompts + expected JSON + lint checks); DPO rejected-draft editor; training-run journal keyed to prompt_hash; auto model card
 
-**UX**: Ctrl+K command palette; multi-file batch import; column lineage browser; rolling autosave history (last 15 saves, undoable restore); theme cycle dark/light/system/high-contrast; Export Center with printable field guide, read-only shareable snapshot HTML, and change log generated from session history; first-run onboarding tour (`?` button replays it)
+**UX**: Ctrl+K / F2 command palette with text filtering, Up/Down + Home/End selection, Enter to run, and Escape/outside-click to close; multi-file batch import; column lineage browser; rolling autosave history (last 15 saves, undoable restore); theme cycle dark/light/system/high-contrast; Export Center with printable field guide, read-only shareable snapshot HTML, and change log generated from session history; first-run onboarding tour (`?` button replays it)
 
 ## Round 3: stats deep-dive, play tools, LLM training studio, climate
 

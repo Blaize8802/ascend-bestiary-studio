@@ -4078,15 +4078,41 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs, titleD
     if (!p.evolution_lore) issues.push({ sev: "warn", area: "Path", msg: `${p.node_id}: missing evolution_lore (world rule: separate Origin Bio)` });
   });
   const titleIds = new Set();
-  (titleDefs || []).forEach((t,i) => {
-    if (!t || !t.title_id || !t.name) { issues.push({sev:"error",area:"Title",msg:"Title #"+(i+1)+" is missing title_id or name"}); return; }
-    if (titleIds.has(t.title_id)) issues.push({sev:"error",area:"Title",msg:"Duplicate title_id \\""+t.title_id+"\\""}); titleIds.add(t.title_id);
-    (t.granted_skill_ids||[]).forEach(id=>{if(!skills.some(skill=>skill.skill_id===id))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown granted skill_id \\""+id+"\\""});});
-    (t.eligible_species||[]).forEach(sp=>{if(!creatures.some(c=>c.species===sp))issues.push({sev:"error",area:"Title",msg:t.title_id+": unknown eligible species \\""+sp+"\\""});});
-    (t.acquisition?.conditions||[]).forEach(c=>{if(c.metric==="species_kills"&&!c.target_species)issues.push({sev:"error",area:"Title",msg:t.title_id+": species_kills condition requires target_species"});if(c.target_species&&!creatures.some(cr=>cr.species===c.target_species))issues.push({sev:"error",area:"Title",msg:t.title_id+": condition targets unknown species \\""+c.target_species+"\\""});});
+  (titleDefs || []).forEach((t, i) => {
+    if (!t || !t.title_id || !t.name) {
+      issues.push({ sev: "error", area: "Title", msg: "Title #" + (i + 1) + " is missing title_id or name" });
+      return;
+    }
+    if (titleIds.has(t.title_id)) issues.push({ sev: "error", area: "Title", msg: 'Duplicate title_id "' + t.title_id + '"' });
+    titleIds.add(t.title_id);
+    (t.granted_skill_ids || []).forEach(id => {
+      if (!skills.some(skill => skill.skill_id === id)) issues.push({ sev: "error", area: "Title", msg: t.title_id + ': unknown granted skill_id "' + id + '"' });
+    });
+    (t.eligible_species || []).forEach(species => {
+      if (!creatures.some(c => c.species === species)) issues.push({ sev: "error", area: "Title", msg: t.title_id + ': unknown eligible species "' + species + '"' });
+    });
+    (t.acquisition?.conditions || []).forEach(condition => {
+      if (condition.metric === "species_kills" && !condition.target_species) {
+        issues.push({ sev: "error", area: "Title", msg: t.title_id + ": species_kills condition requires target_species" });
+      }
+      if (condition.target_species && !creatures.some(c => c.species === condition.target_species)) {
+        issues.push({ sev: "error", area: "Title", msg: t.title_id + ': condition targets unknown species "' + condition.target_species + '"' });
+      }
+    });
   });
-  const specimenIds=new Set();
-  (specimenRecords||[]).forEach(r=>{if(!r.specimen_id||specimenIds.has(r.specimen_id))issues.push({sev:"error",area:"Specimen",msg:"Missing or duplicate specimen_id \\""+(r.specimen_id||"")+"\\""});specimenIds.add(r.specimen_id);if(!creatures.some(c=>c.species===r.species))issues.push({sev:"error",area:"Specimen",msg:(r.name||r.specimen_id)+": unknown species \\""+r.species+"\\""});(r.earned_title_ids||[]).forEach(id=>{if(!titleIds.has(id))issues.push({sev:"warn",area:"Specimen",msg:(r.name||r.specimen_id)+": earned title \\""+id+"\\" is not in the catalog"});});});
+  const specimenIds = new Set();
+  (specimenRecords || []).forEach(record => {
+    if (!record.specimen_id || specimenIds.has(record.specimen_id)) {
+      issues.push({ sev: "error", area: "Specimen", msg: 'Missing or duplicate specimen_id "' + (record.specimen_id || "") + '"' });
+    }
+    specimenIds.add(record.specimen_id);
+    if (!creatures.some(c => c.species === record.species)) {
+      issues.push({ sev: "error", area: "Specimen", msg: (record.name || record.specimen_id) + ': unknown species "' + record.species + '"' });
+    }
+    (record.earned_title_ids || []).forEach(id => {
+      if (!titleIds.has(id)) issues.push({ sev: "warn", area: "Specimen", msg: (record.name || record.specimen_id) + ': earned title "' + id + '" is not in the catalog' });
+    });
+  });
   skills.forEach(s => {
     const hasBuffs = Object.keys(s.stat_buffs?.flat || {}).length > 0 || Object.keys(s.stat_buffs?.percent || {}).length > 0;
     if (s.activation === "Active" && hasBuffs) issues.push({ sev: "error", area: "Skill", msg: `${s.name}: Pure Active skills must have empty stat_buffs (world rule)` });

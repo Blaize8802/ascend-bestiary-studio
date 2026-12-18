@@ -401,6 +401,40 @@ function openHeaderMenu(button, panel, focusLast = false) {
   if (target) target.focus();
 }
 
+function positionMapMenuPanel(button, panel) {
+  if (!button || !panel || panel.classList.contains("hidden")) return;
+  const rect = button.getBoundingClientRect();
+  const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+  const viewportHeight = window.innerHeight;
+  const padding = 12;
+  const gap = 6;
+
+  panel.style.position = "fixed";
+  panel.style.right = "auto";
+  panel.style.bottom = "auto";
+  panel.style.left = "0px";
+  panel.style.top = "0px";
+  panel.style.maxHeight = "none";
+  panel.style.overflowY = "auto";
+
+  const width = panel.getBoundingClientRect().width || panel.offsetWidth || 250;
+  const naturalHeight = panel.scrollHeight || panel.getBoundingClientRect().height || 320;
+  const roomBelow = Math.max(0, viewportHeight - rect.bottom - padding);
+  const roomAbove = Math.max(0, rect.top - padding);
+  const opensUp = roomBelow < naturalHeight && roomAbove > roomBelow;
+  const available = opensUp ? roomAbove : roomBelow;
+  const maxHeight = Math.max(80, Math.min(naturalHeight, available - gap - 2));
+  const renderedHeight = Math.min(naturalHeight, maxHeight);
+  const left = Math.max(padding, Math.min(rect.right - width, viewportWidth - width - padding));
+  const top = opensUp
+    ? Math.max(padding, rect.top - renderedHeight - gap)
+    : Math.min(viewportHeight - padding - renderedHeight, rect.bottom + gap);
+
+  panel.style.maxHeight = `${maxHeight}px`;
+  panel.style.left = `${left}px`;
+  panel.style.top = `${top}px`;
+}
+
 const RECENT_SEARCH_KEY = "ascend_recent_searches";
 function recentSearches() { try { return JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY)) || []; } catch (e) { return []; } }
 function bindRecentSearches(input) {
@@ -3307,16 +3341,25 @@ function initEvents() {
   [["btnToolsMenu", "toolsMenuPanel"], ["btnStudioMenu", "studioMenuPanel"], ["btnMapMenu", "mapMenuPanel"]].forEach(([btnId, panelId]) => {
     const btn = loader.$(btnId), panel = loader.$(panelId);
     if (!btn || !panel) return;
+    const isMapMenu = panelId === "mapMenuPanel";
+    if (isMapMenu && panel.parentElement !== document.body) {
+      panel.classList.add("hdr-menu-portal");
+      document.body.appendChild(panel);
+    }
+    const showMenu = focusLast => {
+      openHeaderMenu(btn, panel, focusLast);
+      if (isMapMenu) positionMapMenuPanel(btn, panel);
+    };
     btn.addEventListener("click", e => {
       e.stopPropagation();
       const wasOpen = !panel.classList.contains("hidden");
       if (wasOpen) closeHeaderMenus();
-      else openHeaderMenu(btn, panel);
+      else showMenu(false);
     });
     btn.addEventListener("keydown", e => {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        openHeaderMenu(btn, panel, e.key === "ArrowUp");
+        showMenu(e.key === "ArrowUp");
       } else if (e.key === "Escape" && !panel.classList.contains("hidden")) {
         e.preventDefault();
         e.stopPropagation();
@@ -3348,12 +3391,21 @@ function initEvents() {
       if (e.target.closest(".hdr-menu-item")) closeHeaderMenus(true);
     }, true);
   });
-  document.addEventListener("click", e => { if (!e.target.closest(".hdr-menu")) closeHeaderMenus(); });
+  document.addEventListener("click", e => {
+    const openPanel = document.querySelector(".hdr-menu-panel:not(.hidden)");
+    if (!e.target.closest(".hdr-menu") && !(openPanel && openPanel.contains(e.target))) closeHeaderMenus();
+  });
   document.addEventListener("focusin", e => {
     const openPanel = document.querySelector(".hdr-menu-panel:not(.hidden)");
-    const menuRoot = openPanel && openPanel.closest(".hdr-menu");
-    if (menuRoot && !menuRoot.contains(e.target)) closeHeaderMenus();
+    const trigger = openPanel && document.querySelector(`.hdr-menu > button[aria-controls="${openPanel.id}"]`);
+    if (openPanel && !openPanel.contains(e.target) && !(trigger && trigger.contains(e.target))) closeHeaderMenus();
   });
+  const repositionMapMenu = () => {
+    const panel = loader.$("mapMenuPanel");
+    if (panel && !panel.classList.contains("hidden")) positionMapMenuPanel(loader.$("btnMapMenu"), panel);
+  };
+  window.addEventListener("resize", repositionMapMenu);
+  window.addEventListener("scroll", repositionMapMenu, true);
 
   bindRecentSearches(loader.$("searchInput"));
 
@@ -4491,10 +4543,19 @@ function initExtraEvents() {
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
   });
   try { const w = localStorage.getItem("ascend_inspector_w"); if (w) insp.style.width = w; } catch (e) {}
-  loader.$("btnCollapseInspector").addEventListener("click", () => {
+  const inspectorToggle = loader.$("btnCollapseInspector");
+  const syncInspectorToggle = () => {
+    const collapsed = insp.classList.contains("inspector-collapsed");
+    inspectorToggle.textContent = collapsed ? "›" : "Panel ▸";
+    inspectorToggle.title = collapsed ? "Show species details" : "Collapse species details";
+    inspectorToggle.setAttribute("aria-label", collapsed ? "Show species details" : "Collapse species details");
+    inspectorToggle.setAttribute("aria-expanded", String(!collapsed));
+  };
+  inspectorToggle.addEventListener("click", () => {
     insp.classList.toggle("inspector-collapsed");
-    loader.$("btnCollapseInspector").textContent = insp.classList.contains("inspector-collapsed") ? "&#9666; Panel" : "Panel &#9656;";
+    syncInspectorToggle();
   });
+  syncInspectorToggle();
 
   document.addEventListener("keydown", (e) => {
     const t = e.target;

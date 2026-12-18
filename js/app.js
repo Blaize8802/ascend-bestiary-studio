@@ -1247,7 +1247,14 @@ function buildBestiaryEntryHtml(creature, isCodex = false) {
           ${!editDisabled ? `<button id="btnEditSpSkills" class="px-2 py-0.5 rounded-lg text-[10px] border border-[#2f3b56] bg-[#161c2c] text-slate-200 hover:border-amber-400/50" title="Assign catalogue skills to this species and set their levels">&#9998; Edit Skills</button>` : ""}
         </div>
       </div>
-      <div class="rounded-lg bg-[#111a2a] border border-[#293957] p-2 text-[11px]"><span class="text-sky-200 font-semibold">Inherited Skill-tag Proficiencies:</span> ${inheritedProficiencies.length ? inheritedProficiencies.map(g => `<span class="inline-block mr-2 text-sky-100">${escapeHtml(g.tag)} Lv.${g.levels}</span>`).join("") : `<span class="text-slate-500">None</span>`}</div>
+      <div class="rounded-lg bg-[#111a2a] border border-[#293957] p-2 text-[11px]"><span class="text-sky-200 font-semibold">Effective Skill-tag Proficiencies (ancestry + this creature):</span> ${inheritedProficiencies.length ? inheritedProficiencies.map(g => {
+        const modifiers = [
+          g.learning_bonus_percent ? `Learn ${g.learning_bonus_percent > 0 ? "+" : ""}${g.learning_bonus_percent}%` : "",
+          g.resource_cost_percent ? `Cost ${g.resource_cost_percent > 0 ? "+" : ""}${g.resource_cost_percent}%` : "",
+          g.power_effect_buff_percent ? `Power ${g.power_effect_buff_percent > 0 ? "+" : ""}${g.power_effect_buff_percent}%` : ""
+        ].filter(Boolean);
+        return `<span class="inline-flex flex-wrap items-center gap-1 mr-2 mb-1 text-sky-100"><b>${escapeHtml(g.tag)} Lv.${g.levels}</b>${modifiers.map(value => `<span class="text-sky-200/70">${escapeHtml(value)}</span>`).join("")}</span>`;
+      }).join("") : `<span class="text-slate-500">None</span>`}</div>
       ${spSkills.length === 0 ? `<div class="text-xs text-slate-500">None assigned.</div>` : `
         <div class="space-y-1.5">
           ${spSkills.map(entry => {

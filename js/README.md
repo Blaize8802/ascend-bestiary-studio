@@ -83,8 +83,9 @@ Grep by function name; line numbers drift. Major areas (see also AGENTS.md §6):
   `bindSalvageTool()` (salvage chatty replies), `promptHash()`.
 - **Validation**: `validateDataset()` — the authority on world-rule compliance; backs the Data
   Health modal and import diff.
-- **Chrome/UX**: command palette (`openCommandPalette()`), tour (`startTour()`), themes, compact
-  mode, keyboard shortcuts — bound in `bindExtensionEvents()` near the bottom.
+- **Chrome/UX**: command palette (`openCommandPalette()`) with text filtering, Up/Down + Home/End
+  result navigation, Enter activation, Escape/outside-click dismissal, and focus restoration; tour
+  (`startTour()`), themes, compact mode, keyboard shortcuts — bound in `bindExtensionEvents()` near the bottom.
 
 Conventions: DOM lookups via the cached `loader.$()`; templates are template-literal HTML strings
 with `escapeHtml()` on all interpolated data; re-renders go through `renderAll()` / targeted

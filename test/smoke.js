@@ -200,11 +200,55 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   if ([...d.querySelectorAll(".web-node")].some(n => n.dataset.species === "Test Wyvern")) ok("redo restores creature"); else fail("redo failed");
   $("btnUndoShift").click(); await sleep(30);
 
-  // localStorage autosave (access may throw SecurityError on opaque origins depending on Node version)
+  // localStorage autosave and visible save-recovery behavior
   let ls = null, lsErr = null;
   try { ls = w.localStorage; } catch (e) { lsErr = e; }
-  if (!ls) { ok("localStorage unavailable on file: origin in jsdom — autosave skipped" + (lsErr ? " (SecurityError)" : "")); }
-  else { ls.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save"); }
+  if (!ls) {
+    ok("localStorage unavailable on file: origin in jsdom — storage-specific assertions skipped" + (lsErr ? " (SecurityError)" : ""));
+  } else {
+    ls.getItem("ascend_bestiary_v4") ? ok("state autosaved to localStorage") : fail("no localStorage save");
+    const originalSetItem = ls.setItem;
+    ls.setItem = () => { throw new Error("simulated quota exceeded"); };
+    w.indexedDB = undefined;
+    w.__rearrangeTest.saveStateLocal();
+    await sleep(20);
+    const failedSave = w.__rearrangeTest.saveStatus();
+    failedSave.dirty && failedSave.indicator.includes("Save failed") && !d.getElementById("btnSaveRecovery").hidden
+      ? ok("autosave failure stays dirty and exposes a visible recovery action")
+      : fail("autosave failure was incorrectly marked saved or recovery action missing: " + JSON.stringify(failedSave));
+    d.getElementById("btnSaveRecovery").click(); await sleep(25);
+    d.getElementById("modalBody").textContent.includes("latest edits are still unsaved") && d.getElementById("btnSaveRecoveryExport")
+      ? ok("save recovery modal explains the failure and offers a JSON export")
+      : fail("save recovery modal did not expose actionable guidance");
+    d.getElementById("btnSaveRecoveryExport").click(); await sleep(20);
+    d.getElementById("btnSaveRecoveryClose").click(); await sleep(20);
+
+    ls.setItem = originalSetItem;
+    const fakeDb = {
+      objectStoreNames: { contains: () => true },
+      transaction: () => {
+        const tx = { objectStore: () => ({ put: () => setTimeout(() => tx.oncomplete && tx.oncomplete(), 0) }) };
+        return tx;
+      },
+      close: () => {}
+    };
+    w.indexedDB = { open: () => { const req = { result: fakeDb }; setTimeout(() => req.onsuccess && req.onsuccess(), 0); return req; } };
+    ls.setItem = () => { throw new Error("simulated localStorage disabled"); };
+    w.__rearrangeTest.saveStateLocal();
+    await sleep(40);
+    const databaseSave = w.__rearrangeTest.saveStatus();
+    !databaseSave.dirty && databaseSave.indicator.includes("browser database") && !databaseSave.error
+      ? ok("IndexedDB fallback is only reported saved after transaction completion")
+      : fail("IndexedDB fallback did not confirm its successful transaction: " + JSON.stringify(databaseSave));
+    ls.setItem = originalSetItem;
+    w.indexedDB = undefined;
+    w.__rearrangeTest.saveStateLocal();
+    await sleep(30);
+    const recoveredSave = w.__rearrangeTest.saveStatus();
+    !recoveredSave.dirty && recoveredSave.indicator.includes("Saved locally")
+      ? ok("restoring browser storage and retrying clears the save warning")
+      : fail("save retry did not clear the prior failure: " + JSON.stringify(recoveredSave));
+  }
 
   // theme toggle
   $("btnThemeToggle").click(); await sleep(30);
@@ -442,11 +486,36 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnAddSkill").click(); await sleep(40);
     const skRank = d.getElementById("skDangerRank");
     skRank && skRank.options.length === 24 && skRank.value === "F-Low" ? ok("skill editor offers 24 danger rank bands and defaults to F-Low") : fail("skill danger-rank editor missing or malformed");
-    d.getElementById("btnSkillPowerEstimate") && d.getElementById("skStatus") ? ok("skill editor exposes full-record AI estimate and status JSON") : fail("skill AI estimate controls missing");
-    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ skill_id:"", name:"", danger_rank:"B-Mid", tags:["Weapon","Active"], max_level:5, milestone_evolution:null, effort_trigger:"Strike after a dodge", effect:"A measured test effect.", damage_types:["Physical - Slash"], base_power:47, cost:"16 Stamina", status_buildup:{}, stat_buffs:{flat:{},percent:{}} }, rationale:"nearby active weapon skills", confidence:"high" }) } }) });
+    d.getElementById("btnSkillPowerEstimate") && d.querySelector("#skFlat [data-kv-add]") && d.querySelector("#skPct [data-kv-add]") && d.querySelector("#skStatus [data-kv-add]") && !d.querySelector("#skBuffWrap textarea")
+      ? ok("skill editor replaces raw buff JSON with grouped stat, percent, and status menus")
+      : fail("skill grouped bonus menus missing or raw JSON editor remains");
+    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ skill_id:"", name:"", danger_rank:"B-Mid", tags:["Weapon","Active"], max_level:5, milestone_evolution:null, effort_trigger:"Strike after a dodge", effect:"A measured test effect.", damage_types:["Physical - Slash"], base_power:47, cost:"16 Stamina", status_buildup:{ Bleed:12 }, stat_buffs:{flat:{"Physical DEF":4},percent:{AGI:3}} }, rationale:"nearby active weapon skills", confidence:"high" }) } }) });
     d.getElementById("btnSkillPowerEstimate").click(); await sleep(80);
-    d.getElementById("skDangerRank").value === "B-Mid" && Number(d.getElementById("skPower").value) === 47 && d.getElementById("skEstimateStatus").textContent.includes("nearby active") ? ok("skill AI estimate fills rank and full record fields for review") : fail("skill AI estimate did not fill review fields");
+    d.getElementById("skDangerRank").value === "B-Mid" && Number(d.getElementById("skPower").value) === 47 && d.getElementById("skEstimateStatus").textContent.includes("nearby active") && d.querySelector('#skFlat [data-kv-row] [data-kv-key]').value === "Physical DEF" && d.querySelector('#skPct [data-kv-row] [data-kv-key]').value === "AGI" && d.querySelector('#skStatus [data-kv-row] [data-kv-key]').value === "Bleed"
+      ? ok("skill AI estimate populates the grouped editors for review")
+      : fail("skill AI estimate did not fill grouped editor values");
     w.fetch = undefined;
+    const setMenuValue = (rootId, key, amount) => {
+      const root = d.getElementById(rootId);
+      root.querySelector("[data-kv-add]").click();
+      const row = root.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+      row.querySelector("[data-kv-key]").value = key;
+      row.querySelector("[data-kv-value]").value = String(amount);
+    };
+    d.getElementById("skName").value = "Buff Menu Smoke";
+    d.getElementById("skAct").value = "Passive";
+    d.getElementById("skAct").dispatchEvent(new w.Event("change", { bubbles:true }));
+    setMenuValue("skFlat", "AGI", 2);
+    setMenuValue("skFlat", "Physical DEF", 9);
+    setMenuValue("skPct", "INT", 7);
+    setMenuValue("skStatus", "Bleed", 25);
+    d.getElementById("btnSaveSkill").click(); await sleep(80);
+    const menuSkill = w.__rearrangeTest.getSkillRecord("buff_menu_smoke");
+    menuSkill?.stat_buffs?.flat?.AGI === 2 && menuSkill?.stat_buffs?.flat?.["Physical DEF"] === 9 && menuSkill?.stat_buffs?.percent?.INT === 7 && menuSkill?.status_buildup?.Bleed === 25
+      ? ok("skill menus save exact stat, defense, percent, and buildup values")
+      : fail("skill menus did not preserve selected keys and amounts: " + JSON.stringify(menuSkill));
+    $("btnUndoShift").click(); await sleep(50);
+    !w.__rearrangeTest.getSkillRecord("buff_menu_smoke") ? ok("undo removes menu-created skill") : fail("undo did not restore skill catalogue after menu test");
     $("btnCloseModal").click(); await sleep(30);
     $("btnViewEquip").click(); await sleep(50);
     const allEquipLabel = $("equipCountBadge").textContent;
@@ -458,11 +527,34 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnAddEquip").click(); await sleep(40);
     const eqRank = d.getElementById("eqDangerRank");
     eqRank && eqRank.options.length === 24 && eqRank.value === "F-Low" ? ok("equipment editor offers 24 danger rank bands and defaults to F-Low") : fail("equipment danger-rank editor missing or malformed");
-    d.getElementById("btnEquipPowerEstimate") && d.getElementById("eqEle") && d.getElementById("eqStatus") ? ok("equipment editor exposes full-record AI estimate and elemental/status JSON") : fail("equipment AI estimate controls missing");
-    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ equip_id:"", name:"", slot:"Weapon", danger_rank:"A-High", damage_types:["Physical - Slash"], physical_damage:39, elemental_damage:{}, status_buildup:{}, defense_bonuses:{}, notes:"Peer-calibrated test item." }, rationale:"three comparable weapons", confidence:"medium" }) } }) });
+    d.querySelector("#eqDef [data-kv-add]") && d.querySelector("#eqEle [data-kv-add]") && d.querySelector("#eqStatus [data-kv-add]") && !d.querySelector("#modalBody textarea")
+      ? ok("equipment editor uses defense, elemental, and status pickers instead of JSON boxes")
+      : fail("equipment grouped bonus menus missing or raw JSON editor remains");
+    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ equip_id:"", name:"", slot:"Weapon", danger_rank:"A-High", damage_types:["Physical - Slash"], physical_damage:39, elemental_damage:{ Fire:8 }, status_buildup:{ Curse:13 }, defense_bonuses:{"VS Slash":5}, notes:"Peer-calibrated test item." }, rationale:"three comparable weapons", confidence:"medium" }) } }) });
     d.getElementById("btnEquipPowerEstimate").click(); await sleep(80);
-    d.getElementById("eqDangerRank").value === "A-High" && Number(d.getElementById("eqPhy").value) === 39 && d.getElementById("eqEstimateStatus").textContent.includes("three comparable") ? ok("equipment AI estimate fills rank and full record fields for review") : fail("equipment AI estimate did not fill review fields");
+    d.getElementById("eqDangerRank").value === "A-High" && Number(d.getElementById("eqPhy").value) === 39 && d.getElementById("eqEstimateStatus").textContent.includes("three comparable") && d.querySelector('#eqDef [data-kv-row] [data-kv-key]').value === "VS Slash" && d.querySelector('#eqEle [data-kv-row] [data-kv-key]').value === "Fire" && d.querySelector('#eqStatus [data-kv-row] [data-kv-key]').value === "Curse"
+      ? ok("equipment AI estimate populates all grouped editors for review")
+      : fail("equipment AI estimate did not fill grouped editor values");
     w.fetch = undefined;
+    d.getElementById("eqName").value = "Menu Armor Smoke";
+    d.getElementById("eqSlot").value = "Armor";
+    const addEquipValue = (rootId, key, amount) => {
+      const root = d.getElementById(rootId);
+      root.querySelector("[data-kv-add]").click();
+      const row = root.querySelector("[data-kv-rows] [data-kv-row]:last-child");
+      row.querySelector("[data-kv-key]").value = key;
+      row.querySelector("[data-kv-value]").value = String(amount);
+    };
+    addEquipValue("eqDef", "VS Slash", 22);
+    addEquipValue("eqEle", "Fire", 17);
+    addEquipValue("eqStatus", "Curse", 31);
+    d.getElementById("btnSaveEquip").click(); await sleep(80);
+    const menuEquip = w.__rearrangeTest.getEquipmentRecord("menu_armor_smoke");
+    menuEquip?.defense_bonuses?.["VS Slash"] === 22 && menuEquip?.elemental_damage?.Fire === 17 && menuEquip?.status_buildup?.Curse === 31
+      ? ok("equipment menus save exact defense, element, and buildup values")
+      : fail("equipment menus did not preserve selected keys and amounts: " + JSON.stringify(menuEquip));
+    $("btnUndoShift").click(); await sleep(50);
+    !w.__rearrangeTest.getEquipmentRecord("menu_armor_smoke") ? ok("undo removes menu-created equipment") : fail("undo did not restore equipment catalogue after menu test");
     $("btnCloseModal").click(); await sleep(30);
     rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
     $("btnViewWeb").click(); await sleep(50);

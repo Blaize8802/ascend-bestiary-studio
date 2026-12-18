@@ -1000,5 +1000,1069 @@ window.ASCEND_DATA.skills = [
   "cost": "",
   "status_buildup": {},
   "danger_rank": "F-Low"
+ },
+ {
+  "skill_id": "spider_hp_auto_recovery",
+  "name": "HP Auto-Recovery",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "HP gradually recovers over time.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP Recovery",
+  "source_tier": 1,
+  "source_japanese_name": "ＨＰ自動回復",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_hp_rapid_recovery",
+  "name": "HP Rapid Recovery",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "HP recovers at an increased rate.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP Recovery",
+  "source_tier": 2,
+  "source_japanese_name": "ＨＰ高速回復",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_hp_ultra_fast_recovery",
+  "name": "HP Ultra-fast Recovery",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "HP recovers at an ultra-fast rate.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP Recovery",
+  "source_tier": 3,
+  "source_japanese_name": "ＨＰ超速回復",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_mp_recovery_speed",
+  "name": "MP Recovery Speed",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Increases the rate of MP recovery.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP Recovery",
+  "source_tier": 1,
+  "source_japanese_name": "ＭＰ回復速度",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_mp_rapid_recovery",
+  "name": "MP Rapid Recovery",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Increases the rate of MP recovery to a rapid level.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP Recovery",
+  "source_tier": 2,
+  "source_japanese_name": "ＭＰ高速回復",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sp_recovery_speed",
+  "name": "SP Recovery Speed",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Increases the rate of SP recovery.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP Recovery",
+  "source_tier": 1,
+  "source_japanese_name": "ＳＰ回復速度",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sp_rapid_recovery",
+  "name": "SP Rapid Recovery",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP Recovery"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Increases the rate of SP recovery to a rapid level.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP Recovery",
+  "source_tier": 2,
+  "source_japanese_name": "ＳＰ高速回復",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_mp_lessened_consumption",
+  "name": "MP Lessened Consumption",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP Cost Reduction"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Reduces MP consumption.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP Cost Reduction",
+  "source_tier": 1,
+  "source_japanese_name": "ＭＰ消費緩和",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_mp_minimized_consumption",
+  "name": "MP Minimized Consumption",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP Cost Reduction"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Greatly reduces MP consumption.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP Cost Reduction",
+  "source_tier": 2,
+  "source_japanese_name": "ＭＰ消費大緩和",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sp_lessened_consumption",
+  "name": "SP Lessened Consumption",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP Cost Reduction"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Reduces SP consumption.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP Cost Reduction",
+  "source_tier": 1,
+  "source_japanese_name": "ＳＰ消費緩和",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sp_minimized_consumption",
+  "name": "SP Minimized Consumption",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP Cost Reduction"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Greatly reduces SP consumption.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP Cost Reduction",
+  "source_tier": 2,
+  "source_japanese_name": "ＳＰ消費大緩和",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_life",
+  "name": "Life",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to HP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP",
+  "source_tier": 1,
+  "source_japanese_name": "生命",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_longevity",
+  "name": "Longevity",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to HP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP",
+  "source_tier": 2,
+  "source_japanese_name": "身命",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_ultimate_life",
+  "name": "Ultimate Life",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "HP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a correction equal to Skill Level × 10 to HP when leveling up. The source notes this skill is awarded by Dragon Slayer.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "HP",
+  "source_tier": 3,
+  "source_japanese_name": "天命",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_magic_mass",
+  "name": "Magic Mass",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to MP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP",
+  "source_tier": 1,
+  "source_japanese_name": "魔量",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_magic_hoard",
+  "name": "Magic Hoard",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to MP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP",
+  "source_tier": 2,
+  "source_japanese_name": "魔蔵",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_ultimate_magic",
+  "name": "Ultimate Magic",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "MP"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to MP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "MP",
+  "source_tier": 3,
+  "source_japanese_name": "天魔",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_instantaneous",
+  "name": "Instantaneous",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Yellow)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to yellow SP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Yellow)",
+  "source_tier": 1,
+  "source_japanese_name": "瞬発",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_instant_body",
+  "name": "Instant Body",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Yellow)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to yellow SP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Yellow)",
+  "source_tier": 2,
+  "source_japanese_name": "瞬身",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_ultimate_movement",
+  "name": "Ultimate Movement",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Yellow)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a correction equal to Skill Level × 10 to yellow SP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Yellow)",
+  "source_tier": 3,
+  "source_japanese_name": "天動",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_persistent",
+  "name": "Persistent",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Red)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to red SP when leveling up. The source also gives Persistence as an alternate translation.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Red)",
+  "source_tier": 1,
+  "source_japanese_name": "持久",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_endurance",
+  "name": "Endurance",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Red)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to red SP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Red)",
+  "source_tier": 2,
+  "source_japanese_name": "耐久",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_fortune",
+  "name": "Fortune",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "SP (Red)"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to red SP when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "SP (Red)",
+  "source_tier": 3,
+  "source_japanese_name": "富天",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_strength",
+  "name": "Strength",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Offensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a correction to Attack. The source notes this skill is awarded by Monster Slayer.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Offensive Ability",
+  "source_tier": 1,
+  "source_japanese_name": "強力",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_herculean_strength",
+  "name": "Herculean Strength",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Offensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Attack when leveling up. The source notes it is awarded by Monster Slaughterer.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Offensive Ability",
+  "source_tier": 2,
+  "source_japanese_name": "剛力",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_fortitude",
+  "name": "Fortitude",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Offensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Attack when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Offensive Ability",
+  "source_tier": 3,
+  "source_japanese_name": "剛毅",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_solidity",
+  "name": "Solidity",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Defensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a correction to Defense. The source notes this skill is awarded by Monster Slayer.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Defensive Ability",
+  "source_tier": 1,
+  "source_japanese_name": "堅固",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sturdy",
+  "name": "Sturdy",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Defensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Defense when leveling up. The source notes it is awarded by Monster Slaughterer.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Defensive Ability",
+  "source_tier": 2,
+  "source_japanese_name": "堅牢",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_stronghold",
+  "name": "Stronghold",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Defensive Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Defense when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Defensive Ability",
+  "source_tier": 3,
+  "source_japanese_name": "城塞",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_technique_user",
+  "name": "Technique User",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Magic Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Magic when leveling up. The source notes Alchemist as an alternate translation.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Magic Ability",
+  "source_tier": 1,
+  "source_japanese_name": "術師",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_monk",
+  "name": "Monk",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Magic Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Magic when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Magic Ability",
+  "source_tier": 2,
+  "source_japanese_name": "道士",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_deva",
+  "name": "Deva",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Magic Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Magic when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Magic Ability",
+  "source_tier": 3,
+  "source_japanese_name": "天道",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_protection",
+  "name": "Protection",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Resistance Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Resistance when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Resistance Ability",
+  "source_tier": 1,
+  "source_japanese_name": "護法",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_talisman",
+  "name": "Talisman",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Resistance Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Resistance when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Resistance Ability",
+  "source_tier": 2,
+  "source_japanese_name": "護符",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_sanctum",
+  "name": "Sanctum",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Resistance Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Resistance when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Resistance Ability",
+  "source_tier": 3,
+  "source_japanese_name": "天守",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_running",
+  "name": "Running",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Speed Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Speed when leveling up.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Speed Ability",
+  "source_tier": 1,
+  "source_japanese_name": "疾走",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_acceleration",
+  "name": "Acceleration",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Speed Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Speed when leveling up. The source also gives Rapid Movement as an alternate translation.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Speed Ability",
+  "source_tier": 2,
+  "source_japanese_name": "縮地",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
+ },
+ {
+  "skill_id": "spider_skanda",
+  "name": "Skanda",
+  "tags": [
+   "Stat",
+   "Passive",
+   "Kumo Desu",
+   "Speed Ability"
+  ],
+  "activation": "Passive",
+  "innate_note": "",
+  "prerequisites": [],
+  "effect": "Adds a level-based correction to Speed when leveling up. The source notes an appraisal mistranslation omitted the 100× multiplier.",
+  "stat_buffs": {
+   "flat": {},
+   "percent": {}
+  },
+  "damage_types": [],
+  "base_power": 0,
+  "cost": "None (Passive)",
+  "status_buildup": {},
+  "danger_rank": "F-Low",
+  "prime_example": false,
+  "source_group": "Speed Ability",
+  "source_tier": 3,
+  "source_japanese_name": "韋駄天",
+  "source_url": "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills"
  }
 ];

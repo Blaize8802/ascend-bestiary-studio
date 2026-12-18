@@ -509,6 +509,11 @@ window.ASCEND_DATA.schemas = {
     "status_buildup": {
      "type": "object"
     },
+    "prime_example": {
+     "type": "boolean",
+     "default": false,
+     "description": "User-curated high-quality reference included in AI skill-generation prompts."
+    },
     "danger_rank": {
      "type": "string",
      "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",

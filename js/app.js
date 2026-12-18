@@ -3608,6 +3608,16 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
     (c.species_skills || []).forEach(e => { if (!skills.some(s => s.skill_id === e.skill_id)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: unknown skill_id "${e.skill_id}"` }); });
+    const proficiencyCategories = new Set(["Weapon", "Magic", "Curse", "Racial", "Survival", "Tamer"]);
+    const seenProficiencies = new Set();
+    (c.proficiency_grants || []).forEach((g, i) => {
+      const category = String(g?.category || "");
+      const level = Number(g?.levels);
+      if (!proficiencyCategories.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: proficiency grant #${i + 1} has invalid category "${category}"` });
+      if (!Number.isInteger(level) || level < 1 || level > 20) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${category || `proficiency grant #${i + 1}`} level must be a whole number from 1 to 20` });
+      if (seenProficiencies.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: duplicate proficiency category "${category}"` });
+      seenProficiencies.add(category);
+    });
     if (c.tool_use) {
       if (!["None", "Crude", "Simple", "Skilled", "Expert", "Master"].includes(c.tool_use.capability)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.capability "${c.tool_use.capability}" is not one of None/Crude/Simple/Skilled/Expert/Master` });
       if (!c.tool_use.max_complexity) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.max_complexity is empty (describe the most complex tool it can use or fashion)` });

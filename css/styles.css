@@ -154,7 +154,58 @@ input::placeholder, textarea::placeholder { color: #8b98ad; }
 #inspectorResize:hover { background: rgba(229, 184, 105, 0.35); }
 @media (min-width: 1024px) { #inspectorResize { display: block; } }
 
-#webInspector.inspector-collapsed { display: none; }
+/* Keep a small, permanent handle visible so the inspector can always be reopened. */
+#webInspector.inspector-collapsed {
+  display: block;
+  flex: 0 0 44px;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  min-height: 0;
+  padding: 0 !important;
+  overflow: hidden;
+}
+#webInspector.inspector-collapsed #inspectorContent,
+#webInspector.inspector-collapsed #inspectorResize { display: none !important; }
+#webInspector.inspector-collapsed #btnCollapseInspector {
+  top: 12px;
+  right: 5px;
+  left: 5px;
+  width: 34px;
+  min-height: 38px;
+  padding: 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* The Map panel is portalled to body and positioned against the viewport,
+   so header scrolling/overflow cannot clip it above the Evolution Web. */
+#mapMenuPanel.hdr-menu-portal { z-index: 39; }
+
+@media (max-width: 760px) {
+  #webInspector.inspector-collapsed {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    flex: 0 0 44px !important;
+    border-left: 0;
+    border-top: 1px solid #273046;
+  }
+  #webInspector.inspector-collapsed #btnCollapseInspector {
+    top: 4px;
+    right: 8px;
+    left: auto;
+    width: auto;
+    min-height: 34px;
+    padding: 4px 12px;
+    font-size: 12px;
+  }
+}
 
 /* Empty states */
 .empty-state {

@@ -1025,6 +1025,51 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     d.getElementById("btnUndoShift").click(); await sleep(50);
   } else fail("no Edit Skills button in inspector");
 
+  // Species proficiencies target skill tags, inherit per tag, and affect matching skill strength.
+  const proficiencyTags = w.__rearrangeTest.getSpeciesSkillTagOptions();
+  ["Paralytic", "Racial", "Passive", "Poisonous"].every(tag => proficiencyTags.includes(tag))
+    ? ok("species proficiency options include Paralytic, Racial, Passive, and Poisonous skill tags")
+    : fail("species proficiency options are missing expected skill tags: " + JSON.stringify(proficiencyTags));
+  const legacyGrant = w.migrateDatasetForTest({ creatures: [{ species: "Legacy Creature", proficiency_grants: [{ category: "Racial", levels: 2 }] }] }).creatures[0].proficiency_grants[0];
+  legacyGrant?.tag === "Racial" && legacyGrant?.levels === 2 && !("category" in legacyGrant)
+    ? ok("legacy category proficiency grants migrate to tag-based grants")
+    : fail("legacy proficiency migration failed: " + JSON.stringify(legacyGrant));
+
+  const originalGoblinGrants = w.__rearrangeTest.getCreatureRecord("Goblin")?.proficiency_grants || [];
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Racial", levels: 1 }, { tag: "Passive", levels: 2 }]);
+  const multiTagLevel = w.__rearrangeTest.getEffectiveSpeciesSkillLevel("Goblin", { tags: ["Racial", "Passive"], max_level: 10 }, 1);
+  multiTagLevel === 3
+    ? ok("matching skill tags apply only the strongest species proficiency bonus")
+    : fail("multiple matching tags should use the strongest grant, not stack: " + multiTagLevel);
+  const cappedSkillLevel = w.__rearrangeTest.getEffectiveSpeciesSkillLevel("Goblin", { tags: ["Racial"], max_level: 2 }, 2);
+  cappedSkillLevel === 2 ? ok("tag proficiency never raises a skill above its max level") : fail("tag proficiency exceeded max skill level: " + cappedSkillLevel);
+
+  const inheritedTagLevel = w.__rearrangeTest.getInheritedSpeciesProficiencies("Goblin Archer").find(g => g.tag === "Racial")?.levels;
+  inheritedTagLevel === 1
+    ? ok("skill-tag proficiency is inherited through the evolution ancestry")
+    : fail("inherited Racial proficiency was not found on Goblin Archer: " + inheritedTagLevel);
+
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Racial", levels: 2 }]);
+  const racialPassiveTotal = w.__rearrangeTest.computeCombinedStats("Goblin", { CON: 10 }, [{ skill_id: "adamant_carapace", level: 1 }]).CON.total;
+  racialPassiveTotal === 34
+    ? ok("Racial tag proficiency scales matching passive stat buffs")
+    : fail("Racial tag proficiency did not scale passive stat buffs: " + racialPassiveTotal);
+
+  const proficiencyAttacker = { species: "Goblin", base_stats: { STR: 10, AGI: 10 }, species_skills: [{ skill_id: "swordsmanship", level: 1 }] };
+  const proficiencyDefender = { species: "Proficiency Test Target", base_stats: { AGI: 10 }, defense_stats: { "Physical DEF": 20, "VS Slash": 20 } };
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", []);
+  const untrainedTagPower = w.__rearrangeTest.offensiveRating(proficiencyAttacker, proficiencyDefender);
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "Weapon", levels: 2 }]);
+  const trainedTagPower = w.__rearrangeTest.offensiveRating(proficiencyAttacker, proficiencyDefender);
+  trainedTagPower > untrainedTagPower * 2.99 && trainedTagPower < untrainedTagPower * 3.01
+    ? ok("Weapon tag proficiency scales active skill power in duel estimates")
+    : fail("Weapon tag proficiency did not scale active skill power: " + untrainedTagPower + " -> " + trainedTagPower);
+
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", [{ tag: "NotARealSkillTag", levels: 2 }]);
+  const badSkillTagGrant = w.__rearrangeTest.validateDataset().some(issue => issue.msg.includes("invalid skill tag"));
+  badSkillTagGrant ? ok("Data Health rejects unknown skill-tag proficiency grants") : fail("Data Health accepted an unknown skill-tag proficiency");
+  w.__rearrangeTest.setProficiencyGrantsForTest("Goblin", originalGoblinGrants);
+
   // Imported Stat & Ability Skills: all source entries remain searchable in the live skill catalogue.
   const spiderSkills = w.ASCEND_DATA.skills.filter(s => s.source_url === "https://kumodesu.fandom.com/wiki/System/Skills/Stat_%26_Ability_Skills");
   const spiderGroups = new Set(spiderSkills.map(s => s.source_group));

@@ -24,7 +24,8 @@
         "type": "array",
         "items": {
           "type": "string"
-        }
+        },
+        "description": "Skill categories and behavior tags. Curse is debuff-focused magic; Active and Passive describe activation behavior."
       },
       "activation": {
         "enum": [

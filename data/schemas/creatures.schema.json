@@ -333,23 +333,18 @@
       },
       "proficiency_grants": {
         "type": "array",
-        "description": "Innate proficiency category levels granted by this species. Grants from ancestor species are inherited along evolution paths.",
+        "description": "Skill-tag proficiency levels granted by this species. Matching skills gain effective levels; grants are inherited through evolution ancestry.",
         "items": {
           "type": "object",
           "required": [
-            "category",
+            "tag",
             "levels"
           ],
           "properties": {
-            "category": {
-              "enum": [
-                "Weapon",
-                "Magic",
-                "Curse",
-                "Racial",
-                "Survival",
-                "Tamer"
-              ]
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A tag from the skill catalogue or training_definitions.skill_tags."
             },
             "levels": {
               "type": "integer",

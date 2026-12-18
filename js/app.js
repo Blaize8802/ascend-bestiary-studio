@@ -1909,6 +1909,7 @@ function bindOllamaField(btnId, fieldId, buildPrompt) {
 }
 function closeModal() { const bd = document.getElementById("modalBackdrop"); bd.classList.add("hidden"); if (state._lastFocus && document.contains(state._lastFocus)) { try { state._lastFocus.focus(); } catch (e) {} } state._lastFocus = null; }
 
+const SPECIES_PROFICIENCY_CATEGORIES = Object.freeze(["Weapon", "Magic", "Curse", "Racial", "Survival", "Tamer"]);
 function getSpeciesProficiencyChain(species, seen = new Set()) {
   if (seen.has(species)) return [];
   seen.add(species);
@@ -1920,8 +1921,11 @@ function getSpeciesProficiencyChain(species, seen = new Set()) {
 function getInheritedSpeciesProficiencies(species) {
   const totals = new Map();
   getSpeciesProficiencyChain(species).forEach(entry => (entry.grants || []).forEach(g => {
-    const key = String(g.category || "");
-    if (key) totals.set(key, Math.max(totals.get(key) || 0, Number(g.levels) || 1));
+    const key = String(g?.category || "");
+    const level = g?.levels;
+    if (SPECIES_PROFICIENCY_CATEGORIES.includes(key) && Number.isInteger(level) && level >= 1 && level <= 20) {
+      totals.set(key, Math.max(totals.get(key) || 0, level));
+    }
   }));
   return [...totals.entries()].map(([category, levels]) => ({ category, levels }));
 }
@@ -3608,15 +3612,16 @@ function validateDataset(creatures, evolutions, skills, equipment, tdefs) {
     const missing = defKeys.filter(k => !(k in (c.defense_stats || {})));
     if (missing.length) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: missing ${missing.length} defense stat(s): ${missing.join(", ")}` });
     (c.species_skills || []).forEach(e => { if (!skills.some(s => s.skill_id === e.skill_id)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: unknown skill_id "${e.skill_id}"` }); });
-    const proficiencyCategories = new Set(["Weapon", "Magic", "Curse", "Racial", "Survival", "Tamer"]);
     const seenProficiencies = new Set();
     (c.proficiency_grants || []).forEach((g, i) => {
       const category = String(g?.category || "");
-      const level = Number(g?.levels);
-      if (!proficiencyCategories.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: proficiency grant #${i + 1} has invalid category "${category}"` });
+      const level = g?.levels;
+      if (!SPECIES_PROFICIENCY_CATEGORIES.includes(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: proficiency grant #${i + 1} has invalid category "${category}"` });
       if (!Number.isInteger(level) || level < 1 || level > 20) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: ${category || `proficiency grant #${i + 1}`} level must be a whole number from 1 to 20` });
-      if (seenProficiencies.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: duplicate proficiency category "${category}"` });
-      seenProficiencies.add(category);
+      if (category && SPECIES_PROFICIENCY_CATEGORIES.includes(category)) {
+        if (seenProficiencies.has(category)) issues.push({ sev: "error", area: "Creature", msg: `${c.species}: duplicate proficiency category "${category}"` });
+        seenProficiencies.add(category);
+      }
     });
     if (c.tool_use) {
       if (!["None", "Crude", "Simple", "Skilled", "Expert", "Master"].includes(c.tool_use.capability)) issues.push({ sev: "warn", area: "Creature", msg: `${c.species}: tool_use.capability "${c.tool_use.capability}" is not one of None/Crude/Simple/Skilled/Expert/Master` });

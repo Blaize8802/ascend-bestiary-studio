@@ -223,10 +223,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
       ? ok("save recovery modal explains the failure and offers a JSON export")
       : fail("save recovery modal did not expose actionable guidance");
     let recoveryDownload = null;
-    w.downloadText = (name, content) => { recoveryDownload = { name, content }; };
+    const originalAnchorClick = w.HTMLAnchorElement.prototype.click;
+    w.URL.createObjectURL = () => "blob:recovery-test";
+    w.URL.revokeObjectURL = () => {};
+    w.HTMLAnchorElement.prototype.click = function() { recoveryDownload = { name: this.download, href: this.href }; };
     d.getElementById("btnSaveRecoveryExport").click(); await sleep(20);
-    recoveryDownload?.name.endsWith(".json") && JSON.parse(recoveryDownload.content).creatures.length
-      ? ok("recovery export hands a complete workspace JSON to the download helper")
+    w.HTMLAnchorElement.prototype.click = originalAnchorClick;
+    recoveryDownload?.name.endsWith(".json") && recoveryDownload.href.startsWith("blob:") && JSON.parse(w.__rearrangeTest.getRecoveryPayload()).creatures.length
+      ? ok("recovery export triggers a JSON download with a complete workspace payload")
       : fail("recovery export did not produce a complete JSON backup");
     d.getElementById("btnSaveRecoveryClose").click(); await sleep(20);
 

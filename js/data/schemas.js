@@ -12,7 +12,9 @@ window.ASCEND_DATA.schemas = {
     "tier",
     "base_stats",
     "defense_stats",
-    "flavor_bio"
+    "flavor_bio",
+    "prime_example",
+    "appearance"
    ],
    "properties": {
     "species": {
@@ -321,6 +323,16 @@ window.ASCEND_DATA.schemas = {
        "type": "string"
       }
      }
+    },
+    "prime_example": {
+     "type": "boolean",
+     "default": false,
+     "description": "User-curated Prime Example flag; only the user may mark a species."
+    },
+    "appearance": {
+     "type": "string",
+     "default": "",
+     "description": "Concise visual appearance description for bestiary display and image-generation prompts."
     }
    }
   }
@@ -405,7 +417,8 @@ window.ASCEND_DATA.schemas = {
     "skill_id",
     "name",
     "activation",
-    "stat_buffs"
+    "stat_buffs",
+    "danger_rank"
    ],
    "properties": {
     "skill_id": {
@@ -495,6 +508,12 @@ window.ASCEND_DATA.schemas = {
     },
     "status_buildup": {
      "type": "object"
+    },
+    "danger_rank": {
+     "type": "string",
+     "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
+     "default": "F-Low",
+     "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
     }
    }
   }
@@ -508,7 +527,8 @@ window.ASCEND_DATA.schemas = {
    "required": [
     "equip_id",
     "name",
-    "slot"
+    "slot",
+    "danger_rank"
    ],
    "properties": {
     "equip_id": {
@@ -558,6 +578,12 @@ window.ASCEND_DATA.schemas = {
     },
     "notes": {
      "type": "string"
+    },
+    "danger_rank": {
+     "type": "string",
+     "pattern": "^(SSS|SS|F|D|C|B|A|S)-(Low|Mid|High)$",
+     "default": "F-Low",
+     "description": "Danger rank and power band. Existing catalogue records default to F-Low until individually assessed."
     }
    }
   }

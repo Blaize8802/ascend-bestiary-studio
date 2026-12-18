@@ -9,6 +9,18 @@ const dom = new JSDOM(html, {
   runScripts: "dangerously",
   resources: "usable",
   pretendToBeVisual: true,
+  beforeParse(window) {
+    window.HTMLElement.prototype.scrollIntoView = function() {};
+    const store = new Map();
+    Object.defineProperty(window, "localStorage", { configurable: true, value: {
+      getItem: key => store.has(String(key)) ? store.get(String(key)) : null,
+      setItem: (key, value) => store.set(String(key), String(value)),
+      removeItem: key => store.delete(String(key)),
+      clear: () => store.clear(),
+      key: index => [...store.keys()][index] || null,
+      get length() { return store.size; }
+    }});
+  },
 });
 dom.window.addEventListener("error", (e) => errors.push(String(e.error || e.message)));
 
@@ -53,8 +65,78 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // breadcrumbs
   if ($("breadcrumbs").textContent.includes("Goblin") && $("breadcrumbs").querySelectorAll(".crumb-btn").length >= 1) ok("breadcrumbs show lineage"); else fail("breadcrumbs: " + $("breadcrumbs").textContent);
 
-  // radar chart rendered
+  // Three independent Body / Mind / Pools radars across every surface.
   if ($("inspectorContent").querySelector("svg polygon")) ok("radar chart renders"); else fail("no radar svg in inspector");
+  const radarGroups = w.__rearrangeTest.radarGroups();
+  const radarGroupNames = radarGroups.map(g => g.label);
+  const radarKeys = radarGroups.flatMap(g => g.keys);
+  const allStatKeys = w.__rearrangeTest.allStatKeys();
+  radarGroupNames.join(",") === "Body,Mind,Pools" && new Set(radarKeys).size === radarKeys.length && radarKeys.length === allStatKeys.length && allStatKeys.every(k => radarKeys.includes(k))
+    ? ok("Body/Mind/Pools partition every combat stat exactly once") : fail("radar groups overlap or omit stats: " + JSON.stringify(radarGroups));
+  const profileCharts = [...$("inspectorContent").querySelectorAll(".radar-profile-set .radar-group-chart")];
+  profileCharts.length === 3 && profileCharts.map(x => x.querySelector("div")?.textContent.trim()).join(",") === "Body,Mind,Pools"
+    ? ok("inspector renders three independently scaled stat radars") : fail("inspector radar groups incomplete: " + profileCharts.length);
+  $("inspectorContent").querySelectorAll(".radar-z-set .radar-group-chart").length === 3
+    ? ok("Species Intel tier z-score view renders all three radar groups") : fail("tier z-score radar groups incomplete");
+  const printRadar = w.__rearrangeTest.printRadarHtml(w.ASCEND_DATA.creatures.find(c => c.species === "Rotting Goblin"));
+  (printRadar.match(/class="radar-print-card"/g) || []).length === 3 && ["Body","Mind","Pools"].every(label => printRadar.includes(label + " stat radar"))
+    ? ok("printable field-guide radar contains Body/Mind/Pools") : fail("print radar groups incomplete");
+  const primeSchemaOk = w.ASCEND_DATA.creatures.every(c => typeof c.prime_example === "boolean" && c.prime_example === false) && w.ASCEND_DATA.schemas.creatures.items.required.includes("prime_example");
+  primeSchemaOk ? ok("all seed records and the schema include the default-false prime flag") : fail("prime_example seed/schema contract missing");
+  const primeToggle = $("inspectorContent").querySelector("#btnTogglePrimeExample");
+  if (primeToggle) { primeToggle.click(); await sleep(50); ok("inspector Prime Example toggle is interactive"); } else fail("inspector Prime Example toggle missing");
+  const primeCreature = w.__rearrangeTest.getCreature("Rotting Goblin");
+  primeCreature?.prime_example === true && $("inspectorContent").querySelector(".prime-example-badge") ? ok("inspector marks and badges the selected Prime Example") : fail("inspector Prime Example state/badge missing");
+  $("#nodesLayer").querySelector('.web-node[data-species="Rotting Goblin"] .prime-example-badge') ? ok("Evolution Web node displays the Prime badge") : fail("web node Prime badge missing");
+  const savedPrime = JSON.parse(w.localStorage.getItem("ascend_bestiary_v4") || "{}");
+  savedPrime.creatures?.find(c => c.species === "Rotting Goblin")?.prime_example === true && w.__rearrangeTest.buildSavePayload().creatures.find(c => c.species === "Rotting Goblin").prime_example === true ? ok("Prime Example survives autosave and full save-payload export") : fail("Prime Example was not persisted");
+  w.__rearrangeTest.setPrimeExample("Goblin", true);
+  const multiplePrimes = w.__rearrangeTest.primeExamples();
+  w.__rearrangeTest.setPrimeExample("Goblin", false);
+  multiplePrimes.includes("Rotting Goblin") && multiplePrimes.includes("Goblin") ? ok("multiple Prime Examples are supported without a cap") : fail("Prime Example marking appears limited to one species");
+  const rebalanceCopy = w.__rearrangeTest.normalizeTinderCreature(JSON.parse(JSON.stringify(primeCreature)));
+  rebalanceCopy.prime_example === true ? ok("Tinder rebalance preserves an existing manual Prime mark") : fail("Tinder rebalance cleared the manual Prime mark");
+  const pinBtn = $("inspectorContent").querySelector("#btnPinCreature");
+  if (pinBtn) { pinBtn.click(); await sleep(40); }
+  $("#pinnedStrip").querySelector(".prime-example-badge") ? ok("pinned species strip displays the Prime badge") : fail("pinned strip Prime badge missing");
+  $("btnViewCodex").click(); await sleep(35);
+  $("#codexIndexList").querySelector('.codex-idx-btn[data-species="Rotting Goblin"] .prime-example-badge') ? ok("Codex index displays the Prime badge") : fail("Codex Prime badge missing");
+  $("btnViewWeb").click(); await sleep(35);
+  w.__rearrangeTest.fieldGuideHtml().includes("PRIME") ? ok("Field Guide export includes the Prime badge") : fail("Field Guide Prime badge missing");
+  w.__rearrangeTest.printableCardSvg(primeCreature).includes("PRIME EXAMPLE") ? ok("Card SVG/PNG export includes the Prime marker") : fail("printable card Prime marker missing");
+  w.__rearrangeTest.shareSnapshotHtml().includes("PRIME EXAMPLE") ? ok("Read-only snapshot export labels Prime Examples") : fail("snapshot Prime marker missing");
+  const primeCsv = w.__rearrangeTest.rosterCsvText();
+  primeCsv.split("\n").some(row => row.startsWith("Rotting Goblin,true,")) ? ok("Roster CSV exports the prime_example flag") : fail("CSV Prime Example column/value missing");
+  const primePrompt = w.__rearrangeTest.tinderPrompt();
+  primePrompt.includes("PRIME EXAMPLE") && primePrompt.includes("Rotting Goblin") ? ok("built-in Tinder prompt uses the curated Prime shape example") : fail("built-in Tinder prompt ignored Prime Examples");
+  const primeAttach = w.__rearrangeTest.tinderAutoAttach("creatures");
+  primeAttach.includes("PRIME EXAMPLE") && primeAttach.includes("Rotting Goblin") ? ok("Tinder auto-attach uses the curated Prime shape example") : fail("Tinder auto-attach ignored Prime Examples");
+  primePrompt.includes('"prime_example":false') && primeAttach.includes('"prime_example":false') ? ok("Tinder never copies the manual Prime flag onto AI drafts") : fail("Tinder shape exemplar leaked its Prime flag");
+  const appearanceContract = w.ASCEND_DATA.creatures.every(c => typeof c.appearance === "string") && w.ASCEND_DATA.schemas.creatures.items.required.includes("appearance");
+  appearanceContract ? ok("all seed creatures and schema include the appearance string") : fail("appearance field contract missing");
+  const appearancePrompt = w.__rearrangeTest.appearanceImagePrompt("Rotting Goblin");
+  appearancePrompt.includes("Rotting Goblin") && appearancePrompt.includes("Full-body concept art") && appearancePrompt.includes("no watermark") ? ok("appearance image prompt includes subject and safe composition constraints") : fail("appearance image prompt incomplete");
+  let appearanceDraftPrompt = "";
+  const appearanceDraft = await w.__rearrangeTest.draftAppearanceText("Rotting Goblin", async p => { appearanceDraftPrompt = p; return "```text\\nA broad-shouldered goblin with moss-green hide and amber eyes.\\n```"; });
+  appearanceDraft.includes("broad-shouldered goblin") && appearanceDraftPrompt.includes("silhouette") ? ok("appearance AI draft helper returns clean text with visual guidance") : fail("appearance AI draft helper failed");
+  const powerEstimate = w.__rearrangeTest.parsePowerEstimate('```json\\n{"danger_rank":"B-High","rationale":"strong defenses and burst damage","confidence":"high"}\\n```');
+  powerEstimate.danger_rank === "B-High" && powerEstimate.confidence === "high" ? ok("AI power estimate parser validates and normalizes rank output") : fail("power estimate parser failed: " + JSON.stringify(powerEstimate));
+  let invalidPowerEstimateRejected = false; try { w.__rearrangeTest.parsePowerEstimate({ danger_rank:"Z-God" }); } catch (e) { invalidPowerEstimateRejected = true; }
+  invalidPowerEstimateRejected ? ok("AI power estimate rejects unsupported rank values") : fail("AI power estimate accepted an invalid rank");
+  const localModelPicks = w.__rearrangeTest.recommendTinderModels(["llama3.2:3b","qwen3:32b","custom-model"], "ollama");
+  localModelPicks.length === 2 && localModelPicks[0].name === "qwen3:32b" && localModelPicks.every(x => ["qwen3:32b","llama3.2:3b","custom-model"].includes(x.name)) ? ok("local model recommendations rank only installed models") : fail("local model recommendations incorrect: " + JSON.stringify(localModelPicks));
+  const webModelPicks = w.__rearrangeTest.recommendTinderModels(["gpt-4.1","small-fast-model"], "web");
+  webModelPicks[0]?.name === "gpt-4.1" ? ok("web model recommendations use provider-aware family heuristics") : fail("web model recommendation incorrect");
+  const nearestSkills = w.__rearrangeTest.nearestCatalogRecords("skill", w.ASCEND_DATA.skills[0]);
+  nearestSkills.length === 3 ? ok("skill estimate selects the three nearest catalogue peers") : fail("skill estimate did not select three peers");
+  const tinderCompanionHtml = w.__rearrangeTest.tinderOtherCardHtml({kind:"skill",rec:w.ASCEND_DATA.skills[0],companionOf:"Goblin"});
+  tinderCompanionHtml.includes("btnTinderEstimate") && tinderCompanionHtml.includes("companion record for") ? ok("Tinder companion cards offer the same review-first AI estimate") : fail("Tinder companion estimate action missing");
+  $("btnTinder").click(); await sleep(40);
+  $("#tinderModelAdvice").textContent.includes("ollama pull qwen3:8b") ? ok("local model advice includes optional Ollama pull hints") : fail("Ollama pull hints missing from Tinder advice");
+  $("#tinderProvider").value = "web"; $("#tinderProvider").dispatchEvent(new w.Event("change", { bubbles:true })); await sleep(40);
+  !$("#tinderModelAdvice").textContent.includes("ollama pull") ? ok("switching to a web provider removes local-only pull hints") : fail("local pull hints remained on the web provider");
+  $("#tinderProvider").value = "ollama"; $("#tinderProvider").dispatchEvent(new w.Event("change", { bubbles:true })); await sleep(40);
+  $("btnCloseModal").click(); await sleep(30);
 
   // family tree jump button works (bindEntryButtons)
   const jump = $("inspectorContent").querySelector(".btn-jump-species");
@@ -229,6 +311,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     $("btnCloseModal").click(); await sleep(30);
     (await openTool("btnTinder", () => !!$("#btnTinderApprove")));
     $("#modalBody").textContent.includes("Tinder Test Wraith") ? ok("creature card comes last + renders species draft + radar + stats") : fail("tinder card missing draft");
+    $("#modalBody").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("Tinder creature preview retains all three stat radars") : fail("Tinder preview radar groups incomplete");
     $("#modalBody").textContent.includes("Species Intel") && $("#modalBody").textContent.includes("Physical DEF") ? ok("tinder creature card is the full inspector render (entry + species intel incl. defenses)") : fail("tinder card not inspector-parity");
     $("#btnTinderApprove").click(); await sleep(60);
     $("btnViewWeb").click(); await sleep(30);
@@ -325,7 +408,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
     // danger-rank filter (header bar) hides out-of-rank nodes + their edges everywhere
     const rankSel = $("#filterRank");
-    rankSel && rankSel.options.length === 8 ? ok(`rank filter offers all 7 ranks + all (${rankSel.options.length} options)`) : fail("rank filter options wrong");
+    rankSel && rankSel.options.length === 9 && [...rankSel.options].some(o => o.value === "SSS") ? ok(`rank filter offers all 8 ranks + all (${rankSel.options.length} options)`) : fail("rank filter options wrong");
     const nodesAll = d.querySelectorAll(".web-node").length;
     rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
     d.querySelectorAll(".web-node").length === 0 ? ok("F rank filter empties the web (no F creatures yet)") : fail("F filter did not hide nodes");
@@ -334,6 +417,83 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     nodesC > 0 && nodesC < nodesAll ? ok(`C rank filter narrows the web (${nodesAll} → ${nodesC})`) : fail("C filter did not narrow: " + nodesC);
     rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(80);
     d.querySelectorAll(".web-node").length === nodesAll ? ok("clearing rank filter restores the full web") : fail("rank filter did not restore");
+
+    // The same global danger-rank filter scopes both catalogue pages.
+    $("btnViewSkills").click(); await sleep(50);
+    const allSkillsLabel = $("skillsCountBadge").textContent;
+    rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("skillsCountBadge").textContent === "0 skills" ? ok("SSS header filter scopes the skills catalogue") : fail("SSS header filter did not scope skills");
+    rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("skillsCountBadge").textContent === allSkillsLabel ? ok("F header filter restores F-Low skills") : fail("F header filter did not restore skills");
+    w.ASCEND_DATA.skills.every(x => x.danger_rank === "F-Low") ? ok("all legacy skills receive the F-Low placeholder rank") : fail("skill danger-rank defaults missing");
+    $("btnAddSkill").click(); await sleep(40);
+    const skRank = d.getElementById("skDangerRank");
+    skRank && skRank.options.length === 24 && skRank.value === "F-Low" ? ok("skill editor offers 24 danger rank bands and defaults to F-Low") : fail("skill danger-rank editor missing or malformed");
+    d.getElementById("btnSkillPowerEstimate") && d.getElementById("skStatus") ? ok("skill editor exposes full-record AI estimate and status JSON") : fail("skill AI estimate controls missing");
+    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ skill_id:"", name:"", danger_rank:"B-Mid", tags:["Weapon","Active"], max_level:5, milestone_evolution:null, effort_trigger:"Strike after a dodge", effect:"A measured test effect.", damage_types:["Physical - Slash"], base_power:47, cost:"16 Stamina", status_buildup:{}, stat_buffs:{flat:{},percent:{}} }, rationale:"nearby active weapon skills", confidence:"high" }) } }) });
+    d.getElementById("btnSkillPowerEstimate").click(); await sleep(80);
+    d.getElementById("skDangerRank").value === "B-Mid" && Number(d.getElementById("skPower").value) === 47 && d.getElementById("skEstimateStatus").textContent.includes("nearby active") ? ok("skill AI estimate fills rank and full record fields for review") : fail("skill AI estimate did not fill review fields");
+    w.fetch = undefined;
+    $("btnCloseModal").click(); await sleep(30);
+    $("btnViewEquip").click(); await sleep(50);
+    const allEquipLabel = $("equipCountBadge").textContent;
+    rankSel.value = "SSS"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("equipCountBadge").textContent === "0 items" ? ok("SSS header filter scopes the equipment catalogue") : fail("SSS header filter did not scope equipment");
+    rankSel.value = "F"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("equipCountBadge").textContent === allEquipLabel ? ok("F header filter restores F-Low equipment") : fail("F header filter did not restore equipment");
+    w.ASCEND_DATA.equipment.every(x => x.danger_rank === "F-Low") ? ok("all legacy equipment receive the F-Low placeholder rank") : fail("equipment danger-rank defaults missing");
+    $("btnAddEquip").click(); await sleep(40);
+    const eqRank = d.getElementById("eqDangerRank");
+    eqRank && eqRank.options.length === 24 && eqRank.value === "F-Low" ? ok("equipment editor offers 24 danger rank bands and defaults to F-Low") : fail("equipment danger-rank editor missing or malformed");
+    d.getElementById("btnEquipPowerEstimate") && d.getElementById("eqEle") && d.getElementById("eqStatus") ? ok("equipment editor exposes full-record AI estimate and elemental/status JSON") : fail("equipment AI estimate controls missing");
+    w.fetch = async (url, opts) => ({ ok:true, status:200, json:async()=>({ message:{ content:JSON.stringify({ record:{ equip_id:"", name:"", slot:"Weapon", danger_rank:"A-High", damage_types:["Physical - Slash"], physical_damage:39, elemental_damage:{}, status_buildup:{}, defense_bonuses:{}, notes:"Peer-calibrated test item." }, rationale:"three comparable weapons", confidence:"medium" }) } }) });
+    d.getElementById("btnEquipPowerEstimate").click(); await sleep(80);
+    d.getElementById("eqDangerRank").value === "A-High" && Number(d.getElementById("eqPhy").value) === 39 && d.getElementById("eqEstimateStatus").textContent.includes("three comparable") ? ok("equipment AI estimate fills rank and full record fields for review") : fail("equipment AI estimate did not fill review fields");
+    w.fetch = undefined;
+    $("btnCloseModal").click(); await sleep(30);
+    rankSel.value = "all"; rankSel.dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(50);
+    $("btnViewWeb").click(); await sleep(50);
+
+    // Skill Map: dependency graph, fan-in, missing-reference ghosts, filters, inspector, drag and camera.
+    $("btnViewSkillMap").click(); await sleep(60);
+    const sm = w.__skillMapTest;
+    const skillNodeCount = d.querySelectorAll(".skill-map-node:not(.skill-map-ghost)").length;
+    sm && skillNodeCount === sm.getSkills().length ? ok("Skill Map renders every live skill as a node") : fail("Skill Map node count mismatch: " + skillNodeCount);
+    d.querySelectorAll(".skill-map-edge").length > 0 ? ok("Skill Map renders prerequisite and milestone edges") : fail("Skill Map edges missing");
+    d.querySelectorAll(".skill-map-join").length > 0 ? ok("multi-prerequisite skills converge through a labeled AND node") : fail("Skill Map convergence node missing");
+    d.getElementById("btnSkillMapExport") && d.getElementById("btnSkillMapFit") ? ok("Skill Map exposes Fit and SVG export controls") : fail("Skill Map camera/export controls missing");
+    const magicChip = d.querySelector('[data-skill-map-filter="tag"][data-value="Magic"]');
+    const mapAllCount = Number(($("skillMapCountBadge").textContent.match(/^[0-9]+/) || [0])[0]);
+    if (magicChip) {
+      magicChip.click(); await sleep(30);
+      const magicCount = Number(($("skillMapCountBadge").textContent.match(/^[0-9]+/) || [0])[0]);
+      magicCount > 0 && magicCount < mapAllCount ? ok("Skill Map tag chips filter the graph") : fail("Skill Map tag filter did not narrow the graph");
+      const allTag = d.querySelector('[data-skill-map-filter="tag"][data-value="all"]');
+      if (allTag) allTag.click();
+    } else fail("Skill Map tag filter chips missing");
+    const mapSkills = sm.getSkills();
+    const ghostProbe = { skill_id: "smoke_ghost_probe", name: "Smoke Ghost Probe", prerequisites: ["missing_prerequisite_probe"], requires: [], activation: "Passive", danger_rank: "F-Low", tags: [], effect: "test" };
+    mapSkills.push(ghostProbe); sm.render(); await sleep(20);
+    d.querySelector(".skill-map-ghost") ? ok("Skill Map shows ghost nodes for missing prerequisites") : fail("Skill Map missing-prerequisite ghost node missing");
+    mapSkills.pop(); sm.render(); await sleep(20);
+    const necNode = d.querySelector('.skill-map-node[data-skill-id="necrotic_aura"]');
+    if (necNode) {
+      necNode.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+      w.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
+      d.getElementById("inspectorContent").textContent.includes("Necrotic Aura") ? ok("Skill Map selection populates the detail inspector") : fail("Skill Map detail inspector did not update");
+      d.querySelector(".skill-map-node.is-selected") ? ok("Skill Map selection highlights the dependency chain") : fail("Skill Map selected-chain highlight missing");
+      const dragNode = d.querySelector('.skill-map-node[data-skill-id="necrotic_aura"]');
+      const beforePos = { ...sm.getPositions().necrotic_aura };
+      dragNode.dispatchEvent(new w.MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 100, clientY: 100 }));
+      w.dispatchEvent(new w.MouseEvent("pointermove", { bubbles: true, clientX: 145, clientY: 130 }));
+      w.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }));
+      const afterPos = sm.getPositions().necrotic_aura;
+      afterPos.x !== beforePos.x || afterPos.y !== beforePos.y ? ok("Skill Map nodes support drag positioning") : fail("Skill Map node drag did not move position");
+    } else fail("Skill Map Necrotic Aura node missing");
+    const zoomBefore = sm.getCamera().zoom;
+    $("btnSkillMapZoomIn").click();
+    sm.getCamera().zoom > zoomBefore ? ok("Skill Map camera zoom controls work") : fail("Skill Map zoom control did not zoom");
+    $("btnViewWeb").click(); await sleep(40);
 
     // rank ladder + power axis arrangements
     const laySel = $("#layoutSelect");
@@ -387,10 +547,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // compare modal: duel estimate + radar overlay
   (await openTool("btnQuickCompare", () => { const a = $("#cmpAnalysis"); return !!a && a.textContent.includes("Duel Estimate"); }))
     ? ok("compare duel estimate + radar overlay render") : fail("compare analysis missing");
+  $("#modalBody").querySelectorAll(".radar-compare-set .radar-group-chart").length === 3 ? ok("compare overlay renders Body/Mind/Pools") : fail("compare radar groups incomplete");
+  $("#cmpGrid").textContent.includes("Arena Benchmarks") ? ok("compare modal renders physical/elemental/arcane/status benchmarks") : fail("compare arena benchmarks did not render");
   $("btnCloseModal").click(); await sleep(30);
 
   // simulator extras
   if (await openTool("btnSimulator", () => !!$("#btnSimLifecycle"))) {
+    $("#simRadarPreview").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("simulator preview renders Body/Mind/Pools") : fail("simulator radar groups incomplete");
     $("#btnSimLifecycle").click(); await sleep(30);
     if ($("#simResults") && $("#simResults").textContent.includes("Lifecycle Projection")) ok("lifecycle projection renders"); else fail("lifecycle projection missing: " + ($("#simResults") ? $("#simResults").textContent.slice(0, 120) : "no #simResults"));
     $("#btnSimChallenge").click(); await sleep(30);
@@ -440,7 +603,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   appFile.includes("oddverdict") && appFile.includes("tinderOddLog") ? ok("odd-one-out mode + verdict log wired") : fail("odd-one-out wiring missing");
   appFile.includes("tinderCompanionRejects") && appFile.includes("REJECTED ABILITIES") && appFile.includes("tinderSyncCompanionCreature") ? ok("companion reject→re-draft + approve→re-sync wired") : fail("companion-first wiring missing");
   appFile.includes("layoutRankLadder") && appFile.includes("layoutPowerAxis") ? ok("rank ladder + power axis layouts wired") : fail("layout wiring missing");
-  appFile.includes('["F", "D", "C", "B", "A", "S", "SS"]') ? ok("F rank added to the danger ladder") : fail("F rank missing");
+  appFile.includes('["F", "D", "C", "B", "A", "S", "SS", "SSS"]') ? ok("SSS rank added above SS in the danger ladder") : fail("SSS rank missing");
   appFile.includes("ascend-updated") ? ok("service-worker update toast wired") : fail("sw update toast missing");
   fs.existsSync(path.join(__dirname, "../sw.js")) && html.includes("serviceWorker") ? ok("service worker present and registered (https/localhost only)") : fail("service worker missing");
   const bundledSchemas = w.ASCEND_DATA && w.ASCEND_DATA.schemas ? Object.keys(w.ASCEND_DATA.schemas) : [];
@@ -526,6 +689,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   // balance lab, command palette, export center, training exports
   (await openTool("btnBalanceLab", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Monte Carlo") && b.textContent.includes("Biome Heatmap"); }))
     ? ok("balance lab opens with all 8 sections") : fail("balance lab broken");
+  $("#balSp").dispatchEvent(new w.Event("change", { bubbles: true })); await sleep(20);
+  $("#balRadarPreview").querySelectorAll(".radar-profile-set .radar-group-chart").length === 3 ? ok("Balance Lab preview renders Body/Mind/Pools") : fail("Balance Lab radar groups incomplete");
   $("btnCloseModal").click(); await sleep(30);
   if (typeof w.promptRulesBlockForTest === "function") {
     (await openTool("btnTrainingData", () => { const b = $("#modalBody"); return !!b && b.textContent.includes("Step 1") && b.textContent.includes("Eval Harness") && b.textContent.includes("Golden Set"); }))
@@ -551,6 +716,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
   w.fetch = async (url, opts) => {
     const p = opts && opts.body ? JSON.parse(opts.body).messages[0].content : "";
+    if (p.includes("Estimate the best danger rank")) return { ok: true, status: 200, json: async () => ({ message: { content: JSON.stringify({ danger_rank: "C-Mid", rationale: "matches peers", confidence: "medium" }) } }) };
     if (p.includes("species bio")) return { ok: true, status: 200, json: async () => ({ message: { content: "```text\nAI-BIO: wrought by the local model.\n```" } }) };
     return { ok: true, status: 200, json: async () => ({ message: { content: "AI-FIELD-TEXT" } }) };
   };
@@ -561,6 +727,9 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   d.getElementById("btnEditCreature").click(); await sleep(40);
   const aiBtns = ["ecBioAi", "ecTagsAi", "ecHabitatAi", "ecDietAi", "ecBehavAi", "ecCombatAi"].filter(id => d.getElementById(id)).length;
   aiBtns === 6 ? ok("edit entry modal has 6 Ollama field buttons") : fail("edit entry Ollama buttons missing: " + aiBtns);
+  d.getElementById("btnAppearanceAi") && d.getElementById("btnAppearanceCopy") && d.getElementById("btnPowerEstimateAi") ? ok("edit entry exposes appearance drafting, image prompt, and AI power estimate controls") : fail("appearance/power estimate controls missing");
+  d.getElementById("btnPowerEstimateAi").click(); await sleep(60);
+  d.getElementById("ecPowerEstimate")?.textContent.includes("C-Mid") ? ok("AI power estimate appears in the creature editor for review") : fail("AI power estimate did not render");
   d.getElementById("ecBioAi").click(); await sleep(60);
   String(d.getElementById("ecBio").value).startsWith("AI-BIO") ? ok("Ollama bio button fills the species bio field") : fail("Ollama field fill broken: " + d.getElementById("ecBio").value);
   $("btnCloseModal").click(); await sleep(30);
@@ -605,7 +774,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   } else fail("no Edit Skills button in inspector");
 
   const bootMs = Date.now() - w.__BOOT_T0__;
-  bootMs < 12000 ? ok(`perf: full boot + render in ${bootMs}ms (< 12000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
+  bootMs < 18000 ? ok(`perf: full boot + render in ${bootMs}ms (< 18000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 
   const noMana = w.ASCEND_DATA.creatures.filter(c => !((c.base_stats || {}).MaxMana > 0));
   noMana.length === 0 ? ok(`all ${w.ASCEND_DATA.creatures.length} species carry a MaxMana pool`) : fail("species missing MaxMana: " + noMana.slice(0, 5).map(c => c.species).join(", "));

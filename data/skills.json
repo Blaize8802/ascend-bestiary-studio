@@ -29,7 +29,8 @@
     "cost": "14 Stamina",
     "status_buildup": {
       "Bleed": 20
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "blade_mastery",
@@ -66,7 +67,8 @@
         "skill_id": "swordsmanship",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "quickdraw_bowcraft",
@@ -97,7 +99,8 @@
     "cost": "12 Stamina",
     "status_buildup": {
       "Bleed": 15
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "phantom_volley",
@@ -133,7 +136,8 @@
         "skill_id": "quickdraw_bowcraft",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "pack_ambush",
@@ -165,7 +169,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "shadow_stalker",
@@ -202,7 +207,8 @@
         "skill_id": "pack_ambush",
         "level": 2
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "warlord_command",
@@ -243,7 +249,8 @@
         "skill_id": "pack_ambush",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "iron_hide",
@@ -277,7 +284,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "adamant_carapace",
@@ -317,7 +325,8 @@
         "skill_id": "iron_hide",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "crimson_bloodlust",
@@ -352,7 +361,8 @@
         "skill_id": "starvation_frenzy",
         "level": 2
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "starvation_frenzy",
@@ -382,7 +392,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "spider_silk_weaving",
@@ -408,7 +419,8 @@
     ],
     "base_power": 22,
     "cost": "15 Stamina",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "venom_glands",
@@ -437,7 +449,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "dragon_breath",
@@ -471,7 +484,8 @@
         "skill_id": "crimson_bloodlust",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "mana_circulation",
@@ -504,7 +518,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "astral_resonance",
@@ -544,7 +559,8 @@
         "skill_id": "mana_circulation",
         "level": 4
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "regeneration",
@@ -574,7 +590,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "necrotic_aura",
@@ -613,7 +630,8 @@
         "skill_id": "regeneration",
         "level": 3
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "unbreakable_will",
@@ -644,7 +662,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "None (Passive)",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "skill_mimicry",
@@ -679,7 +698,8 @@
         "skill_id": "mana_circulation",
         "level": 2
       }
-    ]
+    ],
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "ember_sprint",
@@ -707,7 +727,8 @@
     "cost": "10 Stamina",
     "status_buildup": {
       "Bleed": 10
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "storm_call",
@@ -735,7 +756,8 @@
     ],
     "base_power": 42,
     "cost": "26 Mana",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "worldsight",
@@ -761,7 +783,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "titan_quake",
@@ -789,7 +812,8 @@
     ],
     "base_power": 78,
     "cost": "40 Stamina",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "heavenrend_roar",
@@ -819,7 +843,8 @@
     "cost": "45 Mana",
     "status_buildup": {
       "Bleed": 15
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "void_lace_weaving",
@@ -849,7 +874,8 @@
     "cost": "38 Mana",
     "status_buildup": {
       "Curse": 25
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "requiem_bell",
@@ -879,7 +905,8 @@
     "cost": "42 Mana",
     "status_buildup": {
       "Curse": 30
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "apocalypse_edict",
@@ -911,7 +938,8 @@
     "cost": "60 Mana",
     "status_buildup": {
       "Curse": 40
-    }
+    },
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "magma_plating",
@@ -937,7 +965,8 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   },
   {
     "skill_id": "sovereign_aura",
@@ -967,6 +996,7 @@
     "damage_types": [],
     "base_power": 0,
     "cost": "",
-    "status_buildup": {}
+    "status_buildup": {},
+    "danger_rank": "F-Low"
   }
 ]

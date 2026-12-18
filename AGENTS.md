@@ -12,7 +12,7 @@ commit — see [Documentation maintenance protocol](#documentation-maintenance-p
 ## 1. What this project is
 
 A single-page, no-server studio (open `index.html` in a browser) for designing a Digimon World:
-Next Order-style bestiary: an evolution web of 63 species connected by 56 evolution paths, plus a
+Next Order-style bestiary: an evolution web of 68 species connected by 56 evolution paths, plus a
 codex, skills, equipment, a simulator, data-health linting, and LLM prompt/training-data tooling.
 All world data lives in plain JSON files in `data/`; the app is vanilla JS.
 
@@ -52,8 +52,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
-| `data/skills.json` | 30 skills | Yes |
-| `data/equipment.json` | 15 items | Yes |
+| `data/skills.json` | 30 skills (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
+| `data/equipment.json` | 15 items (each carries `danger_rank`: F–SSS × Low/Mid/High) | Yes |
 | `data/training_definitions.json` | Tags, conditions, world rules, affinities | Yes |
 | `data/regions.json` | 9 regions → climate zones | Yes |
 | `data/schemas/` | JSON Schema (draft-07) per data file — used by build, boot lint, and editors | Yes |
@@ -65,8 +65,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (147 checks) | Yes |
-| `test/rules.test.js` | Pure unit tests for `js/rules.js` (66 checks) | Yes |
+| `test/smoke.js` | jsdom smoke test (217 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, creature/skill/equipment AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
+| `test/rules.test.js` | Pure unit tests for `js/rules.js` (68 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (122 checks; includes render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
@@ -175,9 +175,8 @@ mutually exclusive with balance): the model sees 10 random cards + the power lad
 approve path (side-by-side merge). Every resolved verdict is logged to
 `state.tinderOddLog` (kept in-session, exportable via Export session).
 Danger ranks are `RANK−band` strings (`C-Mid`); bare ranks are
-treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SS × Low/Mid/High
-(21 options; F ships a fixed default power band in `powerBandsByDanger` until real F data
-exists), the editor rank select offers all 21
+treated as `-Mid` (`ASCEND_RULES.normalizeDangerRank`), the ladder is F…SSS × Low/Mid/High
+(24 options; F and SSS ship fixed default power bands until real data exists), the editor rank select offers all 24
 options, and Data Health warns when a creature's power falls outside its band.
 Creature prompts carry the **skills catalogue + skill/equipment blueprints**
 (`tinderCompanionRules()`) and ask for a `{ creature, new_skills, new_equipment }` envelope;
@@ -187,7 +186,7 @@ companion records it in `state.tinderCompanionRejects`, drops the queued creatur
 the regenerated prompt carries a "REJECTED ABILITIES — do not include" section; approving a
 companion re-syncs the queued creature (`tinderSyncCompanionCreature()`: `__companionSync`
 banner + `species_skills` gets the approved skill id). Template prompts get **live data auto-attached**
-by `tinderAutoAttach(target)` — species names, a live example entry, the skill registry, live
+by `tinderAutoAttach(target)` — species names, a randomly selected Prime Example when available (otherwise the current species), the skill registry, live
 example paths, tags/conditions (handles object-map vs array shapes in `trainingDefs`). Replies
 are classified by `tinderClassify()`; creature previews render through the **real inspector
 HTML** (`buildBestiaryEntryHtml()` + `speciesIntelHtml()`, defense drawer forced open,
@@ -245,8 +244,11 @@ tests in `test/rules.test.js`; only touch `js/app.js` for DOM wiring.
 Find by function name (line numbers drift — grep instead):
 
 - Boot/state: IIFE top, `saveStateLocal()`, `migrateDataset()`, `bootIdbRestore()`
+- Skill Map: `renderSkillMap()` / `skillMapBuildGraph()`; prerequisite + milestone edges, multi-prerequisite AND joins, missing-reference ghosts, tag/type/rank chips, chain highlighting, draggable nodes, separate persisted camera/positions, SVG export.
+- Stat radars: `RADAR_GROUPS` partitions all `COMBAT_STAT_KEYS` into Body, Mind, and Pools; `renderRadarSvg()` is the shared three-chart renderer for the inspector, Tinder, Balance Lab, and simulator; `radarOverlaySvg()` powers compare; `zRadarSvg()` powers tier-relative z-scores; `printRadarHtml()` powers the field guide. Each axis uses its own roster maximum. Keep duel calculations in `js/battle.js` unchanged when editing these visualizations.
+- Prime Examples: `prime_example` is a user-curated boolean (default false, unlimited); `btnTogglePrimeExample` changes it with undo/autosave; `primeExampleBadgeHtml()` marks the inspector, map, Codex, pins, and exports; `pickTinderShapeExample()` chooses a marked creature before falling back to the current selection. New AI drafts, clones, and variants start unmarked.
 - Web map: `renderWeb()`, `selectSpecies()`, layout fns (`layoutTierShelves`, `layoutRankLadder`
-  (columns F→SS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
+  (columns F→SSS with Low/Mid/High sub-rows), `layoutPowerAxis` (continuous weak→strong axis
   with 4 collision lanes), `layoutByRegion`,
   `layoutRadial`, `relaxLayout`), `fitToScreen()`; header rank filter (`state.filterRank`,
   single-select, hides out-of-rank nodes + their edges everywhere `getFilteredCreatures()`

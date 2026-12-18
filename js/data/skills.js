@@ -31,7 +31,8 @@ window.ASCEND_DATA.skills = [
   "cost": "14 Stamina",
   "status_buildup": {
    "Bleed": 20
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "blade_mastery",
@@ -68,7 +69,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "swordsmanship",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "quickdraw_bowcraft",
@@ -99,7 +101,8 @@ window.ASCEND_DATA.skills = [
   "cost": "12 Stamina",
   "status_buildup": {
    "Bleed": 15
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "phantom_volley",
@@ -135,7 +138,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "quickdraw_bowcraft",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "pack_ambush",
@@ -167,7 +171,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "shadow_stalker",
@@ -204,7 +209,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "pack_ambush",
     "level": 2
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "warlord_command",
@@ -245,7 +251,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "pack_ambush",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "iron_hide",
@@ -279,7 +286,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "adamant_carapace",
@@ -319,7 +327,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "iron_hide",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "crimson_bloodlust",
@@ -354,7 +363,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "starvation_frenzy",
     "level": 2
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "starvation_frenzy",
@@ -384,7 +394,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "spider_silk_weaving",
@@ -410,7 +421,8 @@ window.ASCEND_DATA.skills = [
   ],
   "base_power": 22,
   "cost": "15 Stamina",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "venom_glands",
@@ -439,7 +451,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "dragon_breath",
@@ -473,7 +486,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "crimson_bloodlust",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "mana_circulation",
@@ -506,7 +520,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "astral_resonance",
@@ -546,7 +561,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "mana_circulation",
     "level": 4
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "regeneration",
@@ -576,7 +592,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "necrotic_aura",
@@ -615,7 +632,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "regeneration",
     "level": 3
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "unbreakable_will",
@@ -646,7 +664,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "None (Passive)",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "skill_mimicry",
@@ -681,7 +700,8 @@ window.ASCEND_DATA.skills = [
     "skill_id": "mana_circulation",
     "level": 2
    }
-  ]
+  ],
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "ember_sprint",
@@ -709,7 +729,8 @@ window.ASCEND_DATA.skills = [
   "cost": "10 Stamina",
   "status_buildup": {
    "Bleed": 10
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "storm_call",
@@ -737,7 +758,8 @@ window.ASCEND_DATA.skills = [
   ],
   "base_power": 42,
   "cost": "26 Mana",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "worldsight",
@@ -763,7 +785,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "titan_quake",
@@ -791,7 +814,8 @@ window.ASCEND_DATA.skills = [
   ],
   "base_power": 78,
   "cost": "40 Stamina",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "heavenrend_roar",
@@ -821,7 +845,8 @@ window.ASCEND_DATA.skills = [
   "cost": "45 Mana",
   "status_buildup": {
    "Bleed": 15
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "void_lace_weaving",
@@ -851,7 +876,8 @@ window.ASCEND_DATA.skills = [
   "cost": "38 Mana",
   "status_buildup": {
    "Curse": 25
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "requiem_bell",
@@ -881,7 +907,8 @@ window.ASCEND_DATA.skills = [
   "cost": "42 Mana",
   "status_buildup": {
    "Curse": 30
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "apocalypse_edict",
@@ -913,7 +940,8 @@ window.ASCEND_DATA.skills = [
   "cost": "60 Mana",
   "status_buildup": {
    "Curse": 40
-  }
+  },
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "magma_plating",
@@ -939,7 +967,8 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  },
  {
   "skill_id": "sovereign_aura",
@@ -969,6 +998,7 @@ window.ASCEND_DATA.skills = [
   "damage_types": [],
   "base_power": 0,
   "cost": "",
-  "status_buildup": {}
+  "status_buildup": {},
+  "danger_rank": "F-Low"
  }
 ];

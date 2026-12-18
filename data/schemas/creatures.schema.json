@@ -9,7 +9,9 @@
       "tier",
       "base_stats",
       "defense_stats",
-      "flavor_bio"
+      "flavor_bio",
+      "prime_example",
+      "appearance"
     ],
     "properties": {
       "species": {
@@ -318,6 +320,16 @@
             "type": "string"
           }
         }
+      },
+      "prime_example": {
+        "type": "boolean",
+        "default": false,
+        "description": "User-curated Prime Example flag; only the user may mark a species."
+      },
+      "appearance": {
+        "type": "string",
+        "default": "",
+        "description": "Concise visual appearance description for bestiary display and image-generation prompts."
       }
     }
   }

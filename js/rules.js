@@ -195,7 +195,7 @@
       if (schema.properties) {
         (schema.required || []).forEach(k => { if (!(k in value)) errs.push(`${path}: missing required property "${k}"`); });
         Object.entries(schema.properties).forEach(([k, sub]) => {
-          if (k in value && value[k] !== null && value[k] !== undefined) errs.push(...validateAgainstSchema(value[k], sub, `${path}.${k}`));
+          if (k in value) errs.push(...validateAgainstSchema(value[k], sub, `${path}.${k}`));
         });
       }
       if (schema.additionalProperties === false) {

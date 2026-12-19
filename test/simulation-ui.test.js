@@ -20,6 +20,7 @@ const ecology = read("js/simulation/ecology.js");
 const survival = read("js/simulation/survival.js");
 const navigation = read("js/simulation/navigation.js");
 const perception = read("js/simulation/perception.js");
+const environment = read("js/simulation/environment.js");
 const serviceWorker = read("sw.js");
 const css = read("css/simulator.css");
 
@@ -30,13 +31,15 @@ test("new-world wizard is present with world generation and multi-species select
 });
 test("main Bestiary page loads ecology before the shared simulation runtime", () => {
   const ecologyIndex = appHtml.indexOf('src="js/simulation/ecology.js"');
+  const environmentIndex = appHtml.indexOf('src="js/simulation/environment.js"');
   const runtimeIndex = appHtml.indexOf('src="js/simulation/runtime.js"');
-  assert(ecologyIndex >= 0 && runtimeIndex > ecologyIndex, "The main app must load ecology before runtime.");
+  assert(ecologyIndex >= 0 && environmentIndex > ecologyIndex && runtimeIndex > environmentIndex,
+    "The main app must load environmental systems after ecology and before runtime.");
 });
 test("first-run setup wizard loads the Species Manager after all dependencies", () => {
   const scripts = [
     "js/data/creatures.js", "js/data/skills.js",
-    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/navigation.js", "js/simulation/perception.js", "js/simulation/survival.js", "js/simulation/population.js",
+    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/navigation.js", "js/simulation/perception.js", "js/simulation/survival.js", "js/simulation/population.js", "js/simulation/environment.js",
     "js/simulation/runtime.js", "js/simulation/persistence.js",
     "js/simulation/editor.js", "js/simulation/species-manager.js"
   ];
@@ -76,6 +79,8 @@ test("schema v3 migration and population preview APIs are wired", () => {
   assert(survival.includes("feedOrganism"));
   assert(survival.includes("drinkOrganism"));
   assert(survival.includes("restOrganism"));
+  assert(environment.includes("advanceWorldEnvironment"));
+  assert(environment.includes("injuryMovementFactor"));
   assert(navigation.includes("findPath"));
   assert(navigation.includes("setMovementGoal"));
   assert(navigation.includes("advanceWorldMovement"));
@@ -85,9 +90,10 @@ test("schema v3 migration and population preview APIs are wired", () => {
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v16"));
+  assert(serviceWorker.includes("ascend-shell-v17"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
   assert(serviceWorker.includes("./js/simulation/behavior.js"));
+  assert(serviceWorker.includes("./js/simulation/environment.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));
   assert(serviceWorker.includes("./js/simulation/perception.js"));

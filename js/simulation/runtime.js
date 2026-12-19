@@ -1,13 +1,14 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"));
-  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR);
-})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"), require("./environment.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR, root.ASCEND_SIM_ENVIRONMENT);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR, ENVIRONMENT) {
   "use strict";
   if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
   if (!NAVIGATION) throw new Error("ASCEND simulation navigation must load before the runtime.");
   if (!PERCEPTION) throw new Error("ASCEND simulation perception must load before the runtime.");
   if (!BEHAVIOR) throw new Error("ASCEND simulation behavior must load before the runtime.");
+  if (!ENVIRONMENT) throw new Error("ASCEND simulation environment must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -73,6 +74,7 @@
       scent_trails: 0, scent_emitted: 0, sounds_emitted: 0
     };
     const behavior = { decisions: 0, urgent_decisions: 0, actions_started: 0, actions_completed: 0, actions_failed: 0, travelling: 0, waiting: 0 };
+    const environmental = { exposed_organisms: 0, damage: 0, injuries_sustained: 0, injuries_recovered: 0, adaptation_gained: 0, habitat_stress: 0 };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
@@ -112,6 +114,26 @@
       movement.blocked += movementStep.blocked;
       movement.distance = Number((movement.distance + movementStep.distance).toFixed(6));
       movement.stamina_spent = Number((movement.stamina_spent + movementStep.stamina_spent).toFixed(4));
+      const environmentStep = ENVIRONMENT.advanceWorldEnvironment(world, { days: daysPerTick });
+      Object.keys(environmental).forEach(key => {
+        environmental[key] = key === "damage" || key === "adaptation_gained" || key === "habitat_stress"
+          ? Number((environmental[key] + finite(environmentStep[key], 0)).toFixed(4))
+          : environmental[key] + finite(environmentStep[key], 0);
+      });
+      world.organisms.forEach(organism => {
+        if (!organism || !organism.lifecycle || organism.lifecycle.state !== "alive") return;
+        const health = organism.resources && organism.resources.health;
+        if (!health || finite(health.current, 1) > 0) return;
+        organism.lifecycle.state = "dead";
+        organism.lifecycle.death = { tick: world.tick, cause: "environmental_hazard" };
+        const event = {
+          event_id: eventId(world, organism, world.tick, "environmental_death"),
+          type: "organism_death", tick: world.tick, organism_id: organism.individual_id,
+          species_key: organism.species_key, cause: "environmental_hazard"
+        };
+        world.events.push(event);
+        deaths.push(event);
+      });
       if (world.calendar) {
         world.calendar.day = Math.floor((world.tick - 1) / ticksPerDay) + 1;
         // Tick 1 starts at the world's declared morning, then advances through the day.
@@ -138,7 +160,7 @@
       });
       Object.keys(behavior).forEach(key => { behavior[key] += finite(behaviorStep[key], 0); });
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception, behavior };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception, behavior, environmental };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

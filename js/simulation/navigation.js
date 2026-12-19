@@ -234,8 +234,13 @@
     const sizeFactor = Number.isFinite(height) && height > 0
       ? clamp(Math.pow(1.7 / height, 0.12), 0.82, 1.18) : 1;
     const conditionFactor = clamp(finite(organism && organism.movement_modifiers && organism.movement_modifiers.speed_multiplier, 1), 0.1, 2);
+    const injuryFactor = (Array.isArray(organism && organism.injuries) ? organism.injuries : []).reduce((factor, injury) => {
+      const severity = clamp(finite(injury && injury.severity, 0), 0, 1);
+      const impact = clamp(finite(injury && injury.mobility_impact, 0), 0, 0.75);
+      return factor * (1 - severity * impact);
+    }, 1);
     const base = 0.3 + agility * 0.055 + dexterity * 0.02 + endurance * 0.012 + strength * 0.008;
-    return clamp(base * sizeFactor * (1 - fatigue * 0.0045) * conditionFactor, 0.05, 4);
+    return clamp(base * sizeFactor * (1 - fatigue * 0.0045) * conditionFactor * clamp(injuryFactor, 0.35, 1), 0.05, 4);
   }
   function recordHistory(organism, entry) {
     organism.history = Array.isArray(organism.history) ? organism.history : [];

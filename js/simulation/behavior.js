@@ -99,11 +99,19 @@
     const type = String(damageType || "").toLowerCase();
     const aliases = type === "poison" || type === "toxin" ? ["Poison Resist"] :
       type === "curse" ? ["Curse Resist"] : type === "magic" || type === "magical" ? ["Magic DEF"] :
-      type === "fire" || type === "flame" ? ["Flame DEF"] : type === "lightning" ? ["Lightning DEF"] :
+      type === "fire" || type === "flame" || type === "heat" ? ["Flame DEF"] :
+      type === "cold" || type === "frost" || type === "ice" ? ["Frost DEF"] :
+      type === "lightning" ? ["Lightning DEF"] :
       type === "water" ? ["Water DEF"] : ["Physical DEF"];
     const defenses = organism.defense_stats || {}, equipment = organism.equipment && organism.equipment.defense_stats || {};
     const raw = aliases.reduce((best, key) => Math.max(best, finite(defenses[key], 0), finite(equipment[key], 0)), 0);
-    return clamp(raw / 100, 0, 0.9);
+    const template = organism.template_snapshot || {};
+    const environmental = organism.environmental_resistance || template.environmental_resistance || {};
+    const configured = Math.max(finite(environmental[type], 0), finite(environmental[aliases[0]], 0), finite(environmental.default, 0));
+    const adaptation = organism.environmental_adaptation || {};
+    const learned = Math.max(finite(adaptation.hazards && adaptation.hazards[type], 0),
+      finite(adaptation.temperature && adaptation.temperature[type], 0));
+    return clamp(Math.max(raw / 100, configured > 1 ? configured / 100 : configured, learned * 0.7), 0, 0.9);
   }
   function tileRisk(organism, tile) {
     let risk = 0;

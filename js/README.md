@@ -182,3 +182,8 @@ Organisms discover tiles through their own field of view and line of sight. Reso
 
 
 Autonomous drinking resolves a traversable approach tile next to a known water tile, allowing terrestrial organisms to drink from a bank without entering water. The survival action supports this through an explicit allow_adjacent_access option; the default direct-action behavior remains unchanged.
+
+
+## simulation/environment.js — environmental exposure, injuries, and acclimatization
+
+Applies configured world/tile hazards using damage-type defenses and optional environmental resistance; species/individual temperature tolerances create heat/cold exposure only when explicitly configured. World-specific preferred/tolerated habitat lists create gradual habitat stress when an organism lives outside those zones. Individual acclimatization tracks hazard, temperature, and biome exposure without modifying species templates or other individuals. Injuries are persistent records with configurable mobility impact and recovery rate; navigation applies their movement penalty. Runtime events capture exposure, injuries, recovery, and environmental death causes.

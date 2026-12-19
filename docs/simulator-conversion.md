@@ -107,10 +107,13 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Add persistent scent trails and wind-, rain-, age-, and terrain-modulated odor detection with a directional tracking bearing.
 - [x] Add emitted sound events, movement footsteps, directional hearing, acoustic attenuation, wind effects, and sound-blocking obstacles.
 - [x] Implement distinct thermal, magical, echolocation, and ground-vibration detection channels with modality-specific signatures, range, attenuation, barriers, and diagnostics.
+- [x] Add deterministic environmental exposure from configured tile/world hazards, explicit temperature tolerances, and world-specific habitat fit.
+- [x] Add persistent individual injuries with configurable mobility penalties and gradual recovery.
+- [x] Add individual acclimatization to repeated hazards, temperatures, and unfamiliar biomes without changing the source species template.
 - [ ] Add reproduction and individual ancestry creation.
 - [ ] Add a world-level scheduler and player-facing pause/speed controls.
 
-**Status:** The tick kernel advances needs, aging, death, passive resource regrowth, issued movement orders, and deterministic multi-channel perception. A* uses deterministic tile routing while organism positions move continuously between tile centers; diagonal edges use √2 cost, and terrain, elevation, occupancy, movement capabilities, fatigue, and stamina affect traversal. Movement orders are saved as typed command records in the world event log. Perception combines visual line-of-sight, camouflage and stealth scoring; persistent scent trails shaped by wind, rain, age, and terrain; directional sound events and acoustic obstruction; heat-signature detection; ward-aware magical signatures; acoustic echolocation; and ground-vibration propagation. Each channel reports its own detection reason, strength, bearing/position, and factor breakdown, then contributes to decaying individual awareness and encounter recognition. Organisms now choose survival actions autonomously using visible/remembered resource knowledge, urgent-vs-routine scheduling, utility scoring, individual personality, learned outcomes, and deterministic genetic variation. They route to food/water, rest, and explore frontier tiles. Reproduction, predation, injuries, advanced threat investigation, social communication, and civilization remain open.
+**Status:** The tick kernel advances needs, aging, death, passive resource regrowth, issued movement orders, and deterministic multi-channel perception. A* uses deterministic tile routing while organism positions move continuously between tile centers; diagonal edges use √2 cost, and terrain, elevation, occupancy, movement capabilities, fatigue, and stamina affect traversal. Movement orders are saved as typed command records in the world event log. Perception combines visual line-of-sight, camouflage and stealth scoring; persistent scent trails shaped by wind, rain, age, and terrain; directional sound events and acoustic obstruction; heat-signature detection; ward-aware magical signatures; acoustic echolocation; and ground-vibration propagation. Each channel reports its own detection reason, strength, bearing/position, and factor breakdown, then contributes to decaying individual awareness and encounter recognition. Organisms now choose survival actions autonomously using visible/remembered resource knowledge, urgent-vs-routine scheduling, utility scoring, individual personality, learned outcomes, and deterministic genetic variation. They route to food/water, rest, and explore frontier tiles. Environmental exposure applies configured tile/world hazards, explicit temperature limits, and world-roster habitat mismatch; acquired acclimatization is individual and does not mutate species templates. Injuries persist, can reduce movement speed, and recover over time. Reproduction, predation, advanced threat investigation, social communication, and civilization remain open.
 
 ### Phase 5 — God mode
 - Select/inspect/spawn/remove/heal/injure/modify/possess individuals.
@@ -283,3 +286,20 @@ The follow-up 20-answer design pass confirms these contracts:
 
 ### Water access refinement
 Autonomous drinking routes land-dwelling organisms to a reachable tile beside a known water tile and uses an explicit adjacent-bank interaction. Water tiles remain impassable to non-swimmers/non-fliers. The manual survival API retains same-tile behavior unless adjacent access is explicitly enabled.
+
+
+## 13. Investigation, danger, and environment decision answers
+
+The next behavior pass confirms these design contracts:
+
+- **Investigation:** Every signal an organism can sense may become an investigation target, including unfamiliar creatures, potential resources, threats, and magical/environmental anomalies. Investigation style is species-specific and shaped by personality, intelligence, experience, and estimated danger.
+- **Danger estimation:** Organisms consider relative size and physical capability, visible behavior and current actions, familiarity and reputation, group relationships, and uncertainty. Access to another creature's actual stats or abilities requires an appropriate skill; ordinary senses do not grant hidden-stat knowledge.
+- **Threat response:** Fleeing, hiding, observing, defending, or fighting are contextual options selected through species rules, individual temperament, intelligence, experience, capabilities, and relationships rather than a universal strength comparison.
+- **Needs:** Each need is evaluated through an individual/species-adjustable priority system. Survival thresholds remain influential, but personality, learning, capability, and context can affect the chosen response.
+- **Depleted resources:** Recheck nearby alternatives, expand the search, preserve failed-location memory, use environmental clues, and migrate when continued local searching is no longer viable.
+- **Sensory resource discovery:** All applicable modalities can independently identify likely resources before visual confirmation; species instincts and learned associations refine confidence and interpretation.
+- **Aversions:** Severity, repetition, intelligence, personality, inherited tendencies, and species resistance determine how strongly dangerous foods, water, and locations become avoided.
+- **Exploration:** Search patterns and migration respond flexibly to species, needs, memory, personality, and environmental clues.
+- **Implementation priority:** Environmental hazards, injuries, and habitat adaptation are the next staged subsystem. The first implementation provides configured hazard exposure, explicit temperature tolerance, roster-based habitat stress, per-individual acclimatization, injury penalties, and recovery. Acclimatization is individual physiological adjustment/learning, not genetic evolution or species-template editing.
+
+*Changelog addendum — 2026-12-19: recorded the latest investigation/threat/resource-search decisions and implemented the first deterministic environmental-exposure and injury subsystem.*

@@ -119,3 +119,8 @@ Tests configurable species/world/individual sensory profile inheritance; visual 
 ## Autonomous behavior tests
 
 simulation-behavior.test.js covers urgent-vs-routine scheduling, autonomous feeding and drinking, remote resource routing, strict unknown-diet handling, field-of-view-limited resource knowledge, deterministic/inheritable decision-variation genes, experience-scaled decision timing and planning horizon, runtime integration, and nomadic rest behavior. Run with node test/simulation-behavior.test.js; included in npm test.
+
+
+## simulation-environment.test.js — environmental exposure and injuries
+
+Tests defense-mitigated configured hazards, explicit heat/cold tolerance, the absence of invented climate weaknesses, habitat mismatch and biome acclimatization, injury movement penalties/recovery, environmental runtime integration, and acquired hazard resistance. Run with `node test/simulation-environment.test.js`; included in `npm test`.

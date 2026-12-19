@@ -109,6 +109,8 @@
       camouflage_profile: clone(species.camouflage_profile || null),
       stealth_footprint: finite(species.stealth_footprint, 0),
       weather_affinity: clone(species.weather_affinity || null),
+      environmental_tolerance: clone(species.environmental_tolerance || species.climate_tolerance || {}),
+      environmental_resistance: clone(species.environmental_resistance || {}),
       sapience: species.sapience || species.sentience || null,
       personality_tendencies: clone(species.personality_tendencies || null)
     };
@@ -181,6 +183,12 @@
       parent_ids: Array.isArray(options.parent_ids) ? [...new Set(options.parent_ids.map(String))] : [],
       stats,
       defense_stats: clone(template.defense_stats),
+      environmental_tolerance: mergeConfig(template.environmental_tolerance || {}, options.environmental_tolerance || {}),
+      environmental_resistance: mergeConfig(template.environmental_resistance || {}, options.environmental_resistance || {}),
+      injuries: clone(options.injuries || []),
+      environmental_adaptation: clone(options.environmental_adaptation || {
+        temperature: { heat: 0, cold: 0 }, hazards: {}, biomes: {}
+      }),
       resources: makeResources(stats, template.resource_rules),
       skills: clone(template.species_skills),
       proficiency_grants: clone(template.proficiency_grants),

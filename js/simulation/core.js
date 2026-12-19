@@ -5,7 +5,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const SCHEMA_VERSION = 1;
+  const SCHEMA_VERSION = 2;
   const RESOURCE_MAP = {
     health: "MaxHealth",
     stamina: "MaxStamina",
@@ -90,10 +90,14 @@
     });
     return out;
   }
-  function makeResources(stats) {
+  function makeResources(stats, resourceRules) {
     const out = {};
     Object.entries(RESOURCE_MAP).forEach(([resource, stat]) => {
       const max = Math.max(0, finite(stats[stat], 0));
+      const rule = resourceRules && resourceRules[resource];
+      const explicitlyEnabled = rule && typeof rule === "object" && rule.enabled === true;
+      const explicitlyDisabled = rule && typeof rule === "object" && rule.enabled === false;
+      if (explicitlyDisabled || (max <= 0 && !explicitlyEnabled)) return;
       out[resource] = { current: max, max };
     });
     return out;
@@ -117,7 +121,7 @@
       parent_ids: Array.isArray(options.parent_ids) ? [...new Set(options.parent_ids.map(String))] : [],
       stats,
       defense_stats: clone(template.defense_stats),
-      resources: makeResources(stats),
+      resources: makeResources(stats, template.resource_rules),
       skills: clone(template.species_skills),
       proficiency_grants: clone(template.proficiency_grants),
       needs: { hunger: 0, thirst: 0, fatigue: 0, social: 0 },
@@ -242,6 +246,7 @@
       if (!organism.template_snapshot || organism.template_snapshot.species !== organism.species_key) errors.push("Organism template snapshot does not match its species key: " + organism.individual_id);
       if (!organism.stats || typeof organism.stats !== "object") errors.push("Organism stats are missing: " + organism.individual_id);
       Object.entries(organism.resources || {}).forEach(([key, pool]) => {
+        if (!Object.prototype.hasOwnProperty.call(RESOURCE_MAP, key)) errors.push("Unknown " + key + " resource pool on " + organism.individual_id);
         if (!Number.isFinite(pool.current) || !Number.isFinite(pool.max) || pool.current < 0 || pool.max < 0 || pool.current > pool.max) {
           errors.push("Invalid " + key + " resource pool on " + organism.individual_id);
         }

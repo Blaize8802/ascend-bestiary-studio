@@ -5037,10 +5037,14 @@ function openImportDiffModal(d) {
     if (applyButton.disabled) return;
     applyButton.disabled = true;
     applyButton.textContent = "Saving recovery point…";
+    const cancelButton = loader.$("btnCancelModal");
+    if (cancelButton) cancelButton.disabled = true;
     storePreImportBackup(ok => {
+      if (!loader.$("btnApplyImport")) return;
       if (!ok) {
         applyButton.disabled = false;
         applyButton.textContent = "Apply Import";
+        if (cancelButton) cancelButton.disabled = false;
         showToast("Import cancelled: the full recovery backup could not be saved. Keep the current workspace unchanged and check browser storage.", "error");
         return;
       }

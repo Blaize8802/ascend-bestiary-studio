@@ -102,11 +102,12 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Add deterministic renewable vegetation/herb resource-node regrowth and validated tile-harvesting primitives.
 - [x] Add explicit, deterministic feeding, drinking, and resting action APIs with needs/resource recovery and action history.
 - [ ] Add autonomous behavior that selects and schedules survival actions.
-- [ ] Add movement and navigation.
+- [x] Add deterministic A* pathfinding, continuous tile-relative movement, capability-aware elevation/terrain/organism collision, √2 diagonal cost, stat/size/fatigue-derived speed, terrain/elevation stamina cost, and dynamic route replanning.
+- [ ] Add visual line-of-sight perception with darkness/weather modifiers; scent trails, directional hearing, decaying knowledge, and encounter-based recognition follow in staged substeps.
 - [ ] Add reproduction and individual ancestry creation.
 - [ ] Add a world-level scheduler and player-facing pause/speed controls.
 
-**Status:** The tick kernel advances needs, aging, and death, and now also advances passive vegetation/herb regrowth on each simulation tick. Tile resources can be consumed through a validated deterministic API. Organisms do not yet choose targets or schedule actions autonomously. Feeding, drinking, and resting can now be invoked through the survival action API, but movement, navigation, sensory targeting, reproduction, and autonomous behavior remain open.
+**Status:** The tick kernel advances needs, aging, death, passive resource regrowth, and issued movement orders. A* uses deterministic tile routing while organism positions move continuously between tile centers; diagonal edges use √2 cost, and terrain, elevation, occupancy, movement capabilities, fatigue, and stamina affect traversal. Movement orders are saved as typed command records in the world event log. Organisms still do not autonomously choose movement or survival targets. Visual perception and the remaining senses, autonomous survival decisions, reproduction, and social/ecology systems remain open.
 
 ### Phase 5 — God mode
 - Select/inspect/spawn/remove/heal/injure/modify/possess individuals.
@@ -162,7 +163,8 @@ The following status describes branch fix/species-proficiency-validation. A chec
 - **Population engine —** js/simulation/population.js supports fixed/range/target-variation starting counts, deterministic habitat preference ranking and fallback reporting, selected/painted spawn tiles, scattered/group/nest/colony/settlement patterns, one-time seeding, cap-aware shortfall reporting, and living/dead population summaries.
 - **Organism inspection and naming —** the inspector exposes identity, stats/defenses, genetics/ancestry, skills/proficiencies, resource pools, needs/personality, instincts/rules, lifecycle, and history. Sapient naming is enabled per roster species; feral individuals are unnamed until tamed.
 - **Persistence —** js/simulation/persistence.js validates and serializes world saves, preserves unknown extension fields, rejects future/invalid saves, and migrates schema v1→v2→v3.
-- **Integration —** the standalone simulator loads the Bestiary data as its catalogue, uses the same world save, and includes the Species Manager script in the offline service-worker cache.
+- **Navigation —** js/simulation/navigation.js provides deterministic A* route planning, capability-aware terrain/elevation/occupancy checks, diagonal corner protection, stat/size/fatigue-derived continuous movement, terrain-sensitive stamina use, route replanning, and typed movement command events.
+- **Integration —** the standalone simulator loads the Bestiary data as its catalogue, uses the same world save, and includes the Species Manager and navigation scripts in the offline service-worker cache.
 
 ### Partially implemented / important limits
 
@@ -174,11 +176,11 @@ The following status describes branch fix/species-proficiency-validation. A chec
 - Species sapience is conservative: explicit sapience/sentience data or an exact Sapient/Sentient tag is recognized automatically. Other species can be marked sapient in the world-specific roster.
 - The simulator stores natural/hybrid spawn-policy settings, but does not yet run autonomous births or ecological migration. No automatic replenishment is implemented, per the approved design.
 - God-mode cap override policy is represented in the core; a dedicated manual spawn/override interaction is still part of the later God Mode phase.
-- The runtime advances needs, aging, starvation/dehydration damage, and death, and also advances passive renewable resource regrowth. A separate survival action module supports explicit feeding/drinking/resting with history/event records. Feeding and drinking require the organism to occupy the resource/water tile; remote tile consumption is rejected. Autonomous scheduling, movement, pathfinding, reproduction, combat, and weather remain future work.
+- The runtime advances needs, aging, starvation/dehydration damage, death, passive renewable resource regrowth, and active navigation orders. Movement uses A*, continuous positions, capability-aware elevation/terrain/occupancy checks, √2 diagonal cost, stat/size/fatigue-derived speed, terrain/elevation stamina costs, and per-tick replanning. A separate survival action module supports explicit feeding/drinking/resting with history/event records. Feeding and drinking require the organism to occupy the resource/water tile; remote tile consumption is rejected. Autonomous scheduling, perception, reproduction, combat, and weather remain future work.
 
 ### Not implemented
 
-- Full ecology actions: movement/navigation, sensing, autonomous survival-action selection, reproduction, and predation. Resource regrowth, tile harvesting, and explicit feeding/drinking/resting actions exist, but are not yet driven by autonomous organism behavior.
+- Full ecology actions: visual/scent/hearing perception, autonomous survival-action selection, reproduction, and predation. Navigation and explicit movement orders now work, but organisms do not yet choose destinations or actions autonomously. Resource regrowth, tile harvesting, and explicit feeding/drinking/resting actions are not yet driven by autonomous behavior.
 - World combat, executable skill use, status effects, equipment actions, and full resource-pool consumption.
 - Authored and natural evolution execution, inheritance, mutation, selection, subspecies, and species divergence.
 - Complete god-mode command history, undo/redo, world event editing, snapshots, possession, and direct manual spawn tools.
@@ -192,7 +194,7 @@ Phase 1's data/persistence foundation and Phase 2's world-authoring foundation a
 The existing Bestiary evolution-path “Simulator” remains separate from the standalone World Simulator and its Species Manager.
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection; began Phase 4 passive resource ecology and explicit survival actions.*
+*Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection; began Phase 4 passive resource ecology and explicit survival actions. 2026-12-19 — added deterministic A* navigation and continuous movement orders.*
 
 ## 10. Runtime decisions and staged playable-slice sequence
 

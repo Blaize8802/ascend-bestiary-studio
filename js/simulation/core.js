@@ -79,6 +79,13 @@
       habitat: species.habitat || "",
       diet: species.diet || "",
       appearance: species.appearance || "",
+      size_height: species.size_height || "",
+      movement_capabilities: clone(species.movement_capabilities || null),
+      terrain_capabilities: clone(species.terrain_capabilities || null),
+      mobility: clone(species.mobility || null),
+      terrain_access: clone(species.terrain_access || null),
+      allowed_terrain: clone(species.allowed_terrain || null),
+      allowed_biomes: clone(species.allowed_biomes || null),
       sapience: species.sapience || species.sentience || null,
       personality_tendencies: clone(species.personality_tendencies || null)
     };

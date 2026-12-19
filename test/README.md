@@ -104,3 +104,8 @@ Tests renewable resource metadata, climate-modulated regrowth and maximum stock,
 ## simulation-survival.test.js — 7 checks (explicit survival actions)
 
 Tests diet-compatible feeding and resource consumption, plant/animal diet restrictions, water-tile drinking, fatigue/stamina recovery, invalid/dead-organism handling, and unique deterministic action events. Run with `node test/simulation-survival.test.js`; included in `npm test`.
+
+
+## simulation-navigation.test.js — deterministic navigation and movement
+
+Tests A* route stability and √2 diagonal costs, diagonal corner protection, capability-aware elevation and water traversal, occupied/obstacle collision, stat/size/fatigue speed derivation, replayable movement command records, continuous movement and stamina costs, dynamic replanning, runtime integration/replay determinism, and invalid movement orders. Run with node test/simulation-navigation.test.js; included in npm test.

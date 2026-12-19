@@ -81,6 +81,21 @@ test("tick advancement regenerates renewable map resources", () => {
   assert.strictEqual(world.map.tiles[0].resource_nodes[0].quantity, result.resource_regeneration.regenerated);
 });
 
+
+test("runtime ticks advance issued movement orders and expose movement totals", () => {
+  const { world, organism } = makeWorld();
+  const NAV = require("../js/simulation/navigation.js");
+  world.map.tiles = [];
+  for (let y = 0; y < world.map.height; y++) for (let x = 0; x < world.map.width; x++) {
+    world.map.tiles.push({ x, y, elevation: 0, biome: "plain", terrain: "soil", water: false, resource_nodes: [] });
+  }
+  organism.position = { x: 1.5, y: 1.5, z: 0 };
+  assert.strictEqual(NAV.setMovementGoal(world, organism.individual_id, 5, 1).ordered, true);
+  const result = RUNTIME.advanceWorld(world, { ticks: 1, ticks_per_day: 24 });
+  assert(result.movement.distance > 0);
+  assert(organism.position.x > 1.5);
+});
+
 test("rejects invalid tick counts and negative rates", () => {
   const { world } = makeWorld();
   assert.throws(() => RUNTIME.advanceWorld(world, { ticks: 0 }), /ticks must/);

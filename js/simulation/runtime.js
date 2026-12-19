@@ -1,10 +1,11 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"));
-  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY);
-})(typeof self !== "undefined" ? self : this, function (ECOLOGY) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION) {
   "use strict";
   if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
+  if (!NAVIGATION) throw new Error("ASCEND simulation navigation must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -63,6 +64,7 @@
     const daysPerTick = 1 / ticksPerDay;
     const deaths = [];
     const resourceRegeneration = { regenerated: 0, by_type: {}, updated_nodes: 0 };
+    const movement = { moved_organisms: 0, arrived: 0, blocked: 0, distance: 0, stamina_spent: 0 };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
@@ -96,13 +98,19 @@
           deaths.push(event);
         }
       });
+      const movementStep = NAVIGATION.advanceWorldMovement(world, { elapsed_hours: 24 / ticksPerDay, stamina_per_tile: options.stamina_per_tile });
+      movement.moved_organisms += movementStep.moved_organisms;
+      movement.arrived += movementStep.arrived;
+      movement.blocked += movementStep.blocked;
+      movement.distance = Number((movement.distance + movementStep.distance).toFixed(6));
+      movement.stamina_spent = Number((movement.stamina_spent + movementStep.stamina_spent).toFixed(4));
       if (world.calendar) {
         world.calendar.day = Math.floor((world.tick - 1) / ticksPerDay) + 1;
         const hour = Math.floor(((world.tick - 1) % ticksPerDay) * 24 / ticksPerDay);
         world.calendar.time_of_day = hour < 6 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
       }
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

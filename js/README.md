@@ -162,3 +162,8 @@ Advances renewable vegetation and herb nodes using per-tile fertility/moisture, 
 ## simulation/survival.js — explicit individual survival actions (`window.ASCEND_SIM_SURVIVAL` / CommonJS)
 
 Provides deterministic `feedOrganism()`, `drinkOrganism()`, and `restOrganism()` actions. Feeding checks the individual's preserved species diet against the resource node's food category, then consumes stock through the ecology module and lowers hunger. Drinking requires a water tile and lowers thirst. Resting lowers fatigue and restores an existing stamina pool without exceeding its maximum. Successful actions append deterministic world events and individual history records. These are explicit action primitives; they do not yet select targets, move organisms, or run autonomously.
+
+
+## simulation/navigation.js — deterministic A* movement (window.ASCEND_SIM_NAVIGATION / CommonJS)
+
+Provides deterministic A* tile routing while keeping individual X/Y positions continuous. Diagonal edges cost √2, corner-cutting is prevented, and traversal accounts for explicit or conservatively inferred swimming/flying/climbing capabilities, terrain allow-lists, elevation steps, map obstacles, and occupied organisms. Movement speed derives from individual AGI/DEX/END/STR, size, fatigue, and optional condition modifiers. Terrain/elevation influence stamina expenditure; routes are replanned each tick when the world changes. setMovementGoal() and stopMovement() write typed, deterministic command records to the world event log, making player-issued movement reproducible. The runtime advances active movement orders; it does not yet choose destinations autonomously. Visual perception and sensory memory are separate follow-on systems.

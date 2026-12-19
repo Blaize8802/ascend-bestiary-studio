@@ -139,11 +139,11 @@ function names accurate (grep to verify). Changelog: 2025 — created.*
 
 ## simulation/population.js — deterministic population seeding (window.ASCEND_SIM_POPULATION / CommonJS)
 
-Seeds each enabled roster entry once from the live Bestiary catalogue. Supports fixed, seeded range, and target-variation counts; preferred/tolerated habitat ranking; selected or painted spawn tiles; scattered/group/nest/colony/settlement patterns; small stat and personality variation; sapience-aware naming; and a non-mutating spawn preview. Habitat fallback, mismatches, and population-cap shortfalls are reported. Exposes populationSummary() with living, dead, removed, and per-species totals.
+Seeds each enabled roster entry once from the live Bestiary catalogue. Supports fixed, seeded range, and target-variation counts; Bestiary habitat-to-biome defaults; preferred/tolerated habitat ranking; movement/terrain capability filtering; multiple selected or painted spawn tiles; scattered/group/nest/colony/settlement patterns; small stat and personality variation; sapience-aware naming; and a non-mutating spawn preview. Habitat fallback, mismatches, and population-cap shortfalls are reported. Exposes populationSummary() with living, dead, removed, and per-species totals.
 
 ## simulation/species-manager.js — player-facing Phase 3 interface
 
-Adds the first-run/new-world setup wizard and the in-world Species Manager. The wizard configures world seed, dimensions, preset, and initial species before generating a world. The manager supports multi-select Bestiary search, estimated biome/climate suitability, multi-dimension grouping, table/cards, world-specific population/habitat/spawn settings, preview/seeding, pause-future-spawning vs remove-existing controls, and individual inspection/taming. It never mutates the source Bestiary catalogue. species-manager.js depends on the editor bridge exported by simulation/editor.js.
+Adds the first-run/new-world setup wizard and the in-world Species Manager. The wizard configures world seed, dimensions, preset, and initial species before generating a world. New worlds are not silently generated before first-run setup. The manager supports multi-select Bestiary search, estimated biome/climate suitability, multi-dimension grouping, table/cards, world-specific population/habitat/spawn settings, preview/seeding, pause-future-spawning vs remove-existing controls, and individual inspection/taming. It never mutates the source Bestiary catalogue. species-manager.js depends on the editor bridge exported by simulation/editor.js.
 
 ## simulation/persistence.js — versioned world saves (`window.ASCEND_SIM_PERSISTENCE` / CommonJS)
 

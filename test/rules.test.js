@@ -133,6 +133,15 @@ eq("strip: untouched creature passthrough", pruned.creatures[1].images, []);
 eq("strip: detects remaining base64", R.payloadHasBase64(pruned), false);
 eq("strip: detects base64 when present", R.payloadHasBase64(payload), true);
 eq("strip: does not mutate input", payload.creatures[0].images.length, 2);
+const undoOnlyPayload = {
+  creatures: [{ species:"Current", images:["https://example.test/current.png"] }],
+  undoTop: { label:"Add Image", creatures:[{ species:"Previous", images:["data:image/png;base64,UNDO", "https://example.test/previous.png"] }] }
+};
+const undoStripped = R.stripForLocal(undoOnlyPayload);
+eq("strip: removes embedded images from undo snapshots", undoStripped.undoTop.creatures[0].images, ["https://example.test/previous.png"]);
+eq("strip: detects base64 in undo snapshots", R.payloadHasBase64(undoOnlyPayload), true);
+eq("strip: recognizes undo snapshot is safe for localStorage", R.payloadHasBase64(undoStripped), false);
+eq("strip: does not mutate undo snapshot input", undoOnlyPayload.undoTop.creatures[0].images.length, 2);
 
 // --- wouldCreateCycle
 const chainEvo = [{ source_species: "A", target_species: "B" }, { source_species: "B", target_species: "C" }];

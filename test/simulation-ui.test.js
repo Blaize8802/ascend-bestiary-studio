@@ -1,0 +1,70 @@
+"use strict";
+const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
+const root = path.join(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+let failures = 0;
+function test(name, fn) {
+  try { fn(); console.log("ok:", name); }
+  catch (error) { failures++; console.error("FAIL:", name, error.stack || error); }
+}
+const html = read("simulator.html");
+const editor = read("js/simulation/editor.js");
+const manager = read("js/simulation/species-manager.js");
+const core = read("js/simulation/core.js");
+const persistence = read("js/simulation/persistence.js");
+const population = read("js/simulation/population.js");
+const serviceWorker = read("sw.js");
+const css = read("css/simulator.css");
+
+test("new-world wizard is present with world generation and multi-species selection controls", () => {
+  ["speciesSetupWizard", "wizardWorldName", "wizardWorldWidth", "wizardWorldHeight", "wizardWorldSeed", "wizardWorldPreset", "wizardSpeciesList", "createWorldFromWizard"].forEach(id => {
+    assert(html.includes('id="' + id + '"'), "Missing wizard control: " + id);
+  });
+});
+test("first-run setup wizard loads the Species Manager after all dependencies", () => {
+  const scripts = [
+    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/population.js",
+    "js/simulation/runtime.js", "js/simulation/persistence.js",
+    "js/simulation/editor.js", "js/simulation/species-manager.js"
+  ];
+  let previous = -1;
+  scripts.forEach(src => {
+    const index = html.indexOf('src="' + src + '"');
+    assert(index > previous, "Script dependency order is incorrect at " + src);
+    previous = index;
+  });
+  assert(manager.includes("if (!world()) openWizard();"), "First-run wizard should open when no save exists.");
+});
+test("editor exposes a new-world creation bridge and does not silently create an empty first world", () => {
+  assert(editor.includes("createWorld: options =>"));
+  assert(editor.includes('if(!world)status("Start the new-world setup wizard'));
+  assert(!editor.includes("if(!world)makeWorld()"));
+});
+test("Species Manager supports roster management, spawn preview, and individual inspection", () => {
+  ["addSelectedSpecies", "previewInitialPopulations", "seedInitialPopulations", "setSpeciesEnabled", "removeExistingOrganisms", "tameOrganism"].forEach(api => {
+    assert(manager.includes(api), "Missing Species Manager integration: " + api);
+  });
+  ["organismInspector", "genetics", "personality", "parent_ids", "proficiency_grants", "history"].forEach(field => {
+    assert(manager.includes(field), "Missing inspector field: " + field);
+  });
+});
+test("habitat recommendations combine biome overlap and temperature suitability", () => {
+  assert(manager.includes("function biomeFit"));
+  assert(manager.includes("function climateFit"));
+  assert(manager.includes("speciesWorldFit(species)"));
+  assert(manager.includes("function bestiaryHabitatDefaults"));
+});
+test("schema v3 migration and population preview APIs are wired", () => {
+  assert(core.includes("const SCHEMA_VERSION = 3"));
+  assert(persistence.includes("2(world)"));
+  assert(population.includes("previewInitialPopulations"));
+});
+test("new Species Manager assets are styled and cached offline", () => {
+  assert(css.includes(".species-wizard-backdrop"));
+  assert(serviceWorker.includes("ascend-shell-v9"));
+  assert(serviceWorker.includes("./js/simulation/species-manager.js"));
+});
+if (failures) process.exitCode = 1;
+else console.log("Simulation UI integration tests passed.");

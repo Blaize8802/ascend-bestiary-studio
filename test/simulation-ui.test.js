@@ -18,6 +18,8 @@ const persistence = read("js/simulation/persistence.js");
 const population = read("js/simulation/population.js");
 const ecology = read("js/simulation/ecology.js");
 const resources = read("js/simulation/resources.js");
+const operations = read("js/simulation/operations.js");
+const operationsUI = read("js/simulation/operations-ui.js");
 const survival = read("js/simulation/survival.js");
 const navigation = read("js/simulation/navigation.js");
 const perception = read("js/simulation/perception.js");
@@ -100,15 +102,48 @@ test("schema v3 migration and population preview APIs are wired", () => {
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v18"));
+  assert(serviceWorker.includes("ascend-shell-v19"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
   assert(serviceWorker.includes("./js/simulation/behavior.js"));
   assert(serviceWorker.includes("./js/simulation/environment.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/resources.js"));
+  assert(serviceWorker.includes("./js/simulation/operations.js"));
+  assert(serviceWorker.includes("./js/simulation/operations-ui.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));
   assert(serviceWorker.includes("./js/simulation/perception.js"));
   assert(serviceWorker.includes("./js/simulation/species-manager.js"));
 });
+
+test("operations UI, shared module, and runtime dependencies are present in the correct order", () => {
+  const simScripts = [
+    "js/simulation/resources.js", "js/simulation/operations.js", "js/simulation/navigation.js",
+    "js/simulation/runtime.js", "js/simulation/persistence.js", "js/simulation/editor.js",
+    "js/simulation/species-manager.js", "js/simulation/operations-ui.js"
+  ];
+  let previous = -1;
+  simScripts.forEach(src => {
+    const index = html.indexOf('src="' + src + '"');
+    assert(index > previous, "Simulator dependency order is incorrect at " + src);
+    previous = index;
+  });
+  const mainResource = appHtml.indexOf('src="js/simulation/resources.js"');
+  const mainOperations = appHtml.indexOf('src="js/simulation/operations.js"');
+  const mainRuntime = appHtml.indexOf('src="js/simulation/runtime.js"');
+  assert(mainResource >= 0 && mainOperations > mainResource && mainRuntime > mainOperations,
+    "Shared operations must load before the shared runtime in the Bestiary app.");
+  ["operationsView", "viewOperations", "opsWorkOrders", "opsInventoryRows", "opsCreateWorkshop",
+    "opsForge", "opsCustomRecipeSave", "opsCreateStorage", "opsStorageList", "opsCreateFarm", "opsFarmPlant", "opsFarmAutoPlant", "opsFarmAutoTend", "opsFarmAutoHarvest", "opsPlaceTrap", "opsTrapSizeMin", "opsTrapTrigger", "opsTrapInspect", "opsTrapRecover", "opsPlanFlight", "opsFlightWaypoints",
+    "quickProspect", "quickGather", "quickFish", "quickPlant"].forEach(id => {
+    assert(html.includes('id="' + id + '"'), "Missing operations UI control: " + id);
+  });
+  ["transferInventory", "createWorkOrder", "assignWorkOrder", "forgeRecipe", "createStorageContainer", "stampProvenance", "createFarm",
+    "plantFarm", "tendFarm", "harvestFarm", "placeTrap", "triggerTrap", "recoverTrap",
+    "planFlight", "advanceOperations", "scheduleFarmAutomation", "validateWorldOperations"].forEach(api => {
+    assert(operations.includes(api), "Missing operations API: " + api);
+  });
+  assert(!operationsUI.includes("opsRefreshOperations"), "UI must not bind to an absent refresh control.");
+});
+
 if (failures) process.exitCode = 1;
 else console.log("Simulation UI integration tests passed.");

@@ -129,3 +129,11 @@ Tests defense-mitigated configured hazards, explicit heat/cold tolerance, the ab
 ## simulation-resources.test.js — persistent world resource systems
 
 Tests deterministic seeding and idempotency for ore veins, plants, and aquatic populations; non-omniscient prospecting; finite ore extraction and inventory; plant growth, propagation, sustainable harvesting and planting; method-dependent fishing and population recovery. Run with `node test/simulation-resources.test.js`; included in `npm test`.
+
+
+## simulation-operations.test.js — shared operations and industry
+
+Covers inventory transfers and provenance; assigned and autonomous work orders; runtime advancement of operations; recipe/facility/temperature/quality-aware forging; managed plots, planting, tending, harvesting, and autonomous farm scheduling; persistent traps and capture recovery; flight capability/waypoint/altitude handling; and save/load validation of operation state. The UI integration test also checks operation-tab markup, script dependency order, and offline caching. Run with `node test/simulation-operations.test.js`; included in `npm test`.
+
+
+The operations suite additionally checks container capacity constraints, mining/harvesting/fishing provenance, custom alloy ratios and compatible alloy furnaces, multi-tick forging-stage progression, and God-mode flight overrides/multi-stop routes.

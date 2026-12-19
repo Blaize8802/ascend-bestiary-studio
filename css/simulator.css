@@ -100,3 +100,38 @@
 .species-wizard>footer{border-top:1px solid var(--sim-line);font-size:11px;color:var(--sim-muted)}
 .species-wizard>footer>div{display:flex;gap:7px}
 @media(max-width:600px){.species-wizard-fields,.species-wizard-list{grid-template-columns:1fr}.species-wizard>footer{align-items:flex-start;flex-direction:column}.species-wizard>footer>div{width:100%}.species-wizard>footer>div button{flex:1}}
+
+
+/* Player operations — persisted resource, industry, farm, trap and flight controls. */
+.operations-view{padding:16px;overflow:auto;max-height:calc(100vh - 146px)}
+.operations-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+.operations-heading h2{margin:0 0 4px;color:#f4d49a;font-family:Cinzel,serif;font-size:20px}
+.operations-heading p{margin:0;color:var(--sim-muted);font-size:12px;line-height:1.45}
+.operations-heading>div:last-child{display:flex;gap:7px;flex-wrap:wrap}
+.operations-view button,.sim-quick-actions button{border:1px solid var(--sim-line);border-radius:6px;padding:7px 10px;background:#1b2940;color:var(--sim-text);font:inherit;font-size:12px;cursor:pointer}
+.operations-view button.sim-primary{background:#73501d;border-color:#a87a35;color:#fff1d7}
+.operations-view label{display:block;margin:8px 0;color:var(--sim-muted);font-size:11px}
+.operations-view input:not([type=checkbox]):not([type=range]),.operations-view select{display:block;width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid var(--sim-line);border-radius:6px;background:#0b1220;color:var(--sim-text);font:inherit;font-size:12px}
+.operations-view input[type=checkbox]{width:15px;height:15px;vertical-align:middle;margin-right:6px;accent-color:#d6a04d}
+.operations-view input[type=range]{display:block;width:100%;margin-top:7px;accent-color:#d6a04d}
+.operations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.operations-card{min-width:0;padding:13px;border:1px solid var(--sim-line);border-radius:9px;background:#101a29}
+.operations-card h3{margin:0 0 10px;color:#e7c58e;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.operations-card .sim-two{gap:8px}
+.ops-list{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto;margin-top:9px}
+.ops-row{padding:7px 8px;border:1px solid rgba(43,56,80,.75);border-radius:6px;background:#0b1422;color:#c7d4e5;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.ops-transfer{margin-top:10px;padding-top:9px;border-top:1px solid var(--sim-line)}
+.sim-report{margin:10px 0;padding:9px 11px;border:1px solid var(--sim-line);border-radius:7px;background:#0d1726;color:#c7d4e5;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.sim-report.error{border-color:#8d4d4d;color:#ffc2b5}
+.sim-quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sim-quick-actions button{width:100%;margin-top:5px;text-align:left}
+.sim-sidebar .sim-quick-actions button{width:100%}
+.operations-view [hidden],.operations-view[hidden]{display:none!important}
+@media(max-width:1050px){.operations-grid{grid-template-columns:1fr}.operations-view{max-height:none}}
+@media(max-width:720px){.operations-heading{align-items:flex-start;flex-direction:column}.operations-grid{grid-template-columns:1fr}.operations-view{padding:10px}}
+@media(max-width:520px){.sim-quick-actions{grid-template-columns:1fr}.operations-card .sim-two{grid-template-columns:1fr}}
+
+.operations-view textarea{display:block;width:100%;min-width:0;margin-top:5px;padding:8px;border:1px solid var(--sim-line);border-radius:6px;background:#0b1220;color:var(--sim-text);font:inherit;font-size:12px;resize:vertical}
+.ops-custom-recipe{margin:12px 0;padding:9px;border:1px solid var(--sim-line);border-radius:7px;background:#0c1523}
+.ops-custom-recipe summary{cursor:pointer;color:#e7c58e;font-size:12px}
+.ops-custom-recipe button{width:100%;margin-top:8px}

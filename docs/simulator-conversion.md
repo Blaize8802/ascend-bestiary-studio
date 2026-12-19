@@ -470,3 +470,34 @@ This is an engine foundation, not a completed player-facing industry UI. Ore gen
 The next safe increments should build on these saved entities: richer geology and cave networks; configurable plant species and managed farm plots; fishing population dynamics and aquatic movement; then recipe-driven production and trap objects. Flight should be integrated into navigation/perception only after altitude and collision contracts are specified.
 
 *Changelog addendum — 2026-12-19: implemented the first persistent resource-entity slice and integrated it with world generation, runtime, saves, tests, and offline asset caching.*
+
+
+## 17. Shared player operations and industry implementation
+
+The first player-facing operations slice is implemented as a separate js/simulation/operations.js module with a dedicated Operations tab and selected-tile quick-action panel.
+
+### Implemented
+
+- Shared inventory views and transfers across player, organism, world, workshop, farm, and named storage-container owners (chests, barrels, stockpiles, warehouses, carts, and vaults). Quantities, weighted item quality, transfer events, provenance, and optional container capacities are tracked.
+- Persistent work orders can be issued for prospecting, mining, planting, harvesting, fishing, farm tending/harvesting, forging, trap placement, and flight. Jobs support manual actor assignment or autonomous assignment to an available nearby living worker, with priority, status, progress, errors, and event history.
+- The runtime advances operation jobs each simulation tick and exposes aggregate claimed/progressed/completed/blocked counts.
+- Forging includes starter smelting, alloying, blade, and tool recipes; workshop types and optional tile locations; material requirements; multi-tick preparation/heat/smelt/refine/forge/finish work-order stages; heat/temperature fit; artisan skill; technique; workshop quality; and quality/provenance-tracked output. Players can author custom recipes and alloy input ratios.
+- Farms can be designated from a selected tile and radius with field/garden/orchard/greenhouse/terrace/hydroponic/magical types. Plots can be planted, watered/fertilized, and harvested. Automation settings can schedule plant, tending, and mature-crop harvesting jobs at a bounded daily cadence.
+- Traps are persistent world objects with material requirements or God-mode free construction, trap types, bait, concealment, target size limits, trigger mechanism, durability, deterministic trigger outcomes, captured-organism inspection, recovery, release, and reset.
+- Flying-capable organisms can receive powered, glide, soar, or hover waypoint plans (including multiple user-authored stops) with continuous altitude values, movement speed, load-related stamina cost, landing state, and an explicit God-mode capability override.
+- Operations state is an optional world-save extension and is validated during serialization/import. Schema remains v3; existing saved worlds without operations still load. The shared runtime loads the new module without editing Bestiary species data.
+
+### Current boundaries — do not treat the first slice as the final simulation
+
+- Work-order assignment is a simple nearest-available-worker policy. It does not yet score skills, equipment, species-specific work ability, travel cost, workshop proximity, or social preference. Manual jobs can still be created for player/God-mode control.
+- Farming uses existing persistent plant entities and simple tile moisture/fertility adjustments. There is not yet full field clearing/tilling, species-authored crop calendars, soil nutrient balances/rotation, pest/disease ecology, irrigation networks, storage/spoilage, or village-scale farm planning.
+- Forging has a starter recipe chain and configurable recipe records, but not all requested production stations, custom alloy-ratio UI, recipe discovery, species-appropriate alternate methods, failure/byproduct simulation, or equipment-stat/defense property generation.
+- Trap triggers are currently checked when living organisms enter the exact trap tile. Outcomes use deterministic rolls and a simplified sensory/personality alertness estimate. Full investigation, warning communication, learned trap avoidance/disarming, transport/taming/study workflows, and advanced trigger geometry remain future work.
+- Flight plans move individuals along waypoints and update altitude, but flight is not yet integrated into A* pathfinding, aerial obstacle/line-of-sight rules, wind/weather/updrafts, takeoff/landing-site selection, roosts/nests, migration, or complete species-specific flight profiles. God-mode override is explicit.
+- The first UI exposes direct actions and work-order creation. Some advanced controls are currently module/API-level rather than configurable in the UI; this is a functional first slice, not yet a full production simulator.
+- No Bestiary species templates or the existing species tree are changed by these additions.
+
+*Changelog addendum — 2026-12-19: added player-facing operations, persistent work orders, shared inventories, starter forging, managed-farm automation, traps, and waypoint flight controls.*
+
+
+*Changelog addendum — 2026-12-19: expanded operations UI with custom alloy recipes, multi-stop flight routes, trap inspections and target conditions, separately configurable farm automation, named storage containers with capacity checks, and provenance for gathered, caught, and mined goods.*

@@ -1,8 +1,8 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"), require("./environment.js"), require("./resources.js"));
-  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR, root.ASCEND_SIM_ENVIRONMENT, root.ASCEND_SIM_RESOURCES);
-})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR, ENVIRONMENT, RESOURCES) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"), require("./environment.js"), require("./resources.js"), require("./operations.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR, root.ASCEND_SIM_ENVIRONMENT, root.ASCEND_SIM_RESOURCES, root.ASCEND_SIM_OPERATIONS);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR, ENVIRONMENT, RESOURCES, OPERATIONS) {
   "use strict";
   if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
   if (!NAVIGATION) throw new Error("ASCEND simulation navigation must load before the runtime.");
@@ -10,6 +10,7 @@
   if (!BEHAVIOR) throw new Error("ASCEND simulation behavior must load before the runtime.");
   if (!ENVIRONMENT) throw new Error("ASCEND simulation environment must load before the runtime.");
   if (!RESOURCES) throw new Error("ASCEND simulation resources must load before the runtime.");
+  if (!OPERATIONS) throw new Error("ASCEND simulation operations must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -77,6 +78,7 @@
     };
     const behavior = { decisions: 0, urgent_decisions: 0, actions_started: 0, actions_completed: 0, actions_failed: 0, travelling: 0, waiting: 0 };
     const environmental = { exposed_organisms: 0, damage: 0, injuries_sustained: 0, injuries_recovered: 0, adaptation_gained: 0, habitat_stress: 0 };
+    const operations = { claimed: 0, progressed: 0, completed: 0, blocked: 0, failed: 0, traps_checked: 0, traps_triggered: 0, flight_moved: 0, flight_arrived: 0, flight_exhausted: 0 };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
@@ -163,8 +165,15 @@
         skill_catalog: options.skill_catalog, environment: options.environment
       });
       Object.keys(behavior).forEach(key => { behavior[key] += finite(behaviorStep[key], 0); });
+      const operationsStep = OPERATIONS.advanceOperations(world);
+      Object.keys(operationsStep.work_orders).forEach(key => { operations[key] += finite(operationsStep.work_orders[key], 0); });
+      operations.traps_checked += finite(operationsStep.trap_checks, 0);
+      operations.traps_triggered += finite(operationsStep.traps_triggered, 0);
+      operations.flight_moved += finite(operationsStep.flight.moved, 0);
+      operations.flight_arrived += finite(operationsStep.flight.arrived, 0);
+      operations.flight_exhausted += finite(operationsStep.flight.exhausted, 0);
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, world_resources: worldResources, movement, perception, behavior, environmental };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, world_resources: worldResources, movement, perception, behavior, environmental, operations };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

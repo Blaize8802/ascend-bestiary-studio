@@ -39,6 +39,11 @@
         <label>Biome value<input id="biomeValue" value="enchanted-grove" maxlength="64"></label>
         <p class="sim-help">Click a tile to inspect or apply the selected edit. Edits are recorded as overlays and survive regeneration.</p>
         <div id="tileDetails" class="sim-details">Select a tile to inspect its terrain data.</div>
+        <h2>Quick resource actions</h2><p class="sim-help">Select a tile, then prospect, gather, fish, or plant.</p>
+        <label>Act as<select id="quickActor"><option value="player">Player / God mode</option></select></label>
+        <label>Plant form<select id="quickPlantForm"><option value="herb">Herb</option><option value="tree">Tree</option><option value="shrub">Shrub</option><option value="grass">Grass</option><option value="fungus">Fungus</option></select></label>
+        <div class="sim-quick-actions"><button id="quickProspect" type="button">Prospect ore</button><button id="quickGather" type="button">Gather plant</button><button id="quickFish" type="button">Fish tile</button><button id="quickPlant" type="button">Plant here</button></div>
+        <div id="quickActionFeedback" class="sim-report" role="status" aria-live="polite">Choose a tile to enable resource actions.</div>
       </section>
       <section>
         <h2>World status</h2>
@@ -46,12 +51,86 @@
       </section>
     </aside>
     <section class="sim-map-panel">
-      <nav class="sim-view-tabs" aria-label="Simulator sections"><button id="viewMap" class="active" type="button">World map</button><button id="viewSpecies" type="button">Species manager</button></nav>
+      <nav class="sim-view-tabs" aria-label="Simulator sections"><button id="viewMap" class="active" type="button">World map</button><button id="viewOperations" type="button">Operations</button><button id="viewSpecies" type="button">Species manager</button></nav>
       <div id="worldMapView">
       <div class="sim-map-toolbar"><span>Isometric terrain view</span><span id="mapHint">Click a tile to inspect it</span><div><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fitMap">Fit map</button></div></div>
       <div class="sim-canvas-wrap"><canvas id="worldCanvas" aria-label="Isometric world map. Click tiles to inspect or edit terrain."></canvas></div>
       <footer>Simulation data is separate from this renderer. Editing the map does not advance simulation ticks. Select “Mark spawn region” to paint initial population areas.</footer>
       </div>
+      <section id="operationsView" class="operations-view" hidden>
+        <header class="operations-heading"><div><h2>Resource &amp; Industry Operations</h2><p>Direct God-mode controls, persistent work orders, shared inventories, and autonomous work assignment.</p></div><div><button id="refreshOperations" type="button">Refresh</button><button id="saveOperations" class="sim-primary" type="button">Save world</button></div></header>
+        <div id="operationsFeedback" class="sim-report" role="status" aria-live="polite">Choose a tile or create an operation.</div>
+        <div class="operations-grid">
+          <section class="operations-card"><h3>Actors &amp; inventories</h3><label>Selected worker<select id="opsActor"><option value="player">Player / God mode</option></select></label>
+            <label>Inventory owner<select id="opsInventoryOwner"><option value="world">World storage</option></select></label><div id="opsInventoryRows" class="ops-list">No stock.</div>
+            <div class="ops-transfer"><label>Item<select id="opsTransferItem"></select></label><label>Quantity<input id="opsTransferQuantity" type="number" min="0.001" step="0.1" value="1"></label>
+            <label>Destination<select id="opsTransferDestination"><option value="world">World storage</option></select></label><button id="opsTransfer" type="button">Transfer stock</button></div>
+            <details class="ops-custom-recipe"><summary>Create a storage container</summary>
+              <label>Container name<input id="opsStorageName" maxlength="80" placeholder="Granary / stockpile"></label>
+              <div class="sim-two"><label>Container type<select id="opsStorageType"><option value="chest">Chest</option><option value="barrel">Barrel</option><option value="stockpile">Stockpile</option><option value="warehouse">Warehouse</option><option value="cart">Cart</option><option value="vault">Vault</option></select></label>
+                <label>Capacity (0 = unlimited)<input id="opsStorageCapacity" type="number" min="0" value="0"></label></div>
+              <button id="opsCreateStorage" type="button">Place storage at selected tile</button>
+            </details>
+            <div id="opsStorageList" class="ops-list">No storage containers yet.</div>
+            <p class="sim-help">Transfers preserve material quality and provenance across actor, world, workshop, farm, and storage-container inventories.</p>
+          </section>
+          <section class="operations-card"><h3>Persistent work orders</h3><label>Job<select id="opsOrderKind">
+            <option value="prospect_ore">Prospect ore</option><option value="mine_ore">Mine deposit</option><option value="plant">Plant</option><option value="harvest_plant">Harvest plant</option><option value="catch_aquatic">Fish</option>
+            <option value="farm_plant">Plant farm plot</option><option value="farm_tend">Tend farm</option><option value="farm_harvest">Harvest farm</option><option value="forge_recipe">Forge recipe</option><option value="place_trap">Place trap</option><option value="flight_plan">Flight route</option></select></label>
+            <label>Target<select id="opsOrderTarget"></select></label><label>Worker<select id="opsOrderActor"><option value="">Autonomous assignment</option><option value="player">Player / God mode</option></select></label>
+            <label>Priority <output id="opsPriorityOutput">50</output><input id="opsPriority" type="range" min="0" max="100" value="50"></label>
+            <div class="sim-two"><label>Recipe<select id="opsOrderRecipe"></select></label><label>Workshop<select id="opsOrderWorkshop"></select></label></div>
+            <button id="opsCreateOrder" class="sim-primary" type="button">Create work order</button><div id="opsWorkOrders" class="ops-list">No work orders.</div>
+          </section>
+          <section class="operations-card"><h3>Forging &amp; workshops</h3>
+            <div class="sim-two"><label>Facility<select id="opsWorkshopType"><option value="smelter">Smelter</option><option value="forge">Forge</option><option value="alloy_furnace">Alloy furnace</option><option value="magical_forge">Magical forge</option><option value="general">General</option></select></label><label>Quality<input id="opsWorkshopQuality" type="number" min="0" max="1" step="0.05" value="0.6"></label></div>
+            <label>Name<input id="opsWorkshopName" maxlength="80" value="Settlement workshop"></label><button id="opsCreateWorkshop" type="button">Build workshop</button>
+            <label>Recipe<select id="opsForgeRecipe"></select></label><label>Workshop<select id="opsForgeWorkshop"></select></label>
+            <div class="sim-two"><label>Temperature<input id="opsForgeTemperature" type="number" min="0" max="4000" value="1200"></label><label>Artisan skill<input id="opsForgeSkill" type="number" min="0" max="100" value="25"></label></div>
+            <label>Technique <output id="opsTechniqueOutput">0.50</output><input id="opsForgeTechnique" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+            <label>Input stock owner<select id="opsForgeSource"><option value="world">World storage</option><option value="player">Player</option></select></label><button id="opsForge" class="sim-primary" type="button">Run recipe</button>
+            <details class="ops-custom-recipe"><summary>Define a custom alloy or recipe</summary>
+              <label>Recipe ID<input id="opsCustomRecipeId" maxlength="48" placeholder="my_custom_alloy"></label>
+              <label>Recipe name<input id="opsCustomRecipeName" maxlength="80" placeholder="Custom alloy"></label>
+              <label>Required facility<select id="opsCustomRecipeFacility"><option value="smelter">Smelter</option><option value="alloy_furnace">Alloy furnace</option><option value="forge">Forge</option><option value="magical_forge">Magical forge</option><option value="general">General workshop</option></select></label>
+              <label>Input material ratios (JSON)<textarea id="opsCustomRecipeInputs" rows="3" placeholder='{"copper_ingot":2,"tin_ingot":1}'></textarea></label>
+              <label>Output materials (JSON)<textarea id="opsCustomRecipeOutputs" rows="2" placeholder='{"bronze_ingot":2}'></textarea></label>
+              <div class="sim-two"><label>Target temperature<input id="opsCustomRecipeTemperature" type="number" min="0" max="4000" value="950"></label><label>Stages (comma-separated)<input id="opsCustomRecipeStages" value="prepare,heat,alloy,cast,finish"></label></div>
+              <button id="opsCustomRecipeSave" type="button">Save custom recipe</button>
+            </details>
+            <div id="opsWorkshopList" class="ops-list">No workshops.</div>
+          </section>
+          <section class="operations-card"><h3>Managed farming</h3>
+            <div class="sim-two"><label>Farm type<select id="opsFarmType"><option value="field">Field</option><option value="garden">Garden</option><option value="orchard">Orchard</option><option value="greenhouse">Greenhouse</option><option value="terrace">Terrace</option><option value="hydroponic">Hydroponic</option><option value="magical">Magical</option></select></label>
+            <label>Crop form<select id="opsFarmCrop"><option value="herb">Herb</option><option value="grass">Grain / grass</option><option value="shrub">Berry shrub</option><option value="tree">Fruit / nut tree</option><option value="fungus">Fungus</option></select></label></div>
+            <div class="sim-two"><label>Area radius<input id="opsFarmRadius" type="number" min="0" max="8" value="1"></label><label>Priority<input id="opsFarmPriority" type="number" min="0" max="100" value="60"></label></div>
+            <label>Name<input id="opsFarmName" maxlength="80" value="New farm plot"></label><label><input id="opsFarmAutoPlant" type="checkbox"> Automatically replant empty plots</label>
+            <label><input id="opsFarmAutoTend" type="checkbox"> Automatically water and fertilize</label>
+            <label><input id="opsFarmAutoHarvest" type="checkbox"> Automatically harvest mature crops</label>
+            <div class="sim-two"><label>Irrigation level<input id="opsFarmIrrigation" type="number" min="0" max="1" step="0.05" value="0.25"></label>
+              <label>Crop preferences (comma-separated)<input id="opsFarmPreferences" placeholder="food, fiber, medicine"></label></div>
+            <button id="opsCreateFarm" class="sim-primary" type="button">Designate area around selected tile</button>
+            <label>Farm<select id="opsFarmSelect"></select></label><div class="sim-two"><button id="opsFarmPlant" type="button">Plant plot</button><button id="opsFarmTend" type="button">Water &amp; fertilize</button></div>
+            <div class="sim-two"><label>Water per tending<input id="opsFarmWater" type="number" min="0" max="1" step="0.05" value="0.12"></label>
+              <label>Nutrients per tending<input id="opsFarmNutrients" type="number" min="0" max="1" step="0.01" value="0.03"></label></div>
+            <button id="opsFarmHarvest" type="button">Harvest mature crops</button><div id="opsFarmList" class="ops-list">No farms.</div>
+          </section>
+          <section class="operations-card"><h3>Traps &amp; capture</h3><label>Trap type<select id="opsTrapType"><option value="snare">Snare</option><option value="pit">Pit</option><option value="deadfall">Deadfall</option><option value="cage">Cage</option><option value="net">Net</option><option value="aquatic_net">Aquatic net</option><option value="magical">Magical</option></select></label>
+            <div class="sim-two"><label>Bait<input id="opsTrapBait" value="food"></label><label>Concealment <output id="opsTrapConcealmentOutput">0.50</output><input id="opsTrapConcealment" type="range" min="0" max="1" step="0.05" value="0.5"></label></div>
+            <div class="sim-two"><label>Target size minimum<input id="opsTrapSizeMin" type="number" min="0" value="0"></label><label>Target size maximum<input id="opsTrapSizeMax" type="number" min="0.1" value="100"></label></div>
+            <label>Trigger mechanism<select id="opsTrapTrigger"><option value="pressure">Pressure</option><option value="proximity">Proximity</option><option value="tripwire">Tripwire</option><option value="bait">Bait / lure</option><option value="magical">Magical condition</option><option value="remote">Remote command</option></select></label>
+            <label><input id="opsTrapFree" type="checkbox" checked> God-mode construction (ignore material costs)</label><button id="opsPlaceTrap" class="sim-primary" type="button">Place trap at tile</button>
+            <label>Trap<select id="opsTrapSelect"></select></label><div class="sim-two"><button id="opsTrapInspect" type="button">Inspect captured creature</button><button id="opsTrapRecover" type="button">Recover / release</button></div>
+            <button id="opsTrapReset" type="button">Reset trap</button><div id="opsTrapDetails" class="ops-list">Select a trap to inspect its state and outcomes.</div><div id="opsTrapList" class="ops-list">No traps.</div>
+          </section>
+          <section class="operations-card"><h3>Flight &amp; aerial routes</h3><label>Organism<select id="opsFlightActor"></select></label><label>Flight mode<select id="opsFlightMode"><option value="powered">Powered flight</option><option value="glide">Glide</option><option value="soar">Soar</option><option value="hover">Hover</option></select></label>
+            <div class="sim-three"><label>Destination X<input id="opsFlightX" type="number" min="0" value="0"></label><label>Y<input id="opsFlightY" type="number" min="0" value="0"></label><label>Altitude<input id="opsFlightZ" type="number" min="0" max="1000" value="3"></label></div>
+            <label>Multi-stop route (JSON waypoint array; each point has X, Y, Z altitude)<textarea id="opsFlightWaypoints" rows="3" placeholder='[{"x":3,"y":5,"z":4},{"x":7,"y":8,"z":9}]'></textarea></label>
+            <label><input id="opsFlightOverride" type="checkbox"> God-mode override for unverified flight capability</label><button id="opsPlanFlight" class="sim-primary" type="button">Create aerial route</button><div id="opsFlightList" class="ops-list">No routes.</div>
+          </section>
+        </div>
+      </section>
+
       <section id="speciesManagerView" class="species-manager-view" hidden>
         <header class="species-manager-heading"><div><h2>Species &amp; Population Manager</h2><p>Configure this world without changing the Bestiary species templates.</p></div><div class="species-manager-actions"><button id="openSpeciesWizard" type="button">New world setup wizard</button><button id="previewPopulations" type="button">Preview setup</button><button id="seedPopulations" class="sim-primary" type="button">Create initial populations</button></div></header>
         <div id="speciesReport" class="species-report" role="status" aria-live="polite">Add species to this world, configure their populations, and preview placement before creating individuals.</div>
@@ -111,6 +190,7 @@
   <script src="js/simulation/world.js"></script>
   <script src="js/simulation/ecology.js"></script>
   <script src="js/simulation/resources.js"></script>
+  <script src="js/simulation/operations.js"></script>
   <script src="js/simulation/navigation.js"></script>
   <script src="js/simulation/perception.js"></script>
   <script src="js/simulation/survival.js"></script>
@@ -121,5 +201,6 @@
   <script src="js/simulation/persistence.js"></script>
   <script src="js/simulation/editor.js"></script>
   <script src="js/simulation/species-manager.js"></script>
+  <script src="js/simulation/operations-ui.js"></script>
 </body>
 </html>

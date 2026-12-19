@@ -61,6 +61,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   ok("app booted");
   if (w.ASCEND_SIMULATION && typeof w.ASCEND_SIMULATION.createWorld === "function") ok("simulation core loaded");
   else fail("simulation core did not load");
+  if (w.ASCEND_SIM_WORLD && typeof w.ASCEND_SIM_WORLD.regenerateTerrain === "function") ok("world generation core loaded");
+  else fail("world generation core did not load");
 
   const nodeCount = d.querySelectorAll("#nodesLayer .web-node").length;
   const expectedNodes = w.ASCEND_DATA.creatures.length;

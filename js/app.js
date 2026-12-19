@@ -3374,8 +3374,21 @@ function applySpeciesRename(c, newName) {
   ["pinned", "recent", "selectedSet"].forEach(k => { if (Array.isArray(state[k])) state[k] = state[k].map(s => (s === old ? newName : s)); });
   if (state.selectedSpecies === old) state.selectedSpecies = newName;
   if (state.tinderLastApproved === old) state.tinderLastApproved = newName;
-  if (state.promptSpeciesOverrides?.[old]) { state.promptSpeciesOverrides[newName] = state.promptSpeciesOverrides[old]; delete state.promptSpeciesOverrides[old]; }
+  ["promptSpeciesOverrides", "creatureVersions", "specimens", "dpoRejectedEdits"].forEach(key => {
+    const map = state[key];
+    if (map && Object.prototype.hasOwnProperty.call(map, old)) {
+      if (!Object.prototype.hasOwnProperty.call(map, newName)) map[newName] = map[old];
+      delete map[old];
+    }
+  });
   if (Array.isArray(state.promptContextHistory)) state.promptContextHistory.forEach(item => { if (item.species === old) item.species = newName; });
+  if (Array.isArray(state.trainingJournal)) state.trainingJournal.forEach(item => { if (item.species === old) item.species = newName; });
+  if (Array.isArray(state.specimenRecords)) state.specimenRecords.forEach(item => { if (item.species === old) item.species = newName; });
+  if (Array.isArray(state.savedTeams)) state.savedTeams.forEach(team => {
+    if (team.species === old) team.species = newName;
+    else if (Array.isArray(team.species)) team.species = team.species.map(species => species === old ? newName : species);
+  });
+  if (Array.isArray(state.goldenSet)) state.goldenSet = state.goldenSet.map(item => item === old ? newName : item);
   if (lineageCache instanceof Map) { lineageCache.delete(old); }
 }
 

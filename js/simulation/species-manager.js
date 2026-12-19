@@ -493,9 +493,17 @@
     $("useSelectedSpawnTile").addEventListener("click", () => {
       const tile = EDITOR.getSelectedTile(), key = state.activeSpeciesKey;
       if (!tile || !key) { setReport("Select a tile on the World Map first, then return to this species configuration."); return; }
-      SIM.updateSpeciesInWorld(world(), key, { placement_mode: "selected", selected_spawn_tiles: [{ x: tile.x, y: tile.y }] });
-      EDITOR.markUnsaved("Selected spawn tile saved · unsaved world");
-      setReport('<strong>Selected spawn tile saved for ' + esc(key) + '.</strong> Initial individuals will be placed at this tile.');
+      const entry = findRoster(key);
+      const selectedTiles = Array.isArray(entry.selected_spawn_tiles) ? entry.selected_spawn_tiles.slice() : [];
+      const exists = selectedTiles.some(item => Number(item.x) === Number(tile.x) && Number(item.y) === Number(tile.y));
+      if (exists) {
+        setReport("That tile is already in this species' selected spawn locations.");
+        return;
+      }
+      selectedTiles.push({ x: tile.x, y: tile.y });
+      SIM.updateSpeciesInWorld(world(), key, { placement_mode: "selected", selected_spawn_tiles: selectedTiles });
+      EDITOR.markUnsaved("Selected spawn locations updated · unsaved world");
+      setReport('<strong>Spawn location added for ' + esc(key) + '.</strong> ' + selectedTiles.length + ' selected tile(s) will be used.');
     });
     $("organismList").addEventListener("click", event => {
       const id = event.target && event.target.closest("[data-organism-id]")?.dataset.organismId;

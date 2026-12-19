@@ -20,51 +20,129 @@
   function candidatesFor(world, roster) {
     const tiles = Array.isArray(world.map.tiles) ? world.map.tiles : [];
     if (!tiles.length) throw new Error("Generate world terrain before seeding initial populations.");
-    const overrides = Array.isArray(roster.habitat_overrides) ? roster.habitat_overrides.map(v => String(v).toLowerCase()) : [];
-    const matches = overrides.length ? tiles.filter(tile =>
-      overrides.includes(String(tile.biome).toLowerCase()) || overrides.includes(String(tile.terrain).toLowerCase())
-    ) : tiles.slice();
-    const usedFallback = overrides.length > 0 && matches.length === 0;
-    const pool = usedFallback ? tiles.slice() : matches;
-    pool.sort((a, b) => {
+    const preferred = (roster.preferred_biomes || roster.habitat_overrides || []).map(v => String(v).toLowerCase());
+    const tolerated = (roster.tolerated_biomes || []).map(v => String(v).toLowerCase());
+    const matches = (tile, set) => set.includes(String(tile.biome).toLowerCase()) || set.includes(String(tile.terrain).toLowerCase());
+    const preferredTiles = preferred.length ? tiles.filter(tile => matches(tile, preferred)) : [];
+    const toleratedTiles = tolerated.length ? tiles.filter(tile => matches(tile, tolerated) && !preferredTiles.includes(tile)) : [];
+    const otherTiles = tiles.filter(tile => !preferredTiles.includes(tile) && !toleratedTiles.includes(tile));
+    const rank = tile => preferredTiles.includes(tile) ? 0 : toleratedTiles.includes(tile) ? 1 : 2;
+    const ordered = tiles.slice().sort((a, b) => {
+      const ar = rank(a), br = rank(b);
+      if (ar !== br) return ar - br;
       const ah = hash([world.seed, roster.species_key, a.x, a.y].join("|"));
       const bh = hash([world.seed, roster.species_key, b.x, b.y].join("|"));
       return ah - bh || a.y - b.y || a.x - b.x;
     });
-    return { tiles: pool, usedFallback };
+    const selected = (roster.placement_mode === "selected" ? roster.selected_spawn_tiles :
+      roster.placement_mode === "painted" ? roster.spawn_regions : null) || [];
+    let explicitTiles = [];
+    if (Array.isArray(selected) && selected.length) {
+      explicitTiles = selected.map(item => {
+        const x = Number(item.x), y = Number(item.y);
+        return tiles.find(tile => tile.x === x && tile.y === y);
+      }).filter(Boolean);
+    }
+    const pool = explicitTiles.length ? explicitTiles : ordered;
+    const mismatchCount = pool.filter(tile => rank(tile) === 2).length;
+    return {
+      tiles: pool,
+      preferred_count: preferredTiles.length,
+      tolerated_count: toleratedTiles.length,
+      used_explicit_placement: explicitTiles.length > 0,
+      fallback: preferred.length > 0 && preferredTiles.length === 0,
+      mismatchCount
+    };
+  }
+  function requestedPopulation(world, roster) {
+    const mode = roster.initial_population_mode || "fixed";
+    const min = Math.max(0, Number(roster.initial_population_min == null ? roster.initial_population : roster.initial_population_min) || 0);
+    const max = Math.max(min, Number(roster.initial_population_max == null ? roster.initial_population : roster.initial_population_max) || 0);
+    const target = Math.max(0, Number(roster.initial_population) || 0);
+    const seed = hash([world.seed, roster.species_key, "initial-population-count"].join("|"));
+    if (mode === "range") return min + (seed % (Math.floor(max) - Math.floor(min) + 1));
+    if (mode === "target_variation") {
+      const spread = Math.max(1, Math.round(target * 0.1));
+      const low = Math.max(0, target - spread), high = target + spread;
+      return low + (seed % (high - low + 1));
+    }
+    return Math.floor(target);
+  }
+  function placementIndex(roster, start, index, tileCount) {
+    const pattern = roster.spawn_pattern || "scattered";
+    if (pattern === "scattered") return (start + index) % tileCount;
+    const groupSize = pattern === "nests" ? Math.max(2, Number(roster.spawn_group_size) || 4) :
+      pattern === "colonies" ? Math.max(5, Number(roster.spawn_group_size) || 8) :
+      pattern === "settlements" ? Math.max(8, Number(roster.spawn_group_size) || 12) :
+      Math.max(2, Number(roster.spawn_group_size) || 4);
+    const groupIndex = Math.floor(index / groupSize);
+    const memberIndex = index % groupSize;
+    return (start + groupIndex * groupSize + memberIndex) % tileCount;
   }
   function seedInitialPopulations(world, speciesCatalog, options = {}) {
     if (!world || !Array.isArray(world.species_roster) || !Array.isArray(world.organisms)) {
       throw new TypeError("A valid simulation world is required.");
     }
     const catalog = catalogMap(speciesCatalog);
-    const report = { spawned: 0, skipped: 0, missing_species: [], fallback_species: [], by_species: {} };
+    const report = {
+      spawned: 0, requested: 0, unplaced: 0, skipped: 0,
+      missing_species: [], fallback_species: [], mismatched_species: [],
+      by_species: {}, details: []
+    };
     world.species_roster.forEach(roster => {
       if (!roster.enabled || roster.initial_population_seeded) { report.skipped++; return; }
       const species = catalog.get(roster.species_key);
       if (!species) { report.missing_species.push(roster.species_key); return; }
-      const target = Math.max(0, Math.min(roster.max_population, Math.floor(Number(roster.initial_population) || 0)));
-      if (target === 0) { roster.initial_population_seeded = true; report.by_species[roster.species_key] = 0; return; }
+      const requested = Math.max(0, Math.min(roster.max_population, requestedPopulation(world, roster)));
+      report.requested += requested;
+      if (requested === 0) {
+        roster.initial_population_seeded = true;
+        report.by_species[roster.species_key] = 0;
+        report.details.push({ species_key: roster.species_key, requested: 0, spawned: 0, unplaced: 0 });
+        return;
+      }
       const candidates = candidatesFor(world, roster);
-      if (candidates.usedFallback) report.fallback_species.push(roster.species_key);
+      if (candidates.fallback) report.fallback_species.push(roster.species_key);
+      if (candidates.mismatchCount > 0) report.mismatched_species.push(roster.species_key);
       const start = hash([world.seed, roster.species_key, "population-start"].join("|")) % candidates.tiles.length;
       const placed = [];
-      for (let i = 0; i < target; i++) {
-        const tile = candidates.tiles[(start + i) % candidates.tiles.length];
+      let mismatched = 0;
+      for (let i = 0; i < requested; i++) {
+        const tile = candidates.tiles[placementIndex(roster, start, i, candidates.tiles.length)];
+        if (candidates.preferred_count + candidates.tolerated_count > 0 &&
+            !((roster.preferred_biomes || roster.habitat_overrides || []).some(v =>
+              String(v).toLowerCase() === String(tile.biome).toLowerCase() || String(v).toLowerCase() === String(tile.terrain).toLowerCase()) ||
+              (roster.tolerated_biomes || []).some(v =>
+                String(v).toLowerCase() === String(tile.biome).toLowerCase() || String(v).toLowerCase() === String(tile.terrain).toLowerCase()))) mismatched++;
         const organism = SIM.spawnOrganism(world, species, {
           stat_variation: roster.stat_variation,
+          personality_variation: roster.personality_variation,
+          sapience: roster.sapience,
+          auto_name_sapient: roster.auto_name_sapient,
+          name_pool: roster.name_pool,
           seed: [world.seed, roster.species_key, "initial", i].join("|"),
-          position: { x: tile.x + 0.5, y: tile.y + 0.5, z: tile.elevation }
+          position: { x: tile.x + 0.5, y: tile.y + 0.5, z: tile.elevation },
+          region_id: tile.region_id
         });
+        if (roster.spawn_pattern && roster.spawn_pattern !== "scattered") {
+          organism.social_group_id = roster.species_key.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-group-" + Math.floor(i / Math.max(2, Number(roster.spawn_group_size) || 4) + 1);
+        }
         placed.push(organism.individual_id);
       }
       roster.initial_population_seeded = true;
       report.spawned += placed.length;
       report.by_species[roster.species_key] = placed.length;
+      report.unplaced += Math.max(0, requested - placed.length);
+      report.details.push({
+        species_key: roster.species_key, requested, spawned: placed.length,
+        unplaced: Math.max(0, requested - placed.length), mismatched
+      });
       if (Array.isArray(world.events)) world.events.push({
         event_id: "population-seed-" + hash([world.world_id, roster.species_key, world.tick].join("|")).toString(36),
         type: "initial_population_seeded", tick: Math.max(0, Number(world.tick) || 0),
-        species_key: roster.species_key, organism_ids: placed
+        species_key: roster.species_key, organism_ids: placed,
+        requested_population: requested, mismatched_habitat_placements: mismatched,
+        spawn_pattern: roster.spawn_pattern || "scattered"
       });
     });
     if (report.missing_species.length && options.strict) {

@@ -1121,7 +1121,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("destructive imports require a completed recovery point and species rename migrates linked records")
     : fail("recovery gating or species-linked rename protection is incomplete");
   appFile.includes("if (det.plan.creatures)") && !appFile.includes("state.nodePositions = {}; computeAutoLayout();") &&
-    appFile.includes('pushUndoSnapshot("Add Image"); c.images.push(small)')
+    appFile.includes('pushUndoSnapshot("Add Image"); c.images = c.images || []; c.images.push(small);')
     ? ok("imports preserve existing node layout and image-add undo captures the pre-change state")
     : fail("import or image undo can overwrite the user's existing layout or prior image state");
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&

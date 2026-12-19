@@ -31,10 +31,34 @@
     const worldSpan = Math.max(1, climate.max - climate.min), speciesSpan = Math.max(1, Number(range.temp_max_c) - Number(range.temp_min_c));
     return Math.max(0, Math.min(1, overlap / Math.min(worldSpan, speciesSpan)));
   }
+  function biomeFit(species) {
+    const current = world(), tiles = current && current.map && current.map.tiles || [];
+    if (!tiles.length) return 0.5;
+    const habitat = String(species && species.habitat || "").toLowerCase();
+    const aliases = [
+      { keys: ["forest", "wood", "woodland", "grove", "tree"], match: /forest|grove|wood/ },
+      { keys: ["grassland", "grass", "meadow", "plain", "field", "savanna"], match: /grassland|meadow|savanna/ },
+      { keys: ["desert", "arid", "dune", "sand"], match: /desert|badlands|sand|oasis/ },
+      { keys: ["swamp", "marsh", "wetland", "bog", "fen"], match: /swamp|marsh|wet|bog/ },
+      { keys: ["mountain", "highland", "alpine", "ridge", "cliff"], match: /highland|alpine|ridge|rock/ },
+      { keys: ["volcanic", "lava", "ash"], match: /volcanic|ash/ },
+      { keys: ["aquatic", "water", "lake", "river", "ocean", "sea"], match: /lake|water|river|ocean|sea/ },
+      { keys: ["cave", "underground", "subterranean"], match: /cave|underground/ }
+    ];
+    const relevant = aliases.filter(alias => alias.keys.some(key => habitat.includes(key)));
+    if (!relevant.length) return 0.5;
+    const tileBiomes = tiles.map(tile => String(tile.biome || "") + " " + String(tile.terrain || ""));
+    const matched = relevant.filter(alias => tileBiomes.some(value => alias.match.test(value))).length;
+    return matched / relevant.length;
+  }
+  function speciesWorldFit(species) {
+    const climate = climateFit(species), biome = biomeFit(species);
+    return Math.max(0, Math.min(1, climate * 0.45 + biome * 0.55));
+  }
   function dimensions(species, selected) {
     return selected.map(key => {
-      if (key === "classification") return "Classification: " + ((species.tags || [])[0] || "Unclassified");
-      if (key === "role") return "Ecological role: " + (species.diet || "Unknown diet");
+      if (key === "classification") return "Classification: " + ((species.tags || []).join(", ") || "Unclassified");
+      if (key === "role") return "Ecological role: " + [species.diet, species.behavior].filter(Boolean).join(" · ") || "Ecological role: Unknown";
       if (key === "biome") return "Habitat: " + (species.habitat || (species.climate && species.climate.zone) || "Unspecified");
       if (key === "tier") return "Tier " + (species.tier || "?");
       return "All species";
@@ -57,14 +81,14 @@
     const groupBy = values($("catalogGroupBy"));
     let entries = catalog().filter(species => {
       const haystack = [species.species, species.diet, species.habitat, species.behavior, ...(species.tags || []), ...(species.region_ids || [])].join(" ").toLowerCase();
-      return (!query || haystack.includes(query)) && (!fitOnly || climateFit(species) >= 0.35);
+      return (!query || haystack.includes(query)) && (!fitOnly || speciesWorldFit(species) >= 0.35);
     });
-    if (fitOnly) entries.sort((a, b) => climateFit(b) - climateFit(a) || labelName(a).localeCompare(labelName(b)));
+    if (fitOnly) entries.sort((a, b) => speciesWorldFit(b) - speciesWorldFit(a) || labelName(a).localeCompare(labelName(b)));
     const rosterKeys = new Set(current.species_roster.map(entry => entry.species_key));
     const buckets = grouping(entries, groupBy);
     $("speciesCatalogList").innerHTML = buckets.map(([heading, rows]) =>
       '<section class="species-catalog-group"><h4>' + esc(heading) + '</h4>' + rows.map(species => {
-        const key = species.species, exists = rosterKeys.has(key), fit = Math.round(climateFit(species) * 100);
+        const key = species.species, exists = rosterKeys.has(key), fit = Math.round(speciesWorldFit(species) * 100);
         return '<label class="species-catalog-item' + (exists ? ' in-roster' : '') + '">' +
           '<input type="checkbox" data-catalog-species="' + esc(key) + '"' + (state.selectedCatalog.has(key) ? ' checked' : '') + (exists ? ' disabled' : '') + '>' +
           '<span><strong>' + esc(labelName(species)) + '</strong><small>Tier ' + esc(species.tier || "?") + ' · ' + esc(species.diet || "Diet unknown") + ' · ' + esc(species.habitat || "Habitat unspecified") + '</small></span>' +

@@ -129,6 +129,7 @@
           sapience: roster.sapience,
           auto_name_sapient: roster.auto_name_sapient,
           name_pool: roster.name_pool,
+          inherited_traits: roster.inherited_traits,
           seed: [world.seed, roster.species_key, "initial", i].join("|"),
           position: { x: tile.x + 0.5, y: tile.y + 0.5, z: tile.elevation },
           region_id: tile.region_id

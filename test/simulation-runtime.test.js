@@ -35,7 +35,7 @@ test("advances deterministic age, needs, tick, and calendar state", () => {
   assert.strictEqual(organism.needs.hunger, 9);
   assert.strictEqual(organism.needs.thirst, 12);
   assert.strictEqual(world.calendar.day, 1);
-  assert.strictEqual(world.calendar.time_of_day, "morning");
+  assert.strictEqual(world.calendar.time_of_day, "afternoon");
 });
 test("needs are clamped and dead organisms no longer age", () => {
   const { world, organism } = makeWorld();

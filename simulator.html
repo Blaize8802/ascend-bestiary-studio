@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCEND World Simulator</title>
+  <link rel="stylesheet" href="css/tailwind.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/simulator.css">
+</head>
+<body class="sim-body">
+  <header class="sim-header">
+    <div><a href="index.html" class="sim-back">← Bestiary Studio</a><h1>World Simulator</h1><p>2.5D world editor · seeded terrain · versioned world saves</p></div>
+    <div class="sim-header-actions"><span id="saveStatus" role="status">Unsaved world</span><button id="saveWorld">Save world</button><button id="exportWorld">Export JSON</button><label class="sim-file-button">Import save<input id="importWorld" type="file" accept="application/json,.json"></label></div>
+  </header>
+  <main class="sim-layout">
+    <aside class="sim-sidebar">
+      <section>
+        <h2>World setup</h2>
+        <label>World name<input id="worldName" value="Untitled World" maxlength="80"></label>
+        <div class="sim-two"><label>Width<input id="worldWidth" type="number" min="8" max="128" value="32"></label><label>Height<input id="worldHeight" type="number" min="8" max="128" value="32"></label></div>
+        <label>Seed<input id="worldSeed" value="ascend-forest"></label>
+        <label>Generation preset<select id="presetSelect"></select></label>
+        <button id="generateWorld" class="sim-primary">Generate / regenerate</button>
+      </section>
+      <section>
+        <h2>Custom preset</h2>
+        <label>Preset ID<input id="customPresetId" placeholder="misty-wood"></label>
+        <label>Display name<input id="customPresetName" placeholder="Misty Wood"></label>
+        <div class="sim-two"><label>Temperature °C<input id="presetTemperature" type="number" value="15" min="-50" max="60"></label><label>Moisture shift<input id="presetMoisture" type="number" value="0.08" min="-1" max="1" step="0.01"></label></div>
+        <label>Fertility shift<input id="presetFertility" type="number" value="0.12" min="-1" max="1" step="0.01"></label>
+        <label>Terrain style<select id="presetStyle"><option value="forest">Forest</option><option value="volcanic">Volcanic</option><option value="swamp">Swamp</option><option value="desert">Desert</option><option value="highlands">Highlands</option></select></label>
+        <button id="savePreset">Save custom preset</button>
+        <p class="sim-help">Custom presets are stored in this browser and can be reused for new worlds.</p>
+      </section>
+      <section>
+        <h2>Terrain editor</h2>
+        <label>Tool<select id="terrainTool"><option value="inspect">Inspect tile</option><option value="raise">Raise elevation</option><option value="lower">Lower elevation</option><option value="water">Toggle water</option><option value="biome">Set biome</option></select></label>
+        <label>Biome value<input id="biomeValue" value="enchanted-grove" maxlength="64"></label>
+        <p class="sim-help">Click a tile to inspect or apply the selected edit. Edits are recorded as overlays and survive regeneration.</p>
+        <div id="tileDetails" class="sim-details">Select a tile to inspect its terrain data.</div>
+      </section>
+      <section>
+        <h2>World status</h2>
+        <div class="sim-stats"><span>Tiles</span><strong id="tileCount">0</strong><span>Manual edits</span><strong id="editCount">0</strong><span>Elevation range</span><strong id="elevationRange">0–8</strong></div>
+      </section>
+    </aside>
+    <section class="sim-map-panel">
+      <div class="sim-map-toolbar"><span>Isometric terrain view</span><span id="mapHint">Click a tile to inspect it</span><div><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fitMap">Fit map</button></div></div>
+      <div class="sim-canvas-wrap"><canvas id="worldCanvas" aria-label="Isometric world map. Click tiles to inspect or edit terrain."></canvas></div>
+      <footer>Simulation data is separate from this renderer. Editing the map does not advance simulation ticks.</footer>
+    </section>
+  </main>
+  <script src="js/data/creatures.js"></script>
+  <script src="js/simulation/core.js"></script>
+  <script src="js/simulation/world.js"></script>
+  <script src="js/simulation/population.js"></script>
+  <script src="js/simulation/runtime.js"></script>
+  <script src="js/simulation/persistence.js"></script>
+  <script src="js/simulation/editor.js"></script>
+</body>
+</html>

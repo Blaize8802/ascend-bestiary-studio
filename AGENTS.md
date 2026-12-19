@@ -50,6 +50,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation (types, required, enum, bounds, lengths, patterns, closed objects, explicit null handling), balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
 | `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
 | `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
+| `js/simulation/world.js` | Pure deterministic 2.5D terrain generator (`ASCEND_SIM_WORLD`): seeded biome/elevation/climate/resource tiles, manual edit overlays, regeneration, terrain validation; CommonJS for tests | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
@@ -66,10 +67,11 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `tools/release.js` | Stamps a release: moves CHANGELOG [Unreleased] to a dated section, bumps package version | Yes |
 | `docs/coverage.json` | **GENERATED** data-coverage snapshot (consumed by README table + nightly integrity job) | No |
 | `.github/workflows/integrity.yml` | Nightly world-integrity job: build + coverage print + full suite + drift check | Edit with care |
-| `test/smoke.js` | jsdom smoke test (234 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
+| `test/smoke.js` | jsdom smoke test (235 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` (14 checks) | Yes |
+| `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (13 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |

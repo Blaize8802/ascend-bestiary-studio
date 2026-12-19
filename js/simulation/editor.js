@@ -130,8 +130,25 @@
   $("zoomIn").addEventListener("click",()=>{zoom=Math.min(2.5,zoom*1.15);render();});
   $("zoomOut").addEventListener("click",()=>{zoom=Math.max(.45,zoom/1.15);render();});
   $("fitMap").addEventListener("click",()=>{zoom=1;render();});
-  canvas.addEventListener("click", event => { if(!world)return; const rect=canvas.getBoundingClientRect(), tile=pickTile(event.clientX-rect.left,event.clientY-rect.top); if(tile)editTile(tile); });
+  canvas.addEventListener("click", event => {
+    if (!world) return;
+    const rect = canvas.getBoundingClientRect(), tile = pickTile(event.clientX - rect.left, event.clientY - rect.top);
+    if (!tile) return;
+    if ($("terrainTool").value === "spawn-region") {
+      if (window.ASCEND_SIM_SPECIES && typeof window.ASCEND_SIM_SPECIES.markSpawnTile === "function") window.ASCEND_SIM_SPECIES.markSpawnTile(tile);
+      else status("Open the Species Manager and select a species before painting a spawn region", false);
+      return;
+    }
+    editTile(tile);
+  });
   window.addEventListener("resize",resize);
+  window.ASCEND_SIM_EDITOR = Object.freeze({
+    getWorld: () => world,
+    getSelectedTile: () => selected ? Object.assign({}, selected) : null,
+    saveWorld,
+    render,
+    markUnsaved: message => status(message || "World changed · unsaved", false)
+  });
   loadPresetLibrary(); populatePresets();
   try { const restored=STORE.loadFromStorage(localStorage,WORLD_KEY); if(restored){world=restored.world;$("worldName").value=world.name;$("worldWidth").value=world.map.width;$("worldHeight").value=world.map.height;$("worldSeed").value=world.seed;restoreEmbeddedPreset();$("presetSelect").value=world.generation.preset_id;status(restored.migrated?"Loaded and migrated save":"Loaded saved world",true);} } catch(error){status("Saved world could not load: "+error.message,false);}
   if(!world)makeWorld();

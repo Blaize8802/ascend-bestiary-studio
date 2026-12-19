@@ -447,11 +447,12 @@
       return completeAction(world, organism, state, candidate, options);
     }
     const navigation = organism.navigation || {};
-    if (navigation.goal) {
-      if (navigation.controller === "autonomous_behavior" && state.active_goal &&
-          navigation.goal.x === candidate.x && navigation.goal.y === candidate.y) return { completed: false, travelling: true, reason: "already_travelling" };
-      return { completed: false, reason: "manual_navigation_in_progress" };
+    const autonomousRoute = Boolean(navigation.goal && navigation.controller === "autonomous_behavior" && state.active_goal);
+    if (navigation.goal && !autonomousRoute) return { completed: false, reason: "manual_navigation_in_progress" };
+    if (autonomousRoute && navigation.goal.x === candidate.x && navigation.goal.y === candidate.y) {
+      return { completed: false, travelling: true, reason: "already_travelling" };
     }
+    const previousGoal = autonomousRoute ? { x: navigation.goal.x, y: navigation.goal.y } : null;
     const command = NAVIGATION.setMovementGoal(world, organism.individual_id, candidate.x, candidate.y);
     if (!command.ordered) {
       record(world, organism, "organism_behavior_action_failed", { action: candidate.action, reason: command.reason });
@@ -464,7 +465,10 @@
       resource_type: candidate.resource_type || null, command_id: command.command_id, started_tick: world.tick
     };
     state.plan = [{ action: "move", target: { x: candidate.x, y: candidate.y } }, { action: candidate.action, resource_type: candidate.resource_type || null }];
-    record(world, organism, "organism_behavior_action_started", { action: candidate.action, target: { x: candidate.x, y: candidate.y }, command_id: command.command_id });
+    record(world, organism, "organism_behavior_action_started", {
+      action: candidate.action, target: { x: candidate.x, y: candidate.y },
+      replaced_goal: previousGoal, command_id: command.command_id
+    });
     return { completed: false, travelling: true, command_id: command.command_id };
   }
   function advanceOrganismBehavior(world, organism, options = {}) {

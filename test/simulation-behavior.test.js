@@ -62,6 +62,23 @@ test("autonomy routes to visible remote food before feeding", () => {
   assert.strictEqual(organism.behavior.plan[1].action, "forage");
 });
 
+test("urgent survival needs can redirect an organism's own route but not a player route", () => {
+  const { world, organism } = makeWorld("Herbivore");
+  organism.position = { x: 1.5, y: 1.5, z: 0 };
+  organism.facing = { x: 1, y: 0 };
+  organism.needs.hunger = 90;
+  organism.needs.thirst = 10;
+  tile(world, 4, 1).resource_nodes.push({ type: "vegetation", quantity: 3, food_category: "plant" });
+  BEHAVIOR.advanceWorldBehavior(world);
+  assert.strictEqual(organism.navigation.goal.x, 4);
+  organism.needs.thirst = 99;
+  tile(world, 2, 3).water = true;
+  BEHAVIOR.advanceWorldBehavior(world);
+  assert.strictEqual(organism.navigation.goal.x, 2);
+  assert.strictEqual(organism.navigation.goal.y, 3);
+  assert.strictEqual(organism.navigation.controller, "autonomous_behavior");
+});
+
 test("routine decisions wait until an individual's scheduled tick", () => {
   const { world, organism } = makeWorld();
   organism.needs.hunger = 10;

@@ -171,9 +171,13 @@
       const softSpeciesCap = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft");
       const speciesCapacity = limits.species_caps_enabled === false || softSpeciesCap ? requested : Math.max(0, Number(roster.max_population) - speciesLiving);
       const spawnCount = Math.min(requested, worldCapacity, speciesCapacity);
-      const start = hash([world.seed, roster.species_key, "population-start"].join("|")) % candidates.tiles.length;
+      const primaryCount = candidates.used_explicit_placement ? candidates.tiles.length :
+        candidates.preferred_count > 0 ? candidates.preferred_count :
+        candidates.tolerated_count > 0 ? candidates.preferred_count + candidates.tolerated_count : candidates.tiles.length;
+      const offset = hash([world.seed, roster.species_key, "population-start"].join("|")) % Math.max(1, primaryCount);
+      const spawnTiles = candidates.tiles.slice(offset, primaryCount).concat(candidates.tiles.slice(0, offset), candidates.tiles.slice(primaryCount));
       const placed = [];
-      const spawnPlan = placementPlan(roster, candidates.tiles, start, spawnCount);
+      const spawnPlan = placementPlan(roster, spawnTiles, 0, spawnCount);
       let mismatched = 0;
       for (let i = 0; i < spawnCount; i++) {
         const tile = spawnPlan[i];
@@ -241,7 +245,7 @@
       const current = living.filter(item => item.species_key === roster.species_key).length;
       const softSpeciesCap = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft");
       const speciesRemaining = limits.species_caps_enabled === false || softSpeciesCap ? requested : Math.max(0, Number(roster.max_population) - current);
-      const spawnable = Math.min(requested, speciesRemaining, worldRemaining);
+      const spawnable = available.tiles.length ? Math.min(requested, speciesRemaining, worldRemaining) : 0;
       worldRemaining -= spawnable;
       details.push({
         species_key: roster.species_key,

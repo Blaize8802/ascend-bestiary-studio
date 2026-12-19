@@ -416,3 +416,8 @@ than no docs — they poison the shared mind. Therefore:
 changelog line below.*
 *Changelog: 2025 — created (task-first prompt sandwich, tool_use field, salvage tool, strict
 contract, window-fit shell). 2026-12-18 — added UI/UX design standards and the simulator foundation.*
+
+
+## World Simulator ecology contract
+
+The simulator is a deterministic state machine. Renewable vegetation/herb resource nodes carry `renewable`, `max_quantity`, and `regeneration_per_day`; mineral nodes do not regenerate. Passive regrowth is invoked by explicit runtime ticks and is modulated by tile fertility/moisture. Use `js/simulation/ecology.js` for resource advancement and tile harvesting rather than mutating node quantities ad hoc. Harvest amounts must stay non-negative and never exceed node stock; regrowth must respect each node's cap. Keep organism behavior (choosing targets, movement, feeding/drinking/rest) separate until the action/sensory contract is implemented. Cover pure logic in `test/simulation-ecology.test.js` and runtime wiring in `test/simulation-runtime.test.js`.

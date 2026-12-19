@@ -73,7 +73,7 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Add deterministic generation, edit validation, and regeneration tests.
 - [x] Add user-created/editable preset management and interactive terrain painting.
 - [ ] Add richer region-scale climate generation.
-- [ ] Add rivers, caves, structures, vegetation placement, and full resource/ecology simulation.
+- [ ] Add rivers, caves, and authored structures; renewable resource-node behavior is tracked in Phase 4.
 - [x] Add world save/load and migration support (shared persistence module).
 
 **Status:** The foundational world-authoring milestone is implemented: deterministic generation, a browser-based isometric 2.5D map renderer, click-to-edit terrain tools, reusable custom presets, and versioned save/import/export are available in `simulator.html`. Rich region-scale climate, rivers, caves, structures, and living resource ecology remain future world-content work.
@@ -99,11 +99,13 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Advance individual age and hunger/thirst/fatigue/social need values independently; clamp need values.
 - [x] Apply configurable health damage when hunger or thirst reaches its maximum.
 - [x] Record deterministic death events and update day/time-of-day calendar fields without wall-clock timers.
-- [ ] Add movement, navigation, food/water gathering, rest recovery, and resource regeneration.
+- [x] Add deterministic renewable vegetation/herb resource-node regrowth and validated tile-harvesting primitives.
+- [ ] Connect organism behavior to food/water gathering and rest recovery.
+- [ ] Add movement and navigation.
 - [ ] Add reproduction and individual ancestry creation.
 - [ ] Add a world-level scheduler and player-facing pause/speed controls.
 
-**Status:** This is an initial needs/aging/death tick kernel, not yet a self-sustaining ecosystem. Needs currently rise; no organism action reduces them, and movement, reproduction, and autonomous behavior are absent.
+**Status:** The tick kernel advances needs, aging, and death, and now also advances passive vegetation/herb regrowth on each simulation tick. Tile resources can be consumed through a validated deterministic API. Organisms do not yet choose targets or harvest resources autonomously, so needs still rise; movement, drinking, rest recovery, reproduction, and behavior remain open.
 
 ### Phase 5 — God mode
 - Select/inspect/spawn/remove/heal/injure/modify/possess individuals.
@@ -171,11 +173,11 @@ The following status describes branch fix/species-proficiency-validation. A chec
 - Species sapience is conservative: explicit sapience/sentience data or an exact Sapient/Sentient tag is recognized automatically. Other species can be marked sapient in the world-specific roster.
 - The simulator stores natural/hybrid spawn-policy settings, but does not yet run autonomous births or ecological migration. No automatic replenishment is implemented, per the approved design.
 - God-mode cap override policy is represented in the core; a dedicated manual spawn/override interaction is still part of the later God Mode phase.
-- Initial runtime still advances needs, aging, starvation/dehydration damage, and death only. Feeding, drinking, rest, movement, pathfinding, reproduction, combat, weather, and resource regeneration remain future work.
+- The runtime advances needs, aging, starvation/dehydration damage, and death, and also advances passive renewable resource regrowth. Organism-directed feeding/drinking, rest recovery, movement, pathfinding, reproduction, combat, and weather remain future work.
 
 ### Not implemented
 
-- Full ecology actions: movement/navigation, sensing, food/water collection, rest recovery, reproduction, predation, and ecosystem resource regeneration.
+- Full ecology actions: movement/navigation, sensing, autonomous food/water collection, rest recovery, reproduction, and predation. Resource regrowth and tile harvesting primitives exist, but are not yet driven by organism behavior.
 - World combat, executable skill use, status effects, equipment actions, and full resource-pool consumption.
 - Authored and natural evolution execution, inheritance, mutation, selection, subspecies, and species divergence.
 - Complete god-mode command history, undo/redo, world event editing, snapshots, possession, and direct manual spawn tools.
@@ -184,9 +186,9 @@ The following status describes branch fix/species-proficiency-validation. A chec
 
 ### Roadmap interpretation
 
-Phase 1's data/persistence foundation and Phase 2's world-authoring foundation are complete. Phase 3 now has a working player-facing species picker, roster configuration, initial population preview/seeding, and organism inspector; natural spawning remains open until the living ecosystem and reproduction systems are ready. Phase 4 is still an initial needs/aging/death kernel rather than a self-sustaining ecosystem. Phases 5–9 remain future implementation, aside from the data and configuration foundations listed above.
+Phase 1's data/persistence foundation and Phase 2's world-authoring foundation are complete. Phase 3 now has a working player-facing species picker, roster configuration, initial population preview/seeding, and organism inspector; natural spawning remains open until the living ecosystem and reproduction systems are ready. Phase 4 now includes deterministic passive resource regrowth and harvesting primitives, but remains far from a self-sustaining ecosystem. Phases 5–9 remain future implementation, aside from the data and configuration foundations listed above.
 
 The existing Bestiary evolution-path “Simulator” remains separate from the standalone World Simulator and its Species Manager.
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection.*
+*Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection; began Phase 4 passive resource ecology.*

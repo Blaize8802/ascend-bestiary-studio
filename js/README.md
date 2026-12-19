@@ -49,7 +49,7 @@ only.
 
 ## simulation/core.js — pure simulation foundation (`window.ASCEND_SIMULATION` / CommonJS)
 
-DOM-free, renderer-independent Phase 1 engine contract. `createWorld()` creates a schema-version-2,
+DOM-free, renderer-independent Phase 1 engine contract. `createWorld()` creates a schema-version-3,
 paused hybrid-RPG world with isometric 2.5D map metadata and the approved god-mode/hybrid
 intelligence/evolution defaults. `addSpeciesToWorld()` registers a species key and population
 policy without copying or mutating the catalogue. `createOrganism()` makes an independent
@@ -58,7 +58,7 @@ proficiency grants, species-specific resource pools, needs, position, genetics, 
 lifecycle, ancestry, and history. `spawnOrganism()` enforces registration, enabled state,
 population caps, unique IDs, and world bounds. `validateWorld()` checks state invariants.
 Stat variation is opt-in and deterministic from a seed; default individuals preserve the
-species base stats. The separate `simulation/world.js` module provides deterministic terrain generation and edit overlays. The core omits resource pools the species does not possess; an explicit `resource_rules[pool].enabled: false` suppresses a pool. `simulation/persistence.js` provides validated serialization, storage adapters, and explicit schema v1→v2 migration. The standalone `simulator.html` links from the main toolbar and provides a 2.5D renderer, tile inspection/editing, local save/restore, and JSON import/export.
+species base stats. The separate `simulation/world.js` module provides deterministic terrain generation and edit overlays. The core omits resource pools the species does not possess; an explicit `resource_rules[pool].enabled: false` suppresses a pool. `simulation/persistence.js` provides validated serialization, storage adapters, and explicit schema v1→v2→v3 migrations. The standalone `simulator.html` links from the main toolbar and provides a 2.5D renderer, tile inspection/editing, local save/restore, and JSON import/export.
 
 ## simulation/world.js — deterministic 2.5D world generation (`window.ASCEND_SIM_WORLD` / CommonJS)
 
@@ -72,7 +72,7 @@ elevation, and climate values. The standalone editor renders an isometric tile m
 
 ## simulation/runtime.js — deterministic organism runtime (`window.ASCEND_SIM_RUNTIME` / CommonJS)
 
-Pure, timer-free Phase 4 runtime. `advanceWorld()` advances an explicit number of ticks only when the world is unpaused (unless forced), updates each living organism's age and bounded hunger/thirst/fatigue/social needs, applies configurable starvation/dehydration health damage, records deterministic death events, and advances the in-world calendar. It does not use wall-clock time, rendering, or app state; speed controls belong to the future UI scheduler. Rates are exported as defaults and can be overridden per call. Food/water gathering, rest recovery, movement, navigation, autonomous behavior, reproduction, and resource regeneration are not yet implemented. Needs currently accumulate; social need has no behavioral effect.
+Pure, timer-free Phase 4 runtime. `advanceWorld()` advances an explicit number of ticks only when the world is unpaused (unless forced), updates each living organism's age and bounded hunger/thirst/fatigue/social needs, advances renewable tile resources, applies configurable starvation/dehydration health damage, records deterministic death events, and advances the in-world calendar. It does not use wall-clock time, rendering, or app state; speed controls belong to the future UI scheduler. Resource regeneration is climate-modulated and capped by each node's maximum quantity. The companion `simulation/ecology.js` exposes `advanceResourceEcology()` and validated `consumeResourceAt()` primitives. Organism-directed food/water gathering, rest recovery, movement, navigation, autonomous behavior, and reproduction remain unimplemented.
 
 ## prompts.js — the prompt pack
 
@@ -152,3 +152,8 @@ Validates and serializes world saves, deserializes and migrates schema v1→v2�
 ## simulator.html / simulation/editor.js — World Simulator interface
 
 Standalone browser-based 2.5D world authoring surface linked from the Bestiary toolbar. It renders generated terrain as isometric diamonds with elevation faces, supports zoom and tile inspection, and applies validated raise/lower, water, biome, and spawn-region edits. Custom preset definitions are stored in browser storage and reused for generation. The editor exports a small bridge for world creation, selected-tile access, rendering, saving, and unsaved-state feedback. World save/restore uses the versioned persistence module; JSON import/export supports portable backups. Organism behavior remains a separate simulation system and this page does not replace the Bestiary Evolution Simulator.
+
+
+## simulation/ecology.js — deterministic world resource ecology (`window.ASCEND_SIM_ECOLOGY` / CommonJS)
+
+Advances renewable vegetation and herb nodes using per-tile fertility/moisture, with a per-node regeneration rate and hard maximum stock. Mineral nodes remain non-renewable. Legacy vegetation/herb nodes without explicit renewal metadata receive conservative defaults on first advancement. `consumeResourceAt()` validates positive amounts and tile bounds, harvests only the matching node, and never permits negative stock. The module is renderer-free and deterministic; runtime ticks invoke passive regrowth. Organisms do not yet autonomously seek or consume these resources.

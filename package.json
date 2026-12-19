@@ -7,11 +7,11 @@
     "build:data": "node tools/build-data.js",
     "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify",
     "build": "npm run build:data && npm run build:css",
-    "test": "node test/smoke.js && node test/rules.test.js && node test/battle.test.js && node test/simulation.test.js && node test/world-generation.test.js && node test/simulation-runtime.test.js && node test/simulation-persistence.test.js && node test/simulation-ui.test.js",
+    "test": "node test/smoke.js && node test/rules.test.js && node test/battle.test.js && node test/simulation.test.js && node test/world-generation.test.js && node test/simulation-ecology.test.js && node test/simulation-runtime.test.js && node test/simulation-persistence.test.js && node test/simulation-ui.test.js",
     "test:rules": "node test/rules.test.js",
     "test:battle": "node test/battle.test.js",
     "test:crawl": "node test/ux-crawl.js",
-    "lint": "node --check sw.js && node --check js/app.js && node --check js/rules.js && node --check js/battle.js && node --check js/simulation/core.js && node --check js/simulation/world.js && node --check js/simulation/population.js && node --check js/simulation/runtime.js && node --check js/simulation/persistence.js && node --check js/simulation/editor.js && node --check js/simulation/species-manager.js && node --check js/prompts.js && node --check js/i18n.js && node --check tools/build-data.js && node --check tools/backfill-data.js && node --check tools/release.js && echo syntax OK",
+    "lint": "node --check sw.js && node --check js/app.js && node --check js/rules.js && node --check js/battle.js && node --check js/simulation/core.js && node --check js/simulation/world.js && node --check js/simulation/ecology.js && node --check js/simulation/population.js && node --check js/simulation/runtime.js && node --check js/simulation/persistence.js && node --check js/simulation/editor.js && node --check js/simulation/species-manager.js && node --check js/prompts.js && node --check js/i18n.js && node --check tools/build-data.js && node --check tools/backfill-data.js && node --check tools/release.js && echo syntax OK",
     "release": "node tools/release.js"
   },
   "devDependencies": {

@@ -70,6 +70,17 @@ test("hunger and thirst damage health and record a deterministic death event", (
   });
   assert.strictEqual(second.world.events[0].event_id, id);
 });
+test("tick advancement regenerates renewable map resources", () => {
+  const { world } = makeWorld();
+  world.map.tiles = [{
+    x: 0, y: 0, fertility: 1, moisture: 1,
+    resource_nodes: [{ type: "vegetation", quantity: 0, max_quantity: 5, renewable: true, regeneration_per_day: 2 }]
+  }];
+  const result = RUNTIME.advanceWorld(world, { ticks: 1, ticks_per_day: 1 });
+  assert(result.resource_regeneration.regenerated > 0);
+  assert.strictEqual(world.map.tiles[0].resource_nodes[0].quantity, result.resource_regeneration.regenerated);
+});
+
 test("rejects invalid tick counts and negative rates", () => {
   const { world } = makeWorld();
   assert.throws(() => RUNTIME.advanceWorld(world, { ticks: 0 }), /ticks must/);

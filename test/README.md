@@ -36,7 +36,7 @@ terrain validation, and generation limits. Run with `node test/world-generation.
 
 ## simulation-runtime.test.js — 5 checks (pure organism runtime)
 
-Tests pause/force behavior, deterministic age and needs progression, need clamping, dead-organism freezing, starvation/dehydration damage, deterministic death-event IDs, and invalid tick/rate rejection. Run with `node test/simulation-runtime.test.js`; included in `npm test`.
+Tests pause/force behavior, deterministic age and needs progression, need clamping, dead-organism freezing, starvation/dehydration damage, deterministic death-event IDs, per-tick renewable resource regrowth, and invalid tick/rate rejection. Run with `node test/simulation-runtime.test.js`; included in `npm test`.
 
 ## smoke.js — 235 checks
 
@@ -94,3 +94,8 @@ coverage, sigil determinism, storage pruning).
 ## Phase 3 UI integration tests
 
 `node test/simulation-ui.test.js` guards the first-run world setup wizard, the in-world Species Manager, key control IDs, script dependency order, new-world editor API, and service-worker caching of the manager module. These checks complement the pure simulation tests; they do not replace browser-level interaction testing.
+
+
+## simulation-ecology.test.js — 5 checks (pure resource ecology)
+
+Tests renewable resource metadata, climate-modulated regrowth and maximum stock, static mineral nodes, bounded harvesting, legacy-node defaults, deterministic replay, and invalid elapsed-time handling. Run with `node test/simulation-ecology.test.js`; included in `npm test`.

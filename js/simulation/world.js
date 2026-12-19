@@ -88,10 +88,22 @@
   function resourcesFor(biome, elevation, moisture, fertility, seed, x, y) {
     const nodes = [];
     const roll = lattice(seed, x, y, "resources");
-    if (fertility > 0.48 && moisture > 0.32 && roll > 0.24) nodes.push({ type: "vegetation", quantity: 2 + Math.floor(roll * 5) });
-    if (elevation >= 5 && roll > 0.38) nodes.push({ type: "stone", quantity: 1 + Math.floor(roll * 4) });
-    if (["swamp", "marsh", "wet-forest", "oasis"].includes(biome) && roll > 0.68) nodes.push({ type: "herbs", quantity: 1 + Math.floor(roll * 3) });
-    if (["volcanic-ridge", "ashlands"].includes(biome) && roll > 0.72) nodes.push({ type: "sulfur", quantity: 1 + Math.floor(roll * 3) });
+    if (fertility > 0.48 && moisture > 0.32 && roll > 0.24) {
+      const quantity = 2 + Math.floor(roll * 5);
+      nodes.push({ type: "vegetation", quantity, max_quantity: quantity, renewable: true, regeneration_per_day: 0.45 });
+    }
+    if (elevation >= 5 && roll > 0.38) {
+      const quantity = 1 + Math.floor(roll * 4);
+      nodes.push({ type: "stone", quantity, renewable: false });
+    }
+    if (["swamp", "marsh", "wet-forest", "oasis"].includes(biome) && roll > 0.68) {
+      const quantity = 1 + Math.floor(roll * 3);
+      nodes.push({ type: "herbs", quantity, max_quantity: quantity, renewable: true, regeneration_per_day: 0.16 });
+    }
+    if (["volcanic-ridge", "ashlands"].includes(biome) && roll > 0.72) {
+      const quantity = 1 + Math.floor(roll * 3);
+      nodes.push({ type: "sulfur", quantity, renewable: false });
+    }
     return nodes;
   }
   function generateTerrain(world, options = {}) {

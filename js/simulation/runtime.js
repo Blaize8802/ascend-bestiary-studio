@@ -1,9 +1,10 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.ASCEND_SIM_RUNTIME = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY) {
   "use strict";
+  if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -61,10 +62,17 @@
     const rates = ratesWith(options.rates);
     const daysPerTick = 1 / ticksPerDay;
     const deaths = [];
+    const resourceRegeneration = { regenerated: 0, by_type: {}, updated_nodes: 0 };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
       world.tick = Math.max(0, Math.floor(finite(world.tick, 0))) + 1;
+      const ecologyStep = ECOLOGY.advanceResourceEcology(world, { days: daysPerTick });
+      resourceRegeneration.regenerated = Number((resourceRegeneration.regenerated + ecologyStep.regenerated).toFixed(4));
+      resourceRegeneration.updated_nodes += ecologyStep.updated_nodes;
+      Object.entries(ecologyStep.by_type).forEach(([type, amount]) => {
+        resourceRegeneration.by_type[type] = Number(((resourceRegeneration.by_type[type] || 0) + amount).toFixed(4));
+      });
       world.organisms.forEach(organism => {
         if (!organism || !organism.lifecycle || organism.lifecycle.state !== "alive") return;
         const exactAge = finite(organism.lifecycle.age_days, 0) + finite(organism.lifecycle.age_remainder_days, 0) + daysPerTick;
@@ -94,7 +102,7 @@
         world.calendar.time_of_day = hour < 6 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
       }
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

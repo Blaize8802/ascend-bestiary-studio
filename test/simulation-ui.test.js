@@ -15,6 +15,7 @@ const manager = read("js/simulation/species-manager.js");
 const core = read("js/simulation/core.js");
 const persistence = read("js/simulation/persistence.js");
 const population = read("js/simulation/population.js");
+const ecology = read("js/simulation/ecology.js");
 const serviceWorker = read("sw.js");
 const css = read("css/simulator.css");
 
@@ -25,7 +26,7 @@ test("new-world wizard is present with world generation and multi-species select
 });
 test("first-run setup wizard loads the Species Manager after all dependencies", () => {
   const scripts = [
-    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/population.js",
+    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/population.js",
     "js/simulation/runtime.js", "js/simulation/persistence.js",
     "js/simulation/editor.js", "js/simulation/species-manager.js"
   ];
@@ -60,10 +61,13 @@ test("schema v3 migration and population preview APIs are wired", () => {
   assert(core.includes("const SCHEMA_VERSION = 3"));
   assert(persistence.includes("2(world)"));
   assert(population.includes("previewInitialPopulations"));
+  assert(ecology.includes("advanceResourceEcology"));
+  assert(ecology.includes("consumeResourceAt"));
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v10"));
+  assert(serviceWorker.includes("ascend-shell-v11"));
+  assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/species-manager.js"));
 });
 if (failures) process.exitCode = 1;

@@ -184,3 +184,8 @@ checks without asking the data owner.
 - Environment overlay tints edges by time-of-day rule; patron filter in the toolbar
 - Lint additions in **Data Health**: climate sanity, redemption-path rule, blessing/patron consistency, same-tier strict dominance, near-duplicate warnings
 - Deferred: font subsetting (fonts are already 280K of small woff2 files and `fonttools` isn't available here); ES-module splitting (kept the single `app.js` IIFE so double-clicking `index.html` on `file://` keeps working)
+
+
+## World Simulator — ecosystem foundations
+
+The standalone 2.5D World Simulator now includes deterministic passive regrowth for renewable vegetation/herb resource nodes and validated tile-harvesting primitives. Resource growth is affected by tile fertility and moisture and cannot exceed each node's maximum stock. Organisms do not yet autonomously seek food or water; movement, rest recovery, reproduction, and behavioral AI remain on the simulator roadmap. See [the simulator conversion roadmap](docs/simulator-conversion.md) for implementation status and limits.

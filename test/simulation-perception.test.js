@@ -31,6 +31,7 @@ function makeWorld(options = {}) {
   SIM.addSpeciesToWorld(world, species, {
     max_population: 10,
     sensory_profile: options.roster_sensory_profile || {},
+    sensory_signature: options.roster_sensory_signature || {},
     camouflage_profile: options.roster_camouflage_profile || {}
   });
   const observer = SIM.spawnOrganism(world, species, {
@@ -235,6 +236,203 @@ test("runtime advances perception and repeats the same world seed deterministica
   const output = simulate();
   assert(output.result.detections >= 2);
   assert.strictEqual(output.observer_knowledge.targets.length, 1);
+});
+
+
+
+test("scent trails persist by source, decay with age, and carry a wind-relative bearing", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: { smell: { range: 12, sensitivity: 1, wind_tracking: true } }
+  });
+  world.environment = { wind_direction: "west", wind_strength: 1 };
+  const emitted = PERCEPTION.emitScent(world, target.individual_id, { intensity: 1 });
+  assert.strictEqual(emitted.emitted, true);
+  const detection = PERCEPTION.detectBySmell(world, observer, target, { days: 1 / 24 });
+  assert.strictEqual(detection.detected, true);
+  assert.strictEqual(detection.channel, "smell");
+  assert(detection.direction.x < 0);
+  assert(detection.factors.wind > 1);
+  world.tick = 1000;
+  const aged = PERCEPTION.detectBySmell(world, observer, target, { days: 1 / 24 });
+  assert.strictEqual(aged.detected, false);
+});
+
+test("rain and scent-blocking terrain suppress odor detection", () => {
+  const ordinary = makeWorld({ observer_sensory_profile: { smell: { range: 12, sensitivity: 1 } } });
+  PERCEPTION.emitScent(ordinary.world, ordinary.target.individual_id, { intensity: 1 });
+  const clear = PERCEPTION.detectBySmell(ordinary.world, ordinary.observer, ordinary.target);
+  ordinary.world.environment = { weather: { type: "heavy_rain", intensity: 1 } };
+  const rain = PERCEPTION.detectBySmell(ordinary.world, ordinary.observer, ordinary.target);
+  assert(rain.score < clear.score);
+  tile(ordinary.world, 3, 2).blocks_scent = true;
+  const blocked = PERCEPTION.detectBySmell(ordinary.world, ordinary.observer, ordinary.target);
+  assert(blocked.score < rain.score);
+  assert.strictEqual(blocked.detected, false);
+});
+
+test("directional hearing detects explicit sound events and respects acoustic barriers", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: { hearing: { range: 12, sensitivity: 1, threshold: 0.08, directional: true } }
+  });
+  const emitted = PERCEPTION.emitSound(world, target.individual_id, { kind: "alarm_call", strength: 1 });
+  assert.strictEqual(emitted.emitted, true);
+  const heard = PERCEPTION.detectByHearing(world, observer, target);
+  assert.strictEqual(heard.detected, true);
+  assert.strictEqual(heard.sound_kind, "alarm_call");
+  assert(heard.direction.x > 0);
+  tile(world, 3, 2).blocks_sound = true;
+  const blocked = PERCEPTION.detectByHearing(world, observer, target);
+  assert.strictEqual(blocked.detected, false);
+  assert.strictEqual(blocked.reason, "sound_out_of_range_or_obstructed");
+});
+
+test("thermal vision detects heat independently of visible light and ordinary sight opacity", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { range: 10, low_light_sensitivity: 0, special_senses: ["thermal_vision"] },
+      thermal: { range: 10, sensitivity: 1, threshold: 0.05 }
+    }
+  });
+  world.calendar.time_of_day = "midnight";
+  tile(world, 3, 2).blocks_sight = true;
+  const thermal = PERCEPTION.detectByThermal(world, observer, target);
+  assert.strictEqual(thermal.detected, true);
+  assert.strictEqual(PERCEPTION.detectBySight(world, observer, target).detected, false);
+  tile(world, 3, 2).blocks_thermal = true;
+  assert.strictEqual(PERCEPTION.detectByThermal(world, observer, target).detected, false);
+});
+
+test("magical sight requires a magical signature and can be blocked by wards", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { special_senses: ["magical_sight"] },
+      magical: { range: 10, sensitivity: 1, threshold: 0.08 }
+    },
+    target_options: { sensory_signature: { magical_strength: 1 } }
+  });
+  assert.strictEqual(PERCEPTION.detectByMagicalSight(world, observer, target).detected, true);
+  target.sensory_signature.magical_strength = 0;
+  assert.strictEqual(PERCEPTION.detectByMagicalSight(world, observer, target).reason, "no_magical_signature");
+  target.sensory_signature.magical_strength = 1;
+  tile(world, 3, 2).blocks_magic = true;
+  assert.strictEqual(PERCEPTION.detectByMagicalSight(world, observer, target).detected, false);
+});
+
+test("echolocation uses acoustic reflections rather than visual light or line of sight", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { special_senses: ["echolocation"] },
+      echolocation: { range: 10, sensitivity: 1, threshold: 0.1 }
+    },
+    target_options: { sensory_signature: { echo_reflectivity: 1 } }
+  });
+  world.calendar.time_of_day = "night";
+  tile(world, 3, 2).blocks_sight = true;
+  const echo = PERCEPTION.detectByEcholocation(world, observer, target);
+  assert.strictEqual(echo.detected, true);
+  assert.strictEqual(echo.channel, "echolocation");
+  tile(world, 3, 2).blocks_sound = true;
+  assert.strictEqual(PERCEPTION.detectByEcholocation(world, observer, target).detected, false);
+});
+
+test("vibration sense depends on ground contact, movement signature, and substrate conductivity", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { special_senses: ["vibration_sense"] },
+      vibration: { range: 10, sensitivity: 1, threshold: 0.1 }
+    },
+    target_options: { sensory_signature: { vibration_strength: 1 } }
+  });
+  tile(world, 2, 2).vibration_conductivity = 1;
+  tile(world, 3, 2).vibration_conductivity = 1;
+  tile(world, 4, 2).vibration_conductivity = 1;
+  tile(world, 5, 2).vibration_conductivity = 1;
+  assert.strictEqual(PERCEPTION.detectByVibration(world, observer, target).detected, true);
+  tile(world, 3, 2).blocks_vibration = true;
+  assert.strictEqual(PERCEPTION.detectByVibration(world, observer, target).detected, false);
+});
+
+test("world perception records multiple independent sensory channels deterministically", () => {
+  function simulate() {
+    const { world, observer, target } = makeWorld({
+      observer_sensory_profile: {
+        smell: { range: 10, sensitivity: 1 },
+        hearing: { range: 10, sensitivity: 1, threshold: 0.08 }
+      }
+    });
+    world.events = [];
+    world.tick = 1;
+    PERCEPTION.emitSound(world, target.individual_id, { kind: "call", strength: 1 });
+    const result = PERCEPTION.advanceWorldPerception(world, { days: 1 / 24 });
+    return { result, knowledge: observer.knowledge, sensory: world.sensory };
+  }
+  assert.deepStrictEqual(simulate(), simulate());
+  const output = simulate();
+  assert(output.result.by_modality.sight > 0);
+  assert(output.result.by_modality.smell > 0);
+  assert(output.result.by_modality.hearing > 0);
+  assert(output.knowledge.targets[0].sources.includes("smell"));
+  assert(output.knowledge.targets[0].sources.includes("hearing"));
+});
+
+
+
+test("species, world roster, and individual sensory signatures inherit without shared mutation", () => {
+  const { observer, target, species, world } = makeWorld({
+    species: { sensory_signature: { scent_strength: 0.8, heat_strength: 0.7 } },
+    roster_sensory_signature: { heat_strength: 0.9, echo_reflectivity: 0.6 },
+    target_options: { sensory_signature: { footstep_strength: 0.25 } }
+  });
+  assert.strictEqual(target.sensory_signature.scent_strength, 0.8);
+  assert.strictEqual(target.sensory_signature.heat_strength, 0.9);
+  assert.strictEqual(target.sensory_signature.echo_reflectivity, 0.6);
+  assert.strictEqual(target.sensory_signature.footstep_strength, 0.25);
+  target.sensory_signature.heat_strength = 0.1;
+  assert.strictEqual(species.sensory_signature.heat_strength, 0.7);
+  assert.strictEqual(world.species_roster[0].sensory_signature.heat_strength, 0.9);
+  assert.notStrictEqual(observer.sensory_signature, target.sensory_signature);
+});
+
+
+
+test("moving organisms create footstep sound cues that feed directional awareness", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: { hearing: { range: 12, sensitivity: 1, threshold: 0.08 } }
+  });
+  target.navigation = { moving: true };
+  world.tick = 3;
+  const result = PERCEPTION.advanceWorldPerception(world, { days: 1 / 24 });
+  assert(result.sounds_emitted > 0);
+  assert(result.by_modality.hearing > 0);
+  assert(observer.knowledge.targets[0].sources.includes("hearing"));
+  assert(world.sensory.sound_events.some(sound => sound.source_id === target.individual_id && sound.kind === "footsteps"));
+});
+
+test("magical sight can read resource pools when no explicit signature is supplied", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { special_senses: ["magical_sight"] },
+      magical: { range: 10, sensitivity: 1, threshold: 0.08 }
+    }
+  });
+  target.resources.mana = { current: 10, max: 10 };
+  assert.strictEqual(PERCEPTION.detectByMagicalSight(world, observer, target).detected, true);
+  target.resources.mana.current = 0;
+  assert.strictEqual(PERCEPTION.detectByMagicalSight(world, observer, target).reason, "no_magical_signature");
+});
+
+test("echolocation ping interval controls when echoes can be acquired", () => {
+  const { world, observer, target } = makeWorld({
+    observer_sensory_profile: {
+      vision: { special_senses: ["echolocation"] },
+      echolocation: { range: 10, sensitivity: 1, threshold: 0.1, ping_interval_ticks: 2 }
+    },
+    target_options: { sensory_signature: { echo_reflectivity: 1 } }
+  });
+  world.tick = 1;
+  assert.strictEqual(PERCEPTION.detectByEcholocation(world, observer, target).reason, "ping_cooldown");
+  world.tick = 2;
+  assert.strictEqual(PERCEPTION.detectByEcholocation(world, observer, target).detected, true);
 });
 
 if (!process.exitCode) console.log("Simulation perception tests passed.");

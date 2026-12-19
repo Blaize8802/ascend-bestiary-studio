@@ -79,13 +79,13 @@ test("schema v3 migration and population preview APIs are wired", () => {
   assert(navigation.includes("findPath"));
   assert(navigation.includes("setMovementGoal"));
   assert(navigation.includes("advanceWorldMovement"));
-  assert(perception.includes("detectBySight"));
-  assert(perception.includes("traceLineOfSight"));
-  assert(perception.includes("advanceWorldPerception"));
+  ["detectBySight", "detectBySmell", "detectByHearing", "detectByThermal", "detectByMagicalSight", "detectByEcholocation", "detectByVibration", "emitScent", "emitSound", "advanceWorldPerception"].forEach(api => {
+    assert(perception.includes(api), "Missing sensory API: " + api);
+  });
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v14"));
+  assert(serviceWorker.includes("ascend-shell-v15"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));

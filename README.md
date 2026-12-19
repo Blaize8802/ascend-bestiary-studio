@@ -6,7 +6,7 @@
 
 A single-page studio for designing a Digimon World: Next Order-style bestiary: an evolution web,
 codex book, skills compendium, equipment armory, an evolution simulator, data-health linting,
-and live LLM prompt templates — all driven by plain JSON data files. The separate 2.5D World Simulator now includes a first-run world/species setup wizard, an in-world Species Manager, searchable Bestiary species selection, world-specific population and habitat settings, deterministic spawn previews, individual organism inspection and taming, seeded terrain, map editing, reusable presets, and versioned saves. Open it from the main toolbar or [launch the World Simulator](simulator.html). See the [conversion blueprint](docs/simulator-conversion.md) for the staged ecosystem roadmap.
+and live LLM prompt templates — all driven by plain JSON data files. The separate 2.5D World Simulator now includes a first-run world/species setup wizard, an in-world Species Manager, searchable Bestiary species selection, world-specific population and habitat settings, deterministic spawn previews, individual organism inspection and taming, seeded terrain, map editing, reusable presets, versioned saves, and multi-modal sensory awareness (sight, scent, hearing, thermal, magical, echolocation, and vibration). Open it from the main toolbar or [launch the World Simulator](simulator.html). See the [conversion blueprint](docs/simulator-conversion.md) for the staged ecosystem roadmap.
 
 **Workflow status:**
 
@@ -195,7 +195,7 @@ checks without asking the data owner.
 
 ## World Simulator — ecosystem foundations
 
-The standalone 2.5D World Simulator now includes deterministic passive regrowth for renewable vegetation/herb resource nodes and validated tile-harvesting primitives. Resource growth is affected by tile fertility and moisture and cannot exceed each node's maximum stock. Organisms do not yet autonomously seek food or water; movement, rest recovery, reproduction, and behavioral AI remain on the simulator roadmap. See [the simulator conversion roadmap](docs/simulator-conversion.md) for implementation status and limits.
+The standalone 2.5D World Simulator now includes deterministic passive regrowth for renewable vegetation/herb resource nodes and validated tile-harvesting primitives. Resource growth is affected by tile fertility and moisture and cannot exceed each node's maximum stock. Organisms do not yet autonomously seek food or water; autonomous decision-making, reproduction, and behavioral AI remain on the simulator roadmap. The perception engine now supports visual detection, wind/rain/terrain-modulated scent trails, directional sound propagation, thermal and magical signatures, echolocation, and ground-vibration sensing. See [the simulator conversion roadmap](docs/simulator-conversion.md) for implementation status and limits.
 
 
 The World Simulator also exposes explicit feeding, drinking, and resting actions. Feeding respects species diet and consumes available resource-node stock; drinking requires a water tile; resting recovers fatigue and available stamina. These actions are deterministic and event-logged, but are not yet selected or executed autonomously by organisms.

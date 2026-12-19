@@ -2,7 +2,7 @@
    Network-first: prefer fresh server assets while online; serve the last successful
    response from this versioned shell cache when offline. Keep this list in sync with
    index.html and the local fonts referenced by css/fonts.css. */
-const CACHE = "ascend-shell-v14";
+const CACHE = "ascend-shell-v15";
 const SHELL = [
   "./", "./index.html", "./simulator.html",
   "./css/tailwind.css", "./css/fonts.css", "./css/styles.css", "./css/simulator.css",

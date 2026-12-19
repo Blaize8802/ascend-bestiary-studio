@@ -66,7 +66,11 @@
     const deaths = [];
     const resourceRegeneration = { regenerated: 0, by_type: {}, updated_nodes: 0 };
     const movement = { moved_organisms: 0, arrived: 0, blocked: 0, distance: 0, stamina_spent: 0 };
-    let perception = { observers: 0, detections: 0, recognized: 0, decayed_entries: 0 };
+    let perception = {
+      observers: 0, detections: 0, recognized: 0, decayed_entries: 0,
+      by_modality: { sight: 0, smell: 0, hearing: 0, thermal: 0, magical: 0, echolocation: 0, vibration: 0 },
+      scent_trails: 0, scent_emitted: 0, sounds_emitted: 0
+    };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
@@ -106,18 +110,24 @@
       movement.blocked += movementStep.blocked;
       movement.distance = Number((movement.distance + movementStep.distance).toFixed(6));
       movement.stamina_spent = Number((movement.stamina_spent + movementStep.stamina_spent).toFixed(4));
-      const perceptionStep = PERCEPTION.advanceWorldPerception(world, { days: daysPerTick, skill_catalog: options.skill_catalog, environment: options.environment });
-      perception = {
-        observers: perception.observers + perceptionStep.observers,
-        detections: perception.detections + perceptionStep.detections,
-        recognized: perception.recognized + perceptionStep.recognized,
-        decayed_entries: perception.decayed_entries + perceptionStep.decayed_entries
-      };
       if (world.calendar) {
         world.calendar.day = Math.floor((world.tick - 1) / ticksPerDay) + 1;
         const hour = Math.floor(((world.tick - 1) % ticksPerDay) * 24 / ticksPerDay);
         world.calendar.time_of_day = hour < 6 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
       }
+      const perceptionStep = PERCEPTION.advanceWorldPerception(world, { days: daysPerTick, skill_catalog: options.skill_catalog, environment: options.environment });
+      perception = {
+        observers: perception.observers + perceptionStep.observers,
+        detections: perception.detections + perceptionStep.detections,
+        recognized: perception.recognized + perceptionStep.recognized,
+        decayed_entries: perception.decayed_entries + perceptionStep.decayed_entries,
+        by_modality: Object.fromEntries(Object.keys(perception.by_modality).map(channel => [
+          channel, perception.by_modality[channel] + (perceptionStep.by_modality && perceptionStep.by_modality[channel] || 0)
+        ])),
+        scent_trails: perceptionStep.scent_trails,
+        scent_emitted: perception.scent_emitted + perceptionStep.scent_emitted,
+        sounds_emitted: perception.sounds_emitted + perceptionStep.sounds_emitted
+      };
     }
     return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception };
   }

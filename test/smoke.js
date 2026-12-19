@@ -1077,6 +1077,24 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     !Object.prototype.hasOwnProperty.call(legacyImportPlan,"specimenRecords")
     ? ok("legacy schema-3 bundle imports preserve the current title catalog and individual specimen registry")
     : fail("legacy bundle import unexpectedly replaced title or individual specimen data");
+  const regionsBeforePreview = JSON.stringify(w.__rearrangeTest.getRegionsForTest());
+  const previewBundle = { schema:4, creatures:[], regions:[{ id:"preview-only", name:"Preview Only" }] };
+  const previewPlan = w.__rearrangeTest.detectImportPlanForTest(previewBundle)?.plan;
+  previewPlan?.regions?.[0]?.id === "preview-only" && JSON.stringify(w.__rearrangeTest.getRegionsForTest()) === regionsBeforePreview
+    ? ok("import preview planning is read-only and keeps regions in the pending plan")
+    : fail("import preview mutated live regions or omitted the pending region collection");
+  const mergeExisting = { species:"Test Beast", images:["data:image/png;base64,old"], custom_lore:"Keep me", defense_stats:{ physical:12, poison:34 }, nested:{ preserved:true, replaced:"old" }, tags:["old"] };
+  const mergeIncoming = { species:"Test Beast", defense_stats:{ physical:18 }, nested:{ replaced:"new" }, tags:[] };
+  const mergedRecord = w.__rearrangeTest.mergeImportedObjectForTest(mergeExisting, mergeIncoming);
+  mergedRecord.images?.[0] === mergeExisting.images[0] && mergedRecord.custom_lore === "Keep me" &&
+    mergedRecord.defense_stats.physical === 18 && mergedRecord.defense_stats.poison === 34 &&
+    mergedRecord.nested.preserved === true && mergedRecord.nested.replaced === "new" && mergedRecord.tags.length === 0
+    ? ok("safe import merge preserves omitted image/custom/nested fields while allowing explicit array clearing")
+    : fail("safe import merge lost omitted data or failed to apply explicit changes");
+  const integrityPayload = w.__rearrangeTest.buildSavePayload();
+  Array.isArray(integrityPayload.regions) && integrityPayload.trainingDefs && appFile.includes('id="importMode"')
+    ? ok("workspace backup includes regions/training definitions and import exposes merge/add/replace modes")
+    : fail("workspace persistence or safe import mode controls are incomplete");
   const legacyWorkspace = w.migrateDatasetForTest({ schema:3, creatures:[], specimens:legacyIvMap });
   Array.isArray(legacyWorkspace.titles) && legacyWorkspace.titles.length === bundledTitles.length &&
     Array.isArray(legacyWorkspace.specimenRecords) && legacyWorkspace.specimens.Goblin.STR === 1.15

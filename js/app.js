@@ -437,7 +437,7 @@ try {
 function buildSavePayload() {
   const payload = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
-    equipment: state.equipment, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies,
+    equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies,
     pinned: state.pinned, recent: state.recent, history: state.history,
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
@@ -4891,7 +4891,14 @@ function openFieldDiffModal(kind, changedRecords, keyFn, keyOf) {
   openModal(`Changed fields — ${kind}`, `<div class="space-y-2 text-xs">${blocks}${more}</div>`);
 }
 function detectImportPlan(d) {
-  if (d && [2,3,4].includes(Number(d.schema)) && (Array.isArray(d.creatures)||Array.isArray(d.titles)||Array.isArray(d.specimenRecords))) { migrateDataset(d, { importing:true }); if (Array.isArray(d.regions)) state.regions = d.regions; const plan={}; ["creatures","evolutions","skills","equipment","titles","specimenRecords"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];}); if(d.trainingDefs)plan.trainingDefs=d.trainingDefs; return { plan }; }
+  if (d && [2,3,4].includes(Number(d.schema)) && (Array.isArray(d.creatures)||Array.isArray(d.titles)||Array.isArray(d.specimenRecords))) {
+    d = cloneDeep(d);
+    migrateDataset(d, { importing:true });
+    const plan={};
+    ["creatures","evolutions","skills","equipment","titles","specimenRecords","regions"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];});
+    if(d.trainingDefs)plan.trainingDefs=d.trainingDefs;
+    return { plan };
+  }
   if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }, { importing:true }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
@@ -4918,13 +4925,12 @@ function schemaIssueCounts(plan) {
   return out;
 }
 function openImportDiffModal(d) {
-  migrateDataset(d, { importing:true });
+  const det = detectImportPlan(d);
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
     ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions"].includes(k))
     : [];
-  const det = detectImportPlan(d);
   if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment/titles arrays, training definitions, or a schema-2/3/4 bundle.", "error"); return; }
-  const keyFns = { creatures: c => c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id };
+  const keyFns = { creatures: c => c.id || c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id, regions: r => r.region_id || r.id || r.name };
   const schemaIssues = schemaIssueCounts(det.plan);
   const changedByKind = {};
   const sections = Object.entries(det.plan).map(([k, v]) => {
@@ -4972,7 +4978,7 @@ function openImportDiffModal(d) {
 }
 function storePreImportBackup() {
   try {
-    const snapshot = { at: new Date().toISOString(), creatures: cloneDeep(state.creatures), evolutions: cloneDeep(state.evolutions), skills: cloneDeep(state.skills), equipment: cloneDeep(state.equipment), trainingDefs: cloneDeep(state.trainingDefs), regions: cloneDeep(state.regions), titles: cloneDeep(state.titles), specimenRecords: cloneDeep(state.specimenRecords) };
+    const snapshot = Object.assign({ at: new Date().toISOString() }, cloneDeep(buildSavePayload()));
     const open = indexedDB.open("ascend_images", 1);
     open.onupgradeneeded = () => { const db = open.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
     open.onsuccess = () => {
@@ -5683,7 +5689,18 @@ function mergeImagesFromIdb() {
   idbLoadImages(map => {
     if (!map) return;
     let n = 0;
-    state.creatures.forEach(c => { const imgs = map[c.species]; if (imgs && imgs.length && !(c.images || []).length) { c.images = imgs; n++; } });
+    state.creatures.forEach(c => {
+      const imgs = map[c.species];
+      if (!Array.isArray(imgs) || !imgs.length) return;
+      const current = Array.isArray(c.images) ? c.images : [];
+      const hasEmbeddedBackup = imgs.some(src => typeof src === "string" && src.startsWith("data:"));
+      if (!current.length || (hasEmbeddedBackup && !current.some(src => typeof src === "string" && src.startsWith("data:")))) {
+        const merged = imgs.slice();
+        current.forEach(src => { if (!merged.includes(src)) merged.push(src); });
+        c.images = merged;
+        n++;
+      }
+    });
     if (n) { try { renderAll(); } catch (e) {} }
   });
 }
@@ -5754,7 +5771,13 @@ function idbSave(payload, callback) {
         tx.oncomplete = () => { try { db.close(); } catch (e) {} done(true); };
         tx.onerror = () => { const error = tx.error || new Error("The browser database rejected the save."); try { db.close(); } catch (e) {} done(false, error); };
         tx.onabort = () => { const error = tx.error || new Error("The browser database aborted the save."); try { db.close(); } catch (e) {} done(false, error); };
-        tx.objectStore("kv").put(payload, "autosave");
+        const store = tx.objectStore("kv");
+        store.put(payload, "autosave");
+        const imageMap = {};
+        (payload.creatures || []).forEach(c => {
+          if (c && typeof c.species === "string" && Array.isArray(c.images) && c.images.length) imageMap[c.species] = c.images;
+        });
+        store.put(imageMap, "images");
       } catch (error) {
         try { if (tx) tx.abort(); } catch (e) {}
         try { db.close(); } catch (e) {}
@@ -9118,7 +9141,8 @@ function bootIdbRestore() {
   mergeImagesFromIdb();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootIdbRestore); else bootIdbRestore();
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => idbPruneImages()); else idbPruneImages();
+// Legacy image pruning is intentionally not run during startup: the seed roster may
+// still be active while an autosave is loading, so pruning here could delete user assets.
 
 window.promptRulesBlockForTest = () => promptRulesBlock("data/creatures.json");
 window.migrateDatasetForTest = migrateDataset;

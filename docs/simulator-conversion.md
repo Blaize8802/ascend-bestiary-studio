@@ -119,6 +119,7 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 
 ### Phase 6 — RPG behavior and combat
 - Instincts, behavior rules, sensory inputs, targeting, hunting, fleeing, territory, and social behavior.
+- **Leadership system — brainstorm, design, and implement.** Establish species-appropriate leadership structures and determine how leaders emerge, are recognized, earn or lose authority, make group decisions, coordinate followers, face challenges, and are replaced through succession. Define how leadership interacts with hierarchy, relationships, loyalty, group roles, intelligence, and group survival. Keep the mechanics open until a dedicated leadership design pass.
 - Integrate skills, proficiency grants, damage/status effects, equipment, and all six resource pools.
 - Reuse the battle engine where its duel abstraction fits; do not force world movement into duel code.
 

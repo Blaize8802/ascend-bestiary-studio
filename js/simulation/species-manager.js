@@ -5,7 +5,7 @@
   const POP = window.ASCEND_SIM_POPULATION;
   const EDITOR = window.ASCEND_SIM_EDITOR;
   const $ = id => document.getElementById(id);
-  const state = { selectedCatalog: new Set(), activeSpeciesKey: null, selectedOrganismId: null, rosterView: "table" };
+  const state = { selectedCatalog: new Set(), wizardSelection: new Set(), activeSpeciesKey: null, selectedOrganismId: null, rosterView: "table" };
   const catalog = () => window.ASCEND_DATA && Array.isArray(window.ASCEND_DATA.creatures) ? window.ASCEND_DATA.creatures : [];
   const world = () => window.ASCEND_SIM_EDITOR && window.ASCEND_SIM_EDITOR.getWorld();
   const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
@@ -23,6 +23,19 @@
     if (!tiles.length) return null;
     const temps = tiles.map(tile => Number(tile.temperature_c)).filter(Number.isFinite);
     return temps.length ? { min: Math.min(...temps), max: Math.max(...temps), mean: temps.reduce((a, b) => a + b, 0) / temps.length } : null;
+  }
+  function bestiaryHabitatDefaults(species) {
+    const habitat = String(species && species.habitat || "").toLowerCase();
+    const defaults = [
+      { keys: ["forest", "wood", "woodland", "grove", "tree"], biomes: ["temperate-forest", "cold-forest", "wet-forest", "cloud-forest"] },
+      { keys: ["grassland", "grass", "meadow", "plain", "field", "savanna"], biomes: ["grassland", "highland-meadow"] },
+      { keys: ["desert", "arid", "dune", "sand"], biomes: ["desert", "badlands", "oasis"] },
+      { keys: ["swamp", "marsh", "wetland", "bog", "fen"], biomes: ["swamp", "marsh", "wet-forest", "charred-wetland"] },
+      { keys: ["mountain", "highland", "alpine", "ridge", "cliff"], biomes: ["alpine", "highland-meadow", "volcanic-ridge"] },
+      { keys: ["volcanic", "lava", "ash"], biomes: ["volcanic-ridge", "ashlands"] },
+      { keys: ["aquatic", "water", "lake", "river", "ocean", "sea"], biomes: ["lake"] }
+    ];
+    return [...new Set(defaults.filter(entry => entry.keys.some(key => habitat.includes(key))).flatMap(entry => entry.biomes))];
   }
   function climateFit(species) {
     const climate = currentClimate(), range = species && species.climate;
@@ -230,7 +243,7 @@
           initial_population: 3, initial_population_min: 1, initial_population_max: 5,
           initial_population_mode: "target_variation", max_population: 100,
           stat_variation: 0.05, personality_variation: 10,
-          preferred_biomes: [], tolerated_biomes: [], sapience,
+          preferred_biomes: bestiaryHabitatDefaults(species), tolerated_biomes: [], sapience,
           auto_name_sapient: true, spawn_pattern: "scattered", placement_mode: "habitat_random"
         });
         added.push(key);
@@ -350,9 +363,91 @@
     setReport('<strong>Spawn region updated for ' + esc(key) + '.</strong> ' + entry.spawn_regions.length + ' tile(s) marked. Continue clicking tiles or return to the Species Manager.');
     return true;
   }
+  function renderWizardList() {
+    const query = $("wizardSpeciesSearch").value.trim().toLowerCase();
+    const entries = catalog().filter(species => {
+      const haystack = [species.species, species.diet, species.habitat, ...(species.tags || [])].join(" ").toLowerCase();
+      return !query || haystack.includes(query);
+    }).sort((a, b) => labelName(a).localeCompare(labelName(b)));
+    $("wizardSpeciesList").innerHTML = entries.map(species =>
+      '<label class="species-wizard-item"><input type="checkbox" data-wizard-species="' + esc(species.species) + '"' +
+      (state.wizardSelection.has(species.species) ? " checked" : "") + '><span><strong>' + esc(labelName(species)) +
+      '</strong><small>Tier ' + esc(species.tier || "?") + " · " + esc(species.habitat || "Habitat not specified") +
+      '</small></span></label>'
+    ).join("");
+    $("wizardSpeciesCount").textContent = state.wizardSelection.size + " species selected";
+  }
+  function openWizard() {
+    const current = world();
+    state.wizardSelection = new Set(current ? current.species_roster.map(entry => entry.species_key) : []);
+    $("wizardWorldName").value = current ? current.name + " — New" : $("worldName").value || "Untitled World";
+    $("wizardWorldWidth").value = current ? current.map.width : $("worldWidth").value || 32;
+    $("wizardWorldHeight").value = current ? current.map.height : $("worldHeight").value || 32;
+    $("wizardWorldSeed").value = current ? String(current.seed) + "-new" : $("worldSeed").value || "ascend-forest";
+    $("wizardWorldPreset").value = current ? current.generation.preset_id : $("presetSelect").value || "temperate-forest";
+    $("wizardSpeciesSearch").value = "";
+    renderWizardList();
+    $("speciesSetupWizard").hidden = false;
+  }
+  function closeWizard() {
+    if (!world()) {
+      setReport("Create a world with the setup wizard before leaving the initial setup.");
+      return;
+    }
+    $("speciesSetupWizard").hidden = true;
+  }
+  function createWorldFromWizard() {
+    const current = world();
+    if (current && !window.confirm("Create a new world? The currently loaded world will be replaced in memory. Save or export it first to keep it.")) return;
+    const options = {
+      name: $("wizardWorldName").value.trim() || "Untitled World",
+      width: Number($("wizardWorldWidth").value) || 32,
+      height: Number($("wizardWorldHeight").value) || 32,
+      seed: $("wizardWorldSeed").value.trim() || "1",
+      preset_id: $("wizardWorldPreset").value || "temperate-forest"
+    };
+    let created;
+    try {
+      created = EDITOR.createWorld(options);
+      const added = [];
+      state.wizardSelection.forEach(key => {
+        const species = findSpecies(key);
+        if (!species) return;
+        const tags = (species.tags || []).map(tag => String(tag).toLowerCase());
+        const sapience = species.sapience === "sapient" || species.sentience === "sapient" || tags.some(tag => tag === "sapient" || tag === "sentient") ? "sapient" : "feral";
+        SIM.addSpeciesToWorld(created, species, {
+          initial_population: 3, initial_population_min: 1, initial_population_max: 5,
+          initial_population_mode: "range", max_population: 100,
+          stat_variation: 0.05, personality_variation: 10,
+          preferred_biomes: bestiaryHabitatDefaults(species), tolerated_biomes: [],
+          sapience, auto_name_sapient: true, spawn_pattern: "scattered", placement_mode: "habitat_random"
+        });
+        added.push(key);
+      });
+      $("speciesSetupWizard").hidden = true;
+      EDITOR.markUnsaved("New world created · unsaved");
+      showSpecies();
+      renderAll();
+      setReport('<strong>World created.</strong> ' + esc(options.name) + ' · ' + options.width + '×' + options.height +
+        ' · ' + added.length + ' species added. Review the roster and preview starting populations before creating individuals.');
+    } catch (error) {
+      setReport('<strong>World setup failed:</strong> ' + esc(error.message));
+    }
+  }
   function bindEvents() {
     $("viewMap").addEventListener("click", showMap);
     $("viewSpecies").addEventListener("click", showSpecies);
+    $("openSpeciesWizard").addEventListener("click", openWizard);
+    $("wizardSpeciesSearch").addEventListener("input", renderWizardList);
+    $("wizardSpeciesList").addEventListener("change", event => {
+      const key = event.target && event.target.dataset && event.target.dataset.wizardSpecies;
+      if (!key) return;
+      if (event.target.checked) state.wizardSelection.add(key); else state.wizardSelection.delete(key);
+      $("wizardSpeciesCount").textContent = state.wizardSelection.size + " species selected";
+    });
+    $("createWorldFromWizard").addEventListener("click", createWorldFromWizard);
+    $("closeSpeciesWizard").addEventListener("click", closeWizard);
+    $("cancelSpeciesWizard").addEventListener("click", closeWizard);
     $("speciesSearch").addEventListener("input", renderCatalog);
     $("speciesFitFilter").addEventListener("change", renderCatalog);
     $("catalogGroupBy").addEventListener("change", renderCatalog);
@@ -423,5 +518,6 @@
   }
   window.ASCEND_SIM_SPECIES = Object.freeze({ markSpawnTile, refresh: renderAll, preview: previewPopulations });
   bindEvents();
-  renderAll();
+  if (!world()) openWizard();
+  else renderAll();
 })();

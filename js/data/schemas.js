@@ -693,6 +693,7 @@ window.ASCEND_DATA.schemas = {
     },
     "resource_cost": {
      "type": "object",
+     "description": "Per-use cost paid from one or more resource pools.",
      "properties": {
       "blood": {
        "type": "number",

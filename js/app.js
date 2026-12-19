@@ -4954,9 +4954,15 @@ function openImportDiffModal(d) {
   const schemaIssues = schemaIssueCounts(det.plan);
   const changedByKind = {};
   const potentialLoss = { records: 0, fields: 0, images: 0 };
+  const fallbackKey = item => item && typeof item === "object" ? (item.id || item.key || item.name || item.species || item.specimen_id || item.timestamp || JSON.stringify(item)) : String(item);
   const sections = Object.entries(det.plan).map(([k, v]) => {
-    if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Replaces tag / condition / mechanic definitions.</div></div>`;
-    const s = diffArraySummary(state[k], v, keyFns[k]);
+    if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Merge preserves definitions absent from the import; Replace swaps the complete definition set.</div></div>`;
+    if (!Array.isArray(v)) {
+      const count = v && typeof v === "object" ? Object.keys(v).length : 1;
+      return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">${escapeHtml(k)}</div><div class="text-[11px] text-slate-400 mt-1">Workspace data (${count} top-level entr${count === 1 ? "y" : "ies"}). Merge preserves keys omitted from this import.</div></div>`;
+    }
+    const keyFn = keyFns[k] || fallbackKey;
+    const s = diffArraySummary(state[k], v, keyFn);
     potentialLoss.records += s.removed.length;
     if (k === "creatures") {
       const current = Array.isArray(state.creatures) ? state.creatures : [];
@@ -5006,7 +5012,8 @@ function openImportDiffModal(d) {
   loader.$("btnCancelModal").addEventListener("click", closeModal);
   document.querySelectorAll(".btnFieldDiff").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.kind;
-    openFieldDiffModal(k, changedByKind[k] || [], keyFns[k], keyFns[k]);
+    const keyFn = keyFns[k] || fallbackKey;
+    openFieldDiffModal(k, changedByKind[k] || [], keyFn, keyFn);
   }));
   loader.$("btnApplyImport").addEventListener("click", () => {
     storePreImportBackup();

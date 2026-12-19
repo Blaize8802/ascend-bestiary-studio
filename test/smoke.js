@@ -1120,6 +1120,13 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     appFile.includes("if (Array.isArray(snap.promptContextProfiles))")
     ? ok("full JSON export and pre-import restore include advanced workspace data while tolerating legacy snapshots")
     : fail("full backup export/restore omits advanced workspace data or breaks legacy restore");
+  const historyRingBeforeUndoCapture = w.__rearrangeTest.getHistoryRingLengthForTest();
+  const undoSnapshot = w.__rearrangeTest.captureUndoSnapshotForTest();
+  undoSnapshot.regions && undoSnapshot.trainingDefs && undoSnapshot.promptAspectSettings &&
+    undoSnapshot.savedTeams && undoSnapshot.workspaceExtras &&
+    w.__rearrangeTest.getHistoryRingLengthForTest() === historyRingBeforeUndoCapture
+    ? ok("undo/redo snapshots cover full workspace state without creating extra autosave-history entries")
+    : fail("undo/redo omits workspace settings or mutates autosave history during capture");
   appFile.includes("Potential Data Loss (Replace mode only)") &&
     appFile.includes("Import cancelled: the full recovery backup could not be saved.") &&
     appFile.includes('["promptSpeciesOverrides", "creatureVersions", "specimens", "dpoRejectedEdits"]') &&

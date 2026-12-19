@@ -365,3 +365,82 @@ These are approved backlog topics for later design and implementation. They are 
 - Integrate in stages: geology/ore and plant growth with world ecology; fishing and planting/farming with survival and resource loops; mining/forging and trapping with actions, skills, and equipment; flight with navigation/perception; then connect production and surplus to future villages, professions, and trade routes.
 
 *Changelog addendum — 2026-12-19: added future design notes for ore/mining, forging, fishing, persistent trees and plant growth, planting, farming, trapping, flying species, and cross-system resource architecture.*
+
+
+
+## 15. Resource, industry, cultivation, and flight decisions
+
+The 50-question design pass is complete. These are the selected requirements; where multiple answers were supplied, they are cumulative unless the behavior is explicitly context-dependent.
+
+### Geology, ore, and mining
+
+- Generate deposits from geological regions and layered/vein structures. Deposit identity, host rock, grade, depth, quality, and remaining quantity are explicit and seed-deterministic.
+- Support the full material range: common metals, rare fantasy ores, magical materials, and world-/biome-specific resources, with extensible custom definitions.
+- Use geology and depth to influence quality and deposit composition. Deposits can occupy multiple tiles and form traceable veins, while still exposing useful outcrops/nodes.
+- Prospecting combines observation, tools, skills, species-specific senses, and geological clues. Discovery has confidence/uncertainty and is recorded per discoverer; it does not reveal the entire map.
+- Mining is repeated work, not an instant harvest. Tool durability, stamina/workload, species capability, tools, and skills affect extraction. God mode supports both direct intervention and autonomous job assignment.
+- Support surface mining and underground infrastructure (tunnels, shafts, supports, carts, storage, lighting, ventilation), with requirements driven by depth and local conditions.
+- Hazards include collapse, flooding, toxic gas, heat, poor air, magical contamination, and underground creatures. Use the environmental exposure/injury system where appropriate.
+- Depletion leaves persistent exhausted deposits and finite low-grade/deeper remnants; ore never passively regenerates.
+- Future dungeon note: caves may sometimes lead to an unexpectedly discovered, deliberately authored-feeling “Lazy Dungeon Master”-style dungeon. This is a separate future exploration/content system, not a guarantee that every cave contains a dungeon.
+
+### Forging and metalworking
+
+- Make processing depth configurable, from direct/simple conversion to staged preparation, smelting, refining, alloying, forging, finishing, and repair.
+- Support separate and specialized workstations, plus species-appropriate alternative facilities and production methods.
+- Fuel may be simple or temperature-driven; fuel type, heat control, and processing conditions can affect quality and efficiency.
+- Support predefined alloys and custom alloy recipes. Recipes may be fixed, player-authored, discovered, or learned.
+- Quality depends on all relevant inputs: material grade, artisan skill/stats, tools, facility, time, temperature, and technique.
+- Equipment can gain higher stats, different attributes/resistances, technique or quality bonuses, and unique/magical effects. Durability, degradation, repair, and breakage are supported design requirements.
+
+### Fishing and aquatic harvesting
+
+- Represent aquatic life as individual organisms and schools/populations (a hybrid), not only generic resource nodes.
+- Catchable outputs include fish, shellfish, aquatic plants, rare materials, and magical resources. Fishing methods determine which outcomes are possible.
+- Support hand capture, rods/lines, nets, spears and other active methods, traps, and species-specific abilities.
+- Gear ranges from basic tools to broad specialized equipment; material and quality influence results.
+- Fishing skill affects catch chance, quality, rare discoveries, distinct techniques, and experience-based unlocks.
+- Water type/depth, temperature, season, weather, flow, visibility, water quality, time, spawning, and migration all influence aquatic populations and catches.
+- Populations reproduce naturally, can be managed, and can collapse under overfishing. Catch outcomes and sustainability depend on method (for example, selective capture differs from indiscriminate netting).
+
+### Plants, trees, and planting
+
+- Use a hybrid representation: individual persistent plants plus grouped vegetation where that is more efficient or ecologically appropriate.
+- Growth stages are species-specific and configurable, from seed/germination through mature, old, damaged, dead, and decomposition states as relevant.
+- Growth responds to all relevant factors: climate, moisture, soil, light, space, competition, weather, disease, nutrients, and species-specific requirements.
+- Natural reproduction supports seed dispersal and vegetative propagation such as roots, rhizomes, and spores.
+- Trees may occupy multiple tiles and have canopy/root footprints; individual trees and grouped vegetation both exist.
+- Planting supports seeds, saplings, cuttings, and other species-appropriate propagules. Care is configurable, from simple planting through watering, fertilizing, pruning, transplanting, and protection.
+- Plant outputs include food, wood, fibers, bark, leaves, roots, herbs, seeds, medicine, poisons, and magical materials.
+- Harvesting may remove, damage, partially harvest, or sustainably prune a plant according to species, life stage, and method.
+
+### Farming
+
+- Support fields, gardens, orchards, greenhouses, terraces, and magical/hydroponic alternatives where the species, technology, and setting allow them.
+- Field preparation includes clearing, preparation, tilling, and fertility management/degradation.
+- Seasons affect planting windows and yields; greenhouses and magic may bypass or modify seasonal limits.
+- Include irrigation, channels/storage, watering, fertilizers, nutrient management, and advanced soil/rotation practices.
+- Pests and disease can propagate; organisms may actively detect and counter them.
+- Farming labor can be autonomous and species-driven, with job assignment and manual control available through God mode.
+- Harvest output can be transported and stored, with spoilage and quality changes; surplus can support settlement growth and later trade.
+
+### Trapping
+
+- Support snares, pits, deadfalls, cages, nets/aquatic traps, magical traps, and other species-appropriate methods.
+- Construction uses recipes, tools, skills, material quality, customization, and upgrades.
+- Placement and trigger logic account for target size, weight, movement, behavior, concealment, bait, and likely routes.
+- Organisms may detect, investigate, trigger, avoid, learn from, disarm, escape, or repurpose traps according to senses, intelligence, experience, and species behavior.
+- Outcomes include capture, injury, death, escape, relocation, taming, study, and transport; the trap and target determine the result.
+
+### Flight
+
+- Use detailed flight profiles, including takeoff/landing, altitude, maneuverability, load, and individual inherited variation—not a binary `can_fly` flag.
+- Flight movement accounts for wind and flight style; modes such as powered flight, gliding, and soaring have distinct movement and stamina/energy properties.
+- Altitude is continuous within the 2.5D model, with altitude bands used for rules; it affects senses, line of sight, and collisions.
+- Aerial survival includes launch/landing-site selection, nesting/roosting, hunting, migration, evasion, weather, wind, carried load, fatigue, and injury.
+
+### Implementation interpretation
+
+These selections describe the eventual system, not a requirement to ship every subsystem in one change. Keep the engine deterministic, modular, and data-driven. Implement the shared world-entity and persistence foundations first, then connect plant/ore/fish populations to survival and gathering actions. Follow with production/farming/trapping job loops, and then extend navigation/perception for flight. Do not mutate Bestiary species templates, invent hidden knowledge, or treat all world resources as renewable tile counters.
+
+*Changelog addendum — 2026-12-19: recorded all 50 approved resource, industry, cultivation, trapping, and flight design answers, including the future accidental-dungeon discovery concept.*

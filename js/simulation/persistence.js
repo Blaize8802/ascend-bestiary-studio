@@ -19,6 +19,63 @@
       next.schema_version = 2;
       return next;
     }
+    },
+    2(world) {
+      const next = clone(world);
+      next.settings = next.settings || {};
+      next.settings.population_limits = Object.assign({
+        world_max_population: 10000,
+        regional_max_population: 500,
+        regional_caps_enabled: false,
+        species_caps_enabled: true,
+        cap_mode: "hard",
+        god_mode_override: "warn"
+      }, next.settings.population_limits || {});
+      (next.species_roster || []).forEach(entry => {
+        entry.initial_population_min = Number.isFinite(entry.initial_population_min) ? entry.initial_population_min : Number(entry.initial_population) || 0;
+        entry.initial_population_max = Number.isFinite(entry.initial_population_max) ? entry.initial_population_max : Number(entry.initial_population) || 0;
+        entry.initial_population_mode = entry.initial_population_mode || "fixed";
+        entry.placement_mode = entry.placement_mode || "habitat_random";
+        entry.spawn_pattern = entry.spawn_pattern || "scattered";
+        entry.spawn_group_size = entry.spawn_group_size || 4;
+        entry.habitat_defaults = entry.habitat_defaults || "";
+        entry.preferred_biomes = entry.preferred_biomes || entry.habitat_overrides || [];
+        entry.tolerated_biomes = entry.tolerated_biomes || [];
+        entry.habitat_profile = entry.habitat_profile || {
+          source: "bestiary+world", bestiary_default: entry.habitat_defaults,
+          preferred: entry.preferred_biomes, tolerated: entry.tolerated_biomes,
+          strictness: "survival", allow_anywhere: true
+        };
+        entry.stat_variation = Number.isFinite(entry.stat_variation) ? entry.stat_variation : 0.05;
+        entry.personality_variation = Number.isFinite(entry.personality_variation) ? entry.personality_variation : 10;
+        entry.sapience = entry.sapience === "sapient" ? "sapient" : "feral";
+        entry.auto_name_sapient = entry.auto_name_sapient !== false;
+        entry.name_pool = Array.isArray(entry.name_pool) ? entry.name_pool : [];
+        entry.auto_replenish = false;
+        entry.population_caps = Object.assign({
+          species_max: entry.max_population || 100,
+          regional_max: null, enforcement: "hard"
+        }, entry.population_caps || {});
+        entry.selected_spawn_tiles = entry.selected_spawn_tiles || [];
+        entry.spawn_regions = entry.spawn_regions || [];
+      });
+      (next.organisms || []).forEach(organism => {
+        const legacyName = organism.identity && organism.identity.name || organism.name || null;
+        organism.identity = organism.identity || {
+          name: legacyName,
+          naming_state: legacyName ? "named" : "unnamed",
+          sapience: "feral",
+          tamed: Boolean(organism.tamed)
+        };
+        organism.personality = organism.personality || {
+          boldness: 50, sociability: 50, curiosity: 50, aggression: 50, independence: 50
+        };
+        organism.genetics = organism.genetics || { seed: 1, stat_variation: 0, mutations: [], inherited_traits: {} };
+        organism.genetics.personality_tendencies = organism.genetics.personality_tendencies || {};
+      });
+      next.schema_version = 3;
+      return next;
+    }
   });
   function migrateWorld(input) {
     if (!input || typeof input !== "object" || Array.isArray(input)) throw new TypeError("A world save object is required.");

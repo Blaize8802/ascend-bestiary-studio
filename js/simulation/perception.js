@@ -613,6 +613,7 @@
       const maxRange = range * (0.35 + profile.hearing.sensitivity * 0.65);
       if (distance > maxRange + 1e-8) return;
       const path = pathFactor(world, observer.position, point, "sound", options);
+      if (path.transmission <= 0) return;
       const directionToObserver = bearing(point, observer.position);
       const windAlignment = wind.x || wind.y ? directionToObserver.x * wind.x + directionToObserver.y * wind.y : 0;
       const windFactor = clamp(1 + windAlignment * windSpeed * 0.22, 0.72, 1.22);

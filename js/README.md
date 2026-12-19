@@ -1,6 +1,6 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/population.js` → `simulation/runtime.js` → `app.js`.
 
 ## i18n.js — UI chrome strings
 
@@ -58,8 +58,7 @@ proficiency grants, six resource pools, needs, position, genetics, hybrid-intell
 lifecycle, ancestry, and history. `spawnOrganism()` enforces registration, enabled state,
 population caps, unique IDs, and world bounds. `validateWorld()` checks state invariants.
 Stat variation is opt-in and deterministic from a seed; default individuals preserve the
-species base stats. Terrain generation, rendering, needs simulation, and god-mode UI are later
-phases, not yet implemented here.
+species base stats. The separate `simulation/world.js` module provides deterministic terrain generation and edit overlays. The core creates all six resource keys (zero-max pools where the template lacks a corresponding maximum), so species-only pool omission remains unfinished. Rendering and player-facing World Simulator UI are not implemented.
 
 ## simulation/world.js — deterministic 2.5D world generation (`window.ASCEND_SIM_WORLD` / CommonJS)
 
@@ -69,8 +68,7 @@ volcanic, swamp, arid desert, and highlands. `regenerateTerrain()` stores genera
 separately from composed tiles, then reapplies saved manual edits so regeneration does not erase
 player work. `applyTerrainEdit()` validates an allowlist of fields, clamps numeric values, and
 applies edits atomically before recording them. `validateTerrain()` checks tile count, bounds,
-elevation, and climate values. This is a data engine only; the interactive terrain editor and
-renderer are later UI work.
+elevation, and climate values. This is a data engine only; the interactive terrain editor, renderer, user-editable preset manager, and world persistence are not implemented.
 
 ## simulation/runtime.js — deterministic organism runtime (`window.ASCEND_SIM_RUNTIME` / CommonJS)
 

@@ -1,6 +1,6 @@
 const fs = require("fs");
-const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
 const path = require("path");
+const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
 const { JSDOM } = require("jsdom");
 
 const html = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");

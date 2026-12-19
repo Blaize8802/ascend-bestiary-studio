@@ -469,7 +469,7 @@ function buildSavePayload() {
   payload.historyRing = state.historyRing;
   payload.schema = 4;
   payload.saved_at = new Date().toISOString();
-  payload.undoTop = state.undoStack.length ? { label: state.undoStack[state.undoStack.length - 1].label, creatures: state.undoStack[state.undoStack.length - 1].creatures, evolutions: state.undoStack[state.undoStack.length - 1].evolutions, skills: state.undoStack[state.undoStack.length - 1].skills, equipment: state.undoStack[state.undoStack.length - 1].equipment, titles: state.undoStack[state.undoStack.length - 1].titles, specimenRecords: state.undoStack[state.undoStack.length - 1].specimenRecords, nodePositions: state.undoStack[state.undoStack.length - 1].nodePositions, selectedSpecies: state.undoStack[state.undoStack.length - 1].selectedSpecies } : null;
+  payload.undoTop = state.undoStack.length ? cloneDeep(state.undoStack[state.undoStack.length - 1]) : null;
   return payload;
 }
 function setSaveIndicator(kind, message, detail = "") {
@@ -635,20 +635,23 @@ function exitDemoMode() {
   });
 }
 
+function captureUndoSnapshot(label = "current") {
+  const snapshot = cloneDeep(buildSavePayload());
+  delete snapshot.schema;
+  delete snapshot.saved_at;
+  delete snapshot.undoTop;
+  delete snapshot.historyRing;
+  return Object.assign({ label }, snapshot);
+}
 function pushUndoSnapshot(label) {
   const top = state.undoStack[state.undoStack.length - 1];
-  if (top && top.label === label && JSON.stringify(top.creatures) === JSON.stringify(state.creatures) && JSON.stringify(top.evolutions) === JSON.stringify(state.evolutions) && JSON.stringify(top.skills) === JSON.stringify(state.skills) && JSON.stringify(top.equipment) === JSON.stringify(state.equipment) && JSON.stringify(top.titles || []) === JSON.stringify(state.titles || []) && JSON.stringify(top.specimenRecords || []) === JSON.stringify(state.specimenRecords || [])) return;
-  state.undoStack.push({
-    label,
-    creatures: cloneDeep(state.creatures),
-    evolutions: cloneDeep(state.evolutions),
-    skills: cloneDeep(state.skills),
-    equipment: cloneDeep(state.equipment),
-    titles: cloneDeep(state.titles),
-    specimenRecords: cloneDeep(state.specimenRecords),
-    nodePositions: cloneDeep(state.nodePositions),
-    selectedSpecies: state.selectedSpecies
-  });
+  const snapshot = captureUndoSnapshot(label);
+  if (top && top.label === label) {
+    const previousData = Object.assign({}, top), nextData = Object.assign({}, snapshot);
+    delete previousData.label; delete nextData.label;
+    if (JSON.stringify(previousData) === JSON.stringify(nextData)) return;
+  }
+  state.undoStack.push(snapshot);
   if (state.undoStack.length > 100) state.undoStack.shift();
   if (state.redoStack.length) showToast("New edit — redo history discarded.", "warn");
   state.redoStack = [];
@@ -4440,24 +4443,66 @@ function scheduleRender() {
   requestAnimationFrame(() => { rafPending = false; renderAll(); });
 }
 
-function snapshotCurrent() {
-  return {
-    label: "current",
-    creatures: JSON.parse(JSON.stringify(state.creatures)),
-    evolutions: JSON.parse(JSON.stringify(state.evolutions)),
-    skills: JSON.parse(JSON.stringify(state.skills)),
-    equipment: JSON.parse(JSON.stringify(state.equipment)),
-    titles: JSON.parse(JSON.stringify(state.titles)),
-    specimenRecords: JSON.parse(JSON.stringify(state.specimenRecords)),
-    nodePositions: JSON.parse(JSON.stringify(state.nodePositions)),
-    selectedSpecies: state.selectedSpecies
-  };
-}
+function snapshotCurrent() { return captureUndoSnapshot("current"); }
 function restoreSnapshot(s) {
-  state.creatures = s.creatures; state.evolutions = s.evolutions; state.skills = s.skills; state.equipment = s.equipment;
-  if (Array.isArray(s.titles)) state.titles = s.titles;
-  if (Array.isArray(s.specimenRecords)) state.specimenRecords = s.specimenRecords;
-  state.nodePositions = s.nodePositions; state.skillMapPositions = s.skillMapPositions || state.skillMapPositions; state.skillMapCamera = s.skillMapCamera || state.skillMapCamera; state.selectedSpecies = s.selectedSpecies;
+  if (Array.isArray(s.creatures)) state.creatures = cloneDeep(s.creatures);
+  if (Array.isArray(s.evolutions)) state.evolutions = cloneDeep(s.evolutions);
+  if (Array.isArray(s.skills)) state.skills = cloneDeep(s.skills);
+  if (Array.isArray(s.equipment)) state.equipment = cloneDeep(s.equipment);
+  if (Array.isArray(s.titles)) state.titles = cloneDeep(s.titles);
+  if (Array.isArray(s.specimenRecords)) state.specimenRecords = cloneDeep(s.specimenRecords);
+  if (Array.isArray(s.regions)) state.regions = cloneDeep(s.regions);
+  if (s.trainingDefs && typeof s.trainingDefs === "object") state.trainingDefs = cloneDeep(s.trainingDefs);
+  if (s.nodePositions && typeof s.nodePositions === "object") state.nodePositions = cloneDeep(s.nodePositions);
+  if (s.skillMapPositions && typeof s.skillMapPositions === "object") state.skillMapPositions = cloneDeep(s.skillMapPositions);
+  if (s.skillMapCamera) state.skillMapCamera = cloneDeep(s.skillMapCamera);
+  if (Object.prototype.hasOwnProperty.call(s, "skillMapSelectedId")) state.skillMapSelectedId = s.skillMapSelectedId;
+  if (Object.prototype.hasOwnProperty.call(s, "selectedSpecies")) state.selectedSpecies = s.selectedSpecies;
+  if (Object.prototype.hasOwnProperty.call(s, "selectedSkillId")) state.selectedSkillId = s.selectedSkillId;
+  if (Object.prototype.hasOwnProperty.call(s, "selectedEquipId")) state.selectedEquipId = s.selectedEquipId;
+  if (Array.isArray(s.collapsedRoots)) state.collapsedRoots = cloneDeep(s.collapsedRoots);
+  if (typeof s.showAllCodex === "boolean") state.showAllCodex = s.showAllCodex;
+  if (Array.isArray(s.pinned)) state.pinned = cloneDeep(s.pinned);
+  if (Array.isArray(s.recent)) state.recent = cloneDeep(s.recent);
+  if (Array.isArray(s.history)) state.history = cloneDeep(s.history);
+  if (s.lang) state.lang = s.lang;
+  if (s.season) state.season = s.season;
+  if (Array.isArray(s.cameraPresets)) state.cameraPresets = cloneDeep(s.cameraPresets);
+  if (Array.isArray(s.goldenSet)) state.goldenSet = cloneDeep(s.goldenSet);
+  if (Array.isArray(s.trainingJournal)) state.trainingJournal = cloneDeep(s.trainingJournal);
+  if (Array.isArray(s.savedTeams)) state.savedTeams = cloneDeep(s.savedTeams);
+  if (s.creatureVersions && typeof s.creatureVersions === "object") state.creatureVersions = cloneDeep(s.creatureVersions);
+  if (s.dpoRejectedEdits && typeof s.dpoRejectedEdits === "object") state.dpoRejectedEdits = cloneDeep(s.dpoRejectedEdits);
+  if (s.specimens && typeof s.specimens === "object") state.specimens = cloneDeep(s.specimens);
+  if (s.workspaceExtras && typeof s.workspaceExtras === "object") state.workspaceExtras = cloneDeep(s.workspaceExtras);
+  if (s.promptAspectSettings) state.promptAspectSettings = normalizePromptAspectSettings(s.promptAspectSettings);
+  if (Array.isArray(s.promptContextProfiles)) state.promptContextProfiles = normalizePromptContextProfiles(s.promptContextProfiles);
+  if (s.promptSpeciesOverrides) state.promptSpeciesOverrides = cloneDeep(s.promptSpeciesOverrides);
+  if (Array.isArray(s.promptContextHistory)) state.promptContextHistory = cloneDeep(s.promptContextHistory).slice(0, 100);
+  if (s.promptSourcePriority) state.promptSourcePriority = normalizePromptSourcePriority(s.promptSourcePriority);
+  if (s.promptProficiencyScope) state.promptProficiencyScope = s.promptProficiencyScope;
+  if (s.promptPanelScopes) state.promptPanelScopes = cloneDeep(s.promptPanelScopes);
+  if (Array.isArray(s.promptCustomAspects)) {
+    state.promptCustomAspects = [];
+    s.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key, aspect?.aliases || []); } catch (e) {} });
+  }
+  if (typeof s.edgeLabels === "boolean") state.edgeLabels = s.edgeLabels;
+  if (typeof s.nodePowerSize === "boolean") state.nodePowerSize = s.nodePowerSize;
+  if (typeof s.densityHeat === "boolean") state.densityHeat = s.densityHeat;
+  if (typeof s.layoutLock === "boolean") state.layoutLock = s.layoutLock;
+  if (s.ui) {
+    if (s.ui.viewMode) state.viewMode = s.ui.viewMode;
+    if (typeof s.ui.zoom === "number") state.zoom = s.ui.zoom;
+    if (s.ui.pan) state.pan = cloneDeep(s.ui.pan);
+    if (typeof s.ui.showPortraits === "boolean") state.showPortraits = s.ui.showPortraits;
+    if (typeof s.ui.playerPreview === "boolean") state.playerPreview = s.ui.playerPreview;
+    if (s.ui.theme) state.theme = s.ui.theme;
+    if (typeof s.ui.envOverlay === "boolean") state.envOverlay = s.ui.envOverlay;
+    if (s.ui.filters) Object.assign(state, s.ui.filters);
+  }
+  if (window.ASCEND_I18N) window.ASCEND_I18N.setLang(state.lang || "en");
+  applyTheme(state.theme);
+  setImportBaseline();
   saveStateLocal(); renderAll();
 }
 function undoAction() {

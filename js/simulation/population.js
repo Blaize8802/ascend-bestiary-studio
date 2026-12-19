@@ -108,7 +108,7 @@
       const limits = world.settings && world.settings.population_limits || {};
       const living = world.organisms.filter(item => item.lifecycle && item.lifecycle.state === "alive");
       const speciesLiving = living.filter(item => item.species_key === roster.species_key).length;
-      const worldCapacity = Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
+      const worldCapacity = limits.cap_mode === "soft" ? requested : Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
       const softSpeciesCap = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft");
       const speciesCapacity = limits.species_caps_enabled === false || softSpeciesCap ? requested : Math.max(0, Number(roster.max_population) - speciesLiving);
       const spawnCount = Math.min(requested, worldCapacity, speciesCapacity);
@@ -165,7 +165,8 @@
     const catalog = catalogMap(speciesCatalog);
     const limits = world.settings && world.settings.population_limits || {};
     const living = (world.organisms || []).filter(item => item.lifecycle && item.lifecycle.state === "alive");
-    let worldRemaining = Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
+    const softWorldCap = limits.cap_mode === "soft";
+    let worldRemaining = softWorldCap ? Number.MAX_SAFE_INTEGER : Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
     const details = [];
     world.species_roster.forEach(roster => {
       if (!roster.enabled || roster.initial_population_seeded) return;

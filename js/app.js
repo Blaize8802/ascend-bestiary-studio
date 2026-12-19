@@ -4342,7 +4342,7 @@ function initEvents() {
 
   loader.$("portraitUploadInput").addEventListener("change", e => {
     const f = e.target.files[0], sp = e.target.dataset.targetSpecies; if (!f || !sp) return;
-    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { downscaleImage(r.result, small => { c.images = c.images || []; c.images.push(small); pushUndoSnapshot("Add Image"); saveStateLocal(); renderAll(); showToast("Image added (downscaled to 256px).", "success"); }); } }; r.readAsDataURL(f); e.target.value = "";
+    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { downscaleImage(r.result, small => { pushUndoSnapshot("Add Image"); c.images = c.images || []; c.images.push(small); saveStateLocal(); renderAll(); showToast("Image added (downscaled to 256px).", "success"); }); } }; r.readAsDataURL(f); e.target.value = "";
   });
 }
 

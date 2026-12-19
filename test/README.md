@@ -34,7 +34,7 @@ Tests seeded terrain determinism, seed variation, bounded tile data, all world p
 manual edit overlays surviving regeneration, atomic edit validation, clamped edits, bounds,
 terrain validation, and generation limits. Run with `node test/world-generation.test.js`; included in `npm test`.
 
-## simulation-runtime.test.js — 5 checks (pure organism runtime)
+## simulation-runtime.test.js — 6 checks (pure organism runtime)
 
 Tests pause/force behavior, deterministic age and needs progression, need clamping, dead-organism freezing, starvation/dehydration damage, deterministic death-event IDs, per-tick renewable resource regrowth, and invalid tick/rate rejection. Run with `node test/simulation-runtime.test.js`; included in `npm test`.
 

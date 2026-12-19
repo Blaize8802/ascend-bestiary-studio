@@ -36,14 +36,21 @@ behavior they describe). Per-area docs: [data/README.md](data/README.md) (schema
 dictionary), [js/README.md](js/README.md) (code tour), [test/README.md](test/README.md)
 (testing), [tools/README.md](tools/README.md) (build tooling).
 
-## Run it
+## Install & test
 
-No build step needed to use the app:
+To run the current development version locally, follow the **[installation and testing guide](docs/install-and-test.md)**. It covers prerequisites, checking out the testing branch, installing dependencies, building the generated assets, launching both apps, and running the automated checks.
+
+Quick start (Node.js 22 and Git required):
 
 ```bash
-# open index.html directly in a browser (double-click works), or serve it:
-npx serve .
+git clone --branch fix/species-proficiency-validation --single-branch https://github.com/Blaize8802/ascend-bestiary-studio.git
+cd ascend-bestiary-studio
+npm ci
+npm run build
+npx --yes serve .
 ```
+
+Then open `http://localhost:3000/` for Bestiary Studio or `http://localhost:3000/simulator.html` for the standalone World Simulator.
 
 ## Project layout
 

@@ -6,7 +6,7 @@
 
 A single-page studio for designing a Digimon World: Next Order-style bestiary: an evolution web,
 codex book, skills compendium, equipment armory, an evolution simulator, data-health linting,
-and live LLM prompt templates — all driven by plain JSON data files. The project is also being
+and live LLM prompt templates — all driven by plain JSON data files. The separate world-simulator engine now has deterministic terrain, population seeding, and initial needs/aging/lifecycle ticking. The project is also being
 extended into a separate 2.5D fantasy ecosystem simulator; see the [conversion blueprint](docs/simulator-conversion.md).
 
 **Workflow status:**

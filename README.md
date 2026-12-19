@@ -13,7 +13,7 @@ extended into a separate 2.5D fantasy ecosystem simulator; see the [conversion b
 
 | Workflow | Runs | What it checks |
 |---|---|---|
-| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 77 rules tests, 233-check smoke test, 142-check UX crawl (crawl skipped for docs-only changes) |
+| [CI](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/ci.yml) | every push & PR | build determinism (generated-file drift), JS syntax, 77 rules tests, 234-check smoke test, 142-check UX crawl (crawl skipped for docs-only changes) |
 | [Data integrity](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/integrity.yml) | nightly 05:00 UTC + manual | rebuilds the dataset and prints the data-coverage snapshot |
 | [Pages deploy](https://github.com/Blaize8802/ascend-bestiary-studio/actions/workflows/deploy-pages.yml) | push to `main` + manual | deploys the site to GitHub Pages |
 

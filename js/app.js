@@ -3610,7 +3610,7 @@ function openEditCreatureModal(c) {
       c.discovery_status = loader.$("ecDisc").value; c.tags = loader.$("ecTags").value.split(",").map(s=>s.trim()).filter(Boolean);
       c.habitat = loader.$("ecHabitat").value.trim(); c.diet = loader.$("ecDiet").value.trim();
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
-      c.combat_style = loader.$("ecCombat").value.trim(); c.species_titles = loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean); c.defense_stats = defs;
+      c.combat_style = loader.$("ecCombat").value.trim(); c.species_titles = loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean); c.defense_stats = Object.assign({}, c.defense_stats || {}, defs);
       c.proficiency_grants = proficiencyGrants;
       c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim(); c.portrait_image_prompt = loader.$("ecPortraitImagePrompt").value.trim(); c.detailed_image_prompt = loader.$("ecDetailedImagePrompt").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
@@ -7761,7 +7761,8 @@ function tinderNormalize(c) {
   if (typeof c.appearance !== "string") c.appearance = "";
   const prior = getCreature(c.species);
   c.prime_example = prior ? isPrimeExample(prior) : false;
-  c.images = []; c.variants = [];
+  if (!Array.isArray(c.images)) c.images = prior && Array.isArray(prior.images) ? cloneDeep(prior.images) : [];
+  if (!Array.isArray(c.variants)) c.variants = prior && Array.isArray(prior.variants) ? cloneDeep(prior.variants) : [];
   const _tprov = tinderSettings();
   c.stat_provenance = `${_tprov.provider === "web" ? "webai-tinder" : "ollama-tinder"} (${(_tprov.provider === "web" ? _tprov.webModel : _tprov.model) || "unknown"})`;
   return c;

@@ -59,6 +59,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const $ = (id) => d.querySelector("#" + String(id).replace(/^#/, ""));
   if (!$("viewWeb")) return fail("app did not boot (no #viewWeb)");
   ok("app booted");
+  if (w.ASCEND_SIMULATION && typeof w.ASCEND_SIMULATION.createWorld === "function") ok("simulation core loaded");
+  else fail("simulation core did not load");
 
   const nodeCount = d.querySelectorAll("#nodesLayer .web-node").length;
   const expectedNodes = w.ASCEND_DATA.creatures.length;

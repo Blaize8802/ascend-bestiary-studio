@@ -51,6 +51,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
 | `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
 | `js/simulation/world.js` | Pure deterministic 2.5D terrain generator (`ASCEND_SIM_WORLD`): seeded biome/elevation/climate/resource tiles, manual edit overlays, regeneration, terrain validation; CommonJS for tests | Yes |
+| `js/simulation/population.js` | Pure population seeder (`ASCEND_SIM_POPULATION`): deterministic habitat-aware initial spawning, one-time seeding, event records, population summaries; CommonJS for tests | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |

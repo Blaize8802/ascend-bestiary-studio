@@ -64,7 +64,8 @@
     if (Array.isArray(selected) && selected.length) {
       explicitTiles = selected.map(item => {
         const x = Number(item.x), y = Number(item.y);
-        return tiles.find(tile => tile.x === x && tile.y === y);
+        const tile = tiles.find(item => item.x === x && item.y === y);
+        return tile && tileAccessible(species, tile) ? tile : null;
       }).filter(Boolean);
     }
     const pool = explicitTiles.length ? explicitTiles : ordered;

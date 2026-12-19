@@ -377,7 +377,7 @@
       const policy = limits.god_mode_override || "warn";
       const soft = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft" && violations.every(v => v === "species"));
       if (!soft && !overrideRequested) {
-        throw new Error("Population limit reached (" + violations.join(", ") + ") for " + species.species + ".");
+        throw new Error("Species population limit reached (" + violations.join(", ") + ") for " + species.species + ".");
       }
       if (overrideRequested && policy === "deny") throw new Error("God-mode population overrides are disabled by world settings.");
       if (Array.isArray(world.events) && (overrideRequested || soft || policy === "warn")) world.events.push({

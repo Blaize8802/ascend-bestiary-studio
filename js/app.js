@@ -386,6 +386,9 @@ try {
       setTimeout(() => showToast("Saved dataset failed validation — showing bundled seed data instead.", "error"), 1200);
     }
     if (Array.isArray(p.evolutions)) state.evolutions = p.evolutions;
+    if (Array.isArray(p.regions)) state.regions = p.regions;
+    if (p.trainingDefs && typeof p.trainingDefs === "object") state.trainingDefs = p.trainingDefs;
+    if (p.dpoRejectedEdits && typeof p.dpoRejectedEdits === "object") state.dpoRejectedEdits = p.dpoRejectedEdits;
     if (Array.isArray(p.skills) && p.skills.length) state.skills = p.skills;
     if (Array.isArray(p.equipment) && p.equipment.length) state.equipment = p.equipment;
     if (p.nodePositions) state.nodePositions = p.nodePositions;
@@ -4924,6 +4927,15 @@ function schemaIssueCounts(plan) {
   });
   return out;
 }
+function mergeImportedObject(existing, incoming) {
+  if (incoming === null || incoming === undefined || typeof incoming !== "object" || Array.isArray(incoming)) return cloneDeep(incoming);
+  const out = existing && typeof existing === "object" && !Array.isArray(existing) ? cloneDeep(existing) : {};
+  Object.entries(incoming).forEach(([key, value]) => {
+    if (value && typeof value === "object" && !Array.isArray(value)) out[key] = mergeImportedObject(out[key], value);
+    else out[key] = cloneDeep(value);
+  });
+  return out;
+}
 function openImportDiffModal(d) {
   const det = detectImportPlan(d);
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
@@ -4956,7 +4968,14 @@ function openImportDiffModal(d) {
   }).join("");
   const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-amber-300 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-1.5">Unrecognized top-level keys will be ignored: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
   openModal("Import Preview", `
-    <p class="text-xs text-slate-400">Nothing is applied until you confirm. A safety backup of the current dataset is stored before applying — you can restore it from Import / Export. You can also undo afterwards.</p>
+    <p class="text-xs text-slate-400">Preview is read-only. A full safety backup is stored before applying. Merge is the safe default: matching records update only supplied fields; missing fields and unrelated records are preserved.</p>
+    <label class="block text-xs text-slate-300">Import behavior
+      <select id="importMode" class="ml-2 px-2 py-1 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100">
+        <option value="merge" selected>Merge / update matching records (recommended)</option>
+        <option value="add">Add new records only</option>
+        <option value="replace">Replace imported collections entirely</option>
+      </select>
+    </label>
     ${unknownNote}
     <div class="space-y-2">${sections}</div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 font-semibold text-xs">Apply Import</button></div>
@@ -4969,7 +4988,26 @@ function openImportDiffModal(d) {
   loader.$("btnApplyImport").addEventListener("click", () => {
     storePreImportBackup();
     pushUndoSnapshot("Import");
-    Object.entries(det.plan).forEach(([k, v]) => { state[k] = v; });
+    const mode = loader.$("importMode")?.value || "merge";
+    Object.entries(det.plan).forEach(([k, incoming]) => {
+      if (!Array.isArray(incoming)) {
+        state[k] = mode === "merge" ? mergeImportedObject(state[k] || {}, incoming) : cloneDeep(incoming);
+        return;
+      }
+      if (mode === "replace") { state[k] = cloneDeep(incoming); return; }
+      const keyFn = keyFns[k];
+      const current = Array.isArray(state[k]) ? state[k] : [];
+      if (mode === "add") {
+        const seen = new Set(current.map(keyFn));
+        state[k] = current.concat(incoming.filter(item => !seen.has(keyFn(item))).map(item => cloneDeep(item)));
+        return;
+      }
+      const incomingByKey = new Map(incoming.map(item => [keyFn(item), item]));
+      const existingKeys = new Set(current.map(keyFn));
+      const merged = current.map(item => incomingByKey.has(keyFn(item)) ? mergeImportedObject(item, incomingByKey.get(keyFn(item))) : item);
+      incoming.forEach(item => { if (!existingKeys.has(keyFn(item))) merged.push(cloneDeep(item)); });
+      state[k] = merged;
+    });
     if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
     setImportBaseline();
     saveStateLocal(); closeModal(); renderAll();
@@ -9128,6 +9166,46 @@ function bootIdbRestore() {
     if (Array.isArray(payload.historyRing)) state.historyRing = payload.historyRing;
     state.creatures = payload.creatures;
     if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
+    if (Array.isArray(payload.regions)) state.regions = payload.regions;
+    if (payload.trainingDefs && typeof payload.trainingDefs === "object") state.trainingDefs = payload.trainingDefs;
+    if (payload.dpoRejectedEdits && typeof payload.dpoRejectedEdits === "object") state.dpoRejectedEdits = payload.dpoRejectedEdits;
+    if (payload.skillMapPositions) state.skillMapPositions = payload.skillMapPositions;
+    if (payload.skillMapCamera) state.skillMapCamera = payload.skillMapCamera;
+    if (payload.skillMapSelectedId) state.skillMapSelectedId = payload.skillMapSelectedId;
+    if (Array.isArray(payload.pinned)) state.pinned = payload.pinned;
+    if (Array.isArray(payload.recent)) state.recent = payload.recent;
+    if (payload.history) state.history = payload.history;
+    if (payload.lang) state.lang = payload.lang;
+    if (payload.season) state.season = payload.season;
+    if (Array.isArray(payload.cameraPresets)) state.cameraPresets = payload.cameraPresets;
+    if (Array.isArray(payload.goldenSet)) state.goldenSet = payload.goldenSet;
+    if (Array.isArray(payload.trainingJournal)) state.trainingJournal = payload.trainingJournal;
+    if (Array.isArray(payload.savedTeams)) state.savedTeams = payload.savedTeams;
+    if (payload.creatureVersions) state.creatureVersions = payload.creatureVersions;
+    if (payload.specimens) state.specimens = payload.specimens;
+    if (payload.promptAspectSettings) state.promptAspectSettings = normalizePromptAspectSettings(payload.promptAspectSettings);
+    if (payload.promptContextProfiles) state.promptContextProfiles = normalizePromptContextProfiles(payload.promptContextProfiles);
+    if (payload.promptSpeciesOverrides) state.promptSpeciesOverrides = payload.promptSpeciesOverrides;
+    if (Array.isArray(payload.promptContextHistory)) state.promptContextHistory = payload.promptContextHistory.slice(0,100);
+    if (payload.promptSourcePriority) state.promptSourcePriority = normalizePromptSourcePriority(payload.promptSourcePriority);
+    if (payload.promptProficiencyScope) state.promptProficiencyScope = payload.promptProficiencyScope;
+    if (payload.promptPanelScopes) state.promptPanelScopes = payload.promptPanelScopes;
+    if (Array.isArray(payload.promptCustomAspects)) payload.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key, aspect?.aliases || []); } catch (err) {} });
+    if (typeof payload.edgeLabels === "boolean") state.edgeLabels = payload.edgeLabels;
+    if (typeof payload.nodePowerSize === "boolean") state.nodePowerSize = payload.nodePowerSize;
+    if (typeof payload.densityHeat === "boolean") state.densityHeat = payload.densityHeat;
+    if (typeof payload.layoutLock === "boolean") state.layoutLock = payload.layoutLock;
+    if (payload.ui) {
+      if (payload.ui.viewMode) state.viewMode = payload.ui.viewMode;
+      if (typeof payload.ui.zoom === "number") state.zoom = payload.ui.zoom;
+      if (payload.ui.pan) state.pan = payload.ui.pan;
+      if (typeof payload.ui.showPortraits === "boolean") state.showPortraits = payload.ui.showPortraits;
+      if (typeof payload.ui.playerPreview === "boolean") state.playerPreview = payload.ui.playerPreview;
+      if (payload.ui.theme) state.theme = payload.ui.theme;
+      if (typeof payload.ui.envOverlay === "boolean") state.envOverlay = payload.ui.envOverlay;
+      if (payload.ui.filters) Object.assign(state, payload.ui.filters);
+    }
+    if (payload.undoTop && Array.isArray(payload.undoTop.creatures)) { state.undoStack = [payload.undoTop]; state.redoStack = []; }
     if (Array.isArray(payload.skills)) state.skills = payload.skills;
     if (Array.isArray(payload.equipment)) state.equipment = payload.equipment;
     if (Array.isArray(payload.titles)) state.titles = payload.titles;

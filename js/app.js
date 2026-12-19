@@ -4945,9 +4945,20 @@ function openImportDiffModal(d) {
   const keyFns = { creatures: c => c.id || c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id, regions: r => r.region_id || r.id || r.name };
   const schemaIssues = schemaIssueCounts(det.plan);
   const changedByKind = {};
+  const potentialLoss = { records: 0, fields: 0, images: 0 };
   const sections = Object.entries(det.plan).map(([k, v]) => {
     if (k === "trainingDefs") return `<div class="bg-[#0d111a] border border-[#273046] rounded-lg p-2.5 text-xs"><div class="font-semibold text-slate-100">trainingDefs</div><div class="text-[11px] text-slate-400 mt-1">Replaces tag / condition / mechanic definitions.</div></div>`;
     const s = diffArraySummary(state[k], v, keyFns[k]);
+    potentialLoss.records += s.removed.length;
+    if (k === "creatures") {
+      const current = Array.isArray(state.creatures) ? state.creatures : [];
+      v.forEach(record => {
+        const old = current.find(item => keyFns.creatures(item) === keyFns.creatures(record));
+        if (!old) return;
+        potentialLoss.fields += flatDiffObj(old, record).filter(change => change.new === undefined).length;
+        if (Array.isArray(old.images) && old.images.length && (!Array.isArray(record.images) || !record.images.length)) potentialLoss.images++;
+      });
+    }
     changedByKind[k] = s.changed;
     const issues = k !== "trainingDefs" && k !== "equipment"
       ? validateDataset(k === "creatures" ? v : state.creatures, k === "evolutions" ? v : state.evolutions, k === "skills" ? v : state.skills, state.equipment, state.trainingDefs, k === "titles" ? v : state.titles, k === "specimenRecords" ? v : state.specimenRecords).filter(i => i.sev === "error")
@@ -4967,6 +4978,9 @@ function openImportDiffModal(d) {
     </div>`;
   }).join("");
   const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-amber-300 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-1.5">Unrecognized top-level keys will be ignored: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
+  const lossNote = potentialLoss.records || potentialLoss.fields || potentialLoss.images
+    ? `<div class="text-[11px] text-amber-200 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-2"><b>Potential Data Loss (Replace mode only)</b><div class="mt-1">${potentialLoss.records} existing records absent from this import · ${potentialLoss.fields} omitted fields in matching creatures · ${potentialLoss.images} creatures with images omitted or cleared.</div><div class="text-amber-100/70 mt-1">Merge mode preserves omitted fields and unrelated records. Replace mode intentionally applies these removals.</div></div>`
+    : "";
   openModal("Import Preview", `
     <p class="text-xs text-slate-400">Preview is read-only. A full safety backup is stored before applying. Merge is the safe default: matching records update only supplied fields; missing fields and unrelated records are preserved.</p>
     <label class="block text-xs text-slate-300">Import behavior
@@ -4977,6 +4991,7 @@ function openImportDiffModal(d) {
       </select>
     </label>
     ${unknownNote}
+    ${lossNote}
     <div class="space-y-2">${sections}</div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 font-semibold text-xs">Apply Import</button></div>
   `);

@@ -134,3 +134,7 @@ with `escapeHtml()` on all interpolated data; re-renders go through `renderAll()
 
 *Maintaining this doc: update the area list and conventions when architecture changes; keep
 function names accurate (grep to verify). Changelog: 2025 — created.*
+
+## simulation/population.js — deterministic population seeding (window.ASCEND_SIM_POPULATION / CommonJS)
+
+Seeds each enabled roster entry once from the live Bestiary catalogue. Uses explicit biome/terrain habitat overrides when supplied, deterministically orders candidate tiles from the world seed and species key, places individuals at tile elevation, applies configured stat variation, and records a seeding event. If no requested habitat tile exists, it falls back to available map tiles and reports that fallback. Exposes populationSummary() for living/dead totals by species. This is a headless engine; no roster UI is implied.

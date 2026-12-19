@@ -13,6 +13,36 @@
     "highlands": { temperature: 7, moisture: 0.02, fertility: -0.04, style: "highlands" }
   });
   const EDITABLE_FIELDS = new Set(["elevation", "biome", "terrain", "moisture", "temperature_c", "fertility", "water", "resource_nodes"]);
+  const PRESET_STYLES = new Set(["forest", "volcanic", "swamp", "desert", "highlands"]);
+  function normalizePreset(definition) {
+    if (!definition || typeof definition !== "object") throw new TypeError("A preset definition is required.");
+    const style = String(definition.style || "forest");
+    if (!PRESET_STYLES.has(style)) throw new TypeError("Unsupported world preset style: " + style);
+    const number = (key, fallback, min, max) => {
+      const value = Number(definition[key] == null ? fallback : definition[key]);
+      if (!Number.isFinite(value) || value < min || value > max) throw new RangeError("Preset " + key + " must be between " + min + " and " + max + ".");
+      return value;
+    };
+    return { temperature: number("temperature", 15, -50, 60), moisture: number("moisture", 0, -1, 1), fertility: number("fertility", 0, -1, 1), style };
+  }
+  function createPresetLibrary() { return { built_in: clone(PRESETS), custom: {} }; }
+  function savePreset(library, id, definition) {
+    if (!library || typeof library !== "object") throw new TypeError("A preset library is required.");
+    const key = String(id || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+    if (!key || key.length > 48 || Object.prototype.hasOwnProperty.call(PRESETS, key)) throw new Error("Choose a unique custom preset ID (built-in IDs are reserved).");
+    const normalized = normalizePreset(definition);
+    library.custom = library.custom || {};
+    library.custom[key] = Object.assign({ name: String(definition.name || key).trim().slice(0, 64) }, normalized);
+    return key;
+  }
+  function deletePreset(library, id) {
+    if (!library || !library.custom || !Object.prototype.hasOwnProperty.call(library.custom, id)) return false;
+    delete library.custom[id]; return true;
+  }
+  function getPreset(id, library) {
+    if (library && library.custom && library.custom[id]) return normalizePreset(library.custom[id]);
+    return PRESETS[id] ? clone(PRESETS[id]) : clone(PRESETS["temperate-forest"]);
+  }
 
   function clone(value) { return value == null ? value : JSON.parse(JSON.stringify(value)); }
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
@@ -69,7 +99,7 @@
     const width = world.map.width, height = world.map.height;
     if (width < 1 || height < 1 || width * height > 262144) throw new RangeError("World dimensions exceed terrain generation limits.");
     const presetId = String(options.preset_id || world.generation?.preset_id || "temperate-forest");
-    const preset = PRESETS[presetId] || PRESETS["temperate-forest"];
+    const preset = options.preset_definition ? normalizePreset(options.preset_definition) : getPreset(presetId, options.preset_library);
     const seed = options.seed == null ? (world.generation?.seed ?? world.seed ?? 1) : options.seed;
     const minElevation = Number.isFinite(world.map.elevation_min) ? world.map.elevation_min : 0;
     const maxElevation = Number.isFinite(world.map.elevation_max) ? world.map.elevation_max : 8;
@@ -174,5 +204,5 @@
     return { valid: errors.length === 0, errors };
   }
 
-  return Object.freeze({ PRESETS: clone(PRESETS), generateTerrain, regenerateTerrain, applyTerrainEdit, validateTerrain });
+  return Object.freeze({ PRESETS: clone(PRESETS), createPresetLibrary, savePreset, deletePreset, getPreset, generateTerrain, regenerateTerrain, applyTerrainEdit, validateTerrain });
 });

@@ -271,8 +271,10 @@ test("population caps support soft species limits and explicit god-mode override
   SIM.addSpeciesToWorld(godWorld, species, { max_population: 1 });
   godWorld.settings.population_limits.world_max_population = 1;
   SIM.spawnOrganism(godWorld, species);
-  assert.throws(() => SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true }), /not found|population/i);
+  godWorld.settings.population_limits.god_mode_override = "deny";
+  assert.throws(() => SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true }), /overrides are disabled/);
   godWorld.settings.population_limits.world_max_population = 2;
+  godWorld.settings.population_limits.god_mode_override = "warn";
   SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true });
   assert(godWorld.events.some(event => event.type === "population_cap_override"));
   godWorld.settings.population_limits.god_mode_override = "deny";

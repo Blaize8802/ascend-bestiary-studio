@@ -44,8 +44,8 @@
     const tiles = Array.isArray(world.map.tiles) ? world.map.tiles : [];
     if (!tiles.length) throw new Error("Generate world terrain before seeding initial populations.");
     const preferredSource = Array.isArray(roster.preferred_biomes) && roster.preferred_biomes.length ? roster.preferred_biomes : (roster.habitat_overrides || []);
-    const preferred = preferredSource.map(v => String(v).toLowerCase());
-    const tolerated = (roster.tolerated_biomes || []).map(v => String(v).toLowerCase());
+    const preferred = (roster.placement_mode === "anywhere" ? [] : preferredSource.map(v => String(v).toLowerCase()));
+    const tolerated = (roster.placement_mode === "anywhere" ? [] : (roster.tolerated_biomes || []).map(v => String(v).toLowerCase()));
     const matches = (tile, set) => set.includes(String(tile.biome).toLowerCase()) || set.includes(String(tile.terrain).toLowerCase());
     const accessibleTiles = tiles.filter(tile => tileAccessible(species, tile));
     const preferredTiles = preferred.length ? accessibleTiles.filter(tile => matches(tile, preferred)) : [];
@@ -68,12 +68,14 @@
       }).filter(Boolean);
     }
     const pool = explicitTiles.length ? explicitTiles : ordered;
-    const mismatchCount = pool.filter(tile => rank(tile) === 2).length;
+    const hasHabitatPreference = preferred.length > 0 || tolerated.length > 0;
+    const mismatchCount = hasHabitatPreference ? pool.filter(tile => rank(tile) === 2).length : 0;
     return {
       tiles: pool,
       preferred_count: preferredTiles.length,
       tolerated_count: toleratedTiles.length,
       used_explicit_placement: explicitTiles.length > 0,
+      explicit_fallback: selected.length > 0 && explicitTiles.length === 0,
       accessibility_blocked: accessibleTiles.length === 0,
       accessible_tile_count: accessibleTiles.length,
       fallback: preferred.length > 0 && preferredTiles.length === 0,
@@ -209,6 +211,7 @@
         type: "initial_population_seeded", tick: Math.max(0, Number(world.tick) || 0),
         species_key: roster.species_key, organism_ids: placed,
         requested_population: requested, mismatched_habitat_placements: mismatched,
+        explicit_placement_fallback: candidates.explicit_fallback,
         spawn_pattern: roster.spawn_pattern || "scattered"
       });
     });
@@ -250,6 +253,7 @@
         preferred_tiles: available.preferred_count,
         tolerated_tiles: available.tolerated_count,
         habitat_fallback: available.fallback,
+        explicit_fallback: available.explicit_fallback,
         placement_mode: roster.placement_mode || "habitat_random",
         spawn_pattern: roster.spawn_pattern || "scattered"
       });

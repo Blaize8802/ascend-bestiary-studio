@@ -229,4 +229,54 @@ test("god-mode removal preserves individual records and records removal history"
   assert.strictEqual(world.events[0].type, "species_organisms_removed");
 });
 
+
+test("previews deterministic population ranges and reports species/world cap shortfalls", () => {
+  const world = SIM.createWorld({ seed: "phase-three-range", width: 8, height: 8 });
+  world.map.tiles = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8), elevation: 0, biome: "forest", terrain: "soil" }));
+  SIM.addSpeciesToWorld(world, species, {
+    initial_population: 4, initial_population_min: 3, initial_population_max: 7,
+    initial_population_mode: "range", max_population: 20
+  });
+  world.settings.population_limits.world_max_population = 2;
+  const preview = POP.previewInitialPopulations(world, [species]);
+  assert(preview.requested >= 3 && preview.requested <= 7);
+  assert.strictEqual(preview.spawnable, 2);
+  assert.strictEqual(preview.unplaced, preview.requested - 2);
+  const seeded = POP.seedInitialPopulations(world, [species]);
+  assert.strictEqual(seeded.spawned, 2);
+  assert.strictEqual(seeded.unplaced, preview.unplaced);
+});
+
+test("initial population seeds sapient names and leaves feral organisms unnamed", () => {
+  const world = SIM.createWorld({ seed: 77, width: 8, height: 8 });
+  world.map.tiles = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8), elevation: 0, biome: "forest", terrain: "soil" }));
+  SIM.addSpeciesToWorld(world, species, { initial_population: 1, sapience: "sapient" });
+  const sapientReport = POP.seedInitialPopulations(world, [species]);
+  assert.strictEqual(sapientReport.spawned, 1);
+  assert(world.organisms[0].identity.name);
+  const feralWorld = SIM.createWorld({ seed: 78, width: 8, height: 8 });
+  feralWorld.map.tiles = world.map.tiles;
+  SIM.addSpeciesToWorld(feralWorld, species, { initial_population: 1, sapience: "feral" });
+  POP.seedInitialPopulations(feralWorld, [species]);
+  assert.strictEqual(feralWorld.organisms[0].identity.name, null);
+});
+
+test("population caps support soft species limits and explicit god-mode overrides", () => {
+  const softWorld = SIM.createWorld();
+  SIM.addSpeciesToWorld(softWorld, species, { max_population: 1, cap_enforcement: "soft" });
+  SIM.spawnOrganism(softWorld, species);
+  SIM.spawnOrganism(softWorld, species);
+  assert.strictEqual(softWorld.organisms.length, 2);
+  const godWorld = SIM.createWorld();
+  SIM.addSpeciesToWorld(godWorld, species, { max_population: 1 });
+  godWorld.settings.population_limits.world_max_population = 1;
+  SIM.spawnOrganism(godWorld, species);
+  assert.throws(() => SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true }), /not found|population/i);
+  godWorld.settings.population_limits.world_max_population = 2;
+  SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true });
+  assert(godWorld.events.some(event => event.type === "population_cap_override"));
+  godWorld.settings.population_limits.god_mode_override = "deny";
+  assert.throws(() => SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true }), /overrides are disabled/);
+});
+
 if (!process.exitCode) console.log("Simulation core and population tests passed.");

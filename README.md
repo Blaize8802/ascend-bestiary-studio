@@ -189,3 +189,6 @@ checks without asking the data owner.
 ## World Simulator — ecosystem foundations
 
 The standalone 2.5D World Simulator now includes deterministic passive regrowth for renewable vegetation/herb resource nodes and validated tile-harvesting primitives. Resource growth is affected by tile fertility and moisture and cannot exceed each node's maximum stock. Organisms do not yet autonomously seek food or water; movement, rest recovery, reproduction, and behavioral AI remain on the simulator roadmap. See [the simulator conversion roadmap](docs/simulator-conversion.md) for implementation status and limits.
+
+
+The World Simulator also exposes explicit feeding, drinking, and resting actions. Feeding respects species diet and consumes available resource-node stock; drinking requires a water tile; resting recovers fatigue and available stamina. These actions are deterministic and event-logged, but are not yet selected or executed autonomously by organisms.

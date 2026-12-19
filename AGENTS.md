@@ -421,3 +421,8 @@ contract, window-fit shell). 2026-12-18 — added UI/UX design standards and the
 ## World Simulator ecology contract
 
 The simulator is a deterministic state machine. Renewable vegetation/herb resource nodes carry `renewable`, `max_quantity`, and `regeneration_per_day`; mineral nodes do not regenerate. Passive regrowth is invoked by explicit runtime ticks and is modulated by tile fertility/moisture. Use `js/simulation/ecology.js` for resource advancement and tile harvesting rather than mutating node quantities ad hoc. Harvest amounts must stay non-negative and never exceed node stock; regrowth must respect each node's cap. Keep organism behavior (choosing targets, movement, feeding/drinking/rest) separate until the action/sensory contract is implemented. Cover pure logic in `test/simulation-ecology.test.js` and runtime wiring in `test/simulation-runtime.test.js`.
+
+
+## World Simulator survival-action contract
+
+Use `js/simulation/survival.js` for explicit per-organism feed, drink, and rest actions. Feeding must check the individual's immutable species-template diet against a resource node food category before consuming stock through `ecology.js`. Drinking requires an actual water tile. Resting can reduce fatigue and restore only an existing stamina pool, capped at its maximum. Successful actions record a deterministic world event and individual history record. Do not silently auto-run these actions from the tick loop; autonomous action selection and movement require a separately tested behavior/sensory layer.

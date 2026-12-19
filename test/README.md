@@ -99,3 +99,8 @@ coverage, sigil determinism, storage pruning).
 ## simulation-ecology.test.js — 5 checks (pure resource ecology)
 
 Tests renewable resource metadata, climate-modulated regrowth and maximum stock, static mineral nodes, bounded harvesting, legacy-node defaults, deterministic replay, and invalid elapsed-time handling. Run with `node test/simulation-ecology.test.js`; included in `npm test`.
+
+
+## simulation-survival.test.js — 6 checks (explicit survival actions)
+
+Tests diet-compatible feeding and resource consumption, plant/animal diet restrictions, water-tile drinking, fatigue/stamina recovery, invalid/dead-organism handling, and unique deterministic action events. Run with `node test/simulation-survival.test.js`; included in `npm test`.

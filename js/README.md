@@ -1,6 +1,6 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/ecology.js` → `simulation/population.js` → `simulation/runtime.js` → `simulation/persistence.js` → `app.js` (the standalone `simulator.html` loads the simulation editor, then the Species Manager separately).
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/ecology.js` → `simulation/survival.js` → `simulation/population.js` → `simulation/runtime.js` → `simulation/persistence.js` → `app.js` (the standalone `simulator.html` loads the simulation editor, then the Species Manager separately).
 
 ## i18n.js — UI chrome strings
 
@@ -157,3 +157,8 @@ Standalone browser-based 2.5D world authoring surface linked from the Bestiary t
 ## simulation/ecology.js — deterministic world resource ecology (`window.ASCEND_SIM_ECOLOGY` / CommonJS)
 
 Advances renewable vegetation and herb nodes using per-tile fertility/moisture, with a per-node regeneration rate and hard maximum stock. Mineral nodes remain non-renewable. Legacy vegetation/herb nodes without explicit renewal metadata receive conservative defaults on first advancement. `consumeResourceAt()` validates positive amounts and tile bounds, harvests only the matching node, and never permits negative stock. The module is renderer-free and deterministic; runtime ticks invoke passive regrowth. Organisms do not yet autonomously seek or consume these resources.
+
+
+## simulation/survival.js — explicit individual survival actions (`window.ASCEND_SIM_SURVIVAL` / CommonJS)
+
+Provides deterministic `feedOrganism()`, `drinkOrganism()`, and `restOrganism()` actions. Feeding checks the individual's preserved species diet against the resource node's food category, then consumes stock through the ecology module and lowers hunger. Drinking requires a water tile and lowers thirst. Resting lowers fatigue and restores an existing stamina pool without exceeding its maximum. Successful actions append deterministic world events and individual history records. These are explicit action primitives; they do not yet select targets, move organisms, or run autonomously.

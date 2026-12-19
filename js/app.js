@@ -286,6 +286,7 @@ let state = {
   promptProficiencyScope: {},
   promptPanelScopes: {},
   promptCustomAspects: [],
+  workspaceExtras: {},
   specimens: {}, specimenRecords: [], titles: JSON.parse(JSON.stringify(window.ASCEND_DATA.titles || [])), edgeLabels: false, nodePowerSize: false, densityHeat: false, layoutLock: false, collapsedRoots: []
 };
 
@@ -386,6 +387,7 @@ try {
       setTimeout(() => showToast("Saved dataset failed validation — showing bundled seed data instead.", "error"), 1200);
     }
     if (Array.isArray(p.evolutions)) state.evolutions = p.evolutions;
+    if (p.workspaceExtras && typeof p.workspaceExtras === "object") state.workspaceExtras = p.workspaceExtras;
     if (Array.isArray(p.regions)) state.regions = p.regions;
     if (p.trainingDefs && typeof p.trainingDefs === "object") state.trainingDefs = p.trainingDefs;
     if (p.dpoRejectedEdits && typeof p.dpoRejectedEdits === "object") state.dpoRejectedEdits = p.dpoRejectedEdits;
@@ -444,7 +446,7 @@ function buildSavePayload() {
     pinned: state.pinned, recent: state.recent, history: state.history,
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
-    dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens, specimenRecords: state.specimenRecords, titles: state.titles,
+    dpoRejectedEdits: state.dpoRejectedEdits, specimens: state.specimens, specimenRecords: state.specimenRecords, titles: state.titles, workspaceExtras: state.workspaceExtras,
     promptAspectSettings: normalizePromptAspectSettings(state.promptAspectSettings),
     promptContextProfiles: normalizePromptContextProfiles(state.promptContextProfiles).filter(profile=>!profile.builtin),
     promptSpeciesOverrides: state.promptSpeciesOverrides,
@@ -4898,8 +4900,13 @@ function detectImportPlan(d) {
     d = cloneDeep(d);
     migrateDataset(d, { importing:true });
     const plan={};
-    ["creatures","evolutions","skills","equipment","titles","specimenRecords","regions"].forEach(k=>{if(Array.isArray(d[k]))plan[k]=d[k];});
-    if(d.trainingDefs)plan.trainingDefs=d.trainingDefs;
+    const arrayFields = ["creatures","evolutions","skills","equipment","titles","specimenRecords","regions","pinned","recent","cameraPresets","goldenSet","trainingJournal","savedTeams","promptContextHistory","promptCustomAspects","historyRing"];
+    arrayFields.forEach(k => { if (Array.isArray(d[k])) plan[k] = d[k]; });
+    const workspaceFields = ["trainingDefs","nodePositions","skillMapPositions","skillMapCamera","skillMapSelectedId","selectedSpecies","history","lang","season","creatureVersions","dpoRejectedEdits","specimens","promptAspectSettings","promptContextProfiles","promptSpeciesOverrides","promptSourcePriority","promptProficiencyScope","promptPanelScopes","edgeLabels","nodePowerSize","densityHeat","layoutLock","ui","undoTop","workspaceExtras"];
+    workspaceFields.forEach(k => { if (Object.prototype.hasOwnProperty.call(d, k)) plan[k] = d[k]; });
+    const recognized = new Set(["schema","format_version","exported_at","saved_at", ...arrayFields, ...workspaceFields]);
+    const extras = Object.fromEntries(Object.entries(d).filter(([k]) => !recognized.has(k)));
+    if (Object.keys(extras).length) plan.workspaceExtras = mergeImportedObject(d.workspaceExtras || {}, extras);
     return { plan };
   }
   if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: cloneDeep(d) }, { importing:true }).creatures } };
@@ -4938,11 +4945,12 @@ function mergeImportedObject(existing, incoming) {
 }
 function openImportDiffModal(d) {
   const det = detectImportPlan(d);
+  const knownWorkspaceKeys = ["schema", "format_version", "exported_at", "saved_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions", "skillMapPositions", "skillMapCamera", "skillMapSelectedId", "selectedSpecies", "pinned", "recent", "history", "lang", "season", "cameraPresets", "goldenSet", "trainingJournal", "savedTeams", "creatureVersions", "dpoRejectedEdits", "specimens", "promptAspectSettings", "promptContextProfiles", "promptSpeciesOverrides", "promptContextHistory", "promptSourcePriority", "promptProficiencyScope", "promptPanelScopes", "promptCustomAspects", "edgeLabels", "nodePowerSize", "densityHeat", "layoutLock", "ui", "historyRing", "undoTop", "workspaceExtras"];
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
-    ? Object.keys(d).filter(k => !["schema", "format_version", "exported_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions"].includes(k))
+    ? Object.keys(d).filter(k => !knownWorkspaceKeys.includes(k))
     : [];
   if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment/titles arrays, training definitions, or a schema-2/3/4 bundle.", "error"); return; }
-  const keyFns = { creatures: c => c.id || c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id, regions: r => r.region_id || r.id || r.name };
+  const keyFns = { creatures: c => c.id || c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id, regions: r => r.region_id || r.id || r.name, promptCustomAspects: a => a.key || a.id || a.label, promptContextProfiles: p => p.id || p.name, cameraPresets: p => p.id || p.name, savedTeams: t => t.id || t.team_id || t.name, trainingJournal: e => e.id || e.entry_id || e.timestamp || JSON.stringify(e), promptContextHistory: e => e.id || e.timestamp || JSON.stringify(e), historyRing: e => e.id || e.timestamp || JSON.stringify(e) };
   const schemaIssues = schemaIssueCounts(det.plan);
   const changedByKind = {};
   const potentialLoss = { records: 0, fields: 0, images: 0 };
@@ -4977,7 +4985,7 @@ function openImportDiffModal(d) {
       ${s.changed.length ? `<button data-kind="${escapeHtml(k)}" class="btnFieldDiff text-[11px] text-sky-300 underline hover:text-sky-200">View changed fields (${s.changed.length})&hellip;</button>` : ""}
     </div>`;
   }).join("");
-  const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-amber-300 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-1.5">Unrecognized top-level keys will be ignored: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
+  const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-sky-200 rounded-lg bg-sky-500/10 border border-sky-400/30 px-2.5 py-1.5">Unrecognized top-level fields will be preserved in extra workspace data: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
   const lossNote = potentialLoss.records || potentialLoss.fields || potentialLoss.images
     ? `<div class="text-[11px] text-amber-200 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-2"><b>Potential Data Loss (Replace mode only)</b><div class="mt-1">${potentialLoss.records} existing records absent from this import · ${potentialLoss.fields} omitted fields in matching creatures · ${potentialLoss.images} creatures with images omitted or cleared.</div><div class="text-amber-100/70 mt-1">Merge mode preserves omitted fields and unrelated records. Replace mode intentionally applies these removals.</div></div>`
     : "";
@@ -5010,7 +5018,7 @@ function openImportDiffModal(d) {
         return;
       }
       if (mode === "replace") { state[k] = cloneDeep(incoming); return; }
-      const keyFn = keyFns[k];
+      const keyFn = keyFns[k] || (item => item && typeof item === "object" ? (item.id || item.key || item.name || item.species || item.specimen_id || item.timestamp || JSON.stringify(item)) : String(item));
       const current = Array.isArray(state[k]) ? state[k] : [];
       if (mode === "add") {
         const seen = new Set(current.map(keyFn));
@@ -9183,6 +9191,7 @@ function bootIdbRestore() {
     if (Array.isArray(payload.historyRing)) state.historyRing = payload.historyRing;
     state.creatures = payload.creatures;
     if (Array.isArray(payload.evolutions)) state.evolutions = payload.evolutions;
+    if (payload.workspaceExtras && typeof payload.workspaceExtras === "object") state.workspaceExtras = payload.workspaceExtras;
     if (Array.isArray(payload.regions)) state.regions = payload.regions;
     if (payload.trainingDefs && typeof payload.trainingDefs === "object") state.trainingDefs = payload.trainingDefs;
     if (payload.dpoRejectedEdits && typeof payload.dpoRejectedEdits === "object") state.dpoRejectedEdits = payload.dpoRejectedEdits;

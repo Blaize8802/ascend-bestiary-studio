@@ -1130,6 +1130,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   !Object.prototype.hasOwnProperty.call(unmodifiedCreature,"id") && !unmodifiedCreature.names
     ? ok("import migration works on a copy and leaves caller-owned records unchanged")
     : fail("import migration mutated the original incoming record");
+  const unmodifiedSpecimen = { specimen_id:"preview-specimen", species:"Preview Beast", level:2 };
+  w.__rearrangeTest.detectImportPlanForTest([unmodifiedSpecimen]);
+  !Object.prototype.hasOwnProperty.call(unmodifiedSpecimen,"name") && !unmodifiedSpecimen.metrics
+    ? ok("specimen-array import migration also leaves caller-owned records unchanged")
+    : fail("specimen-array preview mutated the original incoming record");
   const legacyWorkspace = w.migrateDatasetForTest({ schema:3, creatures:[], specimens:legacyIvMap });
   Array.isArray(legacyWorkspace.titles) && legacyWorkspace.titles.length === bundledTitles.length &&
     Array.isArray(legacyWorkspace.specimenRecords) && legacyWorkspace.specimens.Goblin.STR === 1.15

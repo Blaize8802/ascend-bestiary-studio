@@ -49,6 +49,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/i18n.js` | UI-chrome string tables (`ASCEND_I18N`: en/jp) + `t()` + `applyChrome()`; extend tables to cover more UI | Yes |
 | `js/rules.js` | Pure logic module (`ASCEND_RULES`): path eval, graph checks, schema validation (types, required, enum, bounds, lengths, patterns, closed objects, explicit null handling), balance report, stat-range rules, danger-rank bands (`normalizeDangerRank`, `powerBandsByDanger`, `dangerBandCheck`), seeded PRNG (mulberry32), storage pruning, placeholder sigils/portraits — no DOM access; also CommonJS for tests | Yes |
 | `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
+| `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
@@ -68,6 +69,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/smoke.js` | jsdom smoke test (233 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
+| `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` (13 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
@@ -86,6 +88,7 @@ npm run build:css    # rebuild css/tailwind.css   (REQUIRED after index.html / c
 npm test             # smoke test + rules + battle unit tests; must stay green
 npm run test:rules   # unit tests for js/rules.js only
 npm run test:battle  # unit tests for js/battle.js only
+node test/simulation.test.js  # pure simulation foundation tests
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
 npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version
@@ -396,4 +399,4 @@ than no docs — they poison the shared mind. Therefore:
 *Maintaining this doc: update sections 2–6 whenever rules, layout, or workflows change; bump the
 changelog line below.*
 *Changelog: 2025 — created (task-first prompt sandwich, tool_use field, salvage tool, strict
-contract, window-fit shell). 2026-12-18 — added UI/UX design standards for coding assistants.*
+contract, window-fit shell). 2026-12-18 — added UI/UX design standards and the simulator foundation.*

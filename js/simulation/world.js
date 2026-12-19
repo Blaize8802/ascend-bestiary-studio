@@ -126,7 +126,10 @@
     world.map.tiles = clone(generated);
     (world.generation.manual_edits || []).forEach(edit => {
       if (edit.x < 0 || edit.y < 0 || edit.x >= world.map.width || edit.y >= world.map.height) return;
-      applyPatch(world.map.tiles[tileIndex(world, edit.x, edit.y)], edit.patch, world);
+      const index = tileIndex(world, edit.x, edit.y);
+      const nextTile = clone(world.map.tiles[index]);
+      applyPatch(nextTile, edit.patch, world);
+      world.map.tiles[index] = nextTile;
     });
     return world.map.tiles;
   }
@@ -146,8 +149,10 @@
       x, y, patch: clone(edit.patch),
       created_at_tick: Math.max(0, Number(world.tick) || 0)
     };
-    const tile = world.map.tiles[tileIndex(world, x, y)];
+    const index = tileIndex(world, x, y);
+    const tile = clone(world.map.tiles[index]);
     applyPatch(tile, record.patch, world);
+    world.map.tiles[index] = tile;
     world.generation.manual_edits = world.generation.manual_edits || [];
     world.generation.manual_edits.push(record);
     return tile;

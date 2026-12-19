@@ -67,7 +67,9 @@
       world.tick = Math.max(0, Math.floor(finite(world.tick, 0))) + 1;
       world.organisms.forEach(organism => {
         if (!organism || !organism.lifecycle || organism.lifecycle.state !== "alive") return;
-        organism.lifecycle.age_days = Number((finite(organism.lifecycle.age_days, 0) + daysPerTick).toFixed(6));
+        const exactAge = finite(organism.lifecycle.age_days, 0) + finite(organism.lifecycle.age_remainder_days, 0) + daysPerTick;
+        organism.lifecycle.age_days = Number(exactAge.toFixed(6));
+        organism.lifecycle.age_remainder_days = Number((exactAge - organism.lifecycle.age_days).toFixed(12));
         aged++;
         applyNeeds(organism, daysPerTick, rates);
         const health = organism.resources && organism.resources.health;

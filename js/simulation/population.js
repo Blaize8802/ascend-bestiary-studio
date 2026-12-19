@@ -109,7 +109,8 @@
       const living = world.organisms.filter(item => item.lifecycle && item.lifecycle.state === "alive");
       const speciesLiving = living.filter(item => item.species_key === roster.species_key).length;
       const worldCapacity = Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
-      const speciesCapacity = limits.species_caps_enabled === false ? requested : Math.max(0, Number(roster.max_population) - speciesLiving);
+      const softSpeciesCap = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft");
+      const speciesCapacity = limits.species_caps_enabled === false || softSpeciesCap ? requested : Math.max(0, Number(roster.max_population) - speciesLiving);
       const spawnCount = Math.min(requested, worldCapacity, speciesCapacity);
       const start = hash([world.seed, roster.species_key, "population-start"].join("|")) % candidates.tiles.length;
       const placed = [];
@@ -175,7 +176,8 @@
       }
       const available = candidatesFor(world, roster);
       const current = living.filter(item => item.species_key === roster.species_key).length;
-      const speciesRemaining = limits.species_caps_enabled === false ? requested : Math.max(0, Number(roster.max_population) - current);
+      const softSpeciesCap = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft");
+      const speciesRemaining = limits.species_caps_enabled === false || softSpeciesCap ? requested : Math.max(0, Number(roster.max_population) - current);
       const spawnable = Math.min(requested, speciesRemaining, worldRemaining);
       worldRemaining -= spawnable;
       details.push({
@@ -199,13 +201,14 @@
     };
   }
   function populationSummary(world) {
-    const summary = { total: 0, living: 0, dead: 0, by_species: {} };
+    const summary = { total: 0, living: 0, dead: 0, removed: 0, by_species: {} };
     (world && Array.isArray(world.organisms) ? world.organisms : []).forEach(organism => {
       summary.total++;
-      const alive = organism.lifecycle && organism.lifecycle.state === "alive";
-      if (alive) summary.living++; else summary.dead++;
-      const row = summary.by_species[organism.species_key] || { living: 0, dead: 0, total: 0 };
-      row.total++; if (alive) row.living++; else row.dead++;
+      const state = organism.lifecycle && organism.lifecycle.state || "unknown";
+      const alive = state === "alive", removed = state === "removed";
+      if (alive) summary.living++; else if (removed) summary.removed++; else summary.dead++;
+      const row = summary.by_species[organism.species_key] || { living: 0, dead: 0, removed: 0, total: 0 };
+      row.total++; if (alive) row.living++; else if (removed) row.removed++; else row.dead++;
       summary.by_species[organism.species_key] = row;
     });
     return summary;

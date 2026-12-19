@@ -54,7 +54,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/simulation/population.js` | Pure population seeder (`ASCEND_SIM_POPULATION`): deterministic habitat-aware initial spawning, one-time seeding, event records, population summaries; CommonJS for tests | Yes |
 | `js/simulation/runtime.js` | Pure deterministic organism runtime (`ASCEND_SIM_RUNTIME`): needs, aging, starvation/dehydration, lifecycle events, calendar ticks; CommonJS for tests | Yes |
 | `js/simulation/persistence.js` | Versioned world save serialization, validation, storage adapters, and schema migrations (`ASCEND_SIM_PERSISTENCE`) | Yes |
-| `js/simulation/editor.js` | Standalone World Simulator browser UI: isometric renderer, tile inspection/editing, local saves, and preset controls | Yes |
+| `js/simulation/editor.js` | Standalone World Simulator browser UI: isometric renderer, tile inspection/editing, local saves, preset controls, and the editor bridge | Yes |
+| `js/simulation/species-manager.js` | Phase 3 first-run world setup wizard, species roster manager, population preview/seeding, and individual inspector | Yes |
 | `simulator.html` / `css/simulator.css` | Standalone 2.5D World Simulator page and its dedicated layout styles | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
@@ -75,10 +76,11 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/smoke.js` | jsdom smoke test (235 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
-| `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` (14 checks) | Yes |
-| `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (13 checks) | Yes |
-| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 checks) | Yes |
-| `test/simulation-persistence.test.js` | Versioned world save/load, migration, and storage-adapter tests | Yes |
+| `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` and population behavior (26 cases) | Yes |
+| `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (15 cases) | Yes |
+| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (6 cases) | Yes |
+| `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (6 cases) | Yes |
+| `test/simulation-ui.test.js` | Static setup-wizard, Species Manager, editor-bridge, dependency-order, and offline-cache checks (7 cases) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
@@ -99,7 +101,8 @@ npm run test:rules   # unit tests for js/rules.js only
 npm run test:battle  # unit tests for js/battle.js only
 node test/simulation.test.js  # pure simulation foundation tests
 node test/simulation-runtime.test.js  # deterministic needs/aging/lifecycle tests
-node test/simulation-persistence.test.js  # world save/load and migration tests
+node test/simulation-persistence.test.js  # schema v1→v2→v3 save/load migrations
+node test/simulation-ui.test.js  # setup wizard, Species Manager, and service-worker integration
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
 npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version

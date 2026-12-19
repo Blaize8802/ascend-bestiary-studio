@@ -5,7 +5,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const SCHEMA_VERSION = 2;
+  const SCHEMA_VERSION = 3;
   const RESOURCE_MAP = {
     health: "MaxHealth",
     stamina: "MaxStamina",
@@ -19,7 +19,8 @@
     worldHeight: 64,
     maxWorldDimension: 512,
     maxStatVariation: 0.5,
-    maxPopulation: 10000
+    maxPopulation: 10000,
+    defaultStatVariation: 0.05
   });
 
   function clone(value) {
@@ -109,13 +110,27 @@
     const random = mulberry32(seed);
     const template = snapshotTemplate(species);
     const stats = makeStats(template, variation, random);
-    const id = String(options.individual_id || (slug(species.species) + "-" + seed.toString(36) + "-" + integer(options.sequence, 1, 1, 2147483647)));
+    const sequence = integer(options.sequence, 1, 1, 2147483647);
+    const id = String(options.individual_id || (slug(species.species) + "-" + seed.toString(36) + "-" + sequence));
     const position = options.position || {};
     const age = Math.max(0, finite(options.age_days, 0));
+    const sapience = options.sapience === "sapient" ? "sapient" : "feral";
+    const namePool = Array.isArray(options.name_pool) ? options.name_pool.map(value => String(value).trim()).filter(Boolean) : [];
+    const generatedName = namePool.length ? namePool[Math.floor(random() * namePool.length)] : (species.species + " " + sequence);
+    const explicitName = String(options.name || "").trim();
+    const individualName = explicitName || (sapience === "sapient" && options.auto_name_sapient !== false ? generatedName : null);
+    const personality = {};
+    ["boldness", "sociability", "curiosity", "aggression", "independence"].forEach(key => {
+      const inherited = options.inherited_traits && options.inherited_traits.personality && options.inherited_traits.personality[key];
+      const base = Math.max(0, Math.min(100, finite(inherited, 50)));
+      const spread = Math.max(0, Math.min(25, finite(options.personality_variation, 10)));
+      personality[key] = Math.round(Math.max(0, Math.min(100, base + (random() * 2 - 1) * spread)));
+    });
     return {
       individual_id: id,
       species_key: species.species,
       species_revision: String(options.species_revision || "unversioned"),
+      identity: { name: individualName, naming_state: individualName ? "named" : "unnamed", sapience, tamed: options.tamed === true },
       template_snapshot: template,
       generation: integer(options.generation, 0, 0, 1000000),
       parent_ids: Array.isArray(options.parent_ids) ? [...new Set(options.parent_ids.map(String))] : [],
@@ -130,8 +145,10 @@
         seed,
         stat_variation: variation,
         mutations: clone(options.mutations || []),
-        inherited_traits: clone(options.inherited_traits || {})
+        inherited_traits: clone(options.inherited_traits || {}),
+        personality_tendencies: clone(options.inherited_traits && options.inherited_traits.personality || {})
       },
+      personality,
       intelligence: {
         mode: "hybrid",
         instincts: clone(options.instincts || []),
@@ -166,7 +183,15 @@
         speed: 1,
         player_mode: "god",
         intelligence: "hybrid",
-        evolution_mode: "hybrid"
+        evolution_mode: "hybrid",
+        population_limits: {
+          world_max_population: DEFAULTS.maxPopulation,
+          regional_max_population: 500,
+          regional_caps_enabled: false,
+          species_caps_enabled: true,
+          cap_mode: "hard",
+          god_mode_override: "warn"
+        }
       },
       map: {
         projection: "isometric",
@@ -192,27 +217,160 @@
     }
     const maxPopulation = integer(options.max_population, 100, 1, DEFAULTS.maxPopulation);
     const initialPopulation = integer(options.initial_population, 0, 0, maxPopulation);
+    const initialMin = integer(options.initial_population_min, initialPopulation, 0, maxPopulation);
+    const initialMax = integer(options.initial_population_max, initialPopulation, initialMin, maxPopulation);
+    const valid = (value, choices, fallback) => choices.includes(value) ? value : fallback;
+    const preferred = Array.isArray(options.preferred_biomes) ? options.preferred_biomes.map(String) : [];
+    const tolerated = Array.isArray(options.tolerated_biomes) ? options.tolerated_biomes.map(String) : [];
     const entry = {
       species_key: species.species,
       enabled: options.enabled !== false,
       initial_population: initialPopulation,
+      initial_population_min: initialMin,
+      initial_population_max: initialMax,
+      initial_population_mode: valid(options.initial_population_mode, ["fixed", "range", "target_variation"], initialMin === initialMax ? "fixed" : "range"),
       max_population: maxPopulation,
-      spawn_policy: ["manual", "natural", "hybrid"].includes(options.spawn_policy) ? options.spawn_policy : "hybrid",
-      habitat_overrides: clone(options.habitat_overrides || []),
-      stat_variation: Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(options.stat_variation, 0))),
+      spawn_policy: valid(options.spawn_policy, ["manual", "natural", "hybrid"], "hybrid"),
+      placement_mode: valid(options.placement_mode, ["habitat_random", "selected", "painted", "anywhere"], "habitat_random"),
+      spawn_pattern: valid(options.spawn_pattern, ["scattered", "groups", "nests", "colonies", "settlements"], "scattered"),
+      spawn_group_size: integer(options.spawn_group_size, 4, 1, 100),
+      selected_spawn_tiles: clone(options.selected_spawn_tiles || []),
+      spawn_regions: clone(options.spawn_regions || []),
+      habitat_defaults: String(species.habitat || ""),
+      habitat_profile: {
+        source: "bestiary+world",
+        bestiary_default: String(species.habitat || ""),
+        preferred,
+        tolerated,
+        strictness: "survival",
+        allow_anywhere: options.allow_anywhere !== false
+      },
+      habitat_overrides: clone(options.habitat_overrides || preferred),
+      preferred_biomes: preferred,
+      tolerated_biomes: tolerated,
+      stat_variation: Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(options.stat_variation, DEFAULTS.defaultStatVariation))),
+      personality_variation: Math.max(0, Math.min(25, finite(options.personality_variation, 10))),
+      sapience: valid(options.sapience, ["sapient", "feral"], "feral"),
+      auto_name_sapient: options.auto_name_sapient !== false,
+      name_pool: Array.isArray(options.name_pool) ? options.name_pool.map(value => String(value).trim()).filter(Boolean) : [],
+      auto_replenish: false,
+      population_caps: {
+        species_max: maxPopulation,
+        regional_max: options.regional_max_population == null ? null : integer(options.regional_max_population, 0, 1, DEFAULTS.maxPopulation),
+        enforcement: valid(options.cap_enforcement, ["hard", "soft"], "hard")
+      },
       initial_population_seeded: false
     };
     world.species_roster.push(entry);
     return entry;
   }
 
+  function updateSpeciesInWorld(world, speciesKey, patch = {}) {
+    const entry = world && Array.isArray(world.species_roster) && world.species_roster.find(item => item.species_key === speciesKey);
+    if (!entry) throw new Error("Species is not registered in this world: " + speciesKey);
+    const allowed = [
+      "enabled", "initial_population", "initial_population_min", "initial_population_max",
+      "initial_population_mode", "max_population", "spawn_policy", "placement_mode", "spawn_pattern",
+      "spawn_group_size", "selected_spawn_tiles", "spawn_regions", "habitat_profile",
+      "habitat_overrides", "preferred_biomes", "tolerated_biomes", "stat_variation",
+      "personality_variation", "sapience", "auto_name_sapient", "name_pool", "regional_max_population",
+      "cap_enforcement"
+    ];
+    allowed.forEach(key => {
+      if (!Object.prototype.hasOwnProperty.call(patch, key)) return;
+      if (key === "regional_max_population") entry.population_caps.regional_max = patch[key] == null ? null : integer(patch[key], 0, 1, DEFAULTS.maxPopulation);
+      else if (key === "cap_enforcement") entry.population_caps.enforcement = patch[key] === "soft" ? "soft" : "hard";
+      else if (key === "max_population") {
+        entry.max_population = integer(patch[key], entry.max_population, 1, DEFAULTS.maxPopulation);
+        entry.population_caps.species_max = entry.max_population;
+        entry.initial_population = Math.min(entry.initial_population, entry.max_population);
+        entry.initial_population_min = Math.min(entry.initial_population_min, entry.max_population);
+        entry.initial_population_max = Math.min(entry.initial_population_max, entry.max_population);
+      } else if (key === "stat_variation") entry[key] = Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(patch[key], entry[key])));
+      else if (key === "personality_variation") entry[key] = Math.max(0, Math.min(25, finite(patch[key], entry[key])));
+      else if (key === "initial_population" || key === "initial_population_min" || key === "initial_population_max") entry[key] = integer(patch[key], entry[key], 0, entry.max_population);
+      else if (key === "spawn_group_size") entry[key] = integer(patch[key], entry[key], 1, 100);
+      else if (key === "sapience") entry[key] = patch[key] === "sapient" ? "sapient" : "feral";
+      else if (key === "name_pool") entry[key] = Array.isArray(patch[key]) ? patch[key].map(value => String(value).trim()).filter(Boolean) : [];
+      else if (["selected_spawn_tiles", "spawn_regions", "habitat_profile", "habitat_overrides", "preferred_biomes", "tolerated_biomes"].includes(key)) entry[key] = clone(patch[key]);
+      else if (key === "initial_population_mode") entry[key] = ["fixed", "range", "target_variation"].includes(patch[key]) ? patch[key] : "fixed";
+      else if (key === "spawn_pattern") entry[key] = ["scattered", "groups", "nests", "colonies", "settlements"].includes(patch[key]) ? patch[key] : "scattered";
+      else if (key === "placement_mode") entry[key] = ["habitat_random", "selected", "painted", "anywhere"].includes(patch[key]) ? patch[key] : "habitat_random";
+      else if (key === "spawn_policy") entry[key] = ["manual", "natural", "hybrid"].includes(patch[key]) ? patch[key] : entry[key];
+      else entry[key] = patch[key];
+    });
+    entry.auto_replenish = false;
+    if (Array.isArray(entry.preferred_biomes) || Array.isArray(entry.tolerated_biomes)) {
+      entry.habitat_profile = Object.assign({}, entry.habitat_profile, {
+        preferred: clone(entry.preferred_biomes || []), tolerated: clone(entry.tolerated_biomes || []), source: "bestiary+world"
+      });
+    }
+    return entry;
+  }
+
+  function setSpeciesEnabled(world, speciesKey, enabled) {
+    return updateSpeciesInWorld(world, speciesKey, { enabled: Boolean(enabled) });
+  }
+
+  function removeExistingOrganisms(world, speciesKey) {
+    const removed = [];
+    (world.organisms || []).forEach(organism => {
+      if (organism.species_key !== speciesKey || !organism.lifecycle || organism.lifecycle.state !== "alive") return;
+      organism.lifecycle.state = "removed";
+      organism.lifecycle.death = { tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)), cause: "god_mode_removed" };
+      removed.push(organism.individual_id);
+    });
+    if (removed.length && Array.isArray(world.events)) world.events.push({
+      event_id: "species-remove-" + hashSeed([world.world_id, speciesKey, world.tick, removed.length].join("|")).toString(36),
+      type: "species_organisms_removed", tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)),
+      species_key: speciesKey, organism_ids: removed
+    });
+    return removed;
+  }
+
+  function tameOrganism(world, individualId, name) {
+    const organism = world && Array.isArray(world.organisms) && world.organisms.find(item => item.individual_id === individualId);
+    if (!organism) throw new Error("Organism not found: " + individualId);
+    organism.identity = organism.identity || { name: null, naming_state: "unnamed", sapience: "feral", tamed: false };
+    organism.identity.tamed = true;
+    const chosen = String(name || "").trim();
+    if (chosen) organism.identity.name = chosen;
+    else if (!organism.identity.name) organism.identity.name = organism.species_key + " " + organism.individual_id.slice(-4);
+    organism.identity.naming_state = "named";
+    if (Array.isArray(organism.history)) organism.history.push({ tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)), type: "tamed", name: organism.identity.name });
+    return organism;
+  }
   function spawnOrganism(world, species, options = {}) {
     if (!world || !Array.isArray(world.organisms) || !world.map) throw new TypeError("A valid world state is required.");
     assertSpecies(species);
     const roster = world.species_roster.find(entry => entry.species_key === species.species);
     if (!roster || !roster.enabled) throw new Error("Species is not enabled in this world: " + species.species);
-    const count = world.organisms.filter(o => o.species_key === species.species && o.lifecycle.state === "alive").length;
-    if (count >= roster.max_population) throw new Error("Species population limit reached: " + species.species);
+    const living = world.organisms.filter(o => o.lifecycle && o.lifecycle.state === "alive");
+    const count = living.filter(o => o.species_key === species.species).length;
+    const limits = world.settings && world.settings.population_limits || {};
+    const violations = [];
+    if (limits.species_caps_enabled !== false && count >= roster.max_population) violations.push("species");
+    if (Number.isFinite(Number(limits.world_max_population)) && living.length >= Number(limits.world_max_population)) violations.push("world");
+    const regionId = options.region_id == null ? null : String(options.region_id);
+    const regionalCap = roster.population_caps && roster.population_caps.regional_max || (limits.regional_caps_enabled ? limits.regional_max_population : null);
+    if (regionId && regionalCap != null) {
+      const inRegion = living.filter(o => String(o.region_id || "") === regionId).length;
+      if (inRegion >= Number(regionalCap)) violations.push("regional");
+    }
+    if (violations.length) {
+      const overrideRequested = options.god_mode === true && options.override_caps === true;
+      const policy = limits.god_mode_override || "warn";
+      const soft = roster.population_caps && roster.population_caps.enforcement === "soft";
+      if (!(soft && violations.every(v => v === "species")) && !overrideRequested) {
+        throw new Error("Population limit reached (" + violations.join(", ") + ") for " + species.species + ".");
+      }
+      if (overrideRequested && policy === "deny") throw new Error("God-mode population overrides are disabled by world settings.");
+      if (Array.isArray(world.events)) world.events.push({
+        event_id: "population-cap-" + hashSeed([world.world_id, species.species, world.tick, world.organisms.length].join("|")).toString(36),
+        type: "population_cap_override", tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)),
+        species_key: species.species, violations, warning: policy === "warn"
+      });
+    }
     const sequence = world.next_organism_sequence || 1;
     const organism = createOrganism(species, Object.assign({}, options, {
       sequence,
@@ -225,6 +383,7 @@
     if (organism.position.x > world.map.width || organism.position.y > world.map.height) {
       throw new RangeError("Organism position is outside the world bounds.");
     }
+    if (regionId) organism.region_id = regionId;
     world.organisms.push(organism);
     world.next_organism_sequence = sequence + 1;
     return organism;
@@ -241,6 +400,8 @@
     const ids = new Set();
     (world.organisms || []).forEach(organism => {
       if (!organism.individual_id || ids.has(organism.individual_id)) errors.push("Missing or duplicate organism ID: " + (organism.individual_id || "(empty)"));
+      if (!organism.identity || !["feral", "sapient"].includes(organism.identity.sapience) || !["named", "unnamed"].includes(organism.identity.naming_state)) errors.push("Organism identity is invalid: " + organism.individual_id);
+      if (organism.identity && organism.identity.sapience === "feral" && !organism.identity.tamed && organism.identity.name) errors.push("An untamed feral organism cannot have a default name: " + organism.individual_id);
       ids.add(organism.individual_id);
       if (!roster.has(organism.species_key)) errors.push("Organism references an unregistered species: " + organism.species_key);
       if (!organism.template_snapshot || organism.template_snapshot.species !== organism.species_key) errors.push("Organism template snapshot does not match its species key: " + organism.individual_id);
@@ -264,6 +425,10 @@
     createWorld,
     createOrganism,
     addSpeciesToWorld,
+    updateSpeciesInWorld,
+    setSpeciesEnabled,
+    removeExistingOrganisms,
+    tameOrganism,
     spawnOrganism,
     validateWorld
   });

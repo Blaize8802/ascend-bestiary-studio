@@ -1,6 +1,6 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `app.js`.
 
 ## i18n.js — UI chrome strings
 
@@ -46,6 +46,20 @@ per-tier rarity coverage), schema validation
 `app.js` wraps/delegates to these — put any new
 pure logic here with unit tests in `test/rules.test.js`, and keep `app.js` for DOM wiring
 only.
+
+## simulation/core.js — pure simulation foundation (`window.ASCEND_SIMULATION` / CommonJS)
+
+DOM-free, renderer-independent Phase 1 engine contract. `createWorld()` creates a versioned,
+paused hybrid-RPG world with isometric 2.5D map metadata and the approved god-mode/hybrid
+intelligence/evolution defaults. `addSpeciesToWorld()` registers a species key and population
+policy without copying or mutating the catalogue. `createOrganism()` makes an independent
+individual record with a deep-cloned species snapshot, per-individual stats, defenses, skills,
+proficiency grants, six resource pools, needs, position, genetics, hybrid-intelligence state,
+lifecycle, ancestry, and history. `spawnOrganism()` enforces registration, enabled state,
+population caps, unique IDs, and world bounds. `validateWorld()` checks state invariants.
+Stat variation is opt-in and deterministic from a seed; default individuals preserve the
+species base stats. Terrain generation, rendering, needs simulation, and god-mode UI are later
+phases, not yet implemented here.
 
 ## prompts.js — the prompt pack
 

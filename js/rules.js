@@ -296,15 +296,20 @@
   function stripForLocal(payload) {
     const out = {};
     Object.keys(payload || {}).forEach(k => { if (k !== "historyRing") out[k] = payload[k]; });
-    out.creatures = (payload.creatures || []).map(c => {
+    const stripCreatureImages = creatures => (creatures || []).map(c => {
       if (!c.images || !c.images.length) return c;
       if (!c.images.some(src => typeof src === "string" && src.startsWith("data:"))) return c;
       return Object.assign({}, c, { images: c.images.filter(src => !(typeof src === "string" && src.startsWith("data:"))) });
     });
+    out.creatures = stripCreatureImages(payload.creatures);
+    if (payload.undoTop && Array.isArray(payload.undoTop.creatures)) {
+      out.undoTop = Object.assign({}, payload.undoTop, { creatures: stripCreatureImages(payload.undoTop.creatures) });
+    }
     return out;
   }
   function payloadHasBase64(payload) {
-    return (payload.creatures || []).some(c => (c.images || []).some(src => typeof src === "string" && src.startsWith("data:")));
+    const hasEmbeddedImages = creatures => (creatures || []).some(c => (c.images || []).some(src => typeof src === "string" && src.startsWith("data:")));
+    return hasEmbeddedImages(payload.creatures) || hasEmbeddedImages(payload.undoTop?.creatures);
   }
 
   // --- Danger rank + sub-band system (H: similar rank = similar power) ---

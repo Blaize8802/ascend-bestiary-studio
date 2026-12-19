@@ -101,6 +101,19 @@ window.ASCEND_DATA.schemas = {
     "images": {
      "type": "array"
     },
+    "image_asset_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1
+     }
+    },
+    "image_asset_fingerprints": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
     "variants": {
      "type": "array"
     },

@@ -334,8 +334,13 @@
     organism.identity = organism.identity || { name: null, naming_state: "unnamed", sapience: "feral", tamed: false };
     organism.identity.tamed = true;
     const chosen = String(name || "").trim();
+    const roster = (world.species_roster || []).find(item => item.species_key === organism.species_key);
+    const pool = roster && Array.isArray(roster.name_pool) ? roster.name_pool.filter(Boolean) : [];
     if (chosen) organism.identity.name = chosen;
-    else if (!organism.identity.name) organism.identity.name = organism.species_key + " " + organism.individual_id.slice(-4);
+    else if (!organism.identity.name && pool.length) {
+      const seed = hashSeed(organism.genetics && organism.genetics.seed || organism.individual_id);
+      organism.identity.name = pool[seed % pool.length];
+    } else if (!organism.identity.name) organism.identity.name = organism.species_key + " " + organism.individual_id.slice(-4);
     organism.identity.naming_state = "named";
     if (Array.isArray(organism.history)) organism.history.push({ tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)), type: "tamed", name: organism.identity.name });
     return organism;

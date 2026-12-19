@@ -79,14 +79,21 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 **Status:** The foundational world-authoring milestone is implemented: deterministic generation, a browser-based isometric 2.5D map renderer, click-to-edit terrain tools, reusable custom presets, and versioned save/import/export are available in `simulator.html`. Rich region-scale climate, rivers, caves, structures, and living resource ecology remain future world-content work.
 
 ### Phase 3 — Species roster and population
-- [x] Species roster registration with starting population, cap, habitat overrides, spawn policy, and genetic variation settings.
-- [x] Deterministic initial population seeding from the live Bestiary catalogue, including habitat-tile matching and explicit fallback reporting.
-- [x] Population summaries and one-time seeding events.
-- [ ] Species picker UI, editable roster controls, spawn preview, and live population panel.
-- [ ] Autonomous spawn-policy behavior after initial seeding.
+- [x] Species roster registration with world-specific overrides; Bestiary templates remain read-only to the simulator.
+- [x] Searchable Bestiary species picker with multi-select and multi-dimension grouping.
+- [x] Switchable roster table/card layouts and separate controls for pausing future spawning versus removing existing individuals.
+- [x] Configurable starting counts (fixed, seeded range, or target with variation), species/world/regional cap settings, and soft/hard cap policy.
+- [x] Per-species spawn pattern and placement settings: scattered, groups, nests, colonies, settlements; habitat-first, selected tile, painted region, or anywhere.
+- [x] Bestiary habitat defaults captured alongside world-specific preferred/tolerated biome and terrain preferences.
+- [x] Deterministic spawn preview and one-time initial population creation with habitat mismatch, fallback, and cap shortfall reporting.
+- [x] Individual inspector for identity, stats, genetics, resources, skills, needs, personality, ancestry, intelligence settings, lifecycle, and history.
+- [x] Sapient/feral identity rules: explicitly sapient species receive names by default; feral individuals remain unnamed until tamed, then can use a species name pool or an entered name.
+- [x] Small default genetic variation and inherited personality tendencies with randomized individual traits.
+- [ ] Complete natural spawn-policy execution and integrate spawning with the later reproduction/ecology systems. Automatic population replenishment is disabled by design.
 
-**Status:** The roster and population seeder are headless engines. `spawn_policy` is stored as configuration but does not yet drive natural spawning; initial seeding is a one-time operation.
+**Status:** The first player-facing Phase 3 workflow is implemented in the standalone World Simulator. Use the Species Manager tab to select Bestiary entries, configure this world's roster, preview population placement, create individuals, and inspect or tame them. Settings are stored on the world roster; they never write back to the creatures data or the live Bestiary catalogue. Schema v3 adds explicit v1→v2→v3 migrations.
 
+**Exit criteria still open:** natural population entry should be connected to real movement, reproduction, habitat survival, and ecology behavior. The user has explicitly chosen no automatic replenishment, so no scheduled or threshold-based population refill is planned.
 ### Phase 4 — Living ecosystem
 - [x] Add a deterministic, manually advanced tick runtime with pause/force controls.
 - [x] Advance individual age and hunger/thirst/fatigue/social need values independently; clamp need values.
@@ -140,46 +147,46 @@ Neural-network learning and unconstrained species divergence are deliberately la
 - Generated files are rebuilt where applicable; service-worker shell assets remain synchronized.
 - Update AGENTS.md, js/README.md, test/README.md, and README.md in the same change as architecture behavior.
 
-## 8. Current implementation boundary (audited 2026-12-19)
+## 8. Current implementation boundary (audited 2026-12-18)
 
-The following status describes the code on branch `fix/species-proficiency-validation` after the Phase 1–2 foundation milestone. A checked item means the underlying engine or player-facing behavior exists as stated.
+The following status describes branch fix/species-proficiency-validation. A checked item means the underlying engine or player-facing behavior exists as stated.
 
 ### Implemented
 
-- **Simulation core —** `js/simulation/core.js` creates schema-version-2 world records and individual organism records; deep-clones a defined subset of species-template fields; generates per-individual stats; creates only applicable resource pools (positive maximum or explicitly enabled); stores genetics/intelligence/lifecycle/history placeholders; registers species; enforces enabled state, population caps, unique IDs, and map bounds; and validates basic world integrity.
-- **2.5D terrain and editor —** `js/simulation/world.js` deterministically generates X/Y tiles with elevation, biome, terrain, moisture, temperature, fertility, water, and resource-node data. Five built-in presets and validated custom reusable presets are supported. Manual tile edits are validated, recorded as overlays, and reapplied after terrain regeneration. `simulator.html` and `js/simulation/editor.js` provide an isometric renderer, zoom, tile inspection, elevation/biome/water editing, and responsive controls.
-- **Population seeder —** `js/simulation/population.js` reads the live Bestiary catalogue, deterministically seeds initial populations into matching biome/terrain tiles (with explicit fallback reporting), prevents repeat initial seeding, records a seed event, and summarizes total/living/dead organisms by species.
-- **Initial runtime —** `js/simulation/runtime.js` advances explicit ticks, age, hunger, thirst, fatigue, and social-need values; clamps needs; applies configurable starvation/dehydration health damage; marks organisms dead and records deterministic death events; and updates day/time-of-day fields.
-- **Persistence —** `js/simulation/persistence.js` serializes validated world saves, loads them, migrates schema v1 to v2, rejects future/invalid saves, and preserves unrecognized user fields. Browser UI supports local save/restore plus JSON import/export.
-- **Integration/tests —** Simulation modules are loaded in the standalone simulator, linked from `index.html`, included in the service-worker shell cache, and covered by core/population, terrain-generation, runtime, and persistence tests.
+- **Simulation core —** js/simulation/core.js creates schema-version-3 worlds and individual organisms; snapshots species templates without shared mutable references; creates species-specific resource pools; stores genetics, personality, identity, needs, skills, ancestry, lifecycle, and history; registers world-specific species settings; validates organism identity, resources, IDs, and map bounds; supports roster updates, pausing future spawning, removing existing individuals, and taming/naming.
+- **World generation/editor —** js/simulation/world.js, simulator.html, and js/simulation/editor.js provide deterministic terrain, elevation, biome/climate/resource tiles, five built-in presets, reusable custom presets, an isometric 2.5D renderer, tile inspection, elevation/biome/water editing, save/restore, and JSON import/export.
+- **Species Manager —** js/simulation/species-manager.js provides a searchable multi-select Bestiary picker, optional climate-fit filtering, selectable multi-dimension grouping, switchable table/card roster layouts, world-specific configuration, spawn preview, pause/resume, and separate existing-organism removal controls.
+- **Population engine —** js/simulation/population.js supports fixed/range/target-variation starting counts, deterministic habitat preference ranking and fallback reporting, selected/painted spawn tiles, scattered/group/nest/colony/settlement patterns, one-time seeding, cap-aware shortfall reporting, and living/dead population summaries.
+- **Organism inspection and naming —** the inspector exposes identity, stats/defenses, genetics/ancestry, skills/proficiencies, resource pools, needs/personality, instincts/rules, lifecycle, and history. Sapient naming is enabled per roster species; feral individuals are unnamed until tamed.
+- **Persistence —** js/simulation/persistence.js validates and serializes world saves, preserves unknown extension fields, rejects future/invalid saves, and migrates schema v1→v2→v3.
+- **Integration —** the standalone simulator loads the Bestiary data as its catalogue, uses the same world save, and includes the Species Manager script in the offline service-worker cache.
 
 ### Partially implemented / important limits
 
-- World records carry an isometric projection flag and Z elevation, but there is **no 2.5D renderer, camera, depth sorting, or playable map view**.
-- Terrain generation has five fixed presets, not a user-facing preset editor. It does not yet generate the full planned world content (for example rivers, caves, structures, or a living vegetation/resource ecology).
-- The map editor currently provides tile inspection, raise/lower, water toggle, and biome painting. It does not yet provide brush-radius painting, selection tools, undo/redo, or richer structure/vegetation placement.
-- Species roster fields currently store enabled state, initial/max population, spawn policy, habitat overrides, genetic stat variation, and an initial-seeded flag. Planned fields such as starting generation and per-species can-evolve/can-diverge controls are not yet present. The seeder performs only the initial population pass; stored spawn policies do not yet cause autonomous population growth or spawning.
-- Organism records contain placeholder genetics, intelligence, parentage, and history fields. These are data shapes, not functioning inheritance, mutation, neural brains, memory, or relationship systems.
-- Resource pools are now species-specific: pools with no positive maximum are omitted unless explicitly enabled by the species `resource_rules`; explicit `enabled: false` suppresses a pool.
-- The runtime increases needs and applies starvation/dehydration damage. There are no feeding, drinking, resting, movement, navigation, action selection, reproduction, or resource-regeneration systems. Social need currently has no behavioral consequence.
-- Calendar support is currently day and time-of-day only; weather, seasons, and environmental effects are not simulated.
-- Event recording currently covers initial population seeding and runtime deaths. There is no general validated command/event system, undo/redo, snapshots, or god-mode tooling.
+- Bestiary habitat prose is preserved as the species default and displayed in the manager. World-specific preferred/tolerated biome and terrain lists drive placement ranking; natural-language habitat prose is not automatically translated into biome IDs.
+- Climate-fit recommendations use species temperature ranges and the generated world's temperature range. They do not yet consider region-specific resource abundance or full biome/ecology compatibility.
+- Painted spawn areas and selected map tiles are supported. Region-based population caps only apply when terrain tiles have a region_id; the current terrain generator does not yet assign full administrative/ecological regions.
+- Spawn patterns produce deterministic tile clusters and group identities, not rendered nests, colonies, buildings, or social structures.
+- Habitat-mismatch placements are reported, but survival consequences are not active until the living ecosystem/habitat simulation is implemented.
+- Species sapience is conservative: explicit sapience/sentience data or an exact Sapient/Sentient tag is recognized automatically. Other species can be marked sapient in the world-specific roster.
+- The simulator stores natural/hybrid spawn-policy settings, but does not yet run autonomous births or ecological migration. No automatic replenishment is implemented, per the approved design.
+- God-mode cap override policy is represented in the core; a dedicated manual spawn/override interaction is still part of the later God Mode phase.
+- Initial runtime still advances needs, aging, starvation/dehydration damage, and death only. Feeding, drinking, rest, movement, pathfinding, reproduction, combat, weather, and resource regeneration remain future work.
 
 ### Not implemented
 
-- Player-facing World Simulator section, species roster UI, spawn preview, organism inspector, live population dashboard, world renderer, and terrain editor.
-- Movement/pathfinding, senses, instincts, configurable behavior rules, hunting/fleeing/territory, world combat, executable skill use, and status effects.
-- Food/water/rest actions, reproduction, inherited parentage, mutation, natural selection, authored evolution execution, subspecies/species divergence.
-- God-mode selection/manipulation, world events, undo/history controls, snapshots, and possession.
-- Neural-network brains, learning/memory, brain inheritance/mutation.
-- Analytics/lineage visualizations, background worker, large-world optimization, and richer climate/ecology simulation. World persistence and schema v1→v2 migration are implemented.
+- Full ecology actions: movement/navigation, sensing, food/water collection, rest recovery, reproduction, predation, and ecosystem resource regeneration.
+- World combat, executable skill use, status effects, equipment actions, and full resource-pool consumption.
+- Authored and natural evolution execution, inheritance, mutation, selection, subspecies, and species divergence.
+- Complete god-mode command history, undo/redo, world event editing, snapshots, possession, and direct manual spawn tools.
+- Neural brains, learning/memory, brain inheritance/mutation.
+- Analytics/lineage visualizations, background simulation workers, large-world optimization, and the remaining region-scale climate/world-content expansion.
 
 ### Roadmap interpretation
 
-Phase 1 foundation is **complete**: organism/template snapshots, species-specific pools, validation, versioned saves, and explicit migrations are in place. Phase 2 authoring foundation is **complete**: the world can be generated, viewed, edited, saved, restored, and customized with reusable presets. Broader region-scale climate and world ecology content remain incomplete and should be treated as later Phase 2 expansion rather than a blocker for starting Phase 3. Phase 3 has headless roster/population seeding but is **not complete** because the player-facing UI is absent. Phase 4 has only its initial tick/needs/aging/death kernel; it is **not a living ecosystem yet**. Phases 5–9 remain unimplemented apart from the data placeholders described above.
+Phase 1's data/persistence foundation and Phase 2's world-authoring foundation are complete. Phase 3 now has a working player-facing species picker, roster configuration, initial population preview/seeding, and organism inspector; natural spawning remains open until the living ecosystem and reproduction systems are ready. Phase 4 is still an initial needs/aging/death kernel rather than a self-sustaining ecosystem. Phases 5–9 remain future implementation, aside from the data and configuration foundations listed above.
 
-The existing toolbar item named “Simulator” belongs to the Bestiary's existing evolution-path qualification workflow; it is not the planned World Simulator interface.
-
+The existing Bestiary evolution-path “Simulator” remains separate from the standalone World Simulator and its Species Manager.
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — approved conversion blueprint; audited implementation status; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation.*
+*Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection.*

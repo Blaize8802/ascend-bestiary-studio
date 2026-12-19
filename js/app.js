@@ -398,6 +398,10 @@ try {
     if (p.skillMapCamera) state.skillMapCamera = p.skillMapCamera;
     if (p.skillMapSelectedId) state.skillMapSelectedId = p.skillMapSelectedId;
     if (p.selectedSpecies) state.selectedSpecies = p.selectedSpecies;
+    if (p.selectedSkillId) state.selectedSkillId = p.selectedSkillId;
+    if (p.selectedEquipId) state.selectedEquipId = p.selectedEquipId;
+    if (Array.isArray(p.collapsedRoots)) state.collapsedRoots = p.collapsedRoots;
+    if (typeof p.showAllCodex === "boolean") state.showAllCodex = p.showAllCodex;
     if (Array.isArray(p.pinned)) state.pinned = p.pinned;
     if (Array.isArray(p.recent)) state.recent = p.recent;
     if (p.history) state.history = p.history;
@@ -442,7 +446,7 @@ try {
 function buildSavePayload() {
   const payload = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
-    equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies,
+    equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies, selectedSkillId: state.selectedSkillId, selectedEquipId: state.selectedEquipId, collapsedRoots: state.collapsedRoots, showAllCodex: state.showAllCodex,
     pinned: state.pinned, recent: state.recent, history: state.history,
     lang: state.lang, season: state.season, cameraPresets: state.cameraPresets, goldenSet: state.goldenSet,
     trainingJournal: state.trainingJournal, savedTeams: state.savedTeams, creatureVersions: state.creatureVersions,
@@ -4915,7 +4919,7 @@ function detectImportPlan(d) {
     const plan={};
     const arrayFields = ["creatures","evolutions","skills","equipment","titles","specimenRecords","regions","pinned","recent","cameraPresets","goldenSet","trainingJournal","savedTeams","promptContextHistory","promptCustomAspects","historyRing"];
     arrayFields.forEach(k => { if (Array.isArray(d[k])) plan[k] = d[k]; });
-    const workspaceFields = ["trainingDefs","nodePositions","skillMapPositions","skillMapCamera","skillMapSelectedId","selectedSpecies","history","lang","season","creatureVersions","dpoRejectedEdits","specimens","promptAspectSettings","promptContextProfiles","promptSpeciesOverrides","promptSourcePriority","promptProficiencyScope","promptPanelScopes","edgeLabels","nodePowerSize","densityHeat","layoutLock","ui","undoTop","workspaceExtras"];
+    const workspaceFields = ["trainingDefs","nodePositions","skillMapPositions","skillMapCamera","skillMapSelectedId","selectedSpecies","selectedSkillId","selectedEquipId","collapsedRoots","showAllCodex","history","lang","season","creatureVersions","dpoRejectedEdits","specimens","promptAspectSettings","promptContextProfiles","promptSpeciesOverrides","promptSourcePriority","promptProficiencyScope","promptPanelScopes","edgeLabels","nodePowerSize","densityHeat","layoutLock","ui","undoTop","workspaceExtras"];
     workspaceFields.forEach(k => { if (Object.prototype.hasOwnProperty.call(d, k)) plan[k] = d[k]; });
     const recognized = new Set(["schema","format_version","exported_at","saved_at", ...arrayFields, ...workspaceFields]);
     const extras = Object.fromEntries(Object.entries(d).filter(([k]) => !recognized.has(k)));
@@ -4958,7 +4962,7 @@ function mergeImportedObject(existing, incoming) {
 }
 function openImportDiffModal(d) {
   const det = detectImportPlan(d);
-  const knownWorkspaceKeys = ["schema", "format_version", "exported_at", "saved_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions", "skillMapPositions", "skillMapCamera", "skillMapSelectedId", "selectedSpecies", "pinned", "recent", "history", "lang", "season", "cameraPresets", "goldenSet", "trainingJournal", "savedTeams", "creatureVersions", "dpoRejectedEdits", "specimens", "promptAspectSettings", "promptContextProfiles", "promptSpeciesOverrides", "promptContextHistory", "promptSourcePriority", "promptProficiencyScope", "promptPanelScopes", "promptCustomAspects", "edgeLabels", "nodePowerSize", "densityHeat", "layoutLock", "ui", "historyRing", "undoTop", "workspaceExtras"];
+  const knownWorkspaceKeys = ["schema", "format_version", "exported_at", "saved_at", "creatures", "evolutions", "skills", "equipment", "trainingDefs", "regions", "titles", "specimenRecords", "next_order_rules", "nodePositions", "skillMapPositions", "skillMapCamera", "skillMapSelectedId", "selectedSpecies", "selectedSkillId", "selectedEquipId", "collapsedRoots", "showAllCodex", "pinned", "recent", "history", "lang", "season", "cameraPresets", "goldenSet", "trainingJournal", "savedTeams", "creatureVersions", "dpoRejectedEdits", "specimens", "promptAspectSettings", "promptContextProfiles", "promptSpeciesOverrides", "promptContextHistory", "promptSourcePriority", "promptProficiencyScope", "promptPanelScopes", "promptCustomAspects", "edgeLabels", "nodePowerSize", "densityHeat", "layoutLock", "ui", "historyRing", "undoTop", "workspaceExtras"];
   const unknownKeys = d && typeof d === "object" && !Array.isArray(d)
     ? Object.keys(d).filter(k => !knownWorkspaceKeys.includes(k))
     : [];
@@ -9283,6 +9287,10 @@ function bootIdbRestore() {
     if (Array.isArray(payload.specimenRecords)) state.specimenRecords = payload.specimenRecords;
     if (payload.nodePositions) state.nodePositions = payload.nodePositions;
     if (payload.selectedSpecies) state.selectedSpecies = payload.selectedSpecies;
+    if (payload.selectedSkillId) state.selectedSkillId = payload.selectedSkillId;
+    if (payload.selectedEquipId) state.selectedEquipId = payload.selectedEquipId;
+    if (Array.isArray(payload.collapsedRoots)) state.collapsedRoots = payload.collapsedRoots;
+    if (typeof payload.showAllCodex === "boolean") state.showAllCodex = payload.showAllCodex;
     renderAll(); setImportBaseline();
     showToast(hadLocal ? "Recovered a newer autosave from the browser database." : "Restored autosave from IndexedDB.", "success");
     mergeImagesFromIdb();

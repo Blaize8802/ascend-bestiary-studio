@@ -128,7 +128,7 @@
     const adjacentAccess = options.allow_adjacent_access === true && tile && organism.position &&
       Math.abs(Math.floor(finite(organism.position.x, -1)) - tile.x) +
       Math.abs(Math.floor(finite(organism.position.y, -1)) - tile.y) === 1;
-    if (tile && !isAtTile(organism, tile) && !adjacentAccess) return { drank: false, reason: "not_at_water_access_tile", thirst_relief: 0 };
+    if (tile && !isAtTile(organism, tile) && !adjacentAccess) return { drank: false, reason: "not_at_tile", thirst_relief: 0 };
     if (!tile || !(tile.water === true || String(tile.terrain || "").toLowerCase() === "water" ||
         String(tile.biome || "").toLowerCase() === "lake")) {
       return { drank: false, reason: "no_water", thirst_relief: 0 };

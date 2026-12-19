@@ -4931,7 +4931,7 @@ function detectImportPlan(d) {
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
   if (Array.isArray(d) && d[0]?.title_id) return { plan: { titles: d } };
-  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: migrateDataset({specimenRecords:d}, { importing:true }).specimenRecords } };
+  if (Array.isArray(d) && d[0]?.specimen_id) return { plan: { specimenRecords: migrateDataset({specimenRecords:cloneDeep(d)}, { importing:true }).specimenRecords } };
   if (d && d.next_order_rules) return { plan: { trainingDefs: d } };
   return null;
 }

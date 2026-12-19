@@ -18,7 +18,6 @@
       });
       next.schema_version = 2;
       return next;
-    }
     },
     2(world) {
       const next = clone(world);
@@ -65,7 +64,7 @@
           name: legacyName,
           naming_state: legacyName ? "named" : "unnamed",
           sapience: "feral",
-          tamed: Boolean(organism.tamed)
+          tamed: Boolean(organism.tamed || legacyName)
         };
         organism.personality = organism.personality || {
           boldness: 50, sociability: 50, curiosity: 50, aggression: 50, independence: 50

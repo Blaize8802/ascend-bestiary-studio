@@ -3006,6 +3006,7 @@ function openSkillModal(existing = null) {
       <div><label class="block text-slate-400 mb-1">Base Power</label><input id="skPower" type="number" value="${sk.base_power||0}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
       <div><label class="block text-slate-400 mb-1">Cost</label><input id="skCost" type="text" value="${escapeHtml(sk.cost||"15 Stamina")}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     </div>
+    <div class="text-xs"><label class="block text-slate-400 mb-1">Per-use Resource Costs (JSON)</label><input id="skResourceCost" type="text" value="${escapeHtml(JSON.stringify(sk.resource_cost || {}))}" placeholder='{"soul":10,"aura":5,"blood":3}' class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"/><p class="text-[10px] text-slate-500 mt-1">Soul fuels special skills, Aura fuels martial techniques, and Blood fuels blood magic. Use blood, soul, aura, mana, and stamina keys.</p></div>
     <div id="skBuffWrap" class="space-y-2.5 text-xs">
       ${keyValueEditorHtml("skFlat", "Flat stat & defense bonuses per level", "Choose a core stat, resource pool, or defense. Negative values are allowed for trade-offs.", sk.stat_buffs?.flat || {})}
       ${keyValueEditorHtml("skPct", "Percentage bonuses per level", "Enter the percentage added per skill level. Use negative values for penalties.", sk.stat_buffs?.percent || {})}
@@ -3089,6 +3090,9 @@ function openSkillModal(existing = null) {
       const flat = act === "Active" ? {} : readKeyValueEditor("skFlat");
       const percent = act === "Active" ? {} : readKeyValueEditor("skPct");
       const statusBuildup = readKeyValueEditor("skStatus", { nonNegative: true });
+      let resourceCost = {}; try { resourceCost = JSON.parse(loader.$("skResourceCost").value || "{}"); } catch (e) { throw new Error("Resource costs must be valid JSON."); }
+      if (!resourceCost || typeof resourceCost !== "object" || Array.isArray(resourceCost) || Object.entries(resourceCost).some(([k,v]) => !["blood","soul","aura","mana","stamina"].includes(k) || !Number.isFinite(Number(v)) || Number(v) < 0)) throw new Error("Resource costs must use non-negative blood, soul, aura, mana, or stamina values.");
+      resourceCost = Object.fromEntries(Object.entries(resourceCost).map(([k,v]) => [k,Number(v)]).filter(([,v]) => v > 0));
       const maxLvl = Number(loader.$("skMaxLvl").value) || 5, ms = loader.$("skMilestone").value.trim();
       const id = isNew ? name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"") : sk.skill_id;
       pushUndoSnapshot(isNew ? "New Skill" : "Edit Skill");
@@ -3102,6 +3106,7 @@ function openSkillModal(existing = null) {
         damage_types: act === "Passive" ? [] : loader.$("skDmgTypes").value.split(",").map(s=>s.trim()).filter(Boolean),
         base_power: act === "Passive" ? 0 : Number(loader.$("skPower").value) || 0,
         cost: act === "Passive" ? "None (Passive)" : loader.$("skCost").value.trim(),
+        resource_cost: act === "Passive" ? {} : resourceCost,
         status_buildup: statusBuildup, stat_buffs: { flat, percent }
       };
       if (isNew) state.skills.push(updated); else Object.assign(sk, updated);
@@ -7248,6 +7253,7 @@ const deepDuelCore = (window.ASCEND_BATTLE && window.ASCEND_BATTLE.createDeepDue
   initiativeOf: c => derivedStats(c).initiative,
   offensiveRating,
   skillDamageTypes: c => (c.species_skills || []).map(s => (getSkill(s.skill_id) || {}).damage_types || []).flat(),
+  skillResourceCosts: c => (c.species_skills || []).map(s => { const skill = getSkill(s.skill_id); return skill && skill.activation !== "Passive" && skill.resource_cost ? { name: skill.name, cost: skill.resource_cost, base_power: skill.base_power || 0 } : null; }).filter(Boolean),
   factionStance: (fa, fb) => (state.trainingDefs.faction_matrix || {})[fa]?.[fb],
   random: Math.random
 }) : null;

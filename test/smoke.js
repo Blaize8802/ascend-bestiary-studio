@@ -1595,6 +1595,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("large workspace saves and imports require explicit confirmation")
     : fail("large save/import confirmation guard is missing");
 
+  const resourcePoolsPresent = w.ASCEND_DATA.creatures.every(c => ["MaxBlood","MaxSoul","MaxAura"].every(k => Object.prototype.hasOwnProperty.call(c.base_stats || {}, k)));
+  resourcePoolsPresent && appFile.includes('id="skResourceCost"') ? ok("species pools and per-skill resource costs are exposed") : fail("resource pools or skill resource-cost editor missing");
   const hiddenFieldProbe = { species: "Hidden Probe", tier: 1, prompt_context_custom: { field: "kept" }, future_creature_field: { nested: [1, 2] } };
   const hiddenFields = w.__rearrangeTest.getCreatureExtraFieldsForTest(hiddenFieldProbe);
   w.__rearrangeTest.applyCreatureExtraFieldsForTest(hiddenFieldProbe, JSON.stringify({ prompt_context_custom: { field: "updated" }, future_creature_field: { nested: [3] }, newly_added_field: true }));

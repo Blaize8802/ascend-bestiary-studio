@@ -1095,6 +1095,17 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   Array.isArray(integrityPayload.regions) && integrityPayload.trainingDefs && appFile.includes('id="importMode"')
     ? ok("workspace backup includes regions/training definitions and import exposes merge/add/replace modes")
     : fail("workspace persistence or safe import mode controls are incomplete");
+  const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&
+    appFile.includes('imageMap["id:" + c.id]') && appFile.includes('map["id:" + c.id]') &&
+    !appFile.includes('DOMContentLoaded", () => idbPruneImages())');
+  imagePersistenceWired
+    ? ok("embedded images are backed up atomically and indexed by stable creature ID without destructive boot pruning")
+    : fail("image persistence transaction or stable-ID recovery wiring is incomplete");
+  const unmodifiedCreature = { species:"Preview Beast", images:["data:image/png;base64,preview"] };
+  w.__rearrangeTest.detectImportPlanForTest({ schema:4, creatures:[unmodifiedCreature] });
+  !Object.prototype.hasOwnProperty.call(unmodifiedCreature,"id") && !unmodifiedCreature.names
+    ? ok("import migration works on a copy and leaves caller-owned records unchanged")
+    : fail("import migration mutated the original incoming record");
   const legacyWorkspace = w.migrateDatasetForTest({ schema:3, creatures:[], specimens:legacyIvMap });
   Array.isArray(legacyWorkspace.titles) && legacyWorkspace.titles.length === bundledTitles.length &&
     Array.isArray(legacyWorkspace.specimenRecords) && legacyWorkspace.specimens.Goblin.STR === 1.15

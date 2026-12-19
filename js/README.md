@@ -1,6 +1,6 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/population.js` → `simulation/runtime.js` → `app.js`.
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/population.js` → `simulation/runtime.js` → `simulation/persistence.js` → `app.js` (the standalone `simulator.html` loads the simulation editor separately).
 
 ## i18n.js — UI chrome strings
 
@@ -49,7 +49,7 @@ only.
 
 ## simulation/core.js — pure simulation foundation (`window.ASCEND_SIMULATION` / CommonJS)
 
-DOM-free, renderer-independent Phase 1 engine contract. `createWorld()` creates a versioned,
+DOM-free, renderer-independent Phase 1 engine contract. `createWorld()` creates a schema-version-2,
 paused hybrid-RPG world with isometric 2.5D map metadata and the approved god-mode/hybrid
 intelligence/evolution defaults. `addSpeciesToWorld()` registers a species key and population
 policy without copying or mutating the catalogue. `createOrganism()` makes an independent
@@ -58,17 +58,17 @@ proficiency grants, six resource pools, needs, position, genetics, hybrid-intell
 lifecycle, ancestry, and history. `spawnOrganism()` enforces registration, enabled state,
 population caps, unique IDs, and world bounds. `validateWorld()` checks state invariants.
 Stat variation is opt-in and deterministic from a seed; default individuals preserve the
-species base stats. The separate `simulation/world.js` module provides deterministic terrain generation and edit overlays. The core creates all six resource keys (zero-max pools where the template lacks a corresponding maximum), so species-only pool omission remains unfinished. Rendering and player-facing World Simulator UI are not implemented.
+species base stats. The separate `simulation/world.js` module provides deterministic terrain generation and edit overlays. The core omits resource pools the species does not possess; an explicit `resource_rules[pool].enabled: false` suppresses a pool. `simulation/persistence.js` provides validated serialization, storage adapters, and explicit schema v1→v2 migration. The standalone `simulator.html` links from the main toolbar and provides a 2.5D renderer, tile inspection/editing, local save/restore, and JSON import/export.
 
 ## simulation/world.js — deterministic 2.5D world generation (`window.ASCEND_SIM_WORLD` / CommonJS)
 
 Generates a seeded X/Y tile grid with elevation Z, biome, terrain type, moisture, temperature,
 fertility, water, and deterministic resource-node placement. Presets include temperate forest,
-volcanic, swamp, arid desert, and highlands. `regenerateTerrain()` stores generated tiles
+volcanic, swamp, arid desert, and highlands. `createPresetLibrary()`, `savePreset()`, `deletePreset()`, and `getPreset()` support reusable custom presets. `regenerateTerrain()` stores generated tiles
 separately from composed tiles, then reapplies saved manual edits so regeneration does not erase
 player work. `applyTerrainEdit()` validates an allowlist of fields, clamps numeric values, and
 applies edits atomically before recording them. `validateTerrain()` checks tile count, bounds,
-elevation, and climate values. This is a data engine only; the interactive terrain editor, renderer, user-editable preset manager, and world persistence are not implemented.
+elevation, and climate values. The standalone editor renders an isometric tile map and supports tile inspection, elevation raise/lower, water toggling, biome painting, custom presets, and world save/import/export. Rich climate, brush editing, and broader ecology content remain future work.
 
 ## simulation/runtime.js — deterministic organism runtime (`window.ASCEND_SIM_RUNTIME` / CommonJS)
 
@@ -140,3 +140,11 @@ function names accurate (grep to verify). Changelog: 2025 — created.*
 ## simulation/population.js — deterministic population seeding (window.ASCEND_SIM_POPULATION / CommonJS)
 
 Seeds each enabled roster entry once from the live Bestiary catalogue. Uses explicit biome/terrain habitat overrides when supplied, deterministically orders candidate tiles from the world seed and species key, places individuals at tile elevation, applies configured stat variation, and records a seeding event. If no requested habitat tile exists, it falls back to available map tiles and reports that fallback. Exposes populationSummary() for living/dead totals by species. This is a headless engine; no roster UI is implied.
+
+## simulation/persistence.js — versioned world saves (`window.ASCEND_SIM_PERSISTENCE` / CommonJS)
+
+Validates and serializes world saves, deserializes and migrates schema v1 to v2, rejects unsupported future schemas and invalid worlds, and provides storage adapters. Migrations preserve unrecognized top-level data and remove legacy zero-maximum resource placeholders as part of the species-specific resource-pool change.
+
+## simulator.html / simulation/editor.js — World Simulator interface
+
+Standalone browser-based 2.5D world authoring surface linked from the Bestiary toolbar. It renders generated terrain as isometric diamonds with elevation faces, supports zoom and tile inspection, and applies validated raise/lower, water, and biome edits through the world engine. Custom preset definitions are stored in browser storage and reused for generation. World save/restore uses the versioned persistence module; JSON import/export supports portable backups. This interface does not yet simulate autonomous organisms or replace the existing Bestiary Evolution Simulator.

@@ -32,7 +32,7 @@ test("migrates schema version 1 saves explicitly and preserves unrelated fields"
   world.organisms[0].resources.aura = { current: 0, max: 0 };
   const result = STORE.migrateWorld(world);
   assert.strictEqual(result.migrated, true);
-  assert.deepStrictEqual(result.migrations, [2]);
+  assert.deepStrictEqual(result.migrations, [2, 3]);
   assert.strictEqual(result.world.schema_version, SIM.SCHEMA_VERSION);
   assert.strictEqual(result.world.custom_user_extension.keep, true);
   assert.strictEqual(Object.prototype.hasOwnProperty.call(result.world.organisms[0].resources, "aura"), false);
@@ -52,4 +52,19 @@ test("saves and loads through a storage adapter", () => {
   assert.deepStrictEqual(STORE.loadFromStorage(storage, "slot-a").world, world);
   assert.strictEqual(STORE.loadFromStorage(storage, "missing"), null);
 });
+
+test("migrates schema v2 saves into species setup and identity defaults", () => {
+  const world = makeWorld();
+  world.schema_version = 2;
+  delete world.settings.population_limits;
+  delete world.species_roster[0].habitat_profile;
+  delete world.species_roster[0].population_caps;
+  delete world.organisms[0].identity;
+  const result = STORE.migrateWorld(world);
+  assert.deepStrictEqual(result.migrations, [3]);
+  assert.strictEqual(result.world.settings.population_limits.world_max_population, 10000);
+  assert.strictEqual(result.world.species_roster[0].auto_replenish, false);
+  assert.strictEqual(result.world.organisms[0].identity.sapience, "feral");
+});
+
 if (!process.exitCode) console.log("Simulation persistence tests passed.");

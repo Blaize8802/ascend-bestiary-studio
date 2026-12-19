@@ -159,6 +159,14 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   multiplePrimes.includes("Rotting Goblin") && multiplePrimes.includes("Goblin") ? ok("multiple Prime Examples are supported without a cap") : fail("Prime Example marking appears limited to one species");
   const rebalanceCopy = w.__rearrangeTest.normalizeTinderCreature(JSON.parse(JSON.stringify(primeCreature)));
   rebalanceCopy.prime_example === true ? ok("Tinder rebalance preserves an existing manual Prime mark") : fail("Tinder rebalance cleared the manual Prime mark");
+  const assetDraft = JSON.parse(JSON.stringify(primeCreature));
+  assetDraft.images = ["data:image/png;base64,kept-image"];
+  assetDraft.variants = [{ variant_id:"kept-variant", name:"Kept Variant" }];
+  const normalizedAssetDraft = w.__rearrangeTest.normalizeTinderCreature(assetDraft);
+  normalizedAssetDraft.images?.[0] === assetDraft.images[0] && normalizedAssetDraft.variants?.[0]?.variant_id === "kept-variant" &&
+    appFile.includes("c.defense_stats = Object.assign({}, c.defense_stats || {}, defs)")
+    ? ok("Tinder normalization preserves supplied artwork/variants and the creature editor preserves hidden defense keys")
+    : fail("AI normalization or editor save can erase existing artwork, variants, or hidden defense data");
   const pinBtn = $("inspectorContent").querySelector("#btnPinCreature");
   if (pinBtn) { pinBtn.click(); await sleep(40); }
   $("#pinnedStrip").querySelector(".prime-example-badge") ? ok("pinned species strip displays the Prime badge") : fail("pinned strip Prime badge missing");

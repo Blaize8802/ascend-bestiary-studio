@@ -162,7 +162,7 @@
         report.unplaced += requested;
         report.by_species[roster.species_key] = 0;
         report.details.push({ species_key: roster.species_key, requested, spawned: 0, unplaced: requested, accessibility_blocked: true });
-        continue;
+        return;
       }
       const limits = world.settings && world.settings.population_limits || {};
       const living = world.organisms.filter(item => item.lifecycle && item.lifecycle.state === "alive");

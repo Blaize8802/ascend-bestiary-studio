@@ -155,13 +155,14 @@ test("runtime ticks advance movement and replay the same command stream determin
   assert.strictEqual(first.events[0].command.type, "move_organism");
 });
 
-test("invalid or unreachable movement orders are rejected without mutating event history", () => {
+test("invalid movement orders and invalid elapsed time are handled safely", () => {
   const { world, organism } = makeWorld();
   const before = world.events.length;
   const invalid = NAV.setMovementGoal(world, organism.individual_id, 99, 99);
   assert.strictEqual(invalid.ordered, false);
   assert.strictEqual(invalid.reason, "outside_world");
   assert.strictEqual(world.events.length, before);
+  assert.strictEqual(NAV.setMovementGoal(world, organism.individual_id, 4, 1).ordered, true);
   assert.throws(() => NAV.advanceOrganismMovement(world, organism, { elapsed_hours: 25 }), /between 0 and 24/);
 });
 

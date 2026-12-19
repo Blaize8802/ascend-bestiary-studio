@@ -10,6 +10,7 @@
     1(world) {
       const next = clone(world);
       (next.organisms || []).forEach(organism => {
+        if (organism.lifecycle && !Number.isFinite(organism.lifecycle.age_remainder_days)) organism.lifecycle.age_remainder_days = 0;
         const pools = organism.resources || {};
         Object.keys(pools).forEach(key => {
           if (pools[key] && Number(pools[key].max) <= 0) delete pools[key];

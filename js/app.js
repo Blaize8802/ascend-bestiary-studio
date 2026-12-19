@@ -5916,8 +5916,8 @@ function mergeImagesFromIdb() {
   idbLoadImages(map => {
     if (!map) return;
     let n = 0;
-    state.creatures.forEach(c => {
-      const imgs = (c.id && map["id:" + c.id]) || map[c.species];
+    const restoreImageSet = (creatures, prefix = "") => (creatures || []).forEach(c => {
+      const imgs = (c.id && map[prefix + "id:" + c.id]) || map[prefix + "species:" + c.species] || (!prefix ? map[c.species] : null);
       if (!Array.isArray(imgs) || !imgs.length) return;
       const current = Array.isArray(c.images) ? c.images : [];
       const hasEmbeddedBackup = imgs.some(src => typeof src === "string" && src.startsWith("data:"));
@@ -5928,6 +5928,9 @@ function mergeImagesFromIdb() {
         n++;
       }
     });
+    restoreImageSet(state.creatures);
+    const undoTop = state.undoStack?.[state.undoStack.length - 1];
+    if (undoTop && Array.isArray(undoTop.creatures)) restoreImageSet(undoTop.creatures, "undo:");
     if (n) { try { renderAll(); } catch (e) {} }
   });
 }
@@ -6001,11 +6004,13 @@ function idbSave(payload, callback) {
         const store = tx.objectStore("kv");
         store.put(payload, "autosave");
         const imageMap = {};
-        (payload.creatures || []).forEach(c => {
+        const indexImages = (creatures, prefix = "") => (creatures || []).forEach(c => {
           if (!c || !Array.isArray(c.images) || !c.images.length) return;
-          if (typeof c.id === "string" && c.id) imageMap["id:" + c.id] = c.images;
-          if (typeof c.species === "string" && c.species) imageMap[c.species] = c.images;
+          if (typeof c.id === "string" && c.id) imageMap[prefix + "id:" + c.id] = c.images;
+          if (typeof c.species === "string" && c.species) imageMap[prefix + "species:" + c.species] = c.images;
         });
+        indexImages(payload.creatures);
+        indexImages(payload.undoTop?.creatures, "undo:");
         store.put(imageMap, "images");
       } catch (error) {
         try { if (tx) tx.abort(); } catch (e) {}

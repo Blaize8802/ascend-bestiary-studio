@@ -1,12 +1,13 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"));
-  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION);
-})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR) {
   "use strict";
   if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
   if (!NAVIGATION) throw new Error("ASCEND simulation navigation must load before the runtime.");
   if (!PERCEPTION) throw new Error("ASCEND simulation perception must load before the runtime.");
+  if (!BEHAVIOR) throw new Error("ASCEND simulation behavior must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -71,6 +72,7 @@
       by_modality: { sight: 0, smell: 0, hearing: 0, thermal: 0, magical: 0, echolocation: 0, vibration: 0 },
       scent_trails: 0, scent_emitted: 0, sounds_emitted: 0
     };
+    const behavior = { decisions: 0, urgent_decisions: 0, actions_started: 0, actions_completed: 0, actions_failed: 0, travelling: 0, waiting: 0 };
     let aged = 0;
 
     for (let step = 0; step < ticks; step++) {
@@ -129,8 +131,14 @@
         scent_emitted: perception.scent_emitted + perceptionStep.scent_emitted,
         sounds_emitted: perception.sounds_emitted + perceptionStep.sounds_emitted
       };
+      // Run autonomy after movement and perception so decisions use updated positions and sensory memory.
+      const behaviorStep = BEHAVIOR.advanceWorldBehavior(world, {
+        ticks_per_day: ticksPerDay, elapsed_hours: 24 / ticksPerDay,
+        skill_catalog: options.skill_catalog, environment: options.environment
+      });
+      Object.keys(behavior).forEach(key => { behavior[key] += finite(behaviorStep[key], 0); });
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception, behavior };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

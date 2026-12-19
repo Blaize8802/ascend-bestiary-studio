@@ -81,6 +81,12 @@
       species: species.species,
       tier: finite(species.tier, 1),
       tags: clone(species.tags || []),
+      behavior: String(species.behavior || ""),
+      instincts: clone(species.instincts || species.species_instincts || []),
+      behavior_rules: clone(species.behavior_rules || []),
+      investigation_rules: clone(species.investigation_rules || null),
+      survival_profile: clone(species.survival_profile || null),
+      food_preferences: clone(species.food_preferences || null),
       base_stats: clone(species.base_stats || {}),
       defense_stats: clone(species.defense_stats || {}),
       species_skills: clone(species.species_skills || []),
@@ -154,6 +160,10 @@
     const explicitName = String(options.name || "").trim();
     const individualName = explicitName && (sapience === "sapient" || options.tamed === true) ? explicitName :
       (sapience === "sapient" && options.auto_name_sapient !== false ? generatedName : null);
+    const inheritedGenetics = options.inherited_genetics && typeof options.inherited_genetics === "object" ? options.inherited_genetics : {};
+    const defaultDecisionVariation = 0.012 + random() * 0.024;
+    const decisionVariation = Math.max(0, Math.min(0.08, finite(options.decision_variation,
+      finite(inheritedGenetics.decision_variation, defaultDecisionVariation))));
     const personality = {};
     ["boldness", "sociability", "curiosity", "aggression", "independence"].forEach(key => {
       const inherited = (options.inherited_traits && options.inherited_traits.personality && options.inherited_traits.personality[key]) ?? (species.personality_tendencies && species.personality_tendencies[key]);
@@ -183,6 +193,7 @@
       genetics: {
         seed,
         stat_variation: variation,
+        decision_variation: decisionVariation,
         mutations: clone(options.mutations || []),
         inherited_traits: clone(options.inherited_traits || { personality: template.personality_tendencies || {} }),
         personality_tendencies: clone((options.inherited_traits && options.inherited_traits.personality) || template.personality_tendencies || {})
@@ -190,9 +201,15 @@
       personality,
       intelligence: {
         mode: "hybrid",
-        instincts: clone(options.instincts || []),
-        behavior_rules: clone(options.behavior_rules || []),
+        instincts: clone(options.instincts || template.instincts || []),
+        behavior_rules: clone(options.behavior_rules || template.behavior_rules || []),
         brain_genome: null
+      },
+      behavior: {
+        next_decision_tick: 0, last_decision_tick: null, active_goal: null, plan: [],
+        memory: { discovered_tiles: [], resources: [], water: [], hazards: [], rest_sites: [], food_preferences: {}, action_outcomes: {} },
+        experience: { points: 0, successful_actions: 0, failed_actions: 0 },
+        decision_trace: []
       },
       lifecycle: { state: "alive", age_days: age, age_remainder_days: 0, born_at_tick: Math.max(0, integer(options.born_at_tick, 0, 0, 2147483647)), death: null },
       history: []

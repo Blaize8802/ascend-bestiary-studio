@@ -114,3 +114,8 @@ Tests A* route stability and √2 diagonal costs, diagonal corner protection, ca
 ## simulation-perception.test.js — multi-modal sensory detection and awareness
 
 Tests configurable species/world/individual sensory profile inheritance; visual field-of-view, terrain/elevation/obstacle line-of-sight, partial opacity, darkness, weather, camouflage, stealth, and perception skills; scent emission/trail retention, wind direction, rain washout, terrain absorption, and scent blocking; explicit sound events, movement-footstep support, directional hearing, wind and acoustic blockers; thermal heat contrast and thermal barriers; magical signatures, resource-pool sensing and wards; echolocation reflectivity and acoustic occlusion; vibration signatures, substrate conductivity and vibration barriers; shared multi-channel awareness, source labels, recognition, decay, and deterministic runtime integration. Run with `node test/simulation-perception.test.js`; included in `npm test`.
+
+
+## Autonomous behavior tests
+
+simulation-behavior.test.js covers urgent-vs-routine scheduling, autonomous feeding and drinking, remote resource routing, strict unknown-diet handling, field-of-view-limited resource knowledge, deterministic/inheritable decision-variation genes, experience-scaled decision timing and planning horizon, runtime integration, and nomadic rest behavior. Run with node test/simulation-behavior.test.js; included in npm test.

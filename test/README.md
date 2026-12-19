@@ -17,14 +17,14 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
-## simulation.test.js — 13 checks (pure simulation core)
+## simulation.test.js — 14 checks (pure simulation core)
 
 Tests versioned world defaults, 2.5D metadata, bounded dimensions, species registration,
 organism snapshot isolation, per-individual resource pools, deterministic optional stat
 variation, spawn eligibility, population caps, bounds, unique IDs, and world validation.
 Run with `node test/simulation.test.js`; included in `npm test`.
 
-## smoke.js — 233 checks
+## smoke.js — 234 checks
 
 Checks that the service worker precache contains every existing app script and stylesheet, then boots the real app in jsdom (`runScripts: "dangerously"`) and asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar partition (Body/Mind/Pools), inspector and tier z-score groups, compare/Tinder/print/Balance Lab/simulator radar parity, compare arena benchmark rendering, Prime Example toggle/undo persistence, unlimited multi-marking, curated Prime Skill toggles + prompt exemplars, all 38 imported Stat & Ability Skills with source metadata and empty unverified bonuses, UI badges, CSV/JSON/print/snapshot exports, Tinder exemplar selection and AI-flag reset, breadcrumbs,

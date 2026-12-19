@@ -1,14 +1,15 @@
 const B = require("../js/battle.js");
+
+let passed = 0, failed = 0;
+const ok = (m) => { passed++; console.log("ok:", m); };
+const fail = (m) => { failed++; console.error("FAIL:", m); process.exitCode = 1; };
 const rs = {base_stats:{MaxBlood:100,MaxSoul:40,MaxAura:60},resource_rules:{blood:{enabled:true,passive_drain_per_day:12,feeding_recovery:25,starvation_damage_per_day:4,impairment_thresholds:[{at_percent:50,stage:"Hungry"},{at_percent:25,stage:"Starving"}]}}};
-const pools = B.createResourceState(rs); pools.blood.current=20;
+const pools = B.createResourceState(rs); pools.blood.current=20; pools.soul.current=10;
 B.bloodCondition(20,100,rs.resource_rules.blood.impairment_thresholds).stage==="Starving" ? ok("species blood thresholds identify starvation") : fail("blood threshold failed");
 B.spendResource(pools,"aura",15) && pools.aura.current===45 ? ok("Aura can be spent for martial techniques") : fail("Aura spend failed");
 B.regenerateResources(pools,{aura:5,soul:3}); pools.aura.current===50 && pools.soul.current===43 ? ok("Aura and Soul regenerate independently") : fail("resource regen failed");
 const day=B.advanceResourceDay(rs,pools); day.drained===12 && pools.blood.current===8 && day.damage===4 ? ok("vampiric Blood hunger drains and applies configured starvation damage") : fail("blood hunger failed");
 B.feedBlood(rs,pools)===25 && pools.blood.current===33 ? ok("feeding restores configured Blood") : fail("feeding recovery failed");
-let passed = 0, failed = 0;
-const ok = (m) => { passed++; console.log("ok:", m); };
-const fail = (m) => { failed++; console.error("FAIL:", m); process.exitCode = 1; };
 
 function mkCtx(seed) {
   let t = (seed || 1) >>> 0;

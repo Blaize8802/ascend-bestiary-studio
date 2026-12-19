@@ -118,7 +118,8 @@
     const namePool = Array.isArray(options.name_pool) ? options.name_pool.map(value => String(value).trim()).filter(Boolean) : [];
     const generatedName = namePool.length ? namePool[Math.floor(random() * namePool.length)] : (species.species + " " + sequence);
     const explicitName = String(options.name || "").trim();
-    const individualName = explicitName || (sapience === "sapient" && options.auto_name_sapient !== false ? generatedName : null);
+    const individualName = explicitName && (sapience === "sapient" || options.tamed === true) ? explicitName :
+      (sapience === "sapient" && options.auto_name_sapient !== false ? generatedName : null);
     const personality = {};
     ["boldness", "sociability", "curiosity", "aggression", "independence"].forEach(key => {
       const inherited = options.inherited_traits && options.inherited_traits.personality && options.inherited_traits.personality[key];
@@ -370,10 +371,10 @@
         throw new Error("Population limit reached (" + violations.join(", ") + ") for " + species.species + ".");
       }
       if (overrideRequested && policy === "deny") throw new Error("God-mode population overrides are disabled by world settings.");
-      if (Array.isArray(world.events) && (policy === "warn" || soft)) world.events.push({
+      if (Array.isArray(world.events) && (overrideRequested || soft || policy === "warn")) world.events.push({
         event_id: "population-cap-" + hashSeed([world.world_id, species.species, world.tick, world.organisms.length].join("|")).toString(36),
         type: "population_cap_override", tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)),
-        species_key: species.species, violations, warning: policy === "warn"
+        species_key: species.species, violations, warning: policy === "warn", override: overrideRequested
       });
     }
     const sequence = world.next_organism_sequence || 1;

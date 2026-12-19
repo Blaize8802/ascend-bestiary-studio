@@ -103,6 +103,17 @@ test("survival actions reject invalid amounts and dead organisms", () => {
   assert.throws(() => SURVIVAL.restOrganism(world, organism.individual_id), /living organisms/);
 });
 
+test("drinking may explicitly use an orthogonally adjacent bank tile", () => {
+  const { world, organism } = makeWorld("Omnivore");
+  organism.position = { x: 2.5, y: 3.5, z: 0 };
+  organism.needs.thirst = 80;
+  world.map.tiles.push({ x: 3, y: 3, water: true, terrain: "water", biome: "lake", resource_nodes: [] });
+  const denied = SURVIVAL.drinkOrganism(world, organism.individual_id, 3, 3);
+  assert.strictEqual(denied.drank, false);
+  const allowed = SURVIVAL.drinkOrganism(world, organism.individual_id, 3, 3, { allow_adjacent_access: true });
+  assert.strictEqual(allowed.drank, true);
+});
+
 test("multiple same-tick survival actions write unique deterministic events", () => {
   const { world, organism } = makeWorld("Omnivore");
   world.map.tiles[0].water = true;

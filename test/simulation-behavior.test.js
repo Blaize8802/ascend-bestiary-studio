@@ -75,7 +75,7 @@ test("urgent survival needs can redirect an organism's own route but not a playe
   organism.needs.hunger = 0;
   tile(world, 4, 1).resource_nodes[0].quantity = 0;
   organism.needs.thirst = 99;
-  tile(world, 2, 1).water = true;
+  tile(world, 3, 1).water = true;
   BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(organism.navigation.goal.x, 2);
   assert.strictEqual(organism.navigation.goal.y, 1);
@@ -88,7 +88,7 @@ test("autonomous behavior never replaces a player-issued movement order", () => 
   organism.position = { x: 1.5, y: 1.5, z: 0 };
   organism.facing = { x: 1, y: 0 };
   organism.needs.thirst = 99;
-  tile(world, 2, 1).water = true;
+  tile(world, 3, 1).water = true;
   const manual = NAV.setMovementGoal(world, organism.individual_id, 5, 1);
   assert.strictEqual(manual.ordered, true);
   const existingGoal = Object.assign({}, organism.navigation.goal);
@@ -105,6 +105,19 @@ test("routine decisions wait until an individual's scheduled tick", () => {
   const result = BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(result.decisions, 0);
   assert.strictEqual(result.waiting, 0);
+});
+
+test("terrestrial organisms can drink from an adjacent water bank", () => {
+  const SURVIVAL = require("../js/simulation/survival.js");
+  const { world, organism } = makeWorld("Herbivore");
+  organism.position = { x: 2.5, y: 2.5, z: 0 };
+  organism.needs.thirst = 90;
+  tile(world, 3, 2).water = true;
+  const result = SURVIVAL.drinkOrganism(world, organism.individual_id, 3, 2, {
+    allow_adjacent_access: true, thirst_relief: 50
+  });
+  assert.strictEqual(result.drank, true);
+  assert.strictEqual(organism.needs.thirst, 40);
 });
 
 test("critical thirst triggers an immediate decision", () => {

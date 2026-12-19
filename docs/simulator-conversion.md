@@ -279,3 +279,7 @@ The follow-up 20-answer design pass confirms these contracts:
 - Reproduction and parenting: mating decisions will combine species courtship rules with individual compatibility, preference, genetics, relationships, health, and context. Parenting will be species-specific and configurable through percentage rates (0–100) for care behaviors such as protection, feeding, teaching, group care, and abandonment/early independence. Reproduction and parental-care execution remain later.
 - Social and civilization: groups may form and dissolve around relationships, compatibility, leadership, hierarchy, loyalty, and rivalry. The ecosystem keeps extensible hooks for these systems, but civilization is a separate later phase. Governments are the umbrella over leadership; village formation, organic trade routes, renegades, and nomadic communities are part of that phase. Renegades are not inherently hostile or criminal.
 - Next playable milestone: autonomous survival is the next playable target. Reproduction follows; social, hunting, and combat-lite systems remain subsequent milestones. Civilization must not block the autonomous-survival slice.
+
+
+### Water access refinement
+Autonomous drinking routes land-dwelling organisms to a reachable tile beside a known water tile and uses an explicit adjacent-bank interaction. Water tiles remain impassable to non-swimmers/non-fliers. The manual survival API retains same-tile behavior unless adjacent access is explicitly enabled.

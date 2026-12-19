@@ -301,6 +301,19 @@
     if (Math.floor(organism.position.x) === x && Math.floor(organism.position.y) === y) return { found: true, cost: 0, path: [] };
     return NAVIGATION.findPath(world, organism, x, y);
   }
+  function findWaterApproach(world, organism, map, waterX, waterY) {
+    const adjacent = [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0]];
+    const candidates = [];
+    adjacent.forEach(([dx, dy]) => {
+      const x = waterX + dx, y = waterY + dy;
+      if (!tileAt(map, x, y)) return;
+      const route = pathTo(world, organism, x, y);
+      if (!route.found) return;
+      candidates.push({ x, y, route, interaction: dx === 0 && dy === 0 ? "water_tile" : "adjacent_bank" });
+    });
+    candidates.sort((a, b) => a.route.cost - b.route.cost || a.y - b.y || a.x - b.x);
+    return candidates[0] || null;
+  }
   function buildCandidates(world, organism, state, map, options) {
     const candidates = [];
     const hunger = needValue(organism, "hunger"), thirst = needValue(organism, "thirst"), fatigue = needValue(organism, "fatigue");
@@ -328,18 +341,22 @@
         factors: { urgency: hunger, opportunity, quality, preference, stock, confidence, route_cost: route.cost, risk, species_modifier: speciesModifier } });
     });
     if (thirst >= 0.22) knownMemory(state.memory.water).forEach(memory => {
-      const tile = tileAt(map, memory.x, memory.y);
-      if (!tile || !isWaterTile(tile)) return;
-      const route = pathTo(world, organism, memory.x, memory.y);
-      if (!route.found) return;
-      const risk = tileRisk(organism, tile), distance = 1 / (1 + route.cost * 0.12);
-      const opportunity = clamp(memory.confidence * distance * (0.6 + Math.min(0.4, finite(tile.water_quality, 0.5))), 0.02, 1);
+      const waterTile = tileAt(map, memory.x, memory.y);
+      if (!waterTile || !isWaterTile(waterTile)) return;
+      const approach = findWaterApproach(world, organism, map, memory.x, memory.y);
+      if (!approach) return;
+      const risk = tileRisk(organism, waterTile), distance = 1 / (1 + approach.route.cost * 0.12);
+      const opportunity = clamp(memory.confidence * distance * (0.6 + Math.min(0.4, finite(waterTile.water_quality, 0.5))), 0.02, 1);
       const speciesModifier = speciesBehaviorFactor(organism, "drink", "water", null, thirst, risk, world);
       const score = thirst * opportunity * riskFactor(organism, risk) * personalityFactor(organism, "drink") *
         learningFactor(state, "drink") * speciesModifier.multiplier *
         geneNoise(world, organism, world.tick, "drink:" + memory.x + ":" + memory.y);
-      candidates.push({ action: "drink", x: memory.x, y: memory.y, score, risk,
-        factors: { urgency: thirst, opportunity, confidence: memory.confidence, route_cost: route.cost, risk, species_modifier: speciesModifier } });
+      candidates.push({
+        action: "drink", x: approach.x, y: approach.y, water_x: memory.x, water_y: memory.y,
+        interaction: approach.interaction, score, risk,
+        factors: { urgency: thirst, opportunity, confidence: memory.confidence, route_cost: approach.route.cost,
+          risk, interaction: approach.interaction, water_tile: { x: memory.x, y: memory.y }, species_modifier: speciesModifier }
+      });
     });
     if (fatigue >= 0.3) {
       const restEntries = [{ x: Math.floor(organism.position.x), y: Math.floor(organism.position.y), confidence: 1, site_quality: 0.5, current: true }]
@@ -426,7 +443,9 @@
       });
       rememberOutcome(state, "forage", candidate.food_category || node && (node.food_category || inferFoodCategory(node)), result.fed, quality);
     } else if (candidate.action === "drink") {
-      result = SURVIVAL.drinkOrganism(world, organism.individual_id, x, y, { thirst_relief: 50 });
+      result = SURVIVAL.drinkOrganism(world, organism.individual_id,
+        finite(candidate.water_x, x), finite(candidate.water_y, y),
+        { thirst_relief: 50, allow_adjacent_access: true });
       rememberOutcome(state, "drink", null, result.drank, 1);
     } else if (candidate.action === "rest") {
       result = SURVIVAL.restOrganism(world, organism.individual_id, { hours: finite(options.elapsed_hours, 1) });
@@ -462,9 +481,15 @@
     organism.navigation.controller = "autonomous_behavior";
     state.active_goal = {
       action: candidate.action, x: candidate.x, y: candidate.y,
-      resource_type: candidate.resource_type || null, command_id: command.command_id, started_tick: world.tick
+      resource_type: candidate.resource_type || null,
+      water_tile: candidate.action === "drink" ? { x: candidate.water_x, y: candidate.water_y } : null,
+      command_id: command.command_id, started_tick: world.tick
     };
-    state.plan = [{ action: "move", target: { x: candidate.x, y: candidate.y } }, { action: candidate.action, resource_type: candidate.resource_type || null }];
+    state.plan = [
+      { action: "move", target: { x: candidate.x, y: candidate.y } },
+      { action: candidate.action, resource_type: candidate.resource_type || null,
+        water_tile: candidate.action === "drink" ? { x: candidate.water_x, y: candidate.water_y } : null }
+    ];
     record(world, organism, "organism_behavior_action_started", {
       action: candidate.action, target: { x: candidate.x, y: candidate.y },
       replaced_goal: previousGoal, command_id: command.command_id

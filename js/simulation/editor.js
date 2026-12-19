@@ -35,7 +35,12 @@
     Object.entries(presetLibrary.custom || {}).forEach(([id, preset]) => select.add(new Option(preset.name || id, id)));
     if ([...select.options].some(option => option.value === current)) select.value = current;
   }
-  function makeWorld() {
+  function makeWorld(options = {}) {
+    if (options.name != null) $("worldName").value = String(options.name);
+    if (options.width != null) $("worldWidth").value = String(options.width);
+    if (options.height != null) $("worldHeight").value = String(options.height);
+    if (options.seed != null) $("worldSeed").value = String(options.seed);
+    if (options.preset_id && [...$("presetSelect").options].some(item => item.value === options.preset_id)) $("presetSelect").value = options.preset_id;
     const width = Math.max(8, Math.min(128, Number($("worldWidth").value) || 32));
     const height = Math.max(8, Math.min(128, Number($("worldHeight").value) || 32));
     const seed = $("worldSeed").value || "1", presetId = $("presetSelect").value || "temperate-forest";
@@ -147,10 +152,11 @@
     getSelectedTile: () => selected ? Object.assign({}, selected) : null,
     saveWorld,
     render,
-    markUnsaved: message => status(message || "World changed · unsaved", false)
+    markUnsaved: message => status(message || "World changed · unsaved", false),
+    createWorld: options => { makeWorld(options || {}); return world; }
   });
   loadPresetLibrary(); populatePresets();
   try { const restored=STORE.loadFromStorage(localStorage,WORLD_KEY); if(restored){world=restored.world;$("worldName").value=world.name;$("worldWidth").value=world.map.width;$("worldHeight").value=world.map.height;$("worldSeed").value=world.seed;restoreEmbeddedPreset();$("presetSelect").value=world.generation.preset_id;status(restored.migrated?"Loaded and migrated save":"Loaded saved world",true);} } catch(error){status("Saved world could not load: "+error.message,false);}
-  if(!world)makeWorld();
+  if(!world)status("Start the new-world setup wizard to create your first world.", false);
   resize();
 })();

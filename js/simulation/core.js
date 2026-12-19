@@ -78,8 +78,15 @@
       reproduction: clone(species.reproduction || null),
       habitat: species.habitat || "",
       diet: species.diet || "",
-      appearance: species.appearance || ""
+      appearance: species.appearance || "",
+      sapience: species.sapience || species.sentience || null,
+      personality_tendencies: clone(species.personality_tendencies || null)
     };
+  }
+  function inferSapience(species) {
+    if (species && (species.sapience === "sapient" || species.sentience === "sapient")) return "sapient";
+    const tags = species && Array.isArray(species.tags) ? species.tags.map(tag => String(tag).toLowerCase()) : [];
+    return tags.includes("sapient") || tags.includes("sentient") ? "sapient" : "feral";
   }
   function makeStats(template, variation, random) {
     const out = {};
@@ -114,7 +121,7 @@
     const id = String(options.individual_id || (slug(species.species) + "-" + seed.toString(36) + "-" + sequence));
     const position = options.position || {};
     const age = Math.max(0, finite(options.age_days, 0));
-    const sapience = options.sapience === "sapient" ? "sapient" : "feral";
+    const sapience = options.sapience === "sapient" || (options.sapience == null && inferSapience(species) === "sapient") ? "sapient" : "feral";
     const namePool = Array.isArray(options.name_pool) ? options.name_pool.map(value => String(value).trim()).filter(Boolean) : [];
     const generatedName = namePool.length ? namePool[Math.floor(random() * namePool.length)] : (species.species + " " + sequence);
     const explicitName = String(options.name || "").trim();
@@ -146,8 +153,8 @@
         seed,
         stat_variation: variation,
         mutations: clone(options.mutations || []),
-        inherited_traits: clone(options.inherited_traits || {}),
-        personality_tendencies: clone(options.inherited_traits && options.inherited_traits.personality || {})
+        inherited_traits: clone(options.inherited_traits || { personality: template.personality_tendencies || {} }),
+        personality_tendencies: clone((options.inherited_traits && options.inherited_traits.personality) || template.personality_tendencies || {})
       },
       personality,
       intelligence: {
@@ -251,7 +258,8 @@
       tolerated_biomes: tolerated,
       stat_variation: Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(options.stat_variation, DEFAULTS.defaultStatVariation))),
       personality_variation: Math.max(0, Math.min(25, finite(options.personality_variation, 10))),
-      sapience: valid(options.sapience, ["sapient", "feral"], "feral"),
+      sapience: valid(options.sapience, ["sapient", "feral"], inferSapience(species)),
+      inherited_traits: clone(options.inherited_traits || { personality: species.personality_tendencies || {} }),
       auto_name_sapient: options.auto_name_sapient !== false,
       name_pool: Array.isArray(options.name_pool) ? options.name_pool.map(value => String(value).trim()).filter(Boolean) : [],
       auto_replenish: false,
@@ -274,7 +282,7 @@
       "initial_population_mode", "max_population", "spawn_policy", "placement_mode", "spawn_pattern",
       "spawn_group_size", "selected_spawn_tiles", "spawn_regions", "habitat_profile",
       "habitat_overrides", "preferred_biomes", "tolerated_biomes", "stat_variation",
-      "personality_variation", "sapience", "auto_name_sapient", "name_pool", "regional_max_population",
+      "personality_variation", "sapience", "inherited_traits", "auto_name_sapient", "name_pool", "regional_max_population",
       "cap_enforcement"
     ];
     allowed.forEach(key => {
@@ -293,6 +301,7 @@
       else if (key === "spawn_group_size") entry[key] = integer(patch[key], entry[key], 1, 100);
       else if (key === "sapience") entry[key] = patch[key] === "sapient" ? "sapient" : "feral";
       else if (key === "name_pool") entry[key] = Array.isArray(patch[key]) ? patch[key].map(value => String(value).trim()).filter(Boolean) : [];
+      else if (key === "inherited_traits") entry[key] = clone(patch[key] || {});
       else if (["selected_spawn_tiles", "spawn_regions", "habitat_profile", "habitat_overrides", "preferred_biomes", "tolerated_biomes"].includes(key)) entry[key] = clone(patch[key]);
       else if (key === "initial_population_mode") entry[key] = ["fixed", "range", "target_variation"].includes(patch[key]) ? patch[key] : "fixed";
       else if (key === "spawn_pattern") entry[key] = ["scattered", "groups", "nests", "colonies", "settlements"].includes(patch[key]) ? patch[key] : "scattered";

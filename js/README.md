@@ -1,6 +1,6 @@
 # js/ — Application Code
 
-Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/population.js` → `simulation/runtime.js` → `simulation/persistence.js` → `app.js` (the standalone `simulator.html` loads the simulation editor separately).
+Loaded in order by `index.html`: `data/creatures.js` … `data/schemas.js` (7 generated parts) → `prompts.js` → `i18n.js` → `rules.js` → `battle.js` → `simulation/core.js` → `simulation/world.js` → `simulation/population.js` → `simulation/runtime.js` → `simulation/persistence.js` → `app.js` (the standalone `simulator.html` loads the simulation editor, then the Species Manager separately).
 
 ## i18n.js — UI chrome strings
 

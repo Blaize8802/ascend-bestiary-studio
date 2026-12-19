@@ -113,7 +113,7 @@
   }
   function importWorld(file) {
     const reader = new FileReader();
-    reader.onload = () => { try { const result = STORE.deserializeWorld(String(reader.result)); world=result.world; $("worldName").value=world.name; $("worldWidth").value=world.map.width; $("worldHeight").value=world.map.height; $("worldSeed").value=world.seed; $("presetSelect").value=world.generation.preset_id; selected=null; status(result.migrated ? "Imported and migrated to current schema" : "World imported · unsaved", false); render(); } catch(error) { status("Import failed: "+error.message,false); } };
+    reader.onload = () => { try { const result = STORE.deserializeWorld(String(reader.result)); world=result.world; restoreEmbeddedPreset(); $("worldName").value=world.name; $("worldWidth").value=world.map.width; $("worldHeight").value=world.map.height; $("worldSeed").value=world.seed; $("presetSelect").value=world.generation.preset_id; selected=null; status(result.migrated ? "Imported and migrated to current schema" : "World imported · unsaved", false); render(); } catch(error) { status("Import failed: "+error.message,false); } };
     reader.readAsText(file);
   }
   $("generateWorld").addEventListener("click", makeWorld);

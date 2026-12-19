@@ -22,7 +22,7 @@ function test(name, fn) {
 
 test("creates a paused hybrid RPG world with 2.5D map settings", () => {
   const world = SIM.createWorld({ seed: 42, width: 32, height: 24 });
-  assert.strictEqual(world.schema_version, 1);
+  assert.strictEqual(world.schema_version, 2);
   assert.strictEqual(world.settings.player_mode, "god");
   assert.strictEqual(world.settings.intelligence, "hybrid");
   assert.strictEqual(world.settings.evolution_mode, "hybrid");
@@ -63,7 +63,7 @@ test("creates an individual with isolated stats, skills, and template snapshot",
   assert.strictEqual(organism.stats.STR, 12);
   assert.strictEqual(organism.resources.blood.max, 60);
   assert.strictEqual(organism.resources.soul.current, 10);
-  assert.strictEqual(organism.resources.aura.max, 0);
+  assert.strictEqual(Object.prototype.hasOwnProperty.call(organism.resources, "aura"), false);
   organism.stats.STR = 99;
   organism.skills[0].level = 9;
   organism.template_snapshot.base_stats.STR = 1;
@@ -133,7 +133,7 @@ test("requires a valid species template", () => {
   assert.throws(() => SIM.createOrganism({ species: "Broken" }), /base_stats/);
 });
 
-test("exposes a stable resource map for all six pools", () => {
+test("exposes the six supported resource pool definitions", () => {
   assert.deepStrictEqual(Object.keys(SIM.RESOURCE_MAP), ["health", "stamina", "mana", "blood", "soul", "aura"]);
 });
 

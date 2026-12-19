@@ -80,18 +80,18 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 
 ### Phase 3 — Species roster and population
 - [x] Species roster registration with world-specific overrides; Bestiary templates remain read-only to the simulator.
-- [x] Searchable Bestiary species picker with multi-select and multi-dimension grouping.
+- [x] First-run/new-world setup wizard for world seed, dimensions, preset, and initial species; searchable Bestiary species picker with multi-select and multi-dimension grouping.
 - [x] Switchable roster table/card layouts and separate controls for pausing future spawning versus removing existing individuals.
 - [x] Configurable starting counts (fixed, seeded range, or target with variation), species/world/regional cap settings, and soft/hard cap policy.
-- [x] Per-species spawn pattern and placement settings: scattered, groups, nests, colonies, settlements; habitat-first, selected tile, painted region, or anywhere.
-- [x] Bestiary habitat defaults captured alongside world-specific preferred/tolerated biome and terrain preferences.
-- [x] Deterministic spawn preview and one-time initial population creation with habitat mismatch, fallback, and cap shortfall reporting.
+- [x] Per-species spawn pattern and placement settings: scattered, spatially clustered groups/packs, nests, colonies, settlements; habitat-first, multiple selected tiles, painted regions, or anywhere.
+- [x] Bestiary habitat defaults mapped from common habitat terms into biome preferences, alongside world-specific preferred/tolerated biome and terrain overrides.
+- [x] Deterministic spawn preview and one-time initial population creation with habitat mismatch, explicit-placement fallback, movement/terrain accessibility, and cap shortfall reporting.
 - [x] Individual inspector for identity, stats, genetics, resources, skills, needs, personality, ancestry, intelligence settings, lifecycle, and history.
 - [x] Sapient/feral identity rules: explicitly sapient species receive names by default; feral individuals remain unnamed until tamed, then can use a species name pool or an entered name.
 - [x] Small default genetic variation and inherited personality tendencies with randomized individual traits.
 - [ ] Complete natural spawn-policy execution and integrate spawning with the later reproduction/ecology systems. Automatic population replenishment is disabled by design.
 
-**Status:** The first player-facing Phase 3 workflow is implemented in the standalone World Simulator. Use the Species Manager tab to select Bestiary entries, configure this world's roster, preview population placement, create individuals, and inspect or tame them. Settings are stored on the world roster; they never write back to the creatures data or the live Bestiary catalogue. Schema v3 adds explicit v1→v2→v3 migrations.
+**Status:** The first-run setup wizard collects world settings and starting species before generating a new world. The in-world Species Manager then lets players manage the roster, preview initial populations, create individuals, and inspect or tame them. Settings are stored on the world roster; they never write back to the creatures data or the live Bestiary catalogue. Common habitat terms map to suggested biome IDs; player overrides remain authoritative. Initial placement respects explicit movement/terrain access data and conservative aquatic/flying/climbing signals when present. Schema v3 adds explicit v1→v2→v3 migrations.
 
 **Exit criteria still open:** natural population entry should be connected to real movement, reproduction, habitat survival, and ecology behavior. The user has explicitly chosen no automatic replenishment, so no scheduled or threshold-based population refill is planned.
 ### Phase 4 — Living ecosystem
@@ -163,10 +163,10 @@ The following status describes branch fix/species-proficiency-validation. A chec
 
 ### Partially implemented / important limits
 
-- Bestiary habitat prose is preserved as the species default and displayed in the manager. World-specific preferred/tolerated biome and terrain lists drive placement ranking; natural-language habitat prose is not automatically translated into biome IDs.
-- Climate-fit recommendations use species temperature ranges and the generated world's temperature range. They do not yet consider region-specific resource abundance or full biome/ecology compatibility.
-- Painted spawn areas and selected map tiles are supported. Region-based population caps only apply when terrain tiles have a region_id; the current terrain generator does not yet assign full administrative/ecological regions.
-- Spawn patterns produce deterministic tile clusters and group identities, not rendered nests, colonies, buildings, or social structures.
+- Bestiary habitat prose is preserved and displayed, with conservative keyword mappings for common forest, grassland, desert, swamp, mountain, volcanic, and aquatic habitats. Unrecognized habitat prose remains descriptive only; player-defined world overrides drive the exact biome/terrain filter.
+- Species recommendations combine available temperature-range overlap with biome keyword mapping. They do not yet consider region-specific resource abundance, seasonal changes, or full biome/ecology compatibility.
+- Painted spawn areas and multiple selected map tiles are supported. Existing explicit movement/terrain access fields and conservative aquatic/flying/climbing cues screen inaccessible tiles; missing capability data does not invent elevation restrictions. Region-based population caps only apply when terrain tiles have a region_id; the current terrain generator does not yet assign full administrative/ecological regions.
+- Group, pack, nest, colony, and settlement patterns create deterministic spatial clusters and group identities, not rendered nests, colonies, buildings, or social structures.
 - Habitat-mismatch placements are reported, but survival consequences are not active until the living ecosystem/habitat simulation is implemented.
 - Species sapience is conservative: explicit sapience/sentience data or an exact Sapient/Sentient tag is recognized automatically. Other species can be marked sapient in the world-specific roster.
 - The simulator stores natural/hybrid spawn-policy settings, but does not yet run autonomous births or ecological migration. No automatic replenishment is implemented, per the approved design.

@@ -112,7 +112,8 @@
       movement.stamina_spent = Number((movement.stamina_spent + movementStep.stamina_spent).toFixed(4));
       if (world.calendar) {
         world.calendar.day = Math.floor((world.tick - 1) / ticksPerDay) + 1;
-        const hour = Math.floor(((world.tick - 1) % ticksPerDay) * 24 / ticksPerDay);
+        // Tick 1 starts at the world's declared morning, then advances through the day.
+        const hour = (6 + Math.floor(((world.tick - 1) % ticksPerDay) * 24 / ticksPerDay)) % 24;
         world.calendar.time_of_day = hour < 6 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
       }
       const perceptionStep = PERCEPTION.advanceWorldPerception(world, { days: daysPerTick, skill_catalog: options.skill_catalog, environment: options.environment });

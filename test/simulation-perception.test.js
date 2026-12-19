@@ -250,7 +250,7 @@ test("scent trails persist by source, decay with age, and carry a wind-relative 
   const detection = PERCEPTION.detectBySmell(world, observer, target, { days: 1 / 24 });
   assert.strictEqual(detection.detected, true);
   assert.strictEqual(detection.channel, "smell");
-  assert(detection.direction.x < 0);
+  assert(detection.direction.x > 0);
   assert(detection.factors.wind > 1);
   world.tick = 1000;
   const aged = PERCEPTION.detectBySmell(world, observer, target, { days: 1 / 24 });

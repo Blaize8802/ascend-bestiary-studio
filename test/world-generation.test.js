@@ -68,6 +68,14 @@ test("rejects empty and unsupported terrain edits", () => {
   assert.throws(() => WORLD.applyTerrainEdit(world, { x: 1, y: 1, patch: {} }), /non-empty/);
   assert.throws(() => WORLD.applyTerrainEdit(world, { x: 1, y: 1, patch: { world_id: "bad" } }), /cannot be edited/);
 });
+test("failed manual edits do not partially mutate terrain or enter history", () => {
+  const world = makeWorld();
+  WORLD.regenerateTerrain(world);
+  const before = JSON.stringify(world.map.tiles[0]);
+  assert.throws(() => WORLD.applyTerrainEdit(world, { x: 0, y: 0, patch: { biome: "should-not-stick", unknown_field: true } }), /cannot be edited/);
+  assert.strictEqual(JSON.stringify(world.map.tiles[0]), before);
+  assert.strictEqual(world.generation.manual_edits.length, 0);
+});
 test("requires terrain generation before manual editing", () => {
   const world = makeWorld();
   assert.throws(() => WORLD.applyTerrainEdit(world, { x: 0, y: 0, patch: { biome: "forest" } }), /Generate terrain/);

@@ -1113,6 +1113,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     Object.prototype.hasOwnProperty.call(integrityPayload, "workspaceExtras")
     ? ok("full workspace imports retain prompt profiles, saved teams, and unknown future top-level collections")
     : fail("full workspace import dropped saved collections or unknown future fields");
+  appFile.includes("Potential Data Loss (Replace mode only)") &&
+    appFile.includes("Import cancelled: the full recovery backup could not be saved.") &&
+    appFile.includes('["promptSpeciesOverrides", "creatureVersions", "specimens", "dpoRejectedEdits"]') &&
+    appFile.includes("state.specimenRecords.forEach")
+    ? ok("destructive imports require a completed recovery point and species rename migrates linked records")
+    : fail("recovery gating or species-linked rename protection is incomplete");
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&
     appFile.includes('imageMap["id:" + c.id]') && appFile.includes('map["id:" + c.id]') &&
     !appFile.includes('DOMContentLoaded", () => idbPruneImages())');

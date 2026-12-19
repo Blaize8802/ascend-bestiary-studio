@@ -97,7 +97,7 @@ test("runtime advances operations and reports work-order activity", () => {
   const order = OPS.createWorkOrder(world, {
     kind: "prospect_ore", target: { x: 1, y: 1 }, actor_id: worker.individual_id, assignment_mode: "manual"
   });
-  const result = RUNTIME.advanceWorld(world, { ticks: 1, ticks_per_day: 24 });
+  const result = RUNTIME.advanceWorld(world, { ticks: 1, ticks_per_day: 24, force: true });
   assert.strictEqual(order.status, "completed");
   assert.strictEqual(result.operations.completed, 1);
   assert.strictEqual(world.tick, 1);

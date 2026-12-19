@@ -89,4 +89,8 @@ coverage, sigil determinism, storage pruning).
 
 ## Simulation persistence tests
 
-`node test/simulation-persistence.test.js` verifies versioned world serialization, schema v1→v2 migration, preservation of extension fields, invalid/future save rejection, and storage-adapter round-trips. `test/simulation.test.js` covers species-specific resource pools; `test/world-generation.test.js` covers custom preset creation, validation, lookup, and deletion.
+`node test/simulation-persistence.test.js` verifies versioned world serialization, schema v1→v2→v3 migration, preservation of extension fields, invalid/future save rejection, and storage-adapter round-trips. `test/simulation.test.js` covers isolated world-specific roster settings, sapient/feral naming, taming, removal, population ranges/previews, and hard/soft/god-mode cap behavior. `test/world-generation.test.js` covers custom preset creation, validation, lookup, and deletion. `test/simulation-ui.test.js` checks setup-wizard/manager markup, script ordering, editor bridges, and offline cache integration.
+
+## Phase 3 UI integration tests
+
+`node test/simulation-ui.test.js` guards the first-run world setup wizard, the in-world Species Manager, key control IDs, script dependency order, new-world editor API, and service-worker caching of the manager module. These checks complement the pure simulation tests; they do not replace browser-level interaction testing.

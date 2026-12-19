@@ -22,7 +22,7 @@ function test(name, fn) {
 
 test("creates a paused hybrid RPG world with 2.5D map settings", () => {
   const world = SIM.createWorld({ seed: 42, width: 32, height: 24 });
-  assert.strictEqual(world.schema_version, 2);
+  assert.strictEqual(world.schema_version, 3);
   assert.strictEqual(world.settings.player_mode, "god");
   assert.strictEqual(world.settings.intelligence, "hybrid");
   assert.strictEqual(world.settings.evolution_mode, "hybrid");
@@ -177,4 +177,56 @@ test("population seeding requires generated terrain and respects disabled roster
   world.species_roster[0].enabled = false;
   assert.strictEqual(POP.seedInitialPopulations(world, [species]).spawned, 0);
 });
+
+test("registers flexible population, habitat, spawning, and naming policy without template mutation", () => {
+  const world = SIM.createWorld();
+  const before = JSON.stringify(species);
+  const entry = SIM.addSpeciesToWorld(world, species, {
+    initial_population: 5, initial_population_min: 3, initial_population_max: 7,
+    initial_population_mode: "range", spawn_pattern: "nests",
+    preferred_biomes: ["temperate-forest"], tolerated_biomes: ["grassland"],
+    sapience: "sapient", stat_variation: 0.05, personality_variation: 8
+  });
+  assert.strictEqual(entry.initial_population_mode, "range");
+  assert.strictEqual(entry.spawn_pattern, "nests");
+  assert.deepStrictEqual(entry.preferred_biomes, ["temperate-forest"]);
+  assert.strictEqual(entry.auto_replenish, false);
+  assert.strictEqual(entry.sapience, "sapient");
+  assert.strictEqual(JSON.stringify(species), before);
+});
+
+test("world-specific species updates do not mutate the Bestiary template", () => {
+  const world = SIM.createWorld();
+  SIM.addSpeciesToWorld(world, species);
+  const before = JSON.stringify(species);
+  SIM.updateSpeciesInWorld(world, species.species, { max_population: 12, preferred_biomes: ["swamp"], sapience: "sapient" });
+  assert.strictEqual(world.species_roster[0].max_population, 12);
+  assert.deepStrictEqual(world.species_roster[0].preferred_biomes, ["swamp"]);
+  assert.strictEqual(JSON.stringify(species), before);
+  SIM.setSpeciesEnabled(world, species.species, false);
+  assert.strictEqual(world.species_roster[0].enabled, false);
+});
+
+test("sapient organisms are named by default; feral organisms are named only when tamed", () => {
+  const sapient = SIM.createOrganism(species, { seed: 12, sequence: 4, sapience: "sapient" });
+  const feral = SIM.createOrganism(species, { seed: 12, sequence: 5, sapience: "feral" });
+  assert(sapient.identity.name);
+  assert.strictEqual(feral.identity.name, null);
+  assert.strictEqual(feral.identity.naming_state, "unnamed");
+  SIM.tameOrganism({ tick: 7, organisms: [feral] }, feral.individual_id, "Ash");
+  assert.strictEqual(feral.identity.name, "Ash");
+  assert.strictEqual(feral.identity.tamed, true);
+});
+
+test("god-mode removal preserves individual records and records removal history", () => {
+  const world = SIM.createWorld();
+  SIM.addSpeciesToWorld(world, species);
+  const organism = SIM.spawnOrganism(world, species);
+  const removed = SIM.removeExistingOrganisms(world, species.species);
+  assert.deepStrictEqual(removed, [organism.individual_id]);
+  assert.strictEqual(organism.lifecycle.state, "removed");
+  assert.strictEqual(world.organisms.length, 1);
+  assert.strictEqual(world.events[0].type, "species_organisms_removed");
+});
+
 if (!process.exitCode) console.log("Simulation core and population tests passed.");

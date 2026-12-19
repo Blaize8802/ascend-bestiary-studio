@@ -73,7 +73,7 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Add deterministic generation, edit validation, and regeneration tests.
 - [x] Add user-created/editable preset management and interactive terrain painting.
 - [ ] Add richer region-scale climate generation.
-- [ ] Add rivers, caves, and authored structures; renewable resource-node behavior is tracked in Phase 4.
+- [ ] Add rivers, cave networks, and authored structures. Cave work should include surface entrances, connected underground passages/chambers, subterranean terrain and resources, elevation/layer transitions, species-specific cave access, and cave lighting/visibility that uses the perception system. Treat caves as explorable world spaces connected to surface navigation, not just decorative tiles; renewable resource-node behavior is tracked in Phase 4.
 - [x] Add world save/load and migration support (shared persistence module).
 
 **Status:** The foundational world-authoring milestone is implemented: deterministic generation, a browser-based isometric 2.5D map renderer, click-to-edit terrain tools, reusable custom presets, and versioned save/import/export are available in `simulator.html`. Rich region-scale climate, rivers, caves, structures, and living resource ecology remain future world-content work.

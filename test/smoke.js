@@ -1135,7 +1135,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     : fail("recovery gating or species-linked rename protection is incomplete");
   const importHandlerSource = appFile.slice(appFile.indexOf("function openImportDiffModal"), appFile.indexOf("function storePreImportBackup"));
   importHandlerSource.includes("if (det.plan.creatures)") && !importHandlerSource.includes("state.nodePositions = {}; computeAutoLayout();") &&
-    appFile.includes('pushUndoSnapshot("Add Image"); c.images = c.images || []; c.images.push(small);')
+    appFile.includes('pushUndoSnapshot("Add Image"); appendCreatureImage(c, small);')
     ? ok("imports preserve existing node layout and image-add undo captures the pre-change state")
     : fail("import or image undo can overwrite the user's existing layout or prior image state");
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&

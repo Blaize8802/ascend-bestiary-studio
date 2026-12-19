@@ -261,7 +261,9 @@
       const preview = POP.previewInitialPopulations(current, catalog());
       const details = preview.details.map(row => '<li><strong>' + esc(row.species_key) + ':</strong> ' + row.spawnable + ' / ' + row.requested + ' planned' +
         (row.habitat_fallback ? ' · no preferred habitat match' : '') +
-        (row.unplaced ? ' · ' + row.unplaced + ' blocked by population limits' : '') +
+        (row.accessibility_blocked ? ' · no terrain accessible to this species' : '') +
+        (row.explicit_fallback ? ' · selected spawn tiles unavailable; using other accessible tiles' : '') +
+        (row.unplaced ? ' · ' + row.unplaced + ' unplaced by limits or terrain constraints' : '') +
         (row.missing ? ' · missing from Bestiary catalogue' : '') + '</li>').join("");
       setReport('<strong>Spawn preview:</strong> ' + preview.spawnable + ' organisms can be created from ' + preview.requested + ' requested. ' + preview.unplaced + ' would remain unplaced.<ul>' + details + '</ul>');
     } catch (error) { setReport('<strong>Preview unavailable:</strong> ' + esc(error.message)); }
@@ -281,6 +283,7 @@
       setReport('<strong>Initial populations created:</strong> ' + result.spawned + ' of ' + result.requested + ' requested. ' + result.unplaced + ' were not placed because of population limits. ' +
         (result.fallback_species.length ? 'No preferred habitat tiles were found for: ' + esc(result.fallback_species.join(", ")) + '. ' : '') +
         (result.mismatched_species.length ? 'Some individuals were placed outside preferred habitat for: ' + esc(result.mismatched_species.join(", ")) + '. ' : '') +
+        (result.accessibility_blocked.length ? 'No accessible terrain was found for: ' + esc(result.accessibility_blocked.join(", ")) + '. ' : '') +
         'Initial seeding is one-time; automatic replenishment is disabled.');
     } catch (error) { setReport('<strong>Population creation failed:</strong> ' + esc(error.message)); }
   }

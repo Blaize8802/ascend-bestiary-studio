@@ -7,7 +7,7 @@
     "build:data": "node tools/build-data.js",
     "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify",
     "build": "npm run build:data && npm run build:css",
-    "test": "node test/smoke.js && node test/rules.test.js && node test/battle.test.js && node test/simulation.test.js && node test/world-generation.test.js && node test/simulation-runtime.test.js",
+    "test": "node test/smoke.js && node test/rules.test.js && node test/battle.test.js && node test/simulation.test.js && node test/world-generation.test.js && node test/simulation-runtime.test.js && node test/simulation-persistence.test.js",
     "test:rules": "node test/rules.test.js",
     "test:battle": "node test/battle.test.js",
     "test:crawl": "node test/ux-crawl.js",

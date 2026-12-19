@@ -99,7 +99,7 @@
     const width = world.map.width, height = world.map.height;
     if (width < 1 || height < 1 || width * height > 262144) throw new RangeError("World dimensions exceed terrain generation limits.");
     const presetId = String(options.preset_id || world.generation?.preset_id || "temperate-forest");
-    const preset = options.preset_definition ? normalizePreset(options.preset_definition) : getPreset(presetId, options.preset_library);
+    const preset = options.preset_definition ? normalizePreset(options.preset_definition) : (world.generation?.preset_definition ? normalizePreset(world.generation.preset_definition) : getPreset(presetId, options.preset_library));
     const seed = options.seed == null ? (world.generation?.seed ?? world.seed ?? 1) : options.seed;
     const minElevation = Number.isFinite(world.map.elevation_min) ? world.map.elevation_min : 0;
     const maxElevation = Number.isFinite(world.map.elevation_max) ? world.map.elevation_max : 8;

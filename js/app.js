@@ -5016,44 +5016,68 @@ function openImportDiffModal(d) {
     openFieldDiffModal(k, changedByKind[k] || [], keyFn, keyFn);
   }));
   loader.$("btnApplyImport").addEventListener("click", () => {
-    storePreImportBackup();
-    pushUndoSnapshot("Import");
-    const mode = loader.$("importMode")?.value || "merge";
-    Object.entries(det.plan).forEach(([k, incoming]) => {
-      if (!Array.isArray(incoming)) {
-        state[k] = mode === "replace" ? cloneDeep(incoming) : mergeImportedObject(state[k] || {}, incoming);
+    const applyButton = loader.$("btnApplyImport");
+    if (applyButton.disabled) return;
+    applyButton.disabled = true;
+    applyButton.textContent = "Saving recovery point…";
+    storePreImportBackup(ok => {
+      if (!ok) {
+        applyButton.disabled = false;
+        applyButton.textContent = "Apply Import";
+        showToast("Import cancelled: the full recovery backup could not be saved. Keep the current workspace unchanged and check browser storage.", "error");
         return;
       }
-      if (mode === "replace") { state[k] = cloneDeep(incoming); return; }
-      const keyFn = keyFns[k] || (item => item && typeof item === "object" ? (item.id || item.key || item.name || item.species || item.specimen_id || item.timestamp || JSON.stringify(item)) : String(item));
-      const current = Array.isArray(state[k]) ? state[k] : [];
-      if (mode === "add") {
-        const seen = new Set(current.map(keyFn));
-        state[k] = current.concat(incoming.filter(item => !seen.has(keyFn(item))).map(item => cloneDeep(item)));
-        return;
-      }
-      const incomingByKey = new Map(incoming.map(item => [keyFn(item), item]));
-      const existingKeys = new Set(current.map(keyFn));
-      const merged = current.map(item => incomingByKey.has(keyFn(item)) ? mergeImportedObject(item, incomingByKey.get(keyFn(item))) : item);
-      incoming.forEach(item => { if (!existingKeys.has(keyFn(item))) merged.push(cloneDeep(item)); });
-      state[k] = merged;
+      pushUndoSnapshot("Import");
+      const mode = loader.$("importMode")?.value || "merge";
+      Object.entries(det.plan).forEach(([k, incoming]) => {
+        if (!Array.isArray(incoming)) {
+          state[k] = mode === "replace" ? cloneDeep(incoming) : mergeImportedObject(state[k] || {}, incoming);
+          return;
+        }
+        if (mode === "replace") { state[k] = cloneDeep(incoming); return; }
+        const keyFn = keyFns[k] || fallbackKey;
+        const current = Array.isArray(state[k]) ? state[k] : [];
+        if (mode === "add") {
+          const seen = new Set(current.map(keyFn));
+          incoming.forEach(item => { const key = keyFn(item); if (!seen.has(key)) { current.push(cloneDeep(item)); seen.add(key); } });
+          state[k] = current;
+          return;
+        }
+        const incomingByKey = new Map(incoming.map(item => [keyFn(item), item]));
+        const existingKeys = new Set(current.map(keyFn));
+        const merged = current.map(item => incomingByKey.has(keyFn(item)) ? mergeImportedObject(item, incomingByKey.get(keyFn(item))) : item);
+        incoming.forEach(item => { if (!existingKeys.has(keyFn(item))) { merged.push(cloneDeep(item)); existingKeys.add(keyFn(item)); } });
+        state[k] = merged;
+      });
+      if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
+      setImportBaseline();
+      saveStateLocal(); closeModal(); renderAll();
+      showToast("Import applied — a full recovery point was saved before changes.", "success");
     });
-    if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
-    setImportBaseline();
-    saveStateLocal(); closeModal(); renderAll();
-    showToast("Import applied — a backup of the previous dataset was stored (Import / Export → restore).", "success");
   });
 }
-function storePreImportBackup() {
+function storePreImportBackup(callback) {
+  let settled = false;
+  const done = ok => { if (settled) return; settled = true; if (typeof callback === "function") callback(ok); };
   try {
+    if (!window.indexedDB) { done(false); return; }
     const snapshot = Object.assign({ at: new Date().toISOString() }, cloneDeep(buildSavePayload()));
     const open = indexedDB.open("ascend_images", 1);
-    open.onupgradeneeded = () => { const db = open.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
+    open.onupgradeneeded = () => { if (!open.result.objectStoreNames.contains("kv")) open.result.createObjectStore("kv"); };
+    open.onerror = () => done(false);
+    open.onblocked = () => done(false);
     open.onsuccess = () => {
       const db = open.result;
-      try { db.transaction("kv", "readwrite").objectStore("kv").put(snapshot, "pre_import_backup"); } catch (e) {}
+      let tx;
+      try {
+        tx = db.transaction("kv", "readwrite");
+        tx.oncomplete = () => { try { db.close(); } catch (e) {} done(true); };
+        tx.onerror = () => { try { db.close(); } catch (e) {} done(false); };
+        tx.onabort = () => { try { db.close(); } catch (e) {} done(false); };
+        tx.objectStore("kv").put(snapshot, "pre_import_backup");
+      } catch (e) { try { if (tx) tx.abort(); db.close(); } catch (ignored) {} done(false); }
     };
-  } catch (e) {}
+  } catch (e) { done(false); }
 }
 
 // --- Fallen gallery ---

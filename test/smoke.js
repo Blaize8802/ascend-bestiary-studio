@@ -1139,6 +1139,8 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("imports preserve existing node layout and image-add undo captures the pre-change state")
     : fail("import or image undo can overwrite the user's existing layout or prior image state");
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&
+    appFile.includes('indexImages(payload.undoTop?.creatures, "undo:")') &&
+    appFile.includes('restoreImageSet(undoTop.creatures, "undo:")') &&
     appFile.includes('imageMap["id:" + c.id]') && appFile.includes('map["id:" + c.id]') &&
     !appFile.includes('DOMContentLoaded", () => idbPruneImages())');
   imagePersistenceWired

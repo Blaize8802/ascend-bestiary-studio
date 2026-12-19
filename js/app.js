@@ -443,7 +443,8 @@ try {
   }
 } catch (e) {}
 
-function buildSavePayload() {
+function buildSavePayload(options = {}) {
+  if (options.recordHistory !== false) pushHistoryRing();
   const payload = {
     creatures: state.creatures, evolutions: state.evolutions, skills: state.skills,
     equipment: state.equipment, trainingDefs: state.trainingDefs, regions: state.regions, nodePositions: state.nodePositions, skillMapPositions: state.skillMapPositions, skillMapCamera: state.skillMapCamera, skillMapSelectedId: state.skillMapSelectedId, selectedSpecies: state.selectedSpecies, selectedSkillId: state.selectedSkillId, selectedEquipId: state.selectedEquipId, collapsedRoots: state.collapsedRoots, showAllCodex: state.showAllCodex,
@@ -465,8 +466,7 @@ function buildSavePayload() {
         skillSearch: state.skillSearch, filterSkillTag: state.filterSkillTag, filterSkillRank: state.filterSkillRank, filterSkillAct: state.filterSkillAct,
         equipSearch: state.equipSearch, filterEquipSlot: state.filterEquipSlot, skillMapFilterTag: state.skillMapFilterTag, skillMapFilterAct: state.skillMapFilterAct, skillMapFilterRank: state.skillMapFilterRank } }
   };
-  pushHistoryRing();
-  payload.historyRing = state.historyRing;
+  if (options.recordHistory !== false) payload.historyRing = state.historyRing;
   payload.schema = 4;
   payload.saved_at = new Date().toISOString();
   payload.undoTop = state.undoStack.length ? cloneDeep(state.undoStack[state.undoStack.length - 1]) : null;
@@ -636,7 +636,7 @@ function exitDemoMode() {
 }
 
 function captureUndoSnapshot(label = "current") {
-  const snapshot = cloneDeep(buildSavePayload());
+  const snapshot = cloneDeep(buildSavePayload({ recordHistory: false }));
   delete snapshot.schema;
   delete snapshot.saved_at;
   delete snapshot.undoTop;
@@ -9457,6 +9457,7 @@ window.__rearrangeTest = {
   mergeImportedObjectForTest: (existing, incoming) => mergeImportedObject(existing, incoming),
   getRegionsForTest: () => cloneDeep(state.regions),
   getTrainingDefsForTest: () => cloneDeep(state.trainingDefs),
+  captureUndoSnapshotForTest: () => captureUndoSnapshot(),
   getTitles: () => cloneDeep(state.titles),
   getSpecimenRecords: () => cloneDeep(state.specimenRecords),
   setTitlesForTest: titles => { state.titles = cloneDeep(titles || []); },

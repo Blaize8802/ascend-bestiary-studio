@@ -194,7 +194,9 @@
       initial_population: initialPopulation,
       max_population: maxPopulation,
       spawn_policy: ["manual", "natural", "hybrid"].includes(options.spawn_policy) ? options.spawn_policy : "hybrid",
-      habitat_overrides: clone(options.habitat_overrides || [])
+      habitat_overrides: clone(options.habitat_overrides || []),
+      stat_variation: Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(options.stat_variation, 0))),
+      initial_population_seeded: false
     };
     world.species_roster.push(entry);
     return entry;

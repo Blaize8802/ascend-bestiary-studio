@@ -281,4 +281,37 @@ test("population caps support soft species limits and explicit god-mode override
   assert.throws(() => SIM.spawnOrganism(godWorld, species, { god_mode: true, override_caps: true }), /overrides are disabled/);
 });
 
+
+test("species movement and terrain capabilities constrain accessible spawn tiles", () => {
+  const world = SIM.createWorld({ seed: 91, width: 8, height: 8 });
+  world.map.tiles = [
+    { x: 1, y: 1, elevation: 0, biome: "forest", terrain: "soil", water: false },
+    { x: 2, y: 2, elevation: 0, biome: "lake", terrain: "water", water: true }
+  ];
+  const groundSpecies = Object.assign({}, species, { habitat: "Forest", tags: ["Monster"] });
+  SIM.addSpeciesToWorld(world, groundSpecies, { initial_population: 1, placement_mode: "anywhere" });
+  const groundPreview = POP.previewInitialPopulations(world, [groundSpecies]);
+  assert.strictEqual(groundPreview.details[0].accessible_tiles, 1);
+  const waterSpecies = Object.assign({}, species, { species: "Water Spider", habitat: "Aquatic river", tags: ["Aquatic"] });
+  const waterWorld = SIM.createWorld({ seed: 92, width: 8, height: 8 });
+  waterWorld.map.tiles = world.map.tiles;
+  SIM.addSpeciesToWorld(waterWorld, waterSpecies, { initial_population: 1, preferred_biomes: ["lake"] });
+  const waterPreview = POP.previewInitialPopulations(waterWorld, [waterSpecies]);
+  assert.strictEqual(waterPreview.details[0].accessible_tiles, 1);
+  assert.strictEqual(waterPreview.details[0].preferred_tiles, 1);
+});
+
+test("inaccessible species have an explicit zero-placement report instead of an invalid spawn", () => {
+  const world = SIM.createWorld({ seed: 93, width: 8, height: 8 });
+  world.map.tiles = [{ x: 1, y: 1, elevation: 0, biome: "lake", terrain: "water", water: true }];
+  SIM.addSpeciesToWorld(world, species, { initial_population: 2, placement_mode: "anywhere" });
+  const preview = POP.previewInitialPopulations(world, [species]);
+  assert.strictEqual(preview.spawnable, 0);
+  assert.strictEqual(preview.unplaced, 2);
+  assert.strictEqual(preview.details[0].accessibility_blocked, true);
+  const seeded = POP.seedInitialPopulations(world, [species]);
+  assert.strictEqual(seeded.spawned, 0);
+  assert.deepStrictEqual(seeded.accessibility_blocked, [species.species]);
+});
+
 if (!process.exitCode) console.log("Simulation core and population tests passed.");

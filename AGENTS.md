@@ -52,7 +52,10 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
 | `js/simulation/world.js` | Pure deterministic 2.5D terrain generator (`ASCEND_SIM_WORLD`): seeded biome/elevation/climate/resource tiles, manual edit overlays, regeneration, terrain validation; CommonJS for tests | Yes |
 | `js/simulation/population.js` | Pure population seeder (`ASCEND_SIM_POPULATION`): deterministic habitat-aware initial spawning, one-time seeding, event records, population summaries; CommonJS for tests | Yes |
-| `js/simulation/runtime.js` | Pure deterministic organism runtime (`ASCEND_SIM_RUNTIME`): needs, aging, starvation/dehydration, lifecycle events, calendar ticks; CommonJS for tests | Yes |\n| `js/simulation/persistence.js` | Versioned world save serialization, validation, storage adapters, and schema migrations (`ASCEND_SIM_PERSISTENCE`) | Yes |\n| `js/simulation/editor.js` | Standalone World Simulator browser UI: isometric renderer, tile inspection/editing, local saves, and preset controls | Yes |\n| `simulator.html` / `css/simulator.css` | Standalone 2.5D World Simulator page and its dedicated layout styles | Yes |
+| `js/simulation/runtime.js` | Pure deterministic organism runtime (`ASCEND_SIM_RUNTIME`): needs, aging, starvation/dehydration, lifecycle events, calendar ticks; CommonJS for tests | Yes |
+| `js/simulation/persistence.js` | Versioned world save serialization, validation, storage adapters, and schema migrations (`ASCEND_SIM_PERSISTENCE`) | Yes |
+| `js/simulation/editor.js` | Standalone World Simulator browser UI: isometric renderer, tile inspection/editing, local saves, and preset controls | Yes |
+| `simulator.html` / `css/simulator.css` | Standalone 2.5D World Simulator page and its dedicated layout styles | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
@@ -74,7 +77,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` (14 checks) | Yes |
 | `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (13 checks) | Yes |
-| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 checks) | Yes |\n| `test/simulation-persistence.test.js` | Versioned world save/load, migration, and storage-adapter tests | Yes |
+| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 checks) | Yes |
+| `test/simulation-persistence.test.js` | Versioned world save/load, migration, and storage-adapter tests | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
@@ -94,7 +98,8 @@ npm test             # smoke test + rules + battle unit tests; must stay green
 npm run test:rules   # unit tests for js/rules.js only
 npm run test:battle  # unit tests for js/battle.js only
 node test/simulation.test.js  # pure simulation foundation tests
-node test/simulation-runtime.test.js  # deterministic needs/aging/lifecycle tests\nnode test/simulation-persistence.test.js  # world save/load and migration tests
+node test/simulation-runtime.test.js  # deterministic needs/aging/lifecycle tests
+node test/simulation-persistence.test.js  # world save/load and migration tests
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
 npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version
@@ -234,7 +239,9 @@ URLs into `images[]` (or use the portrait uploader) to replace a sigil; `docs/co
 tracks the images count.
 
 ### Change LLM prompts
-`js/prompts.js` holds the template bodies (`## Template N: ...` sections split on `\n---\n`).
+`js/prompts.js` holds the template bodies (`## Template N: ...` sections split on `
+---
+`).
 There are **9 single-job templates** — one template does exactly one thing (T3 updater and T4
 Fallen-variant creator are separate; T7/T8/T9 are separate monster-tag / skill-tag /
 special-condition generators). `js/app.js` wraps them at copy time: `promptTemplates()` prepends

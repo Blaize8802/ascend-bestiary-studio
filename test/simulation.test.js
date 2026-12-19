@@ -333,12 +333,13 @@ test("population summaries distinguish removed individuals from natural deaths",
   SIM.addSpeciesToWorld(world, species);
   const removed = SIM.spawnOrganism(world, species);
   const dead = SIM.spawnOrganism(world, species);
-  SIM.removeExistingOrganisms(world, species.species);
   dead.lifecycle.state = "dead";
+  const removedIds = SIM.removeExistingOrganisms(world, species.species);
   const summary = POP.populationSummary(world);
-  assert.strictEqual(summary.removed, 2);
-  assert.strictEqual(summary.dead, 0);
-  assert.strictEqual(summary.by_species[species.species].removed, 2);
+  assert.deepStrictEqual(removedIds, [removed.individual_id]);
+  assert.strictEqual(summary.removed, 1);
+  assert.strictEqual(summary.dead, 1);
+  assert.strictEqual(summary.by_species[species.species].removed, 1);
 });
 
 if (!process.exitCode) console.log("Simulation core and population tests passed.");

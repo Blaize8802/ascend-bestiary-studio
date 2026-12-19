@@ -71,7 +71,7 @@
   function dimensions(species, selected) {
     return selected.map(key => {
       if (key === "classification") return "Classification: " + ((species.tags || []).join(", ") || "Unclassified");
-      if (key === "role") return "Ecological role: " + [species.diet, species.behavior].filter(Boolean).join(" · ") || "Ecological role: Unknown";
+      if (key === "role") return "Ecological role: " + ([species.diet, species.behavior].filter(Boolean).join(" · ") || "Unknown");
       if (key === "biome") return "Habitat: " + (species.habitat || (species.climate && species.climate.zone) || "Unspecified");
       if (key === "tier") return "Tier " + (species.tier || "?");
       return "All species";

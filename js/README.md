@@ -72,6 +72,10 @@ applies edits atomically before recording them. `validateTerrain()` checks tile 
 elevation, and climate values. This is a data engine only; the interactive terrain editor and
 renderer are later UI work.
 
+## simulation/runtime.js — deterministic organism runtime (`window.ASCEND_SIM_RUNTIME` / CommonJS)
+
+Pure, timer-free Phase 4 runtime. `advanceWorld()` advances an explicit number of ticks only when the world is unpaused (unless forced), updates each living organism's age and bounded hunger/thirst/fatigue/social needs, applies configurable starvation/dehydration health damage, records deterministic death events, and advances the in-world calendar. It does not use wall-clock time, rendering, or app state; speed controls belong to the future UI scheduler. Rates are exported as defaults and can be overridden per call. Food/water gathering, rest recovery, movement, and reproduction are not yet implemented.
+
 ## prompts.js — the prompt pack
 
 One constant, `EXPAND_PROMPTS_MD`: a Markdown string whose `## Template N: ...` sections are

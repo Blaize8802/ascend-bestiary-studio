@@ -95,7 +95,24 @@
   function showTile(tile) {
     selected = tile ? { x: tile.x, y: tile.y } : null;
     if (!tile) { $("tileDetails").textContent = "Select a tile to inspect its terrain data."; render(); return; }
-    $("tileDetails").textContent = "Tile " + tile.x + ", " + tile.y + "\nBiome: " + tile.biome + "\nTerrain: " + tile.terrain + "\nElevation: " + tile.elevation + "\nTemperature: " + tile.temperature_c + " °C\nMoisture: " + tile.moisture + " · Fertility: " + tile.fertility + "\nWater: " + (tile.water ? "Yes" : "No") + "\nResources: " + (tile.resource_nodes || []).map(n => n.type + " ×" + n.quantity).join(", ");
+    const content = world.resources || {};
+    const deposits = (content.ore_deposits || []).filter(item => item.x === tile.x && item.y === tile.y);
+    const plants = (content.plants || []).filter(item => item.x === tile.x && item.y === tile.y);
+    const schools = (content.aquatic_populations || []).filter(item => item.x === tile.x && item.y === tile.y);
+    const lines = [
+      "Tile " + tile.x + ", " + tile.y,
+      "Biome: " + tile.biome,
+      "Terrain: " + tile.terrain,
+      "Elevation: " + tile.elevation,
+      "Temperature: " + tile.temperature_c + " °C",
+      "Moisture: " + tile.moisture + " · Fertility: " + tile.fertility,
+      "Water: " + (tile.water ? "Yes" : "No"),
+      "Renewable nodes: " + (tile.resource_nodes || []).map(n => n.type + " ×" + n.quantity).join(", "),
+      "Ore deposits: " + (deposits.length ? deposits.map(item => item.ore_type + " · depth " + item.depth + " · grade " + item.grade + " · remaining " + item.remaining_quantity).join("; ") : "None discovered/generated here"),
+      "Plants: " + (plants.length ? plants.map(item => item.form + " · " + item.stage + " · health " + Math.round(item.health * 100) + "%").join("; ") : "None"),
+      "Aquatic populations: " + (schools.length ? schools.map(item => item.species_key + " ×" + item.population).join("; ") : "None")
+    ];
+    $("tileDetails").textContent = lines.join("\n");
     render();
   }
   function editTile(tile) {

@@ -93,7 +93,7 @@ coverage, sigil determinism, storage pruning).
 
 ## Phase 3 UI integration tests
 
-`node test/simulation-ui.test.js` guards the first-run world setup wizard, the in-world Species Manager, key control IDs, script dependency order, new-world editor API, and service-worker caching of the manager module. These checks complement the pure simulation tests; they do not replace browser-level interaction testing.
+`node test/simulation-ui.test.js` guards the first-run world setup wizard, the in-world Species Manager, persistent ore/plant/aquatic tile-inspector output, key control IDs, script dependency order, new-world editor API, and service-worker caching of the resource and manager modules. These checks complement the pure simulation tests; they do not replace browser-level interaction testing.
 
 
 ## simulation-ecology.test.js — 5 checks (pure resource ecology)

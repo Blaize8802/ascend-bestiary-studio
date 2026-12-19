@@ -82,7 +82,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (6 cases) | Yes |
 | `test/simulation-resources.test.js` | Deterministic resource seeding, mining, plants, fishing, inventories, and save/load tests | Yes |
 | `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (5 cases) | Yes |
-| `test/simulation-ui.test.js` | Static setup-wizard, Species Manager, editor-bridge, dependency-order, and offline-cache checks (7 cases) | Yes |
+| `test/simulation-ui.test.js` | Static setup-wizard, Species Manager, resource-inspector, editor-bridge, dependency-order, and offline-cache checks (8 cases) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |

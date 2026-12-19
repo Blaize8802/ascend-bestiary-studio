@@ -53,6 +53,9 @@ test("first-run setup wizard loads the Species Manager after all dependencies", 
   });
   assert(manager.includes("if (!world()) openWizard();"), "First-run wizard should open when no save exists.");
 });
+test("tile inspector exposes persistent ore, plant, and aquatic entities separately from renewable nodes", () => {
+  ["Ore deposits:", "Plants:", "Aquatic populations:", "Renewable nodes:"].forEach(label => assert(editor.includes(label)));
+});
 test("editor exposes a new-world creation bridge and does not silently create an empty first world", () => {
   assert(editor.includes("createWorld: options =>"));
   assert(editor.includes('if(!world)status("Start the new-world setup wizard'));

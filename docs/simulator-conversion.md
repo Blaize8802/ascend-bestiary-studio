@@ -303,3 +303,65 @@ The next behavior pass confirms these design contracts:
 - **Implementation priority:** Environmental hazards, injuries, and habitat adaptation are the next staged subsystem. The first implementation provides configured hazard exposure, explicit temperature tolerance, roster-based habitat stress, per-individual acclimatization, injury penalties, and recovery. Acclimatization is individual physiological adjustment/learning, not genetic evolution or species-template editing.
 
 *Changelog addendum — 2026-12-19: recorded the latest investigation/threat/resource-search decisions and implemented the first deterministic environmental-exposure and injury subsystem.*
+
+
+## 14. Resource industries, cultivation, and flight — future design notes
+
+These are approved backlog topics for later design and implementation. They are not yet implemented. Build them on the existing deterministic world, resource, navigation, perception, survival, and species-snapshot systems; avoid adding disconnected parallel catalogues or mutating Bestiary templates from live simulation.
+
+### Ore, geology, and mining
+- Add non-renewable ore deposits generated from geological regions, rock layers, elevation, depth, and world-generation seed. Deposit quantity, concentration/grade, accessibility, and associated host rock should be explicit data rather than inferred from a generic ore resource node.
+- Support multiple ore/material families (to be selected in the design pass), mixed/low-grade deposits, veins, surface outcrops, and deeper deposits. Prospecting may use observation, tools, skills, mining knowledge, and species-specific senses; discovery should reveal information gradually rather than grant global map knowledge.
+- Mining should be an action loop: locate and assess a deposit, reach it, prepare access, extract with suitable tools/skills, transport the material, and record remaining stock. Extraction rates, tool wear, workload, and material losses should be configurable.
+- Connect underground mining to the future cave network: shafts, tunnels, chambers, elevation/layer transitions, and entrances should be traversable world spaces. Mining hazards may include collapse, flooding, toxic gas, heat, poor air, and unsupported excavation; apply the existing exposure/injury framework where appropriate.
+- Deposits are finite and do not passively regenerate. Preserve resource provenance, quality, quantity, and extraction history in world saves and event records.
+
+### Forging, smelting, and metalworking
+- Treat forging as a production chain downstream of mining, not as a direct conversion of a generic ore node into finished equipment. Plan for ore preparation, smelting/refining, usable metal, alloying, forging/forming, finishing, and repair as distinct optional stages.
+- Design recipes around input materials, fuel, facilities, tools, heat/processing requirements, byproducts, time, and skill requirements. Recipe definitions should support species-specific material compatibility without forcing every species to use humanoid furnaces or anvils.
+- Finished quality may depend on material grade, recipe, equipment/facility quality, artisan skill, relevant stats, time, and environmental conditions. Track durability, repairability, material provenance, and failure/waste outcomes.
+- Keep forging and crafting separate from species proficiency grants unless a future design explicitly connects a species trait or skill tag to a production bonus. Allow future professions, specialist artisans, workshops, and settlement supply chains to build on the same recipes.
+
+### Fishing and aquatic harvesting
+- Design fishing around actual aquatic life and habitat, rather than treating every catch as a replenishing item node. Account for water body type, depth, flow, temperature, biome, water quality, time/season, spawning, migration, and population sustainability.
+- Support multiple methods such as hand capture, line-and-hook, nets, spears, traps, and species-specific abilities. Method effectiveness should consider gear, bait/lure, skill, patience, water visibility/flow, target behavior, and the fisher's sensory capabilities.
+- Catch outcomes may include fish and other aquatic resources, escapes, damaged catches, bycatch, and unsuccessful attempts. Record catch quantity/quality and reduce the relevant population or stock; avoid instant replenishment.
+- Aquatic species should remain compatible with the broader organism lifecycle, reproduction, movement, predator-prey, and habitat systems. Fishing can later connect to food storage, trade, and village specialization.
+
+### Trees, plants, natural growth, and planting
+- Expand plant resources into persistent world ecology. Cover trees, shrubs, grasses, crops, herbs, fungi, and other plant forms through shared growth concepts with species-specific parameters.
+- Plan life stages such as seed, germination, seedling, sapling, mature, old-growth, damaged, dead, and decomposing where they make sense. Growth should depend on species, light, temperature, moisture, soil, nutrients/fertility, space, season, weather, disease, and nearby competition.
+- Natural reproduction should support seed production, dispersal, germination, spreading roots/rhizomes, spores, and other species-appropriate propagation. Plant populations should expand or decline through deterministic ecological processes rather than arbitrary tile refills.
+- Planting should be a deliberate action: obtain seeds, saplings, cuttings, or other viable propagules; prepare a suitable site; plant; and optionally water, protect, prune, transplant, or tend the plant. Suitability and care should influence survival and growth.
+- Harvesting should be species- and life-stage-aware. Trees and plants can provide different outputs (wood, fruit, nuts, leaves, bark, fibers, herbs, roots, sap, seeds, or other materials); harvesting may damage, partially harvest, kill, or sustainably prune a plant depending on method.
+- Forestry, wild gathering, orchards, gardens, and planted forests should reuse the same plant-growth foundation while keeping wild ecology distinct from intentionally managed plots.
+
+### Farming and managed cultivation
+- Farming should be a managed production system layered over plant growth, not a separate crop counter. Crops should use plant life stages, environmental suitability, seasonal growth, harvest products, and reproductive material.
+- Design field preparation, soil quality, planting density, spacing, irrigation, water access, nutrients/fertilizers, crop rotation, weeds, pests, disease, weather protection, and harvest timing as configurable systems. Avoid requiring every crop to use every mechanic.
+- Support small gardens, fields, orchards, greenhouses, terraced plots, hydroponic or magical cultivation, and species-specific alternatives where appropriate. Terrain, slope, water, climate, tools, labor, and species capability should constrain suitable methods.
+- Farming decisions should account for labor/time, food needs, risk, seed reserves, expected yield, storage, and future planting. Failed harvests, spoilage, pests, and overuse of soil/water should have persistent consequences.
+- Keep the natural ecosystem and managed farms connected: wild species may eat or damage crops, cultivated plants can escape/spread, and agricultural output can later support settlements, specialization, trade routes, and population growth.
+
+### Trapping and capture
+- Design traps as world objects with placement, construction materials, recipe/tool requirements, trigger conditions, effective target size/type, durability, concealment, bait/lure, maintenance, and reset/retrieval state.
+- Support varied methods (for example snares, pits, cages, nets, deadfalls, and species-appropriate magical or biological traps) without assuming a single universal trap model. Consider capture alive, injury, escape, death, and bycatch as distinct outcomes.
+- Trap effectiveness should depend on target movement and habits, route/location choice, scent and visibility, weather, bait, trap quality, target capability, and the trapper's skill. Flight, climbing, burrowing, size, and intelligence may change whether a species is vulnerable.
+- Organisms should be able to detect, investigate, avoid, trigger, escape, learn from, or communicate warnings about traps according to their senses, intelligence, experience, and species-specific behavior. Repeated exposure should update memory and aversion rather than making every organism omniscient.
+- Trapping should create persistent events and world state, permit non-lethal research/relocation or taming where compatible, and avoid turning captured creatures into automatic resource replenishment.
+
+### Flying species and aerial movement
+- Extend movement capabilities beyond a binary can_fly flag. Plan species/individual flight profiles for takeoff, landing, hovering, gliding, flapping, soaring, dive movement, carrying limits, preferred altitude bands, maneuverability, and flight stamina/energy costs.
+- Preserve the 2.5D model, but make vertical position and altitude meaningful to navigation, line of sight, collision, movement speed, landing, and interactions. Define how aerial routes pass over obstacles, cliffs, water, structures, forests, and other organisms without making all airspace universally traversable.
+- Weather and atmospheric conditions (wind direction/strength, updrafts, storms, precipitation, temperature, and air density where modeled) should affect flight effort, drift, range, safety, and the feasibility of takeoff or landing.
+- Flying organisms need behavior for selecting safe launch/landing sites, nesting, roosting, migration, aerial foraging/hunting, evasion, and resting. Species that glide or soar should not be forced to use the same stamina model as powered fliers.
+- Aerial perception and investigation should use existing modality-specific detection and knowledge rules while accounting for altitude, occlusion, air currents, and species sensory capability. Underground/cave flight, aquatic flight, and swimming/flying hybrids need explicit compatibility rules.
+
+### Cross-system architecture notes
+- Model plants, ore deposits, fish populations, traps, and crafted products as different world entities with shared validation, deterministic updates, event history, and persistence. Do not collapse all of them into renewable resource nodes.
+- Keep natural resources distinct from harvested inventory, stored settlement stock, and finished goods. Define transfer, consumption, spoilage, quality, ownership, and provenance before adding trade or economic simulation.
+- Use the existing no-omniscience rule: organisms learn about resources, deposits, traps, and routes only through available senses, skills, communication, and experience.
+- Keep world generation deterministic and separate generated ecology from manual edits and player-placed structures. Add targeted tests for seeding, growth, depletion, reproduction, harvesting, crafting inputs/outputs, trap interaction, flight navigation, save/load, and replay.
+- Integrate in stages: geology/ore and plant growth with world ecology; fishing and planting/farming with survival and resource loops; mining/forging and trapping with actions, skills, and equipment; flight with navigation/perception; then connect production and surplus to future villages, professions, and trade routes.
+
+*Changelog addendum — 2026-12-19: added future design notes for ore/mining, forging, fishing, persistent trees and plant growth, planting, farming, trapping, flying species, and cross-system resource architecture.*

@@ -17,6 +17,29 @@
     });
     return map;
   }
+  function tileAccessible(species, tile) {
+    const raw = species && (species.movement_capabilities || species.terrain_capabilities || species.mobility);
+    const explicit = Array.isArray(raw) ? raw.length > 0 : Boolean(raw && typeof raw === "object");
+    const declared = Array.isArray(raw) ? raw.map(value => String(value).toLowerCase()) :
+      explicit ? Object.keys(raw).filter(key => raw[key] === true).map(key => key.toLowerCase()) : [];
+    const tags = (species && Array.isArray(species.tags) ? species.tags : []).map(value => String(value).toLowerCase());
+    const habitat = String(species && species.habitat || "").toLowerCase();
+    const text = tags.join(" ") + " " + habitat;
+    const has = aliases => declared.some(value => aliases.includes(value)) || (!explicit && aliases.some(value => text.includes(value)));
+    const flying = has(["flight", "flying", "fly", "can_fly", "aerial"]);
+    const swimming = has(["swimming", "swim", "can_swim", "aquatic", "amphibious"]);
+    const climbing = has(["climbing", "climb", "can_climb", "mountaineering"]);
+    const waterTile = tile.water === true || String(tile.terrain || "").toLowerCase() === "water" || String(tile.biome || "").toLowerCase() === "lake";
+    if (waterTile && !flying && !swimming) return false;
+    if (explicit && Number(tile.elevation) >= 7 && !flying && !climbing) return false;
+    const access = species && (species.terrain_access || species.allowed_terrain || species.allowed_biomes);
+    if (Array.isArray(access) && access.length) {
+      const allowed = access.map(value => String(value).toLowerCase());
+      if (!allowed.includes(String(tile.terrain || "").toLowerCase()) &&
+          !allowed.includes(String(tile.biome || "").toLowerCase())) return false;
+    }
+    return true;
+  }
   function candidatesFor(world, roster) {
     const tiles = Array.isArray(world.map.tiles) ? world.map.tiles : [];
     if (!tiles.length) throw new Error("Generate world terrain before seeding initial populations.");
@@ -24,11 +47,11 @@
     const preferred = preferredSource.map(v => String(v).toLowerCase());
     const tolerated = (roster.tolerated_biomes || []).map(v => String(v).toLowerCase());
     const matches = (tile, set) => set.includes(String(tile.biome).toLowerCase()) || set.includes(String(tile.terrain).toLowerCase());
-    const preferredTiles = preferred.length ? tiles.filter(tile => matches(tile, preferred)) : [];
-    const toleratedTiles = tolerated.length ? tiles.filter(tile => matches(tile, tolerated) && !preferredTiles.includes(tile)) : [];
-    const otherTiles = tiles.filter(tile => !preferredTiles.includes(tile) && !toleratedTiles.includes(tile));
+    const accessibleTiles = tiles.filter(tile => tileAccessible(catalogMap([species]).get(species.species), tile));
+    const preferredTiles = preferred.length ? accessibleTiles.filter(tile => matches(tile, preferred)) : [];
+    const toleratedTiles = tolerated.length ? accessibleTiles.filter(tile => matches(tile, tolerated) && !preferredTiles.includes(tile)) : [];
     const rank = tile => preferredTiles.includes(tile) ? 0 : toleratedTiles.includes(tile) ? 1 : 2;
-    const ordered = tiles.slice().sort((a, b) => {
+    const ordered = accessibleTiles.slice().sort((a, b) => {
       const ar = rank(a), br = rank(b);
       if (ar !== br) return ar - br;
       const ah = hash([world.seed, roster.species_key, a.x, a.y].join("|"));
@@ -51,6 +74,8 @@
       preferred_count: preferredTiles.length,
       tolerated_count: toleratedTiles.length,
       used_explicit_placement: explicitTiles.length > 0,
+      accessibility_blocked: accessibleTiles.length === 0,
+      accessible_tile_count: accessibleTiles.length,
       fallback: preferred.length > 0 && preferredTiles.length === 0,
       mismatchCount
     };
@@ -110,7 +135,7 @@
     const catalog = catalogMap(speciesCatalog);
     const report = {
       spawned: 0, requested: 0, unplaced: 0, skipped: 0,
-      missing_species: [], fallback_species: [], mismatched_species: [],
+      missing_species: [], fallback_species: [], mismatched_species: [], accessibility_blocked: [],
       by_species: {}, details: []
     };
     world.species_roster.forEach(roster => {
@@ -128,6 +153,14 @@
       const candidates = candidatesFor(world, roster);
       if (candidates.fallback) report.fallback_species.push(roster.species_key);
       if (candidates.mismatchCount > 0) report.mismatched_species.push(roster.species_key);
+      if (!candidates.tiles.length) {
+        roster.initial_population_seeded = true;
+        report.accessibility_blocked.push(roster.species_key);
+        report.unplaced += requested;
+        report.by_species[roster.species_key] = 0;
+        report.details.push({ species_key: roster.species_key, requested, spawned: 0, unplaced: requested, accessibility_blocked: true });
+        continue;
+      }
       const limits = world.settings && world.settings.population_limits || {};
       const living = world.organisms.filter(item => item.lifecycle && item.lifecycle.state === "alive");
       const speciesLiving = living.filter(item => item.species_key === roster.species_key).length;
@@ -212,6 +245,8 @@
         spawnable,
         unplaced: Math.max(0, requested - spawnable),
         habitat_tiles: available.tiles.length,
+        accessible_tiles: available.accessible_tile_count,
+        accessibility_blocked: available.accessibility_blocked,
         preferred_tiles: available.preferred_count,
         tolerated_tiles: available.tolerated_count,
         habitat_fallback: available.fallback,

@@ -72,10 +72,10 @@ test("urgent survival needs can redirect an organism's own route but not a playe
   BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(organism.navigation.goal.x, 4);
   organism.needs.thirst = 99;
-  tile(world, 2, 3).water = true;
+  tile(world, 2, 1).water = true;
   BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(organism.navigation.goal.x, 2);
-  assert.strictEqual(organism.navigation.goal.y, 3);
+  assert.strictEqual(organism.navigation.goal.y, 1);
   assert.strictEqual(organism.navigation.controller, "autonomous_behavior");
 });
 

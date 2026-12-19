@@ -17,6 +17,17 @@
     try { const saved = localStorage.getItem(PRESET_KEY); if (saved) { const parsed = JSON.parse(saved); if (parsed && parsed.custom) presetLibrary = parsed; } } catch (_) {}
   }
   function savePresetLibrary() { try { localStorage.setItem(PRESET_KEY, JSON.stringify(presetLibrary)); } catch (_) { status("Preset storage unavailable", false); } }
+  function restoreEmbeddedPreset() {
+    if (!world || !world.generation || !world.generation.preset_definition) return;
+    const id = world.generation.preset_id;
+    if (id && !Object.prototype.hasOwnProperty.call(WORLD.PRESETS, id)) {
+      presetLibrary.custom = presetLibrary.custom || {};
+      if (!presetLibrary.custom[id]) presetLibrary.custom[id] = Object.assign({ name: id }, world.generation.preset_definition);
+      savePresetLibrary();
+      populatePresets();
+    }
+    if (id) $("presetSelect").value = id;
+  }
   function populatePresets() {
     const select = $("presetSelect"), current = select.value;
     select.innerHTML = "";
@@ -122,7 +133,7 @@
   canvas.addEventListener("click", event => { if(!world)return; const rect=canvas.getBoundingClientRect(), tile=pickTile(event.clientX-rect.left,event.clientY-rect.top); if(tile)editTile(tile); });
   window.addEventListener("resize",resize);
   loadPresetLibrary(); populatePresets();
-  try { const restored=STORE.loadFromStorage(localStorage,WORLD_KEY); if(restored){world=restored.world;$("worldName").value=world.name;$("worldWidth").value=world.map.width;$("worldHeight").value=world.map.height;$("worldSeed").value=world.seed;$("presetSelect").value=world.generation.preset_id;status(restored.migrated?"Loaded and migrated save":"Loaded saved world",true);} } catch(error){status("Saved world could not load: "+error.message,false);}
+  try { const restored=STORE.loadFromStorage(localStorage,WORLD_KEY); if(restored){world=restored.world;$("worldName").value=world.name;$("worldWidth").value=world.map.width;$("worldHeight").value=world.map.height;$("worldSeed").value=world.seed;restoreEmbeddedPreset();$("presetSelect").value=world.generation.preset_id;status(restored.migrated?"Loaded and migrated save":"Loaded saved world",true);} } catch(error){status("Saved world could not load: "+error.message,false);}
   if(!world)makeWorld();
   resize();
 })();

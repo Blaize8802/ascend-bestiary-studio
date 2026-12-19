@@ -71,12 +71,30 @@ test("urgent survival needs can redirect an organism's own route but not a playe
   tile(world, 4, 1).resource_nodes.push({ type: "vegetation", quantity: 3, food_category: "plant" });
   BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(organism.navigation.goal.x, 4);
+  // Remove the competing food opportunity so this assertion isolates urgent thirst rerouting.
+  organism.needs.hunger = 0;
+  tile(world, 4, 1).resource_nodes[0].quantity = 0;
   organism.needs.thirst = 99;
   tile(world, 2, 1).water = true;
   BEHAVIOR.advanceWorldBehavior(world);
   assert.strictEqual(organism.navigation.goal.x, 2);
   assert.strictEqual(organism.navigation.goal.y, 1);
   assert.strictEqual(organism.navigation.controller, "autonomous_behavior");
+});
+
+test("autonomous behavior never replaces a player-issued movement order", () => {
+  const NAV = require("../js/simulation/navigation.js");
+  const { world, organism } = makeWorld("Herbivore");
+  organism.position = { x: 1.5, y: 1.5, z: 0 };
+  organism.facing = { x: 1, y: 0 };
+  organism.needs.thirst = 99;
+  tile(world, 2, 1).water = true;
+  const manual = NAV.setMovementGoal(world, organism.individual_id, 5, 1);
+  assert.strictEqual(manual.ordered, true);
+  const existingGoal = Object.assign({}, organism.navigation.goal);
+  BEHAVIOR.advanceWorldBehavior(world);
+  assert.deepStrictEqual(organism.navigation.goal, existingGoal);
+  assert.notStrictEqual(organism.navigation.controller, "autonomous_behavior");
 });
 
 test("routine decisions wait until an individual's scheduled tick", () => {

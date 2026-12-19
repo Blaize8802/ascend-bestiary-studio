@@ -73,9 +73,10 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - World save/reload and deterministic regeneration tests.
 
 ### Phase 3 — Species roster and population
-- Species picker using the live Bestiary catalogue.
-- Starting population, cap, habitat, spawn policy, and genetic variation settings.
-- Habitat-aware placement and population summaries.
+- [x] Species roster registration with starting population, cap, habitat overrides, spawn policy, and genetic variation settings.
+- [x] Deterministic initial population seeding from the live Bestiary catalogue, including habitat-tile matching and explicit fallback reporting.
+- [x] Population summaries and one-time seeding events.
+- [ ] Species picker UI, editable roster controls, spawn preview, and live population panel.
 
 ### Phase 4 — Living ecosystem
 - Needs, aging, life/death, movement, food, water, rest, and resource updates.
@@ -126,8 +127,8 @@ Neural-network learning and unconstrained species divergence are deliberately la
 
 ## 8. Current implementation boundary
 
-Implemented foundations now include versioned world/organism state, species roster and population caps, independent individual snapshots/resources, deterministic seeded terrain generation, biome/resource tiles, and non-destructive manual terrain overlays. There is still no live 2.5D renderer, interactive terrain editor, pathfinding, needs simulation, combat AI, reproduction, god-mode UI, or natural evolution. Those remain separate phases with their own acceptance tests.
+Implemented foundations now include versioned world/organism state, independent individual snapshots/resources, deterministic seeded terrain generation, biome/resource tiles, non-destructive manual terrain overlays, deterministic initial population seeding, habitat override placement, population summaries, and idempotent population seeding. The roster/population engine is headless: there is still no live 2.5D renderer, interactive terrain editor, pathfinding, needs simulation, combat AI, reproduction, god-mode UI, or natural evolution. Those remain separate phases with their own acceptance tests.
 
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — approved conversion blueprint; Phase 1 organism foundation and Phase 2 deterministic terrain/edit-overlay kernel implemented.*
+*Changelog: 2026-12-18 — approved conversion blueprint; Phase 1 organism foundation, Phase 2 deterministic terrain/edit-overlay kernel, and Phase 3 headless population seeding implemented.*

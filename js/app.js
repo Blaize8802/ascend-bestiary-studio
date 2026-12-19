@@ -9458,6 +9458,7 @@ window.__rearrangeTest = {
   getRegionsForTest: () => cloneDeep(state.regions),
   getTrainingDefsForTest: () => cloneDeep(state.trainingDefs),
   captureUndoSnapshotForTest: () => captureUndoSnapshot(),
+  getHistoryRingLengthForTest: () => (state.historyRing || []).length,
   getTitles: () => cloneDeep(state.titles),
   getSpecimenRecords: () => cloneDeep(state.specimenRecords),
   setTitlesForTest: titles => { state.titles = cloneDeep(titles || []); },

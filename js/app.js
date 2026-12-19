@@ -551,12 +551,30 @@ function failSave(revision, localError, idbError) {
   setSaveIndicator("error", "Save failed · Review", state.saveError);
   if (firstFailure) showToast("Your latest changes could not be saved. Keep this tab open and download a recovery copy.", "error");
 }
+function saveRiskSnapshot() { return JSON.stringify({creatures:state.creatures,evolutions:state.evolutions,skills:state.skills,equipment:state.equipment,titles:state.titles,specimenRecords:state.specimenRecords}); }
+function saveRiskSummary() {
+  if (!state.integritySaveSnapshot) return null;
+  const before=JSON.parse(state.integritySaveSnapshot), now={creatures:state.creatures,evolutions:state.evolutions,skills:state.skills,equipment:state.equipment,titles:state.titles,specimenRecords:state.specimenRecords};
+  let added=0,removed=0,changed=0;
+  Object.keys(now).forEach(kind=>{const key=x=>x&&(x.id||x.species||x.node_id||x.skill_id||x.equip_id||x.title_id||x.specimen_id);const a=before[kind]||[],b=now[kind]||[],am=new Map(a.map(x=>[key(x),JSON.stringify(x)])),bm=new Map(b.map(x=>[key(x),JSON.stringify(x)]));added+=b.filter(x=>!am.has(key(x))).length;removed+=a.filter(x=>!bm.has(key(x))).length;changed+=b.filter(x=>am.has(key(x))&&am.get(key(x))!==JSON.stringify(x)).length;});
+  const total=Object.values(now).reduce((n,a)=>n+(a||[]).length,0), threshold=Math.max(12,Math.ceil(total*.25)), destructive=Math.max(3,Math.ceil((before.creatures||[]).length*.1));
+  return {added,removed,changed,suspicious:added>=threshold||changed>=threshold||removed>=destructive};
+}
 function saveStateLocal() {
   if (state.demoMode) return;
   const revision = state.saveRevision = (Number(state.saveRevision) || 0) + 1;
   let payload;
   try { payload = buildSavePayload(); }
   catch (err) { failSave(revision, err, null); return; }
+
+  const saveRisk = saveRiskSummary();
+  if (saveRisk?.suspicious && !state.integritySaveRiskApproved) {
+    state.integritySaveRiskApproved = true;
+    confirmModal("Large workspace change detected", `${saveRisk.added} record(s) added · ${saveRisk.removed} removed · ${saveRisk.changed} changed. Review Workspace Integrity and confirm this save if the scale is intentional.`, () => { state.integritySaveSnapshot = saveRiskSnapshot(); saveStateLocal(); });
+    state.integritySaveRiskApproved = false;
+    return;
+  }
+  state.integritySaveRiskApproved = false;
 
   let localError = null, localSaved = false;
   try {
@@ -569,6 +587,7 @@ function saveStateLocal() {
   setSaveIndicator("saving", "Saving…", "Writing a browser backup.");
   idbSave(payload, result => {
     if (revision !== state.saveRevision) return;
+    if (localSaved || result.ok) state.integritySaveSnapshot = saveRiskSnapshot();
     if (localSaved) {
       if (hasEmbeddedImages && !result.ok) {
         const firstImageWarning = !state.saveError;
@@ -4512,6 +4531,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderAll();
   applyHash();
   setImportBaseline();
+  state.integritySaveSnapshot = saveRiskSnapshot();
 });
 
 // URL hash deep-links: #s=<species>&v=<view> restores selection + view (A2)
@@ -5186,6 +5206,7 @@ function openImportDiffModal(d) {
   if (!det) { showToast("Unrecognized JSON structure — expected creatures/evolutions/skills/equipment/titles arrays, training definitions, or a schema-2/3/4 bundle.", "error"); return; }
   const keyFns = { creatures: c => c.id || c.species, evolutions: e => e.node_id, skills: s => s.skill_id, equipment: e => e.equip_id, titles: t => t.title_id, specimenRecords: s => s.specimen_id, regions: r => r.region_id || r.id || r.name, promptCustomAspects: a => a.key || a.id || a.label, promptContextProfiles: p => p.id || p.name, cameraPresets: p => p.id || p.name, savedTeams: t => t.id || t.team_id || t.name, trainingJournal: e => e.id || e.entry_id || e.timestamp || JSON.stringify(e), promptContextHistory: e => e.id || e.timestamp || JSON.stringify(e), historyRing: e => e.id || e.timestamp || JSON.stringify(e) };
   const schemaIssues = schemaIssueCounts(det.plan);
+  const importRisk = summarizeImportRisk(det.plan);
   const changedByKind = {};
   const potentialLoss = { records: 0, fields: 0, images: 0 };
   const fallbackKey = item => item && typeof item === "object" ? (item.id || item.key || item.name || item.species || item.specimen_id || item.timestamp || JSON.stringify(item)) : String(item);
@@ -5225,6 +5246,7 @@ function openImportDiffModal(d) {
       ${s.changed.length ? `<button data-kind="${escapeHtml(k)}" class="btnFieldDiff text-[11px] text-sky-300 underline hover:text-sky-200">View changed fields (${s.changed.length})&hellip;</button>` : ""}
     </div>`;
   }).join("");
+  const riskNote = importRisk.suspicious ? `<div class="rounded-lg border border-rose-400/50 bg-rose-500/10 px-3 py-2 text-xs text-rose-100"><b>High-impact import — review required</b><div class="mt-1">${importRisk.added} added · ${importRisk.removed} removed · ${importRisk.changed} changed · ${importRisk.imageClears} image set(s) cleared.</div><label class="mt-2 flex items-start gap-2"><input id="confirmImportRisk" type="checkbox" class="mt-0.5 accent-rose-400"><span>I reviewed the change counts and intentionally want to apply this import. I understand Replace mode may remove records and Merge may update matching fields.</span></label></div>` : ""; 
   const unknownNote = unknownKeys.length ? `<div class="text-[11px] text-sky-200 rounded-lg bg-sky-500/10 border border-sky-400/30 px-2.5 py-1.5">Unrecognized top-level fields will be preserved in extra workspace data: ${escapeHtml(unknownKeys.join(", "))}</div>` : "";
   const lossNote = potentialLoss.records || potentialLoss.fields || potentialLoss.images
     ? `<div class="text-[11px] text-amber-200 rounded-lg bg-[#2a1f12] border border-amber-400/40 px-2.5 py-2"><b>Potential Data Loss (Replace mode only)</b><div class="mt-1">${potentialLoss.records} existing records absent from this import · ${potentialLoss.fields} omitted fields in matching creatures · ${potentialLoss.images} creatures with images omitted or cleared.</div><div class="text-amber-100/70 mt-1">Merge mode preserves omitted fields and unrelated records. Replace mode intentionally applies these removals.</div></div>`
@@ -5239,11 +5261,13 @@ function openImportDiffModal(d) {
       </select>
     </label>
     ${unknownNote}
+    ${riskNote}
     ${lossNote}
     <div class="space-y-2">${sections}</div>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnApplyImport" class="px-4 py-1.5 rounded-lg bg-sky-500/25 border border-sky-400/50 text-sky-100 font-semibold text-xs">Apply Import</button></div>
   `);
   loader.$("btnCancelModal").addEventListener("click", closeModal);
+  if (importRisk.suspicious) { const apply = loader.$("btnApplyImport"); apply.disabled = true; apply.classList.add("opacity-35","cursor-not-allowed"); loader.$("confirmImportRisk")?.addEventListener("change", e => { apply.disabled = !e.target.checked; apply.classList.toggle("opacity-35",apply.disabled); apply.classList.toggle("cursor-not-allowed",apply.disabled); }); }
   document.querySelectorAll(".btnFieldDiff").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.kind;
     const keyFn = keyFns[k] || fallbackKey;

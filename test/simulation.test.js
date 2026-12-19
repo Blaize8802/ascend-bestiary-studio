@@ -292,7 +292,7 @@ test("species movement and terrain capabilities constrain accessible spawn tiles
   SIM.addSpeciesToWorld(world, groundSpecies, { initial_population: 1, placement_mode: "anywhere" });
   const groundPreview = POP.previewInitialPopulations(world, [groundSpecies]);
   assert.strictEqual(groundPreview.details[0].accessible_tiles, 1);
-  const waterSpecies = Object.assign({}, species, { species: "Water Spider", habitat: "Aquatic river", tags: ["Aquatic"] });
+  const waterSpecies = Object.assign({}, species, { species: "Water Spider", habitat: "Aquatic river", tags: ["Aquatic"], terrain_access: ["water", "lake"] });
   const waterWorld = SIM.createWorld({ seed: 92, width: 8, height: 8 });
   waterWorld.map.tiles = world.map.tiles;
   SIM.addSpeciesToWorld(waterWorld, waterSpecies, { initial_population: 1, preferred_biomes: ["lake"] });
@@ -312,6 +312,33 @@ test("inaccessible species have an explicit zero-placement report instead of an 
   const seeded = POP.seedInitialPopulations(world, [species]);
   assert.strictEqual(seeded.spawned, 0);
   assert.deepStrictEqual(seeded.accessibility_blocked, [species.species]);
+});
+
+
+test("Bestiary sapience and personality tendencies initialize individual identity and variation", () => {
+  const sapientSpecies = Object.assign({}, species, {
+    tags: ["Sentient"],
+    personality_tendencies: { boldness: 90, sociability: 35, curiosity: 75, aggression: 20, independence: 60 }
+  });
+  const organism = SIM.createOrganism(sapientSpecies, { seed: 121, sequence: 3, personality_variation: 5 });
+  assert.strictEqual(organism.identity.sapience, "sapient");
+  assert(organism.identity.name);
+  assert(organism.personality.boldness >= 85 && organism.personality.boldness <= 95);
+  const feral = SIM.createOrganism(species, { seed: 122, sequence: 4, name: "Not before taming" });
+  assert.strictEqual(feral.identity.name, null);
+});
+
+test("population summaries distinguish removed individuals from natural deaths", () => {
+  const world = SIM.createWorld();
+  SIM.addSpeciesToWorld(world, species);
+  const removed = SIM.spawnOrganism(world, species);
+  const dead = SIM.spawnOrganism(world, species);
+  SIM.removeExistingOrganisms(world, species.species);
+  dead.lifecycle.state = "dead";
+  const summary = POP.populationSummary(world);
+  assert.strictEqual(summary.removed, 2);
+  assert.strictEqual(summary.dead, 0);
+  assert.strictEqual(summary.by_species[species.species].removed, 2);
 });
 
 if (!process.exitCode) console.log("Simulation core and population tests passed.");

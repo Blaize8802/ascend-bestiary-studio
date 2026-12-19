@@ -76,7 +76,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/smoke.js` | jsdom smoke test (235 checks; includes SSS/catalogue ranks, Skill Map, grouped radars, Prime Examples, Appearance, save recovery, grouped skill/equipment/creature/evolution editors, AI estimates, Tinder companion estimates, and provider-aware model recommendations) | Yes |
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
-| `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` and population behavior (30 cases) | Yes |
+| `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` and population behavior (29 cases) | Yes |
 | `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (15 cases) | Yes |
 | `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (6 cases) | Yes |
 | `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (6 cases) | Yes |

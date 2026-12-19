@@ -88,7 +88,7 @@ test("validates generated terrain and detects invalid tile state", () => {
   assert.strictEqual(WORLD.validateTerrain(world).valid, false);
 });
 test("terrain generation enforces a maximum tile count", () => {
-  const world = makeWorld(1, 512, 512);
+  const world = { map: { width: 513, height: 512, elevation_min: 0, elevation_max: 8 }, generation: { seed: 1, preset_id: "temperate-forest" } };
   assert.throws(() => WORLD.generateTerrain(world), /limits/);
 });
 if (!process.exitCode) console.log("World generation tests passed.");

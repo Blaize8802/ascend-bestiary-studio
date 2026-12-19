@@ -9612,7 +9612,7 @@ window.__rearrangeTest = {
   getCreature: species => getCreature(species),
   getCreatureRecord: species => cloneDeep(getCreature(species)),
   workspaceIntegrityIssuesForTest: (...args) => workspaceIntegrityIssues(...args),
-  summarizeImportRiskForTest: plan => summarizeImportRisk(plan),
+  summarizeImportRiskForTest: plan => { const prior = state.creatures; state.creatures = cloneDeep(window.ASCEND_DATA.creatures || []); const result = summarizeImportRisk(plan); state.creatures = prior; return result; },
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),
   detectImportPlanForTest: d => detectImportPlan(d),

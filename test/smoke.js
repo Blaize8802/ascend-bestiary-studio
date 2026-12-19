@@ -1588,10 +1588,10 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   destructiveRisk.suspicious && destructiveRisk.removed === w.ASCEND_DATA.creatures.length
     ? ok("large destructive imports are classified for explicit review")
     : fail("large destructive import was not flagged for review");
-  html.includes('id="btnWorkspaceIntegrity"') && app.includes('loader.$("btnWorkspaceIntegrity").addEventListener("click", openWorkspaceIntegrityDashboard)')
+  html.includes('id="btnWorkspaceIntegrity"') && appFile.includes('loader.$("btnWorkspaceIntegrity").addEventListener("click", openWorkspaceIntegrityDashboard)')
     ? ok("workspace integrity dashboard is reachable from the Tools menu")
     : fail("workspace integrity dashboard menu action is missing");
-  app.includes("Large workspace change detected") && app.includes("High-impact import — review required")
+  appFile.includes("Large workspace change detected") && appFile.includes("High-impact import — review required")
     ? ok("large workspace saves and imports require explicit confirmation")
     : fail("large save/import confirmation guard is missing");
 

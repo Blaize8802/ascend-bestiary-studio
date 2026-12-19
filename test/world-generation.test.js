@@ -37,6 +37,15 @@ test("supports all configured generation presets", () => {
 test("unknown presets fall back to the safe temperate preset", () => {
   assert.deepStrictEqual(WORLD.generateTerrain(makeWorld(), { preset_id: "not-a-preset" }), WORLD.generateTerrain(makeWorld(), { preset_id: "temperate-forest" }));
 });
+test("supports validated custom reusable world presets", () => {
+  const library = WORLD.createPresetLibrary();
+  const id = WORLD.savePreset(library, "misty-wood", { name: "Misty Wood", temperature: 12, moisture: 0.2, fertility: 0.1, style: "forest" });
+  assert.strictEqual(id, "misty-wood");
+  assert.deepStrictEqual(WORLD.getPreset(id, library), { temperature: 12, moisture: 0.2, fertility: 0.1, style: "forest" });
+  assert.throws(() => WORLD.savePreset(library, "bad", { temperature: 100, style: "forest" }), /temperature/);
+  assert.strictEqual(WORLD.deletePreset(library, id), true);
+  assert.strictEqual(WORLD.deletePreset(library, id), false);
+});
 test("regenerates and stores generated terrain separately from manual edits", () => {
   const world = makeWorld();
   WORLD.regenerateTerrain(world);

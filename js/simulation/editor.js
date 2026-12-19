@@ -29,7 +29,8 @@
     const height = Math.max(8, Math.min(128, Number($("worldHeight").value) || 32));
     const seed = $("worldSeed").value || "1", presetId = $("presetSelect").value || "temperate-forest";
     world = SIM.createWorld({ name: $("worldName").value || "Untitled World", seed, width, height, preset_id: presetId });
-    WORLD.regenerateTerrain(world, { preset_id: presetId, preset_library: presetLibrary });
+    world.generation.preset_definition = WORLD.getPreset(presetId, presetLibrary);
+    WORLD.regenerateTerrain(world, { preset_id: presetId, preset_definition: world.generation.preset_definition, preset_library: presetLibrary });
     selected = null; status("New world · unsaved", false); render();
   }
   function resize() {
@@ -77,7 +78,7 @@
   function showTile(tile) {
     selected = tile ? { x: tile.x, y: tile.y } : null;
     if (!tile) { $("tileDetails").textContent = "Select a tile to inspect its terrain data."; render(); return; }
-    $("tileDetails").innerHTML = "<strong>Tile " + tile.x + ", " + tile.y + "</strong><br>Biome: " + tile.biome + "<br>Terrain: " + tile.terrain + "<br>Elevation: " + tile.elevation + "<br>Temperature: " + tile.temperature_c + " °C<br>Moisture: " + tile.moisture + " · Fertility: " + tile.fertility + "<br>Water: " + (tile.water ? "Yes" : "No") + "<br>Resources: " + (tile.resource_nodes || []).map(n => n.type + " ×" + n.quantity).join(", ");
+    $("tileDetails").textContent = "Tile " + tile.x + ", " + tile.y + "\nBiome: " + tile.biome + "\nTerrain: " + tile.terrain + "\nElevation: " + tile.elevation + "\nTemperature: " + tile.temperature_c + " °C\nMoisture: " + tile.moisture + " · Fertility: " + tile.fertility + "\nWater: " + (tile.water ? "Yes" : "No") + "\nResources: " + (tile.resource_nodes || []).map(n => n.type + " ×" + n.quantity).join(", ");
     render();
   }
   function editTile(tile) {
@@ -108,6 +109,7 @@
   $("saveWorld").addEventListener("click", saveWorld);
   $("exportWorld").addEventListener("click", exportWorld);
   $("importWorld").addEventListener("change", event => { if(event.target.files && event.target.files[0]) importWorld(event.target.files[0]); event.target.value=""; });
+  $("deletePreset").addEventListener("click", () => { const id=$("presetSelect").value; if(WORLD.deletePreset(presetLibrary,id)){savePresetLibrary();populatePresets();$("presetSelect").value="temperate-forest";status("Custom preset deleted",true);}else{status("Built-in presets cannot be deleted",false);} });
   $("savePreset").addEventListener("click", () => {
     try {
       const id = WORLD.savePreset(presetLibrary, $("customPresetId").value, { name:$("customPresetName").value, temperature:Number($("presetTemperature").value), moisture:Number($("presetMoisture").value), fertility:Number($("presetFertility").value), style:$("presetStyle").value });

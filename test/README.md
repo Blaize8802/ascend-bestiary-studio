@@ -21,8 +21,12 @@ flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
 Tests versioned world defaults, 2.5D metadata, bounded dimensions, species registration,
 organism snapshot isolation, per-individual resource pools, deterministic optional stat
-variation, spawn eligibility, population caps, bounds, unique IDs, and world validation.
+variation, spawn eligibility, population caps, bounds, unique IDs, world validation, deterministic habitat-aware population seeding, idempotency, fallback reporting, and population summaries.
 Run with `node test/simulation.test.js`; included in `npm test`.
+
+## Population coverage (simulation.test.js)
+
+Additional checks cover deterministic habitat-aware initial population placement, one-time seeding, missing-template and habitat-fallback reporting, disabled species, and living/dead population summaries.
 
 ## world-generation.test.js — 13 checks (pure terrain engine)
 

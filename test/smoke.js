@@ -1,4 +1,5 @@
 const fs = require("fs");
+const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
 const path = require("path");
 const { JSDOM } = require("jsdom");
 
@@ -989,7 +990,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     i.setLang("en"); i.applyChrome($);
     $("btnViewSkills").textContent === "Skills" ? ok("i18n: relabels back to en") : fail("i18n: en restore failed");
   } else fail("i18n module missing");
-  const appFile = fs.readFileSync(path.join(__dirname, "../js/app.js"), "utf8");
+
   appFile.includes("ascend_save_slot_") && appFile.includes('const SAVE_KEY = "ascend_bestiary_v4"') ? ok("save slots + drag-drop import wired in app bundle") : fail("save slots / drag-drop import missing from bundle");
   appFile.includes("openFieldDiffModal") && appFile.includes("btnFieldDiff") ? ok("import field-diff drill-down wired") : fail("field-diff drill-down missing");
   appFile.includes("tinderBalanceQueueStart") && appFile.includes("btnLintBalanceQueue") ? ok("Data Health → balance queue wired") : fail("balance queue wiring missing");

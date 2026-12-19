@@ -4902,7 +4902,7 @@ function detectImportPlan(d) {
     if(d.trainingDefs)plan.trainingDefs=d.trainingDefs;
     return { plan };
   }
-  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: d }, { importing:true }).creatures } };
+  if (Array.isArray(d) && d[0]?.species) return { plan: { creatures: migrateDataset({ creatures: cloneDeep(d) }, { importing:true }).creatures } };
   if (Array.isArray(d) && d[0]?.source_species) return { plan: { evolutions: d } };
   if (Array.isArray(d) && d[0]?.skill_id) return { plan: { skills: d } };
   if (Array.isArray(d) && d[0]?.equip_id) return { plan: { equipment: d } };
@@ -4991,7 +4991,7 @@ function openImportDiffModal(d) {
     const mode = loader.$("importMode")?.value || "merge";
     Object.entries(det.plan).forEach(([k, incoming]) => {
       if (!Array.isArray(incoming)) {
-        state[k] = mode === "merge" ? mergeImportedObject(state[k] || {}, incoming) : cloneDeep(incoming);
+        state[k] = mode === "replace" ? cloneDeep(incoming) : mergeImportedObject(state[k] || {}, incoming);
         return;
       }
       if (mode === "replace") { state[k] = cloneDeep(incoming); return; }
@@ -9257,6 +9257,9 @@ window.__rearrangeTest = {
   setPrimeExample: (species, value) => { const c = getCreature(species); if (c) c.prime_example = !!value; },
   buildSavePayload: () => buildSavePayload(),
   detectImportPlanForTest: d => detectImportPlan(d),
+  mergeImportedObjectForTest: (existing, incoming) => mergeImportedObject(existing, incoming),
+  getRegionsForTest: () => cloneDeep(state.regions),
+  getTrainingDefsForTest: () => cloneDeep(state.trainingDefs),
   getTitles: () => cloneDeep(state.titles),
   getSpecimenRecords: () => cloneDeep(state.specimenRecords),
   setTitlesForTest: titles => { state.titles = cloneDeep(titles || []); },

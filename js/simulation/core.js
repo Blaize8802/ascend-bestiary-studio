@@ -365,12 +365,12 @@
     if (violations.length) {
       const overrideRequested = options.god_mode === true && options.override_caps === true;
       const policy = limits.god_mode_override || "warn";
-      const soft = roster.population_caps && roster.population_caps.enforcement === "soft";
-      if (!(soft && violations.every(v => v === "species")) && !overrideRequested) {
+      const soft = limits.cap_mode === "soft" || (roster.population_caps && roster.population_caps.enforcement === "soft" && violations.every(v => v === "species"));
+      if (!soft && !overrideRequested) {
         throw new Error("Population limit reached (" + violations.join(", ") + ") for " + species.species + ".");
       }
       if (overrideRequested && policy === "deny") throw new Error("God-mode population overrides are disabled by world settings.");
-      if (Array.isArray(world.events)) world.events.push({
+      if (Array.isArray(world.events) && (policy === "warn" || soft)) world.events.push({
         event_id: "population-cap-" + hashSeed([world.world_id, species.species, world.tick, world.organisms.length].join("|")).toString(36),
         type: "population_cap_override", tick: Math.max(0, integer(world.tick, 0, 0, 2147483647)),
         species_key: species.species, violations, warning: policy === "warn"

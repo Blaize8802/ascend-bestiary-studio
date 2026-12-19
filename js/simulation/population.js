@@ -158,6 +158,46 @@
     }
     return report;
   }
+  function previewInitialPopulations(world, speciesCatalog) {
+    if (!world || !Array.isArray(world.species_roster)) throw new TypeError("A valid simulation world is required.");
+    const catalog = catalogMap(speciesCatalog);
+    const limits = world.settings && world.settings.population_limits || {};
+    const living = (world.organisms || []).filter(item => item.lifecycle && item.lifecycle.state === "alive");
+    let worldRemaining = Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
+    const details = [];
+    world.species_roster.forEach(roster => {
+      if (!roster.enabled || roster.initial_population_seeded) return;
+      const species = catalog.get(roster.species_key);
+      const requested = Math.max(0, Math.min(roster.max_population, requestedPopulation(world, roster)));
+      if (!species) {
+        details.push({ species_key: roster.species_key, requested, spawnable: 0, unplaced: requested, missing: true });
+        return;
+      }
+      const available = candidatesFor(world, roster);
+      const current = living.filter(item => item.species_key === roster.species_key).length;
+      const speciesRemaining = limits.species_caps_enabled === false ? requested : Math.max(0, Number(roster.max_population) - current);
+      const spawnable = Math.min(requested, speciesRemaining, worldRemaining);
+      worldRemaining -= spawnable;
+      details.push({
+        species_key: roster.species_key,
+        requested,
+        spawnable,
+        unplaced: Math.max(0, requested - spawnable),
+        habitat_tiles: available.tiles.length,
+        preferred_tiles: available.preferred_count,
+        tolerated_tiles: available.tolerated_count,
+        habitat_fallback: available.fallback,
+        placement_mode: roster.placement_mode || "habitat_random",
+        spawn_pattern: roster.spawn_pattern || "scattered"
+      });
+    });
+    return {
+      requested: details.reduce((sum, row) => sum + row.requested, 0),
+      spawnable: details.reduce((sum, row) => sum + row.spawnable, 0),
+      unplaced: details.reduce((sum, row) => sum + row.unplaced, 0),
+      details
+    };
+  }
   function populationSummary(world) {
     const summary = { total: 0, living: 0, dead: 0, by_species: {} };
     (world && Array.isArray(world.organisms) ? world.organisms : []).forEach(organism => {
@@ -170,5 +210,5 @@
     });
     return summary;
   }
-  return Object.freeze({ seedInitialPopulations, populationSummary });
+  return Object.freeze({ seedInitialPopulations, previewInitialPopulations, populationSummary });
 });

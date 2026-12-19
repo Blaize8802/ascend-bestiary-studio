@@ -1114,6 +1114,12 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     Object.prototype.hasOwnProperty.call(integrityPayload, "workspaceExtras")
     ? ok("full workspace imports retain prompt profiles, saved teams, and unknown future top-level collections")
     : fail("full workspace import dropped saved collections or unknown future fields");
+  appFile.includes("const backup = buildSavePayload()") &&
+    appFile.includes("Full pre-import workspace backup restored.") &&
+    appFile.includes("if (snap.creatureVersions && typeof snap.creatureVersions === \"object\")") &&
+    appFile.includes("if (Array.isArray(snap.promptContextProfiles))")
+    ? ok("full JSON export and pre-import restore include advanced workspace data while tolerating legacy snapshots")
+    : fail("full backup export/restore omits advanced workspace data or breaks legacy restore");
   appFile.includes("Potential Data Loss (Replace mode only)") &&
     appFile.includes("Import cancelled: the full recovery backup could not be saved.") &&
     appFile.includes('["promptSpeciesOverrides", "creatureVersions", "specimens", "dpoRejectedEdits"]') &&

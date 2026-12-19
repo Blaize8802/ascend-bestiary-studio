@@ -20,7 +20,8 @@
   function candidatesFor(world, roster) {
     const tiles = Array.isArray(world.map.tiles) ? world.map.tiles : [];
     if (!tiles.length) throw new Error("Generate world terrain before seeding initial populations.");
-    const preferred = (roster.preferred_biomes || roster.habitat_overrides || []).map(v => String(v).toLowerCase());
+    const preferredSource = Array.isArray(roster.preferred_biomes) && roster.preferred_biomes.length ? roster.preferred_biomes : (roster.habitat_overrides || []);
+    const preferred = preferredSource.map(v => String(v).toLowerCase());
     const tolerated = (roster.tolerated_biomes || []).map(v => String(v).toLowerCase());
     const matches = (tile, set) => set.includes(String(tile.biome).toLowerCase()) || set.includes(String(tile.terrain).toLowerCase());
     const preferredTiles = preferred.length ? tiles.filter(tile => matches(tile, preferred)) : [];
@@ -104,13 +105,20 @@
       const candidates = candidatesFor(world, roster);
       if (candidates.fallback) report.fallback_species.push(roster.species_key);
       if (candidates.mismatchCount > 0) report.mismatched_species.push(roster.species_key);
+      const limits = world.settings && world.settings.population_limits || {};
+      const living = world.organisms.filter(item => item.lifecycle && item.lifecycle.state === "alive");
+      const speciesLiving = living.filter(item => item.species_key === roster.species_key).length;
+      const worldCapacity = Math.max(0, Number(limits.world_max_population == null ? 10000 : limits.world_max_population) - living.length);
+      const speciesCapacity = limits.species_caps_enabled === false ? requested : Math.max(0, Number(roster.max_population) - speciesLiving);
+      const spawnCount = Math.min(requested, worldCapacity, speciesCapacity);
       const start = hash([world.seed, roster.species_key, "population-start"].join("|")) % candidates.tiles.length;
       const placed = [];
       let mismatched = 0;
-      for (let i = 0; i < requested; i++) {
+      for (let i = 0; i < spawnCount; i++) {
         const tile = candidates.tiles[placementIndex(roster, start, i, candidates.tiles.length)];
+        const preferredForCheck = Array.isArray(roster.preferred_biomes) && roster.preferred_biomes.length ? roster.preferred_biomes : (roster.habitat_overrides || []);
         if (candidates.preferred_count + candidates.tolerated_count > 0 &&
-            !((roster.preferred_biomes || roster.habitat_overrides || []).some(v =>
+            !(preferredForCheck.some(v =>
               String(v).toLowerCase() === String(tile.biome).toLowerCase() || String(v).toLowerCase() === String(tile.terrain).toLowerCase()) ||
               (roster.tolerated_biomes || []).some(v =>
                 String(v).toLowerCase() === String(tile.biome).toLowerCase() || String(v).toLowerCase() === String(tile.terrain).toLowerCase()))) mismatched++;

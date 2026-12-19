@@ -129,7 +129,7 @@
       (sapience === "sapient" && options.auto_name_sapient !== false ? generatedName : null);
     const personality = {};
     ["boldness", "sociability", "curiosity", "aggression", "independence"].forEach(key => {
-      const inherited = options.inherited_traits && options.inherited_traits.personality && options.inherited_traits.personality[key];
+      const inherited = (options.inherited_traits && options.inherited_traits.personality && options.inherited_traits.personality[key]) ?? (species.personality_tendencies && species.personality_tendencies[key]);
       const base = Math.max(0, Math.min(100, finite(inherited, 50)));
       const spread = Math.max(0, Math.min(25, finite(options.personality_variation, 10)));
       personality[key] = Math.round(Math.max(0, Math.min(100, base + (random() * 2 - 1) * spread)));

@@ -54,7 +54,7 @@ paused hybrid-RPG world with isometric 2.5D map metadata and the approved god-mo
 intelligence/evolution defaults. `addSpeciesToWorld()` registers a species key and population
 policy without copying or mutating the catalogue. `createOrganism()` makes an independent
 individual record with a deep-cloned species snapshot, per-individual stats, defenses, skills,
-proficiency grants, six resource pools, needs, position, genetics, hybrid-intelligence state,
+proficiency grants, species-specific resource pools, needs, position, genetics, hybrid-intelligence state,
 lifecycle, ancestry, and history. `spawnOrganism()` enforces registration, enabled state,
 population caps, unique IDs, and world bounds. `validateWorld()` checks state invariants.
 Stat variation is opt-in and deterministic from a seed; default individuals preserve the

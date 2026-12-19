@@ -1141,7 +1141,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&
     appFile.includes('indexImages(payload.undoTop?.creatures, "undo:")') &&
     appFile.includes('restoreImageSet(undoTop.creatures, "undo:")') &&
-    appFile.includes('imageMap["id:" + c.id]') && appFile.includes('map["id:" + c.id]') &&
+    appFile.includes('imageMap[prefix + "id:" + c.id]') && appFile.includes('map[prefix + "id:" + c.id]') &&
     !appFile.includes('DOMContentLoaded", () => idbPruneImages())');
   imagePersistenceWired
     ? ok("embedded images are backed up atomically and indexed by stable creature ID without destructive boot pruning")

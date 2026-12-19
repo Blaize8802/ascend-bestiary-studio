@@ -50,6 +50,7 @@
         entry.sapience = entry.sapience === "sapient" ? "sapient" : "feral";
         entry.auto_name_sapient = entry.auto_name_sapient !== false;
         entry.name_pool = Array.isArray(entry.name_pool) ? entry.name_pool : [];
+        entry.inherited_traits = entry.inherited_traits || {};
         entry.auto_replenish = false;
         entry.population_caps = Object.assign({
           species_max: entry.max_population || 100,

@@ -2,15 +2,15 @@
    Network-first: prefer fresh server assets while online; serve the last successful
    response from this versioned shell cache when offline. Keep this list in sync with
    index.html and the local fonts referenced by css/fonts.css. */
-const CACHE = "ascend-shell-v7";
+const CACHE = "ascend-shell-v8";
 const SHELL = [
-  "./", "./index.html",
-  "./css/tailwind.css", "./css/fonts.css", "./css/styles.css",
+  "./", "./index.html", "./simulator.html",
+  "./css/tailwind.css", "./css/fonts.css", "./css/styles.css", "./css/simulator.css",
   "./fonts/cinzel-600.woff2", "./fonts/cinzel-700.woff2", "./fonts/cinzel-800.woff2",
   "./fonts/inter-400.woff2", "./fonts/inter-500.woff2", "./fonts/inter-600.woff2", "./fonts/inter-700.woff2",
   "./js/data/creatures.js", "./js/data/evolutions.js", "./js/data/skills.js",
   "./js/data/equipment.js", "./js/data/training_definitions.js", "./js/data/regions.js", "./js/data/titles.js", "./js/data/schemas.js",
-  "./js/prompts.js", "./js/i18n.js", "./js/rules.js", "./js/battle.js", "./js/simulation/core.js", "./js/simulation/world.js", "./js/simulation/population.js", "./js/simulation/runtime.js", "./js/app.js"
+  "./js/prompts.js", "./js/i18n.js", "./js/rules.js", "./js/battle.js", "./js/simulation/core.js", "./js/simulation/world.js", "./js/simulation/population.js", "./js/simulation/runtime.js", "./js/simulation/persistence.js", "./js/simulation/editor.js", "./js/app.js"
 ];
 
 self.addEventListener("install", (e) => {

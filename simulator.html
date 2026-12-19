@@ -35,7 +35,7 @@
       </section>
       <section>
         <h2>Terrain editor</h2>
-        <label>Tool<select id="terrainTool"><option value="inspect">Inspect tile</option><option value="raise">Raise elevation</option><option value="lower">Lower elevation</option><option value="water">Toggle water</option><option value="biome">Set biome</option></select></label>
+        <label>Tool<select id="terrainTool"><option value="inspect">Inspect tile</option><option value="raise">Raise elevation</option><option value="lower">Lower elevation</option><option value="water">Toggle water</option><option value="biome">Set biome</option><option value="spawn-region">Mark spawn region</option></select></label>
         <label>Biome value<input id="biomeValue" value="enchanted-grove" maxlength="64"></label>
         <p class="sim-help">Click a tile to inspect or apply the selected edit. Edits are recorded as overlays and survive regeneration.</p>
         <div id="tileDetails" class="sim-details">Select a tile to inspect its terrain data.</div>
@@ -46,9 +46,46 @@
       </section>
     </aside>
     <section class="sim-map-panel">
+      <nav class="sim-view-tabs" aria-label="Simulator sections"><button id="viewMap" class="active" type="button">World map</button><button id="viewSpecies" type="button">Species manager</button></nav>
+      <div id="worldMapView">
       <div class="sim-map-toolbar"><span>Isometric terrain view</span><span id="mapHint">Click a tile to inspect it</span><div><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><button id="fitMap">Fit map</button></div></div>
       <div class="sim-canvas-wrap"><canvas id="worldCanvas" aria-label="Isometric world map. Click tiles to inspect or edit terrain."></canvas></div>
-      <footer>Simulation data is separate from this renderer. Editing the map does not advance simulation ticks.</footer>
+      <footer>Simulation data is separate from this renderer. Editing the map does not advance simulation ticks. Select “Mark spawn region” to paint initial population areas.</footer>
+      </div>
+      <section id="speciesManagerView" class="species-manager-view" hidden>
+        <header class="species-manager-heading"><div><h2>Species &amp; Population Manager</h2><p>Configure this world without changing the Bestiary species templates.</p></div><div class="species-manager-actions"><button id="previewPopulations" type="button">Preview setup</button><button id="seedPopulations" class="sim-primary" type="button">Create initial populations</button></div></header>
+        <div id="speciesReport" class="species-report" role="status" aria-live="polite">Add species to this world, configure their populations, and preview placement before creating individuals.</div>
+        <div class="species-manager-grid">
+          <section class="species-pane species-catalog-pane">
+            <h3>Bestiary catalogue</h3>
+            <label>Find species<input id="speciesSearch" type="search" placeholder="Search names, tags, diet, or habitat"></label>
+            <div class="species-filter-row"><label><input id="speciesFitFilter" type="checkbox"> Prioritize species suited to this world's climate</label></div>
+            <label>Group catalogue by<select id="catalogGroupBy" multiple size="4"><option value="classification" selected>Classification / tags</option><option value="role">Ecological role / diet</option><option value="biome">Habitat / biome</option><option value="tier">Tier</option></select></label>
+            <div id="speciesCatalogList" class="species-catalog-list"></div>
+            <div class="species-pane-footer"><span id="catalogSelectionCount">0 selected</span><button id="addSelectedSpecies" class="sim-primary" type="button">Add selected species</button></div>
+          </section>
+          <section class="species-pane species-roster-pane">
+            <div class="species-pane-title"><h3>World roster</h3><div class="species-view-toggle" role="group" aria-label="Roster layout"><button id="rosterTableView" class="active" type="button">Table</button><button id="rosterCardView" type="button">Cards</button></div></div>
+            <label>Group roster by<select id="rosterGroupBy" multiple size="4"><option value="classification">Classification / tags</option><option value="role" selected>Ecological role / diet</option><option value="biome">Habitat / biome</option><option value="tier">Tier</option></select></label>
+            <div id="speciesRosterList" class="species-roster-list"></div>
+            <div class="species-world-limits">
+              <h4>World population limits</h4>
+              <div class="sim-two"><label>World maximum<input id="worldPopulationMax" type="number" min="1" max="10000" value="10000"></label><label>Regional maximum<input id="regionalPopulationMax" type="number" min="1" max="10000" value="500"></label></div>
+              <label><input id="regionalCapsEnabled" type="checkbox"> Enforce regional caps when tiles have region assignments</label>
+              <div class="sim-two"><label>Cap enforcement<select id="populationCapMode"><option value="hard">Hard limits</option><option value="soft">Soft species caps</option></select></label><label>God-mode override<select id="godModeOverride"><option value="warn">Allow with warning</option><option value="allow">Allow silently</option><option value="deny">Never allow</option></select></label></div>
+            </div>
+          </section>
+        </div>
+        <section id="speciesConfigPanel" class="species-pane species-config-pane" hidden>
+          <div class="species-pane-title"><div><h3 id="speciesConfigTitle">Species configuration</h3><p>Settings here belong to this world only.</p></div><button id="closeSpeciesConfig" type="button">Close</button></div>
+          <div id="speciesConfigFields" class="species-config-grid"></div>
+          <div class="species-config-actions"><button id="saveSpeciesConfig" class="sim-primary" type="button">Save world overrides</button><button id="paintSpawnRegion" type="button">Paint spawn region on map</button><button id="useSelectedSpawnTile" type="button">Use selected map tile</button></div>
+        </section>
+        <section class="species-pane species-individuals-pane">
+          <div class="species-pane-title"><div><h3>Individual organisms</h3><p id="organismCount">0 individuals in this world</p></div></div>
+          <div class="species-individual-layout"><div id="organismList" class="species-individual-list"></div><div id="organismInspector" class="species-organism-inspector">Select an organism to inspect its identity, stats, genetics, skills, needs, personality, ancestry, and history.</div></div>
+        </section>
+      </section>
     </section>
   </main>
   <script src="js/data/creatures.js"></script>
@@ -58,5 +95,6 @@
   <script src="js/simulation/runtime.js"></script>
   <script src="js/simulation/persistence.js"></script>
   <script src="js/simulation/editor.js"></script>
+  <script src="js/simulation/species-manager.js"></script>
 </body>
 </html>

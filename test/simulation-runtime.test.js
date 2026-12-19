@@ -78,6 +78,8 @@ test("tick advancement regenerates renewable map resources", () => {
   }];
   const result = RUNTIME.advanceWorld(world, { ticks: 1, ticks_per_day: 1 });
   assert(result.resource_regeneration.regenerated > 0);
+  assert.strictEqual(world.resources.initialized, true);
+  assert(result.world_resources && Number.isFinite(result.world_resources.plants_grown));
   assert.strictEqual(world.map.tiles[0].resource_nodes[0].quantity, result.resource_regeneration.regenerated);
 });
 

@@ -1,10 +1,11 @@
 /* Versioned simulation world serialization and explicit schema migrations. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./core.js"));
-  else root.ASCEND_SIM_PERSISTENCE = factory(root.ASCEND_SIMULATION);
-})(typeof self !== "undefined" ? self : this, function (SIM) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./core.js"), require("./resources.js"));
+  else root.ASCEND_SIM_PERSISTENCE = factory(root.ASCEND_SIMULATION, root.ASCEND_SIM_RESOURCES);
+})(typeof self !== "undefined" ? self : this, function (SIM, RESOURCES) {
   "use strict";
   if (!SIM) throw new Error("ASCEND simulation core must load before persistence.");
+  if (!RESOURCES) throw new Error("ASCEND simulation resources must load before persistence.");
   function clone(value) { return JSON.parse(JSON.stringify(value)); }
   const MIGRATIONS = Object.freeze({
     1(world) {
@@ -96,12 +97,14 @@
       applied.push(version);
     }
     const validation = SIM.validateWorld(world);
-    if (!validation.valid) throw new Error("World save failed validation: " + validation.errors.join(" "));
+    const resourceValidation = RESOURCES.validateWorldResources(world);
+    if (!validation.valid || !resourceValidation.valid) throw new Error("World save failed validation: " + validation.errors.concat(resourceValidation.errors).join(" "));
     return { world, migrated: applied.length > 0, migrations: applied };
   }
   function serializeWorld(world) {
     const validation = SIM.validateWorld(world);
-    if (!validation.valid) throw new Error("Cannot save an invalid world: " + validation.errors.join(" "));
+    const resourceValidation = RESOURCES.validateWorldResources(world);
+    if (!validation.valid || !resourceValidation.valid) throw new Error("Cannot save an invalid world: " + validation.errors.concat(resourceValidation.errors).join(" "));
     return JSON.stringify({ format: "ascend-world-save", schema_version: SIM.SCHEMA_VERSION, world: world }, null, 2);
   }
   function deserializeWorld(serialized) {

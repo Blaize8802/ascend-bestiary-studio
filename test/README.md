@@ -124,3 +124,8 @@ simulation-behavior.test.js covers urgent-vs-routine scheduling, autonomous feed
 ## simulation-environment.test.js — environmental exposure and injuries
 
 Tests defense-mitigated configured hazards, explicit heat/cold tolerance, the absence of invented climate weaknesses, habitat mismatch and biome acclimatization, injury movement penalties/recovery, environmental runtime integration, and acquired hazard resistance. Run with `node test/simulation-environment.test.js`; included in `npm test`.
+
+
+## simulation-resources.test.js — persistent world resource systems
+
+Tests deterministic seeding and idempotency for ore veins, plants, and aquatic populations; non-omniscient prospecting; finite ore extraction and inventory; plant growth, propagation, sustainable harvesting and planting; method-dependent fishing and population recovery. Run with `node test/simulation-resources.test.js`; included in `npm test`.

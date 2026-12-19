@@ -100,6 +100,7 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Apply configurable health damage when hunger or thirst reaches its maximum.
 - [x] Record deterministic death events and update day/time-of-day calendar fields without wall-clock timers.
 - [x] Add deterministic renewable vegetation/herb resource-node regrowth and validated tile-harvesting primitives.
+- [x] Add persistent deterministic ore deposits/veins, plant entities and life stages, aquatic schools, prospecting, finite mining, planting, harvesting, fishing, inventories, and resource event records.
 - [x] Add explicit, deterministic feeding, drinking, and resting action APIs with needs/resource recovery and action history.
 - [x] Add autonomous behavior that selects and schedules survival actions.
 - [x] Add deterministic A* pathfinding, continuous tile-relative movement, capability-aware elevation/terrain/organism collision, √2 diagonal cost, stat/size/fatigue-derived speed, terrain/elevation stamina cost, and dynamic route replanning.
@@ -444,3 +445,28 @@ The 50-question design pass is complete. These are the selected requirements; wh
 These selections describe the eventual system, not a requirement to ship every subsystem in one change. Keep the engine deterministic, modular, and data-driven. Implement the shared world-entity and persistence foundations first, then connect plant/ore/fish populations to survival and gathering actions. Follow with production/farming/trapping job loops, and then extend navigation/perception for flight. Do not mutate Bestiary species templates, invent hidden knowledge, or treat all world resources as renewable tile counters.
 
 *Changelog addendum — 2026-12-19: recorded all 50 approved resource, industry, cultivation, trapping, and flight design answers, including the future accidental-dungeon discovery concept.*
+
+
+
+## 16. First persistent resource implementation
+
+The first resource implementation is now in `js/simulation/resources.js`, integrated with the deterministic runtime and world-creation flow.
+
+### Implemented in this slice
+
+- Seeded persistent ore deposits with vein IDs, host rock, depth, grade, quality, finite initial/remaining quantity, and product definitions. Ore data lives separately from renewable tile resource nodes.
+- Per-observer prospecting records and confidence estimates. A deposit cannot be mined by an actor until that actor has discovered it.
+- Repeated mining work with stamina/work and tool-durability cost reporting. Extracted materials enter an actor-specific inventory, and mining is recorded in world events. Deposits do not regenerate.
+- Individual persistent plants with form-specific growth stages, tile-climate/fertility-driven growth, health, harvest products, tree canopy/root footprint metadata, and bounded local seed spread.
+- Planting of species/form-specific propagules into suitable unoccupied tiles, plus method-dependent gathering, pruning, stripping, uprooting, and chopping outcomes.
+- Aquatic schools with population/carrying-capacity state, natural population recovery, method-dependent catches, net bycatch, and actor inventories.
+- Resource state is an optional versioned world-save extension. Existing schema-v3 saves remain valid; the Bestiary catalogue and organism species snapshots are not rewritten.
+- The standalone editor seeds these records when a new world is generated. Runtime ticks advance plant and aquatic ecology alongside existing renewable tile nodes.
+
+### Explicit limits of this first slice
+
+This is an engine foundation, not a completed player-facing industry UI. Ore generation currently uses deterministic local geology/host-rock/depth heuristics; full region/layer maps, multi-tile vein traversal, cave excavation and infrastructure, mining hazards, and underground dungeon generation remain future work. Plant growth does not yet model full species-authored crop definitions, all nutrients/light/season/disease/competition, or grouped vegetation. Aquatic schools do not yet implement individual fish movement, full spawning/migration, water-quality simulation, or every catchable resource type. Forging, alloy/recipe discovery, farm plots and job assignment, persistent traps and trap-AI interactions, and aerial navigation/flight profiles remain unimplemented.
+
+The next safe increments should build on these saved entities: richer geology and cave networks; configurable plant species and managed farm plots; fishing population dynamics and aquatic movement; then recipe-driven production and trap objects. Flight should be integrated into navigation/perception only after altitude and collision contracts are specified.
+
+*Changelog addendum — 2026-12-19: implemented the first persistent resource-entity slice and integrated it with world generation, runtime, saves, tests, and offline asset caching.*

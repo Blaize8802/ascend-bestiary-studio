@@ -1,7 +1,7 @@
 /* Standalone browser UI for the headless simulation world engine. */
 (function () {
   "use strict";
-  const SIM = window.ASCEND_SIMULATION, WORLD = window.ASCEND_SIM_WORLD, STORE = window.ASCEND_SIM_PERSISTENCE;
+  const SIM = window.ASCEND_SIMULATION, WORLD = window.ASCEND_SIM_WORLD, STORE = window.ASCEND_SIM_PERSISTENCE, RESOURCES = window.ASCEND_SIM_RESOURCES;
   const $ = id => document.getElementById(id);
   const PRESET_KEY = "ascend_sim_presets_v1", WORLD_KEY = "ascend_sim_world_v1";
   let presetLibrary = WORLD.createPresetLibrary(), world = null, selected = null, zoom = 1, tileW = 22, tileH = 11, originY = 40;
@@ -47,6 +47,7 @@
     world = SIM.createWorld({ name: $("worldName").value || "Untitled World", seed, width, height, preset_id: presetId });
     world.generation.preset_definition = WORLD.getPreset(presetId, presetLibrary);
     WORLD.regenerateTerrain(world, { preset_id: presetId, preset_definition: world.generation.preset_definition, preset_library: presetLibrary });
+    RESOURCES.initializeWorldResources(world, { force: true });
     selected = null; status("New world · unsaved", false); render();
   }
   function resize() {

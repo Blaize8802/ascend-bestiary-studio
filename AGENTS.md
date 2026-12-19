@@ -51,6 +51,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/battle.js` | Pure duel engine (`ASCEND_BATTLE.createDeepDuel`): turn loop, stamina, statuses, modifiers. App injects stat helpers; also CommonJS for tests | Yes |
 | `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
 | `js/simulation/world.js` | Pure deterministic 2.5D terrain generator (`ASCEND_SIM_WORLD`): seeded biome/elevation/climate/resource tiles, manual edit overlays, regeneration, terrain validation; CommonJS for tests | Yes |
+| `js/simulation/resources.js` | Persistent seeded ore deposits, plants, aquatic populations, prospecting/mining, planting/harvesting, fishing, inventories, and resource validation | Yes |
 | `js/simulation/population.js` | Pure population seeder (`ASCEND_SIM_POPULATION`): deterministic habitat-aware initial spawning, one-time seeding, event records, population summaries; CommonJS for tests | Yes |
 | `js/simulation/runtime.js` | Pure deterministic organism runtime (`ASCEND_SIM_RUNTIME`): needs, aging, starvation/dehydration, lifecycle events, calendar ticks; CommonJS for tests | Yes |
 | `js/simulation/persistence.js` | Versioned world save serialization, validation, storage adapters, and schema migrations (`ASCEND_SIM_PERSISTENCE`) | Yes |
@@ -78,7 +79,8 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` and population behavior (29 cases) | Yes |
 | `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (14 cases) | Yes |
-| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 cases) | Yes |
+| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (6 cases) | Yes |
+| `test/simulation-resources.test.js` | Deterministic resource seeding, mining, plants, fishing, inventories, and save/load tests | Yes |
 | `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (5 cases) | Yes |
 | `test/simulation-ui.test.js` | Static setup-wizard, Species Manager, editor-bridge, dependency-order, and offline-cache checks (7 cases) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
@@ -101,6 +103,7 @@ npm run test:rules   # unit tests for js/rules.js only
 npm run test:battle  # unit tests for js/battle.js only
 node test/simulation.test.js  # pure simulation foundation tests
 node test/simulation-runtime.test.js  # deterministic needs/aging/lifecycle tests
+node test/simulation-resources.test.js  # persistent world resource tests
 node test/simulation-persistence.test.js  # schema v1→v2→v3 save/load migrations
 node test/simulation-ui.test.js  # setup wizard, Species Manager, and service-worker integration
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
@@ -420,7 +423,7 @@ contract, window-fit shell). 2026-12-18 — added UI/UX design standards and the
 
 ## World Simulator ecology contract
 
-The simulator is a deterministic state machine. Renewable vegetation/herb resource nodes carry `renewable`, `max_quantity`, and `regeneration_per_day`; mineral nodes do not regenerate. Passive regrowth is invoked by explicit runtime ticks and is modulated by tile fertility/moisture. Use `js/simulation/ecology.js` for resource advancement and tile harvesting rather than mutating node quantities ad hoc. Harvest amounts must stay non-negative and never exceed node stock; regrowth must respect each node's cap. Keep organism behavior (choosing targets, movement, feeding/drinking/rest) separate until the action/sensory contract is implemented. Cover pure logic in `test/simulation-ecology.test.js` and runtime wiring in `test/simulation-runtime.test.js`.
+The simulator is a deterministic state machine. Renewable vegetation/herb resource nodes carry `renewable`, `max_quantity`, and `regeneration_per_day`; mineral nodes do not regenerate. Passive regrowth is invoked by explicit runtime ticks and is modulated by tile fertility/moisture. Use `js/simulation/ecology.js` for renewable tile-node advancement/harvesting and `js/simulation/resources.js` for persistent ore, plant, and aquatic entities. These are distinct resource layers; do not collapse finite deposits, living populations, and inventories into renewable tile nodes. Resource extensions are validated by persistence and must remain isolated from Bestiary templates. Harvest amounts must stay non-negative and never exceed node stock; regrowth must respect each node's cap. Keep organism behavior (choosing targets, movement, feeding/drinking/rest) separate until the action/sensory contract is implemented. Cover pure logic in `test/simulation-ecology.test.js` and runtime wiring in `test/simulation-runtime.test.js`.
 
 
 ## World Simulator survival-action contract

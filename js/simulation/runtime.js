@@ -1,14 +1,15 @@
 /* Deterministic needs, aging, and lifecycle updates; no timers or rendering dependencies. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"), require("./environment.js"));
-  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR, root.ASCEND_SIM_ENVIRONMENT);
-})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR, ENVIRONMENT) {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./ecology.js"), require("./navigation.js"), require("./perception.js"), require("./behavior.js"), require("./environment.js"), require("./resources.js"));
+  else root.ASCEND_SIM_RUNTIME = factory(root.ASCEND_SIM_ECOLOGY, root.ASCEND_SIM_NAVIGATION, root.ASCEND_SIM_PERCEPTION, root.ASCEND_SIM_BEHAVIOR, root.ASCEND_SIM_ENVIRONMENT, root.ASCEND_SIM_RESOURCES);
+})(typeof self !== "undefined" ? self : this, function (ECOLOGY, NAVIGATION, PERCEPTION, BEHAVIOR, ENVIRONMENT, RESOURCES) {
   "use strict";
   if (!ECOLOGY) throw new Error("ASCEND simulation ecology must load before the runtime.");
   if (!NAVIGATION) throw new Error("ASCEND simulation navigation must load before the runtime.");
   if (!PERCEPTION) throw new Error("ASCEND simulation perception must load before the runtime.");
   if (!BEHAVIOR) throw new Error("ASCEND simulation behavior must load before the runtime.");
   if (!ENVIRONMENT) throw new Error("ASCEND simulation environment must load before the runtime.");
+  if (!RESOURCES) throw new Error("ASCEND simulation resources must load before the runtime.");
 
   const DEFAULT_RATES = Object.freeze({
     hunger_per_day: 18,
@@ -67,6 +68,7 @@
     const daysPerTick = 1 / ticksPerDay;
     const deaths = [];
     const resourceRegeneration = { regenerated: 0, by_type: {}, updated_nodes: 0 };
+    const worldResources = { plants_grown: 0, plants_damaged: 0, aquatic_growth: 0, seeded_plants: 0 };
     const movement = { moved_organisms: 0, arrived: 0, blocked: 0, distance: 0, stamina_spent: 0 };
     let perception = {
       observers: 0, detections: 0, recognized: 0, decayed_entries: 0,
@@ -85,6 +87,8 @@
       Object.entries(ecologyStep.by_type).forEach(([type, amount]) => {
         resourceRegeneration.by_type[type] = Number(((resourceRegeneration.by_type[type] || 0) + amount).toFixed(4));
       });
+      const contentStep = RESOURCES.advanceWorldResources(world, { days: daysPerTick });
+      Object.keys(worldResources).forEach(key => { worldResources[key] += finite(contentStep[key], 0); });
       world.organisms.forEach(organism => {
         if (!organism || !organism.lifecycle || organism.lifecycle.state !== "alive") return;
         const exactAge = finite(organism.lifecycle.age_days, 0) + finite(organism.lifecycle.age_remainder_days, 0) + daysPerTick;
@@ -160,7 +164,7 @@
       });
       Object.keys(behavior).forEach(key => { behavior[key] += finite(behaviorStep[key], 0); });
     }
-    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, movement, perception, behavior, environmental };
+    return { advanced: ticks, skipped: false, tick: world.tick, aged, deaths, resource_regeneration: resourceRegeneration, world_resources: worldResources, movement, perception, behavior, environmental };
   }
 
   return Object.freeze({ DEFAULT_RATES: Object.assign({}, DEFAULT_RATES), advanceWorld });

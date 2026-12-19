@@ -17,6 +17,7 @@ const core = read("js/simulation/core.js");
 const persistence = read("js/simulation/persistence.js");
 const population = read("js/simulation/population.js");
 const ecology = read("js/simulation/ecology.js");
+const resources = read("js/simulation/resources.js");
 const survival = read("js/simulation/survival.js");
 const navigation = read("js/simulation/navigation.js");
 const perception = read("js/simulation/perception.js");
@@ -31,15 +32,16 @@ test("new-world wizard is present with world generation and multi-species select
 });
 test("main Bestiary page loads ecology before the shared simulation runtime", () => {
   const ecologyIndex = appHtml.indexOf('src="js/simulation/ecology.js"');
+  const resourcesIndex = appHtml.indexOf('src="js/simulation/resources.js"');
   const environmentIndex = appHtml.indexOf('src="js/simulation/environment.js"');
   const runtimeIndex = appHtml.indexOf('src="js/simulation/runtime.js"');
-  assert(ecologyIndex >= 0 && environmentIndex > ecologyIndex && runtimeIndex > environmentIndex,
+  assert(ecologyIndex >= 0 && resourcesIndex > ecologyIndex && environmentIndex > resourcesIndex && runtimeIndex > environmentIndex,
     "The main app must load environmental systems after ecology and before runtime.");
 });
 test("first-run setup wizard loads the Species Manager after all dependencies", () => {
   const scripts = [
     "js/data/creatures.js", "js/data/skills.js",
-    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/navigation.js", "js/simulation/perception.js", "js/simulation/survival.js", "js/simulation/population.js", "js/simulation/environment.js",
+    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/resources.js", "js/simulation/navigation.js", "js/simulation/perception.js", "js/simulation/survival.js", "js/simulation/population.js", "js/simulation/environment.js",
     "js/simulation/runtime.js", "js/simulation/persistence.js",
     "js/simulation/editor.js", "js/simulation/species-manager.js"
   ];
@@ -76,6 +78,11 @@ test("schema v3 migration and population preview APIs are wired", () => {
   assert(population.includes("previewInitialPopulations"));
   assert(ecology.includes("advanceResourceEcology"));
   assert(ecology.includes("consumeResourceAt"));
+  assert(resources.includes("initializeWorldResources"));
+  assert(resources.includes("prospectOre"));
+  assert(resources.includes("extractOre"));
+  assert(resources.includes("plantPropagule"));
+  assert(resources.includes("catchAquaticLife"));
   assert(survival.includes("feedOrganism"));
   assert(survival.includes("drinkOrganism"));
   assert(survival.includes("restOrganism"));
@@ -90,11 +97,12 @@ test("schema v3 migration and population preview APIs are wired", () => {
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v17"));
+  assert(serviceWorker.includes("ascend-shell-v18"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
   assert(serviceWorker.includes("./js/simulation/behavior.js"));
   assert(serviceWorker.includes("./js/simulation/environment.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
+  assert(serviceWorker.includes("./js/simulation/resources.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));
   assert(serviceWorker.includes("./js/simulation/perception.js"));
   assert(serviceWorker.includes("./js/simulation/species-manager.js"));

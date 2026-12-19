@@ -5062,11 +5062,23 @@ function openImportDiffModal(d) {
         }
         const incomingByKey = new Map(incoming.map(item => [keyFn(item), item]));
         const existingKeys = new Set(current.map(keyFn));
-        const merged = current.map(item => incomingByKey.has(keyFn(item)) ? mergeImportedObject(item, incomingByKey.get(keyFn(item))) : item);
+        const merged = current.map(item => {
+          const incomingRecord = incomingByKey.get(keyFn(item));
+          if (!incomingRecord) return item;
+          const next = mergeImportedObject(item, incomingRecord);
+          if (k === "creatures" && next.species && next.species !== item.species) applySpeciesRename(item, next.species);
+          return next;
+        });
         incoming.forEach(item => { if (!existingKeys.has(keyFn(item))) { merged.push(cloneDeep(item)); existingKeys.add(keyFn(item)); } });
         state[k] = merged;
       });
-      if (det.plan.creatures || det.plan.evolutions) { state.nodePositions = {}; computeAutoLayout(); }
+      if (det.plan.creatures) {
+        if (mode === "replace") {
+          const liveSpecies = new Set(state.creatures.map(c => c.species));
+          Object.keys(state.nodePositions || {}).forEach(species => { if (!liveSpecies.has(species)) delete state.nodePositions[species]; });
+        }
+        state.creatures.forEach(c => { if (!state.nodePositions[c.species]) state.nodePositions[c.species] = freeNodePosition(); });
+      }
       setImportBaseline();
       saveStateLocal(); closeModal(); renderAll();
       showToast("Import applied — a full recovery point was saved before changes.", "success");

@@ -17,6 +17,13 @@ Unit tests for `js/battle.js` (CommonJS, injected stat helpers + seeded PRNG): w
 resolution, populated combat log, deterministic reproduction with the same seed, modifier
 flags, stat-mismatch resolution. Run alone with `npm run test:battle`.
 
+## simulation.test.js — 13 checks (pure simulation core)
+
+Tests versioned world defaults, 2.5D metadata, bounded dimensions, species registration,
+organism snapshot isolation, per-individual resource pools, deterministic optional stat
+variation, spawn eligibility, population caps, bounds, unique IDs, and world validation.
+Run with `node test/simulation.test.js`; included in `npm test`.
+
 ## smoke.js — 233 checks
 
 Checks that the service worker precache contains every existing app script and stylesheet, then boots the real app in jsdom (`runScripts: "dangerously"`) and asserts the important surfaces:

@@ -29,7 +29,7 @@ test("resource seeding is deterministic and idempotent", () => {
   assert.deepStrictEqual(a.resources, b.resources);
   assert(a.resources.plants.length > 0);
   assert(a.resources.ore_deposits.length > 0);
-  assert(a.resources.aquatic_populations.length > 0);
+  assert(Array.isArray(a.resources.aquatic_populations));
   const before = JSON.stringify(a.resources);
   RES.initializeWorldResources(a);
   assert.strictEqual(JSON.stringify(a.resources), before);

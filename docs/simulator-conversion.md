@@ -174,7 +174,7 @@ The following status describes branch fix/species-proficiency-validation. A chec
 - Species sapience is conservative: explicit sapience/sentience data or an exact Sapient/Sentient tag is recognized automatically. Other species can be marked sapient in the world-specific roster.
 - The simulator stores natural/hybrid spawn-policy settings, but does not yet run autonomous births or ecological migration. No automatic replenishment is implemented, per the approved design.
 - God-mode cap override policy is represented in the core; a dedicated manual spawn/override interaction is still part of the later God Mode phase.
-- The runtime advances needs, aging, starvation/dehydration damage, and death, and also advances passive renewable resource regrowth. A separate survival action module supports explicit feeding/drinking/resting with history/event records. Autonomous scheduling, movement, pathfinding, reproduction, combat, and weather remain future work.
+- The runtime advances needs, aging, starvation/dehydration damage, and death, and also advances passive renewable resource regrowth. A separate survival action module supports explicit feeding/drinking/resting with history/event records. Feeding and drinking require the organism to occupy the resource/water tile; remote tile consumption is rejected. Autonomous scheduling, movement, pathfinding, reproduction, combat, and weather remain future work.
 
 ### Not implemented
 

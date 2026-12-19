@@ -15,7 +15,7 @@ function makeWorld(diet) {
     base_stats: { STR: 10, MaxHealth: 30, MaxStamina: 20 }
   };
   SIM.addSpeciesToWorld(world, species, { max_population: 5 });
-  const organism = SIM.spawnOrganism(world, species, { individual_id: "survival-beast" });
+  const organism = SIM.spawnOrganism(world, species, { individual_id: "survival-beast", position: { x: 2.5, y: 3.5, z: 0 } });
   organism.needs.hunger = 80;
   organism.needs.thirst = 80;
   organism.needs.fatigue = 80;
@@ -53,6 +53,18 @@ test("carnivores cannot consume plants but can consume animal food nodes", () =>
   assert.strictEqual(meat.fed, true);
   assert.strictEqual(meat.consumed, 1);
   assert.strictEqual(organism.needs.hunger, 60);
+});
+
+test("organisms cannot feed or drink from a remote tile", () => {
+  const { world, organism } = makeWorld("Omnivore");
+  organism.position.x = 4.5;
+  organism.position.y = 4.5;
+  const result = SURVIVAL.feedOrganism(world, organism.individual_id, 2, 3, { amount: 1 });
+  assert.strictEqual(result.reason, "not_at_tile");
+  assert.strictEqual(world.map.tiles[0].resource_nodes[0].quantity, 4);
+  world.map.tiles[0].water = true;
+  assert.strictEqual(SURVIVAL.drinkOrganism(world, organism.individual_id, 2, 3).reason, "not_at_tile");
+  assert.strictEqual(organism.needs.thirst, 80);
 });
 
 test("drinking requires a water tile and reduces thirst without inventing water stock", () => {

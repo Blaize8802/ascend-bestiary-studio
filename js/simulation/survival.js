@@ -78,6 +78,10 @@
     organism.history.push(Object.assign({}, record));
     return record;
   }
+  function isAtTile(organism, tile) {
+    return Boolean(tile && organism.position && Math.floor(finite(organism.position.x, -1)) === tile.x &&
+      Math.floor(finite(organism.position.y, -1)) === tile.y);
+  }
   function tileAt(world, x, y) {
     const tileX = Math.floor(Number(x)), tileY = Math.floor(Number(y));
     if (!Number.isInteger(tileX) || !Number.isInteger(tileY) || !world.map ||
@@ -93,7 +97,9 @@
     const reliefRate = finite(options.hunger_relief_per_unit, DEFAULTS.hunger_relief_per_unit);
     if (!(amount > 0)) throw new RangeError("Food amount must be positive.");
     if (!(reliefRate >= 0)) throw new RangeError("Hunger relief cannot be negative.");
-    if (!tile || !Array.isArray(tile.resource_nodes)) {
+    if (!tile) return { fed: false, reason: "no_tile_or_resources", consumed: 0, hunger_relief: 0 };
+    if (!isAtTile(organism, tile)) return { fed: false, reason: "not_at_tile", consumed: 0, hunger_relief: 0 };
+    if (!Array.isArray(tile.resource_nodes)) {
       return { fed: false, reason: "no_tile_or_resources", consumed: 0, hunger_relief: 0 };
     }
     const node = tile.resource_nodes.find(item => item && item.type === type);
@@ -119,6 +125,7 @@
     const relief = finite(options.thirst_relief, DEFAULTS.thirst_relief_per_drink);
     if (!(relief >= 0)) throw new RangeError("Thirst relief cannot be negative.");
     const tile = tileAt(world, x, y);
+    if (tile && !isAtTile(organism, tile)) return { drank: false, reason: "not_at_tile", thirst_relief: 0 };
     if (!tile || !(tile.water === true || String(tile.terrain || "").toLowerCase() === "water" ||
         String(tile.biome || "").toLowerCase() === "lake")) {
       return { drank: false, reason: "no_water", thirst_relief: 0 };

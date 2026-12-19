@@ -193,3 +193,41 @@ The existing Bestiary evolution-path “Simulator” remains separate from the s
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
 *Changelog: 2026-12-18 — approved conversion blueprint; completed Phase 1 persistence/resource-pool foundation and Phase 2 renderer/editor/preset foundation; added Phase 3 schema v3, species roster UI, population setup, and individual inspection; began Phase 4 passive resource ecology and explicit survival actions.*
+
+## 10. Runtime decisions and staged playable-slice sequence
+
+The 50-question runtime design pass adopts hybrid/configurable behavior, but implementation is deliberately staged. A feature being selected does not mean it must be implemented before the first playable ecosystem slice.
+
+### Milestone order
+
+| Order | Stage | Scope | Gate |
+|---|---|---|---|
+| 1 | **A — Movement and senses** | Continuous organism positions over tile-based A* navigation; diagonal distance uses √2; movement speed derives from individual stats; terrain, elevation, and organism occupancy constrain traversal; stamina cost reflects distance and terrain; paths dynamically reroute. Add visual line-of-sight first, then progressively scent trails, directional hearing, decaying knowledge, and encounter-based recognition. | Organisms can receive a deterministic movement order, navigate a small world, avoid invalid terrain/occupied tiles, and explain route failures. |
+| 2 | **B — Autonomous survival** | Utility scoring using urgency × opportunity × risk × personality; modular condition/priority/action/fallback rules; seeded personality-based variation; route-aware foraging, drinking, and safety-scored rest; diet inference must be cautious and report uncertainty. | An organism can independently find and complete a survival action without a player-issued action. |
+| 3 | **D — Reproduction** | Species-compatible mate selection, maturity/season/genetic/health considerations, inheritance, offspring creation, and species-specific parental care. | Populations can reproduce without automatic replenishment or template mutation. |
+| 4 | **C — Social, hunting, and combat-lite** | Territory, coordinated groups, deep relationships, expandable homes, threat responses, pack hunting, fleeing, and lightweight combat integrated with ASCEND skills/resources. | Small-world populations can interact and persist as an ecosystem. |
+
+### Movement and perception contracts
+
+- Navigation is tile-based and deterministic; visual positions are continuous. A* is the initial pathfinder. Flow fields are a later optimization for many organisms sharing destinations, not a prerequisite.
+- Diagonal edges cost √2 times the corresponding orthogonal movement distance. Diagonal corner-cutting is prohibited when either adjoining orthogonal tile is impassable.
+- Traversal uses explicit species movement/terrain capabilities when available, with conservative inference from existing species tags/habitat only when those fields are absent. Elevation changes and tile/organism collisions are checked during pathfinding and movement.
+- Movement speed is derived from individual movement-relevant stats. Stamina cost includes distance and terrain/elevation modifiers. A changed obstacle or newly occupied tile triggers dynamic replanning.
+- Perception is separated from navigation. Initial visual perception uses line-of-sight and visibility modifiers; scent trails, directional hearing, persistent decaying knowledge, and recognition learned through encounters are incremental follow-ons.
+- A failed route or action should expose a stable reason code and useful diagnostic context rather than silently doing nothing.
+
+### Intelligence and autonomy contracts
+
+- The first decision layer is a deterministic utility score over need urgency, opportunity, risk, personality, and available capability. Modular behavior rules provide conditions, priorities, actions, and fallbacks.
+- Random variation must be seeded and reproducible. Learning initially records individual experience/memory; neural brains and inherited learned behavior remain later extensions.
+- Unknown diets are inferred conservatively, can be overridden, and must surface uncertainty. Food value, contamination, shelter safety, injury consequences, and habitat mismatch become progressively richer rather than being approximated as fully modeled on day one.
+- Social coordination, territory, relationship depth, homes, and group parenting are Next/Later systems. They must not block the first autonomous survival milestone.
+
+### Replay, controls, and performance contracts
+
+- God-mode interventions are commands, not unstructured state edits. Commands carry deterministic IDs, tick/order information, validated parameters, and event-log records so a seeded simulation can replay player interventions.
+- Simulation controls ultimately include a speed slider, pause, single-step, and fast-forward. The current tick kernel remains manually advanced until the scheduler/UI is implemented.
+- Deterministic replay is a quality gate. Random decisions derive from stable seeded streams; diagnostic output explains why an organism chose, failed, moved, or died.
+- Adaptive level-of-detail is not implemented pre-emptively. Profile real workloads first; only add distant-organism simplification when measured performance demonstrates a need.
+- The first playable target remains a deliberately small editable world. Larger regional weather, full hydrology, elaborate plant life cycles, neural learning, and large-world optimization must not expand the initial slice beyond its exit criteria.
+

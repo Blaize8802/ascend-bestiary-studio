@@ -138,7 +138,7 @@
         behavior_rules: clone(options.behavior_rules || []),
         brain_genome: null
       },
-      lifecycle: { state: "alive", age_days: age, born_at_tick: Math.max(0, integer(options.born_at_tick, 0, 0, 2147483647)), death: null },
+      lifecycle: { state: "alive", age_days: age, age_remainder_days: 0, born_at_tick: Math.max(0, integer(options.born_at_tick, 0, 0, 2147483647)), death: null },
       history: []
     };
   }

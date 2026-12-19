@@ -1095,6 +1095,16 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   Array.isArray(integrityPayload.regions) && integrityPayload.trainingDefs && appFile.includes('id="importMode"')
     ? ok("workspace backup includes regions/training definitions and import exposes merge/add/replace modes")
     : fail("workspace persistence or safe import mode controls are incomplete");
+  const fullBackupPlan = w.__rearrangeTest.detectImportPlanForTest({
+    schema:4, creatures:[], promptContextProfiles:[{ name:"Backup Profile" }],
+    savedTeams:[{ name:"Saved Team" }], futureCollection:{ retained:{ value:7 } }
+  })?.plan;
+  fullBackupPlan?.promptContextProfiles?.[0]?.name === "Backup Profile" &&
+    fullBackupPlan?.savedTeams?.[0]?.name === "Saved Team" &&
+    fullBackupPlan?.workspaceExtras?.futureCollection?.retained?.value === 7 &&
+    Object.prototype.hasOwnProperty.call(integrityPayload, "workspaceExtras")
+    ? ok("full workspace imports retain prompt profiles, saved teams, and unknown future top-level collections")
+    : fail("full workspace import dropped saved collections or unknown future fields");
   const imagePersistenceWired = appFile.includes('store.put(imageMap, "images")') &&
     appFile.includes('imageMap["id:" + c.id]') && appFile.includes('map["id:" + c.id]') &&
     !appFile.includes('DOMContentLoaded", () => idbPruneImages())');

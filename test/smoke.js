@@ -1551,6 +1551,38 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     ? ok("Stat & Ability Skills catalogue includes representative recovery, stat, and translation entries")
     : fail("Stat & Ability Skills catalogue is missing representative entries");
 
+  const imageIdentityProbe = { species: "Asset Probe", images: ["image-a", "image-b"] };
+  const initialAssetIds = w.__rearrangeTest.ensureCreatureImageAssetsForTest(imageIdentityProbe);
+  const stableSecondAsset = initialAssetIds[1];
+  w.__rearrangeTest.reorderCreatureImageForTest(imageIdentityProbe, 1, 0);
+  const reorderKeepsAssetIdentity = imageIdentityProbe.images[0] === "image-b" && imageIdentityProbe.image_asset_ids[0] === stableSecondAsset;
+  w.__rearrangeTest.removeCreatureImageForTest(imageIdentityProbe, 0);
+  const appendAssetId = w.__rearrangeTest.appendCreatureImageForTest(imageIdentityProbe, "image-c");
+  const replacedAssetProbe = { images: ["replacement"], image_asset_ids: [stableSecondAsset], image_asset_fingerprints: [imageIdentityProbe.image_asset_fingerprints[0]] };
+  w.__rearrangeTest.ensureCreatureImageAssetsForTest(replacedAssetProbe);
+  reorderKeepsAssetIdentity && initialAssetIds.length === 2 && new Set(initialAssetIds).size === 2 &&
+    imageIdentityProbe.image_asset_ids.length === imageIdentityProbe.images.length && appendAssetId &&
+    replacedAssetProbe.image_asset_ids[0] !== stableSecondAsset
+    ? ok("per-image asset IDs remain attached through reorder/remove/add and are regenerated when image content is replaced")
+    : fail("per-image asset identity drifted during image mutations or replacement");
+  const strippedAssetProbe = { images: [], image_asset_ids: [stableSecondAsset], image_asset_fingerprints: ["pending"] };
+  w.__rearrangeTest.ensureCreatureImageAssetsForTest(strippedAssetProbe);
+  strippedAssetProbe.image_asset_ids[0] === stableSecondAsset
+    ? ok("image asset identities survive stripped localStorage images until IndexedDB recovery")
+    : fail("stripped image bytes caused their asset identities to be discarded");
+  const hiddenFieldProbe = { species: "Hidden Probe", tier: 1, prompt_context_custom: { field: "kept" }, future_creature_field: { nested: [1, 2] } };
+  const hiddenFields = w.__rearrangeTest.getCreatureExtraFieldsForTest(hiddenFieldProbe);
+  w.__rearrangeTest.applyCreatureExtraFieldsForTest(hiddenFieldProbe, JSON.stringify({ prompt_context_custom: { field: "updated" }, future_creature_field: { nested: [3] }, newly_added_field: true }));
+  const hiddenFieldValidation = (() => { try { w.__rearrangeTest.parseCreatureExtraFieldsForTest('{"species":"overwrite"}'); return false; } catch (e) { return true; } })();
+  hiddenFields.future_creature_field?.nested?.[1] === 2 && hiddenFieldProbe.species === "Hidden Probe" &&
+    hiddenFieldProbe.prompt_context_custom.field === "updated" && hiddenFieldProbe.future_creature_field.nested[0] === 3 &&
+    hiddenFieldProbe.newly_added_field === true && hiddenFieldValidation
+    ? ok("advanced hidden-field inspector preserves unknown nested data and blocks standard-field overwrite")
+    : fail("hidden-field JSON editing dropped unknown properties or allowed standard-field collisions");
+  appFile.includes('id="ecExtraFields"') && appFile.includes("parseCreatureExtraFields(loader.$(\"ecExtraFields\").value)")
+    ? ok("creature editor exposes validated advanced JSON fields and per-image asset IDs")
+    : fail("creature editor hidden-field inspector or asset identity display is missing");
+
   const bootMs = Date.now() - w.__BOOT_T0__;
   bootMs < 22000 ? ok(`perf: full smoke sequence in ${bootMs}ms (< 22000ms budget; local runs ~8s, CI runners are slower)`) : fail(`perf budget exceeded: ${bootMs}ms`);
 

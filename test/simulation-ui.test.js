@@ -85,8 +85,9 @@ test("schema v3 migration and population preview APIs are wired", () => {
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v15"));
+  assert(serviceWorker.includes("ascend-shell-v16"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
+  assert(serviceWorker.includes("./js/simulation/behavior.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));
   assert(serviceWorker.includes("./js/simulation/perception.js"));

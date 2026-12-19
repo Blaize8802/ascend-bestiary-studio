@@ -77,9 +77,9 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/rules.test.js` | Pure unit tests for `js/rules.js` (77 checks) | Yes |
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` and population behavior (29 cases) | Yes |
-| `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (15 cases) | Yes |
-| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (6 cases) | Yes |
-| `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (6 cases) | Yes |
+| `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (14 cases) | Yes |
+| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 cases) | Yes |
+| `test/simulation-persistence.test.js` | Versioned world save/load, schema v1→v2→v3 migration, and storage-adapter tests (5 cases) | Yes |
 | `test/simulation-ui.test.js` | Static setup-wizard, Species Manager, editor-bridge, dependency-order, and offline-cache checks (7 cases) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |

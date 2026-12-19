@@ -49,13 +49,13 @@ npx serve .
 ## Project layout
 
 ```
-index.html                  app shell (markup only)
+index.html                  Bestiary Studio app shell\nsimulator.html               standalone 2.5D World Simulator
 css/tailwind.css            prebuilt Tailwind (generated; do not edit)
 css/tailwind.src.css        Tailwind entry
 css/fonts.css               self-hosted Cinzel + Inter @font-face
-css/styles.css              custom styles (rarity/tier accents, minimap, print, light theme)
+css/styles.css              Bestiary custom styles\ncss/simulator.css            World Simulator layout and map editor styles
 fonts/                      woff2 files (Cinzel 600-800, Inter 400-700)
-js/app.js                   all application logic (IIFE)
+js/app.js                   Bestiary application logic (IIFE)\njs/simulation/               world core, terrain, population, runtime, persistence, and editor
 js/data/                    GENERATED from data/*.json (one file per entity) — do not edit
 js/prompts.js               the LLM prompt pack (constant)
 data/creatures.json         source of truth: 68 species
@@ -80,7 +80,7 @@ npm test             # jsdom smoke test (boots the app, clicks through the UI)
 ```
 
 Edit world data in `data/*.json`, then run `npm run build:data`.
-If you change markup or class lists in `index.html`/`js/app.js`, run `npm run build:css`.
+If you change markup or class lists in `index.html`/`js/app.js`, run `npm run build:css`. The standalone simulator uses `css/simulator.css` for its dedicated UI.
 
 ## What changed vs. the original single file
 

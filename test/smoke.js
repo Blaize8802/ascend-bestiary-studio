@@ -1570,6 +1570,31 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
   strippedAssetProbe.image_asset_ids[0] === stableSecondAsset
     ? ok("image asset identities survive stripped localStorage images until IndexedDB recovery")
     : fail("stripped image bytes caused their asset identities to be discarded");
+  const integrityProbe = w.__rearrangeTest.workspaceIntegrityIssuesForTest(
+    [
+      { id:"duplicate-creature", species:"Integrity One", images:["image-bytes"], image_asset_ids:[], species_skills:[{skill_id:"missing-skill"}] },
+      { id:"duplicate-creature", species:"Integrity Two", images:[], image_asset_ids:[] }
+    ],
+    [{ node_id:"integrity-path", source_species:"Integrity One", target_species:"Missing Species" }],
+    [], [], [], []
+  );
+  integrityProbe.some(i=>i.msg.includes("Duplicate id")) &&
+    integrityProbe.some(i=>i.msg.includes("images but 0 asset IDs")) &&
+    integrityProbe.some(i=>i.msg.includes("missing skill")) &&
+    integrityProbe.some(i=>i.msg.includes("missing target species"))
+    ? ok("workspace integrity scanner detects duplicate record IDs, missing image references, and dangling relationships")
+    : fail("workspace integrity scanner missed a duplicate ID, missing image reference, or dangling relationship: "+integrityProbe.map(i=>i.msg).join(" | "));
+  const destructiveRisk = w.__rearrangeTest.summarizeImportRiskForTest({creatures:[]});
+  destructiveRisk.suspicious && destructiveRisk.removed === w.ASCEND_DATA.creatures.length
+    ? ok("large destructive imports are classified for explicit review")
+    : fail("large destructive import was not flagged for review");
+  html.includes('id="btnWorkspaceIntegrity"') && app.includes('loader.$("btnWorkspaceIntegrity").addEventListener("click", openWorkspaceIntegrityDashboard)')
+    ? ok("workspace integrity dashboard is reachable from the Tools menu")
+    : fail("workspace integrity dashboard menu action is missing");
+  app.includes("Large workspace change detected") && app.includes("High-impact import — review required")
+    ? ok("large workspace saves and imports require explicit confirmation")
+    : fail("large save/import confirmation guard is missing");
+
   const hiddenFieldProbe = { species: "Hidden Probe", tier: 1, prompt_context_custom: { field: "kept" }, future_creature_field: { nested: [1, 2] } };
   const hiddenFields = w.__rearrangeTest.getCreatureExtraFieldsForTest(hiddenFieldProbe);
   w.__rearrangeTest.applyCreatureExtraFieldsForTest(hiddenFieldProbe, JSON.stringify({ prompt_context_custom: { field: "updated" }, future_creature_field: { nested: [3] }, newly_added_field: true }));

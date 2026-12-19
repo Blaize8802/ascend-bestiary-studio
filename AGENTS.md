@@ -52,6 +52,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `js/simulation/core.js` | Pure simulation foundation (`ASCEND_SIMULATION`): versioned world state, species roster, independent organism snapshots, per-individual resources, population caps, validation; CommonJS for tests | Yes |
 | `js/simulation/world.js` | Pure deterministic 2.5D terrain generator (`ASCEND_SIM_WORLD`): seeded biome/elevation/climate/resource tiles, manual edit overlays, regeneration, terrain validation; CommonJS for tests | Yes |
 | `js/simulation/population.js` | Pure population seeder (`ASCEND_SIM_POPULATION`): deterministic habitat-aware initial spawning, one-time seeding, event records, population summaries; CommonJS for tests | Yes |
+| `js/simulation/runtime.js` | Pure deterministic organism runtime (`ASCEND_SIM_RUNTIME`): needs, aging, starvation/dehydration, lifecycle events, calendar ticks; CommonJS for tests | Yes |
 | `js/data/` | **GENERATED** from `data/*.json` — one file per entity (`creatures.js`, `evolutions.js`, `skills.js`, `equipment.js`, `training_definitions.js`, `regions.js`, `schemas.js`); never hand-edit | No |
 | `data/creatures.json` | 68 species (source of truth) | Yes |
 | `data/evolutions.json` | 61 evolution paths | Yes |
@@ -73,6 +74,7 @@ These are enforced in code (`validateDataset()` in `js/app.js`) and baked into e
 | `test/battle.test.js` | Pure unit tests for the `js/battle.js` duel engine (10 checks) | Yes |
 | `test/simulation.test.js` | Pure unit tests for `js/simulation/core.js` (14 checks) | Yes |
 | `test/world-generation.test.js` | Pure unit tests for `js/simulation/world.js` (13 checks) | Yes |
+| `test/simulation-runtime.test.js` | Pure unit tests for `js/simulation/runtime.js` (5 checks) | Yes |
 | `test/ux-crawl.js` | jsdom full-UI crawl (142 checks; includes command-palette keyboard/a11y coverage, render-size/CSS assertions + a11y lint) | Yes |
 | `.github/workflows/ci.yml` | CI: build + test + generated-file drift check on every push; UX crawl is a separate job skipped for docs-only changes | Edit with care |
 | `.github/workflows/deploy-pages.yml` | GitHub Pages deploy on push to `main` | Edit with care |
@@ -92,6 +94,7 @@ npm test             # smoke test + rules + battle unit tests; must stay green
 npm run test:rules   # unit tests for js/rules.js only
 npm run test:battle  # unit tests for js/battle.js only
 node test/simulation.test.js  # pure simulation foundation tests
+node test/simulation-runtime.test.js  # deterministic needs/aging/lifecycle tests
 node test/ux-crawl.js  # full UI crawl; must stay green (exit 0, "no failures", "no runtime errors")
 node --check js/app.js  # quick syntax gate before committing
 npm run release -- X.Y.Z  # stamp CHANGELOG Unreleased -> dated section + bump package version

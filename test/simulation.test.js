@@ -137,4 +137,44 @@ test("exposes a stable resource map for all six pools", () => {
   assert.deepStrictEqual(Object.keys(SIM.RESOURCE_MAP), ["health", "stamina", "mana", "blood", "soul", "aura"]);
 });
 
-if (!process.exitCode) console.log("Simulation core tests passed.");
+
+const POP = require("../js/simulation/population.js");
+test("seeds initial populations deterministically into matching habitat tiles", () => {
+  const world = SIM.createWorld({ seed: "forest-world", width: 12, height: 12 });
+  world.map.tiles = Array.from({ length: 144 }, (_, i) => ({ x: i % 12, y: Math.floor(i / 12), elevation: i % 5, biome: i % 2 ? "temperate-forest" : "grassland", terrain: "soil" }));
+  SIM.addSpeciesToWorld(world, species, { initial_population: 4, max_population: 6, habitat_overrides: ["temperate-forest"], stat_variation: 0.15 });
+  const report = POP.seedInitialPopulations(world, [species]);
+  assert.strictEqual(report.spawned, 4);
+  assert.strictEqual(report.by_species[species.species], 4);
+  assert(world.organisms.every(o => world.map.tiles.some(t => t.x === Math.floor(o.position.x) && t.y === Math.floor(o.position.y) && t.biome === "temperate-forest")));
+  assert.strictEqual(world.events.length, 1);
+});
+test("initial population seeding is idempotent and summarizes living/dead individuals", () => {
+  const world = SIM.createWorld({ seed: 8, width: 8, height: 8 });
+  world.map.tiles = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8), elevation: 0, biome: "forest", terrain: "soil" }));
+  SIM.addSpeciesToWorld(world, species, { initial_population: 2, max_population: 4 });
+  assert.strictEqual(POP.seedInitialPopulations(world, [species]).spawned, 2);
+  assert.strictEqual(POP.seedInitialPopulations(world, [species]).spawned, 0);
+  world.organisms[0].lifecycle.state = "dead";
+  const summary = POP.populationSummary(world);
+  assert.deepStrictEqual({ total: summary.total, living: summary.living, dead: summary.dead }, { total: 2, living: 1, dead: 1 });
+  assert.strictEqual(summary.by_species[species.species].dead, 1);
+});
+test("population seeding reports missing templates and uses fallback habitat tiles", () => {
+  const world = SIM.createWorld({ seed: 9, width: 8, height: 8 });
+  world.map.tiles = Array.from({ length: 64 }, (_, i) => ({ x: i % 8, y: Math.floor(i / 8), elevation: 1, biome: "desert", terrain: "sand" }));
+  SIM.addSpeciesToWorld(world, species, { initial_population: 1, max_population: 2, habitat_overrides: ["deep-cave"] });
+  const missing = POP.seedInitialPopulations(world, []);
+  assert.deepStrictEqual(missing.missing_species, [species.species]);
+  const fallback = POP.seedInitialPopulations(world, [species]);
+  assert.deepStrictEqual(fallback.fallback_species, [species.species]);
+  assert.strictEqual(fallback.spawned, 1);
+});
+test("population seeding requires generated terrain and respects disabled roster entries", () => {
+  const world = SIM.createWorld();
+  SIM.addSpeciesToWorld(world, species, { initial_population: 1 });
+  assert.throws(() => POP.seedInitialPopulations(world, [species]), /Generate world terrain/);
+  world.species_roster[0].enabled = false;
+  assert.strictEqual(POP.seedInitialPopulations(world, [species]).spawned, 0);
+});
+if (!process.exitCode) console.log("Simulation core and population tests passed.");

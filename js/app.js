@@ -4024,7 +4024,11 @@ function openImportExportModal() {
   loader.$("expEquip").addEventListener("click", () => downloadText("equipment.json", JSON.stringify(state.equipment, null, 2)));
   loader.$("expTitles").addEventListener("click", () => downloadText("titles.json", JSON.stringify(state.titles, null, 2)));
   loader.$("expTrainDefs").addEventListener("click", () => downloadText("training_definitions.json", JSON.stringify(state.trainingDefs, null, 2)));
-  loader.$("expBundle").addEventListener("click", () => downloadText("ascend_bundle.json", JSON.stringify({ schema: 4, exported_at: new Date().toISOString(), creatures: state.creatures, evolutions: state.evolutions, skills: state.skills, equipment: state.equipment, titles: state.titles, specimenRecords: state.specimenRecords, trainingDefs: state.trainingDefs, regions: state.regions }, null, 2)));
+  loader.$("expBundle").addEventListener("click", () => {
+    const backup = buildSavePayload();
+    backup.exported_at = new Date().toISOString();
+    downloadText("ascend_bundle.json", JSON.stringify(backup, null, 2));
+  });
   loader.$("expFilteredJson").addEventListener("click", () => {
     const sel = getFilteredCreatures();
     if (!sel.length) { showToast("No species match the current filters.", "warn"); return; }
@@ -4047,14 +4051,65 @@ function openImportExportModal() {
           if (!snap) { showToast("No pre-import backup stored yet.", "warn"); return; }
           confirmModal("Restore pre-import backup?", `Snapshot taken ${new Date(snap.at).toLocaleString()} — replaces the current dataset (undoable).`, () => {
             pushUndoSnapshot("Restore backup");
-            state.creatures = snap.creatures; state.evolutions = snap.evolutions; state.skills = snap.skills; state.equipment = snap.equipment;
-            if (snap.trainingDefs) state.trainingDefs = snap.trainingDefs;
-            if (Array.isArray(snap.regions)) state.regions = snap.regions;
-            if (Array.isArray(snap.titles)) state.titles = snap.titles;
-            if (Array.isArray(snap.specimenRecords)) state.specimenRecords = snap.specimenRecords;
-            state.nodePositions = {}; computeAutoLayout();
-            saveStateLocal(); closeModal(); renderAll();
-            showToast("Pre-import backup restored.", "success");
+            state.creatures = cloneDeep(snap.creatures || []);
+            state.evolutions = cloneDeep(snap.evolutions || []);
+            state.skills = cloneDeep(snap.skills || []);
+            state.equipment = cloneDeep(snap.equipment || []);
+            state.trainingDefs = cloneDeep(snap.trainingDefs || state.trainingDefs);
+            state.regions = cloneDeep(snap.regions || []);
+            state.titles = cloneDeep(snap.titles || []);
+            state.specimenRecords = cloneDeep(snap.specimenRecords || []);
+            state.nodePositions = cloneDeep(snap.nodePositions || {});
+            state.skillMapPositions = cloneDeep(snap.skillMapPositions || {});
+            state.skillMapCamera = cloneDeep(snap.skillMapCamera || state.skillMapCamera);
+            state.skillMapSelectedId = snap.skillMapSelectedId || null;
+            state.selectedSpecies = snap.selectedSpecies || state.creatures[0]?.species || null;
+            state.selectedSkillId = snap.selectedSkillId || null;
+            state.selectedEquipId = snap.selectedEquipId || null;
+            state.collapsedRoots = cloneDeep(snap.collapsedRoots || []);
+            if (typeof snap.showAllCodex === "boolean") state.showAllCodex = snap.showAllCodex;
+            state.pinned = cloneDeep(snap.pinned || []);
+            state.recent = cloneDeep(snap.recent || []);
+            state.history = cloneDeep(snap.history || []);
+            state.lang = snap.lang || state.lang;
+            state.season = snap.season || state.season;
+            state.cameraPresets = cloneDeep(snap.cameraPresets || []);
+            state.goldenSet = cloneDeep(snap.goldenSet || []);
+            state.trainingJournal = cloneDeep(snap.trainingJournal || []);
+            state.savedTeams = cloneDeep(snap.savedTeams || []);
+            state.creatureVersions = cloneDeep(snap.creatureVersions || {});
+            state.dpoRejectedEdits = cloneDeep(snap.dpoRejectedEdits || {});
+            state.specimens = cloneDeep(snap.specimens || {});
+            state.workspaceExtras = cloneDeep(snap.workspaceExtras || {});
+            state.promptAspectSettings = normalizePromptAspectSettings(snap.promptAspectSettings || {});
+            state.promptContextProfiles = normalizePromptContextProfiles(snap.promptContextProfiles || []);
+            state.promptSpeciesOverrides = cloneDeep(snap.promptSpeciesOverrides || {});
+            state.promptContextHistory = cloneDeep(snap.promptContextHistory || []).slice(0, 100);
+            state.promptSourcePriority = normalizePromptSourcePriority(snap.promptSourcePriority || {});
+            state.promptProficiencyScope = snap.promptProficiencyScope || state.promptProficiencyScope;
+            state.promptPanelScopes = cloneDeep(snap.promptPanelScopes || {});
+            state.promptCustomAspects = [];
+            if (Array.isArray(snap.promptCustomAspects)) snap.promptCustomAspects.forEach(aspect => { try { registerPromptCustomAspect(aspect?.label, aspect?.description, aspect?.key, aspect?.aliases || []); } catch (e) {} });
+            if (typeof snap.edgeLabels === "boolean") state.edgeLabels = snap.edgeLabels;
+            if (typeof snap.nodePowerSize === "boolean") state.nodePowerSize = snap.nodePowerSize;
+            if (typeof snap.densityHeat === "boolean") state.densityHeat = snap.densityHeat;
+            if (typeof snap.layoutLock === "boolean") state.layoutLock = snap.layoutLock;
+            if (snap.ui) {
+              if (snap.ui.viewMode) state.viewMode = snap.ui.viewMode;
+              if (typeof snap.ui.zoom === "number") state.zoom = snap.ui.zoom;
+              if (snap.ui.pan) state.pan = cloneDeep(snap.ui.pan);
+              if (typeof snap.ui.showPortraits === "boolean") state.showPortraits = snap.ui.showPortraits;
+              if (typeof snap.ui.playerPreview === "boolean") state.playerPreview = snap.ui.playerPreview;
+              if (snap.ui.theme) state.theme = snap.ui.theme;
+              if (typeof snap.ui.envOverlay === "boolean") state.envOverlay = snap.ui.envOverlay;
+              if (snap.ui.filters) Object.assign(state, snap.ui.filters);
+            }
+            if (Array.isArray(snap.historyRing)) state.historyRing = cloneDeep(snap.historyRing);
+            if (window.ASCEND_I18N) window.ASCEND_I18N.setLang(state.lang || "en");
+            applyTheme(state.theme);
+            setImportBaseline();
+            saveStateLocal(); closeModal(); renderAll(); mergeImagesFromIdb();
+            showToast("Full pre-import workspace backup restored.", "success");
           });
         };
       };

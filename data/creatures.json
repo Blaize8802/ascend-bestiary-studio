@@ -23,7 +23,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -168,7 +171,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Orc",
@@ -194,7 +198,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -331,7 +338,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Kobold",
@@ -357,7 +365,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -496,7 +507,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Cave Spider",
@@ -522,7 +534,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -667,7 +682,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Skeleton",
@@ -693,7 +709,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -838,7 +857,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Slime",
@@ -864,7 +884,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -1002,7 +1025,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Human",
@@ -1027,7 +1051,10 @@
       "END": 5,
       "MaxHealth": 60,
       "MaxStamina": 60,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Endurance Drills",
@@ -1168,7 +1195,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Goblin Archer",
@@ -1190,7 +1218,10 @@
       "DEX": 8,
       "PER": 6,
       "AGI": 4,
-      "MaxMana": 10
+      "MaxMana": 10,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Archery",
@@ -1340,7 +1371,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Goblin Beast Tamer",
@@ -1363,7 +1395,10 @@
       "CHA": 8,
       "WIS": 4,
       "END": 4,
-      "MaxMana": 17
+      "MaxMana": 17,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Beast Taming",
@@ -1514,7 +1549,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Hobgoblin",
@@ -1535,7 +1571,10 @@
     "base_stats": {
       "STR": 10,
       "CON": 8,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Survival",
@@ -1676,7 +1715,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Goblin Vampire",
@@ -1700,7 +1740,10 @@
       "AGI": 10,
       "ARC": 8,
       "INT": 6,
-      "MaxMana": 33
+      "MaxMana": 33,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -1868,7 +1911,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Rotting Goblin",
@@ -1891,7 +1957,10 @@
       "CON": 4,
       "STR": 4,
       "ARC": 6,
-      "MaxMana": 21
+      "MaxMana": 21,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -2042,7 +2111,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ogre",
@@ -2064,7 +2134,10 @@
     "base_stats": {
       "STR": 20,
       "CON": 16,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -2200,7 +2273,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Half Earth Lord",
@@ -2221,7 +2295,10 @@
     "base_stats": {
       "CON": 14,
       "WIL": 10,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Mining",
@@ -2371,7 +2448,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Blood Lord",
@@ -2395,7 +2473,10 @@
       "STR": 24,
       "ARC": 20,
       "CHA": 16,
-      "MaxMana": 46
+      "MaxMana": 46,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -2550,7 +2631,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Orc Forgeguard",
@@ -2571,7 +2675,10 @@
     "base_stats": {
       "STR": 8,
       "END": 10,
-      "MaxMana": 11
+      "MaxMana": 11,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -2716,7 +2823,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "High Orc",
@@ -2738,7 +2846,10 @@
     "base_stats": {
       "STR": 16,
       "CON": 14,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -2884,7 +2995,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Gaunt Orc",
@@ -2907,7 +3019,10 @@
       "STR": 4,
       "CON": 4,
       "AGI": 4,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Survival",
@@ -3057,7 +3172,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Orc Warlord",
@@ -3080,7 +3196,10 @@
       "STR": 22,
       "CHA": 16,
       "CON": 16,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Leadership",
@@ -3216,7 +3335,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Orc Disaster",
@@ -3240,7 +3360,10 @@
       "STR": 32,
       "CON": 32,
       "WIL": 20,
-      "MaxMana": 16
+      "MaxMana": 16,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -3395,7 +3518,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Blood Raid Empress",
@@ -3419,7 +3543,10 @@
       "AGI": 24,
       "ARC": 20,
       "DEX": 16,
-      "MaxMana": 46
+      "MaxMana": 46,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -3569,7 +3696,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Crimson Boar",
@@ -3592,7 +3742,10 @@
       "STR": 14,
       "AGI": 10,
       "END": 8,
-      "MaxMana": 13
+      "MaxMana": 13,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Fist",
@@ -3747,7 +3900,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ashen Titan",
@@ -3770,7 +3924,10 @@
       "STR": 44,
       "CON": 40,
       "END": 30,
-      "MaxMana": 18
+      "MaxMana": 18,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -3926,7 +4083,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Kobold Tracker",
@@ -3948,7 +4106,10 @@
     "base_stats": {
       "PER": 8,
       "AGI": 8,
-      "MaxMana": 11
+      "MaxMana": 11,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Walking",
@@ -4099,7 +4260,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Kobold Knight",
@@ -4121,7 +4283,10 @@
       "STR": 10,
       "CON": 10,
       "DEX": 8,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -4262,7 +4427,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Scrapyard Kobold",
@@ -4285,7 +4451,10 @@
       "CON": 4,
       "CHA": 4,
       "LCK": 4,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Dig",
@@ -4432,7 +4601,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Dragonewt",
@@ -4455,7 +4625,10 @@
       "STR": 18,
       "AGI": 16,
       "CON": 14,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Spearmanship",
@@ -4607,7 +4780,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Storm Wyvern",
@@ -4630,7 +4804,10 @@
     "base_stats": {
       "AGI": 28,
       "INT": 20,
-      "MaxMana": 46
+      "MaxMana": 46,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -4777,7 +4954,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Fairy Dragon",
@@ -4801,7 +4979,10 @@
       "INT": 30,
       "ARC": 28,
       "AGI": 24,
-      "MaxMana": 103
+      "MaxMana": 103,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Alchemy",
@@ -4952,7 +5133,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Shadow Kobold",
@@ -4975,7 +5157,10 @@
       "AGI": 16,
       "DEX": 14,
       "PER": 10,
-      "MaxMana": 13
+      "MaxMana": 13,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Stealth",
@@ -5126,7 +5311,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Apex Sky Dragon",
@@ -5149,7 +5335,10 @@
       "STR": 40,
       "INT": 40,
       "CON": 36,
-      "MaxMana": 78
+      "MaxMana": 78,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -5296,7 +5485,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Trap Weaver",
@@ -5318,7 +5508,10 @@
       "DEX": 8,
       "PER": 6,
       "INT": 4,
-      "MaxMana": 17
+      "MaxMana": 17,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5469,7 +5662,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Shadow Arachnid",
@@ -5491,7 +5685,10 @@
     "base_stats": {
       "AGI": 12,
       "DEX": 12,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5639,7 +5836,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Blighted Mite",
@@ -5663,7 +5861,10 @@
       "STR": 4,
       "CON": 4,
       "ARC": 6,
-      "MaxMana": 21
+      "MaxMana": 21,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Poison Resistance",
@@ -5805,7 +6006,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Arachne Matriarch",
@@ -5828,7 +6030,10 @@
       "INT": 18,
       "CHA": 16,
       "DEX": 20,
-      "MaxMana": 41
+      "MaxMana": 41,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -5977,7 +6182,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ironclad Tarantula",
@@ -5999,7 +6205,10 @@
     "base_stats": {
       "CON": 24,
       "STR": 18,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Mining",
@@ -6153,7 +6362,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Gossamer Fae",
@@ -6176,7 +6386,10 @@
       "AGI": 28,
       "INT": 28,
       "CHA": 20,
-      "MaxMana": 58
+      "MaxMana": 58,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6324,7 +6537,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Rift Weaver",
@@ -6347,7 +6561,10 @@
       "ARC": 32,
       "PER": 24,
       "DEX": 24,
-      "MaxMana": 64
+      "MaxMana": 64,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6503,7 +6720,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Abyssal Silk Empress",
@@ -6526,7 +6744,10 @@
       "ARC": 44,
       "INT": 36,
       "AGI": 32,
-      "MaxMana": 138
+      "MaxMana": 138,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Web Weaving",
@@ -6678,7 +6899,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Bone Deadeye",
@@ -6699,7 +6921,10 @@
     "base_stats": {
       "DEX": 10,
       "PER": 8,
-      "MaxMana": 11
+      "MaxMana": 11,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Pistol",
@@ -6851,7 +7076,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Skeleton Knight",
@@ -6874,7 +7100,10 @@
       "STR": 12,
       "CON": 12,
       "WIL": 8,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -7021,7 +7250,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Cracked Rattler",
@@ -7044,7 +7274,10 @@
       "CON": 4,
       "STR": 4,
       "AGI": 4,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Self Healing",
@@ -7186,7 +7419,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Dullahan",
@@ -7210,7 +7444,10 @@
       "STR": 20,
       "AGI": 18,
       "WIL": 16,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Spearmanship",
@@ -7355,7 +7592,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Elder Lich",
@@ -7378,7 +7616,10 @@
       "INT": 28,
       "ARC": 24,
       "WIS": 16,
-      "MaxMana": 116
+      "MaxMana": 116,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Necromancy",
@@ -7531,7 +7772,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Astral Archlich",
@@ -7554,7 +7796,10 @@
       "INT": 36,
       "ARC": 32,
       "PER": 20,
-      "MaxMana": 118
+      "MaxMana": 118,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Necromancy",
@@ -7700,7 +7945,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ashen Reaper",
@@ -7723,7 +7969,10 @@
       "STR": 28,
       "AGI": 28,
       "ARC": 20,
-      "MaxMana": 45
+      "MaxMana": 45,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -7877,7 +8126,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ossuary Seraph",
@@ -7900,7 +8150,10 @@
       "WIS": 44,
       "CHA": 36,
       "WIL": 36,
-      "MaxMana": 84
+      "MaxMana": 84,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Self Healing",
@@ -8047,7 +8300,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Alchemical Slime",
@@ -8069,7 +8323,10 @@
       "INT": 6,
       "ARC": 6,
       "CON": 4,
-      "MaxMana": 29
+      "MaxMana": 29,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Alchemy",
@@ -8215,7 +8472,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Giant Slime",
@@ -8237,7 +8495,10 @@
     "base_stats": {
       "CON": 16,
       "END": 12,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Self Healing",
@@ -8370,7 +8631,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Foul Sludge",
@@ -8393,7 +8655,10 @@
       "CON": 4,
       "CHA": 4,
       "AGI": 4,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Rot Curse",
@@ -8536,7 +8801,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Quicksilver Ooze",
@@ -8559,7 +8825,10 @@
       "CON": 20,
       "AGI": 16,
       "WIL": 12,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -8714,7 +8983,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Tidal Ooze",
@@ -8736,7 +9006,10 @@
     "base_stats": {
       "WIS": 18,
       "CON": 18,
-      "MaxMana": 41
+      "MaxMana": 41,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Walking",
@@ -8880,7 +9153,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Abyssal Slime",
@@ -8903,7 +9177,10 @@
       "ARC": 32,
       "CON": 28,
       "INT": 28,
-      "MaxMana": 106
+      "MaxMana": 106,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Self Healing",
@@ -9057,7 +9334,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Sapling Slime",
@@ -9079,7 +9357,10 @@
     "base_stats": {
       "WIS": 14,
       "CHA": 12,
-      "MaxMana": 34
+      "MaxMana": 34,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Cooking",
@@ -9229,7 +9510,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Ascended Vanguard",
@@ -9251,7 +9533,10 @@
       "STR": 20,
       "END": 20,
       "WIL": 20,
-      "MaxMana": 12
+      "MaxMana": 12,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Breathing",
@@ -9404,7 +9689,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Half Dragon Ascetic",
@@ -9427,7 +9713,10 @@
       "STR": 30,
       "CON": 28,
       "AGI": 24,
-      "MaxMana": 14
+      "MaxMana": 14,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Breathing",
@@ -9580,7 +9869,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Crimson Apostle",
@@ -9604,7 +9894,10 @@
       "AGI": 30,
       "ARC": 28,
       "DEX": 24,
-      "MaxMana": 56
+      "MaxMana": 56,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Swordsmanship",
@@ -9756,7 +10049,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Half Blood Lord",
@@ -9778,7 +10094,10 @@
     "base_stats": {
       "STR": 16,
       "ARC": 14,
-      "MaxMana": 35
+      "MaxMana": 35,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -9929,7 +10248,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Crimson Valkyrie",
@@ -9952,7 +10294,10 @@
       "AGI": 18,
       "ARC": 14,
       "DEX": 12,
-      "MaxMana": 35
+      "MaxMana": 35,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blood Magic",
@@ -10104,7 +10449,30 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {
+      "blood": {
+        "enabled": true,
+        "passive_drain_per_day": 0,
+        "hunger_enabled": true,
+        "impairment_thresholds": [
+          {
+            "at_percent": 50,
+            "stage": "Hungry"
+          },
+          {
+            "at_percent": 25,
+            "stage": "Starving"
+          },
+          {
+            "at_percent": 10,
+            "stage": "Frenzied"
+          }
+        ],
+        "feeding_recovery": 0,
+        "starvation_damage_per_day": 0
+      }
+    }
   },
   {
     "species": "Obsidian Colossus",
@@ -10126,7 +10494,10 @@
     "base_stats": {
       "CON": 32,
       "STR": 28,
-      "MaxMana": 16
+      "MaxMana": 16,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Blacksmithing",
@@ -10276,7 +10647,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Bone Acolyte",
@@ -10298,7 +10670,10 @@
     "base_stats": {
       "INT": 14,
       "ARC": 12,
-      "MaxMana": 51
+      "MaxMana": 51,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Necromancy",
@@ -10451,7 +10826,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Hallowed Lich",
@@ -10474,7 +10850,10 @@
       "WIS": 30,
       "CHA": 24,
       "INT": 24,
-      "MaxMana": 97
+      "MaxMana": 97,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Self Healing",
@@ -10626,7 +11005,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Shadow Ooze",
@@ -10649,7 +11029,10 @@
       "ARC": 20,
       "AGI": 16,
       "CON": 16,
-      "MaxMana": 44
+      "MaxMana": 44,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Stealth",
@@ -10803,7 +11186,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Worldshaker Titan",
@@ -10826,7 +11210,10 @@
       "STR": 57,
       "CON": 52,
       "END": 39,
-      "MaxMana": 20
+      "MaxMana": 20,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Combat Mastery",
@@ -10973,7 +11360,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Empyrean Dragon Sovereign",
@@ -10996,7 +11384,10 @@
       "STR": 52,
       "INT": 52,
       "CON": 47,
-      "MaxMana": 98
+      "MaxMana": 98,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Wind Magic",
@@ -11138,7 +11529,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Voidlace Matriarch",
@@ -11161,7 +11553,10 @@
       "ARC": 57,
       "INT": 47,
       "AGI": 42,
-      "MaxMana": 176
+      "MaxMana": 176,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Stealth",
@@ -11308,7 +11703,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Sepulcher Archon",
@@ -11331,7 +11727,10 @@
       "WIS": 57,
       "CHA": 47,
       "WIL": 47,
-      "MaxMana": 106
+      "MaxMana": 106,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Necrotic Aura",
@@ -11473,7 +11872,8 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   },
   {
     "species": "Cataclysm Sovereign",
@@ -11496,7 +11896,10 @@
       "STR": 68,
       "INT": 68,
       "CON": 61,
-      "MaxMana": 124
+      "MaxMana": 124,
+      "MaxBlood": 0,
+      "MaxSoul": 0,
+      "MaxAura": 0
     },
     "recommended_training": [
       "Train Astral Resonance",
@@ -11638,6 +12041,7 @@
     "appearance": "",
     "image_prompt": "",
     "portrait_image_prompt": "",
-    "detailed_image_prompt": ""
+    "detailed_image_prompt": "",
+    "resource_rules": {}
   }
 ]

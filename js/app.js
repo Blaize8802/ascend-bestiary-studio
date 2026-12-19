@@ -1290,7 +1290,7 @@ function pickTinderShapeExample() {
 function rosterCsvText() {
   const q = String.fromCharCode(34);
   const esc = v => { const s = String(v ?? ""); return /[,\n"]/.test(s) ? q + s.split(q).join(q + q) + q : s; };
-  const header = ["species", "prime_example", "appearance", "tier", "rarity", "danger_rank", "power", "habitat", "tags", "skills", "MaxHealth", "MaxStamina", "MaxMana", "STR", "DEX", "AGI", "CON", "END"];
+  const header = ["species", "prime_example", "appearance", "tier", "rarity", "danger_rank", "power", "habitat", "tags", "skills", "MaxHealth", "MaxStamina", "MaxMana", "MaxBlood", "MaxSoul", "MaxAura", "STR", "DEX", "AGI", "CON", "END"];
   const rows = state.creatures.map(c => {
     const b = c.base_stats || {};
     return [displayName(c), isPrimeExample(c), c.appearance || "", c.tier, c.rarity, c.danger_rank, powerScore(c), c.habitat, (c.tags || []).join("|"), (c.species_skills || []).map(e => (getSkill(e.skill_id) || {}).name || e.skill_id).join("|"), b.MaxHealth ?? "", b.MaxStamina ?? "", b.MaxMana ?? "", b.STR ?? "", b.DEX ?? "", b.AGI ?? "", b.CON ?? "", b.END ?? ""].map(esc).join(",");
@@ -1299,7 +1299,7 @@ function rosterCsvText() {
 }
 const COMBAT_STAT_KEYS = ["STR","DEX","AGI","CON","END","INT","WIS","WIL","PER","CHA","LCK","ARC"];
 const SAVE_KEY = "ascend_bestiary_v4";
-const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana"];
+const POOL_KEYS = ["MaxHealth", "MaxStamina", "MaxMana", "MaxBlood", "MaxSoul", "MaxAura"];
 const ALL_STAT_KEYS = [...COMBAT_STAT_KEYS, ...POOL_KEYS];
 const BODY_STAT_KEYS = ["STR", "DEX", "AGI", "CON", "END", "LCK"];
 const MIND_STAT_KEYS = ["INT", "WIS", "WIL", "PER", "CHA", "ARC"];
@@ -3808,7 +3808,7 @@ function radarOverlaySvg(a, b) {
     }).join("");
     const labels = keys.map((k, i) => {
       const m = radarLabelMeta(i, n, cx, cy, R + 10);
-      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k === "MaxBlood" ? "Blood" : k === "MaxSoul" ? "Soul" : k === "MaxAura" ? "Aura" : k;
       return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" fill="#94a3b8">' + label + '</text>';
     }).join("");
     const dots = (c, color) => keys.map((k, i) => {
@@ -7222,6 +7222,7 @@ function speciesIntelHtml(c) {
     </details>
     <div class="flex flex-wrap gap-1.5">
       <button id="btnAllocate" class="px-2.5 py-1 rounded-lg text-[11px] bg-sky-500/20 border border-sky-400/40 text-sky-200 font-semibold">Stat Allocator</button>
+      <button id="btnResourceRules" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Resource Rules</button>
       <button id="btnRollIv" class="px-2.5 py-1 rounded-lg text-[11px] bg-violet-500/20 border border-violet-400/40 text-violet-200 font-semibold" title="Roll per-specimen individual values (±5%)">Roll Specimen IVs</button>
       <button id="btnBondWith" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/20 border border-amber-400/40 text-amber-200 font-semibold">Pair-Bond With&hellip;</button>
       <button id="btnDeepDuel" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/20 border border-rose-400/40 text-rose-200 font-semibold">Deep Duel vs&hellip;</button>
@@ -7231,6 +7232,7 @@ function speciesIntelHtml(c) {
 function bindSpeciesIntel(container, c) {
   container.querySelectorAll(".intel-link[data-jump]").forEach(b => b.addEventListener("click", () => selectSpecies(b.dataset.jump)));
   const al = container.querySelector("#btnAllocate"); if (al) al.addEventListener("click", () => openAllocatorModal(c));
+  const rr = container.querySelector("#btnResourceRules"); if (rr) rr.addEventListener("click", () => openResourceRulesModal(c));
   const iv = container.querySelector("#btnRollIv"); if (iv) iv.addEventListener("click", () => {
     const mods = {}; Object.keys(c.base_stats || {}).forEach(k => { mods[k] = +(0.95 + Math.random() * 0.1).toFixed(3); });
     state.specimens = state.specimens || {}; state.specimens[c.species] = mods; saveStateLocal();
@@ -7303,6 +7305,12 @@ function openBondModal() {
     a.pair_bond = b.species; b.pair_bond = a.species;
     saveStateLocal(); closeModal(); renderAll(); showToast(`${displayName(a)} and ${displayName(b)} are now pair-bonded.`, "success");
   });
+}
+function openResourceRulesModal(c) {
+  c.resource_rules = c.resource_rules || {};
+  openModal('Resource Rules — ' + escapeHtml(displayName(c)), `<p class="text-xs text-slate-400 mb-2">Edit species-specific Blood hunger, Soul, and Aura settings as JSON.</p><textarea id="rrJson" rows="18" class="w-full font-mono text-xs p-2 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100"></textarea><button id="btnSaveResourceRules" class="mt-2 px-4 py-1.5 rounded-lg bg-rose-500/25 border border-rose-400/50 text-rose-100 text-xs">Save Rules</button>`);
+  loader.$('rrJson').value = JSON.stringify(c.resource_rules, null, 2);
+  loader.$('btnSaveResourceRules').addEventListener('click', () => { let v; try { v=JSON.parse(loader.$('rrJson').value || '{}'); } catch(e) { showToast('Invalid JSON: '+e.message,'error'); return; } if(!v || typeof v!=='object' || Array.isArray(v)){showToast('Rules must be an object.','error');return;} pushUndoSnapshot('Edit Resource Rules'); c.resource_rules=v; saveStateLocal(); closeModal(); renderAll(); showToast('Resource rules saved.','success'); });
 }
 function openAllocatorModal(c) {
   // Always expose the complete ASCEND stat sheet; absent species keys are valid zero-value stats.

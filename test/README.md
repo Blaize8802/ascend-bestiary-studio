@@ -86,3 +86,7 @@ coverage, sigil determinism, storage pruning).
 
 *Maintaining this doc: keep check counts and coverage lists current when tests change. Changelog:
 2025 — created (smoke 44, crawl 113).*
+
+## Simulation persistence tests
+
+`node test/simulation-persistence.test.js` verifies versioned world serialization, schema v1→v2 migration, preservation of extension fields, invalid/future save rejection, and storage-adapter round-trips. `test/simulation.test.js` covers species-specific resource pools; `test/world-generation.test.js` covers custom preset creation, validation, lookup, and deletion.

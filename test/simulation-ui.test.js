@@ -10,6 +10,7 @@ function test(name, fn) {
   catch (error) { failures++; console.error("FAIL:", name, error.stack || error); }
 }
 const html = read("simulator.html");
+const appHtml = read("index.html");
 const editor = read("js/simulation/editor.js");
 const manager = read("js/simulation/species-manager.js");
 const core = read("js/simulation/core.js");
@@ -23,6 +24,11 @@ test("new-world wizard is present with world generation and multi-species select
   ["speciesSetupWizard", "wizardWorldName", "wizardWorldWidth", "wizardWorldHeight", "wizardWorldSeed", "wizardWorldPreset", "wizardSpeciesList", "createWorldFromWizard"].forEach(id => {
     assert(html.includes('id="' + id + '"'), "Missing wizard control: " + id);
   });
+});
+test("main Bestiary page loads ecology before the shared simulation runtime", () => {
+  const ecologyIndex = appHtml.indexOf('src="js/simulation/ecology.js"');
+  const runtimeIndex = appHtml.indexOf('src="js/simulation/runtime.js"');
+  assert(ecologyIndex >= 0 && runtimeIndex > ecologyIndex, "The main app must load ecology before runtime.");
 });
 test("first-run setup wizard loads the Species Manager after all dependencies", () => {
   const scripts = [

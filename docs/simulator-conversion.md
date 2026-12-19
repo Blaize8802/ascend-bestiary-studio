@@ -64,7 +64,10 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 **Exit criteria:** create a world record, register a species, spawn distinct organisms, mutate one organism without changing the template or another organism, validate, and save/load the state.
 
 ### Phase 2 — Hybrid world generation and editing
-- Seeded terrain and biome generation with reusable presets.
+- [x] Add seeded terrain and biome generation with reusable presets.
+- [x] Add 2.5D tile records with elevation Z, biome, terrain, moisture, temperature, fertility, water, and deterministic resource nodes.
+- [x] Add manual edit overlays that survive regeneration and are applied atomically.
+- [ ] Add reusable preset editing, richer region-scale climate generation, and interactive terrain painting.
 - X/Y grid plus elevation Z and isometric projection metadata.
 - Terrain/biome/resource manual edits stored as overlays.
 - World save/reload and deterministic regeneration tests.
@@ -123,8 +126,8 @@ Neural-network learning and unconstrained species divergence are deliberately la
 
 ## 8. Current implementation boundary
 
-The first implementation introduces only the versioned state foundation and organism creation/spawning. It does not claim to implement terrain generation, a live renderer, pathfinding, needs simulation, combat AI, reproduction, god-mode UI, or natural evolution. Those remain separate phases with their own acceptance tests.
+Implemented foundations now include versioned world/organism state, species roster and population caps, independent individual snapshots/resources, deterministic seeded terrain generation, biome/resource tiles, and non-destructive manual terrain overlays. There is still no live 2.5D renderer, interactive terrain editor, pathfinding, needs simulation, combat AI, reproduction, god-mode UI, or natural evolution. Those remain separate phases with their own acceptance tests.
 
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — initial approved conversion blueprint and Phase 1 implementation contract.*
+*Changelog: 2026-12-18 — approved conversion blueprint; Phase 1 organism foundation and Phase 2 deterministic terrain/edit-overlay kernel implemented.*

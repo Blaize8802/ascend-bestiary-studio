@@ -53,7 +53,7 @@
       <footer>Simulation data is separate from this renderer. Editing the map does not advance simulation ticks. Select “Mark spawn region” to paint initial population areas.</footer>
       </div>
       <section id="speciesManagerView" class="species-manager-view" hidden>
-        <header class="species-manager-heading"><div><h2>Species &amp; Population Manager</h2><p>Configure this world without changing the Bestiary species templates.</p></div><div class="species-manager-actions"><button id="previewPopulations" type="button">Preview setup</button><button id="seedPopulations" class="sim-primary" type="button">Create initial populations</button></div></header>
+        <header class="species-manager-heading"><div><h2>Species &amp; Population Manager</h2><p>Configure this world without changing the Bestiary species templates.</p></div><div class="species-manager-actions"><button id="openSpeciesWizard" type="button">New world setup wizard</button><button id="previewPopulations" type="button">Preview setup</button><button id="seedPopulations" class="sim-primary" type="button">Create initial populations</button></div></header>
         <div id="speciesReport" class="species-report" role="status" aria-live="polite">Add species to this world, configure their populations, and preview placement before creating individuals.</div>
         <div class="species-manager-grid">
           <section class="species-pane species-catalog-pane">
@@ -88,6 +88,23 @@
       </section>
     </section>
   </main>
+  <div id="speciesSetupWizard" class="species-wizard-backdrop" role="dialog" aria-modal="true" aria-labelledby="speciesWizardTitle" hidden>
+    <section class="species-wizard">
+      <header><div><h2 id="speciesWizardTitle">New world setup</h2><p>Choose the world and its starting species before generating the map.</p></div><button id="closeSpeciesWizard" type="button" aria-label="Close setup wizard">×</button></header>
+      <div class="species-wizard-fields">
+        <label>World name<input id="wizardWorldName" value="Untitled World" maxlength="80"></label>
+        <div class="sim-two"><label>Width<input id="wizardWorldWidth" type="number" min="8" max="128" value="32"></label><label>Height<input id="wizardWorldHeight" type="number" min="8" max="128" value="32"></label></div>
+        <label>World seed<input id="wizardWorldSeed" value="ascend-forest"></label>
+        <label>World preset<select id="wizardWorldPreset"><option value="temperate-forest">Temperate forest</option><option value="volcanic">Volcanic</option><option value="swamp">Swamp</option><option value="arid-desert">Arid desert</option><option value="highlands">Highlands</option></select></label>
+      </div>
+      <div class="species-wizard-selection">
+        <div><h3>Starting species</h3><p>Choose one or more Bestiary species. Detailed settings remain editable in the Species Manager after world creation.</p></div>
+        <input id="wizardSpeciesSearch" type="search" placeholder="Search species">
+        <div id="wizardSpeciesList" class="species-wizard-list"></div>
+      </div>
+      <footer><span id="wizardSpeciesCount">0 species selected</span><div><button id="cancelSpeciesWizard" type="button">Cancel</button><button id="createWorldFromWizard" class="sim-primary" type="button">Create world &amp; add species</button></div></footer>
+    </section>
+  </div>
   <script src="js/data/creatures.js"></script>
   <script src="js/simulation/core.js"></script>
   <script src="js/simulation/world.js"></script>

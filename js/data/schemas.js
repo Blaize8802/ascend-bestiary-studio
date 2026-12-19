@@ -409,6 +409,80 @@ window.ASCEND_DATA.schemas = {
      "type": "string",
      "default": "",
      "description": "Environmental natural-history artwork prompt showing grounded activity in the species habitat while preserving distinctive anatomy."
+    },
+    "resource_rules": {
+     "type": "object",
+     "properties": {
+      "blood": {
+       "type": "object",
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "passive_drain_per_day": {
+         "type": "number",
+         "minimum": 0
+        },
+        "hunger_enabled": {
+         "type": "boolean"
+        },
+        "feeding_recovery": {
+         "type": "number",
+         "minimum": 0
+        },
+        "starvation_damage_per_day": {
+         "type": "number",
+         "minimum": 0
+        },
+        "impairment_thresholds": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "at_percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "stage": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      },
+      "soul": {
+       "type": "object",
+       "properties": {
+        "passive_drain_per_day": {
+         "type": "number",
+         "minimum": 0
+        },
+        "regen_per_turn": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "aura": {
+       "type": "object",
+       "properties": {
+        "regen_per_turn": {
+         "type": "number",
+         "minimum": 0
+        },
+        "reinforcement_multiplier": {
+         "type": "number",
+         "minimum": 0
+        },
+        "combat_cost": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      }
+     }
     }
    }
   }
@@ -616,6 +690,32 @@ window.ASCEND_DATA.schemas = {
     "source_url": {
      "type": "string",
      "description": "Source page URL for imported catalogue data."
+    },
+    "resource_cost": {
+     "type": "object",
+     "properties": {
+      "blood": {
+       "type": "number",
+       "minimum": 0
+      },
+      "soul": {
+       "type": "number",
+       "minimum": 0
+      },
+      "aura": {
+       "type": "number",
+       "minimum": 0
+      },
+      "mana": {
+       "type": "number",
+       "minimum": 0
+      },
+      "stamina": {
+       "type": "number",
+       "minimum": 0
+      }
+     },
+     "additionalProperties": false
     }
    }
   }

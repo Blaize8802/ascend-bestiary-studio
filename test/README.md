@@ -24,7 +24,13 @@ organism snapshot isolation, per-individual resource pools, deterministic option
 variation, spawn eligibility, population caps, bounds, unique IDs, and world validation.
 Run with `node test/simulation.test.js`; included in `npm test`.
 
-## smoke.js — 234 checks
+## world-generation.test.js — 13 checks (pure terrain engine)
+
+Tests seeded terrain determinism, seed variation, bounded tile data, all world presets,
+manual edit overlays surviving regeneration, atomic edit validation, clamped edits, bounds,
+terrain validation, and generation limits. Run with `node test/world-generation.test.js`; included in `npm test`.
+
+## smoke.js — 235 checks
 
 Checks that the service worker precache contains every existing app script and stylesheet, then boots the real app in jsdom (`runScripts: "dangerously"`) and asserts the important surfaces:
 web render counts (incl. time-gated paths rendering with time preview off), node selection + inspector (incl. card export button), radar partition (Body/Mind/Pools), inspector and tier z-score groups, compare/Tinder/print/Balance Lab/simulator radar parity, compare arena benchmark rendering, Prime Example toggle/undo persistence, unlimited multi-marking, curated Prime Skill toggles + prompt exemplars, all 38 imported Stat & Ability Skills with source metadata and empty unverified bonuses, UI badges, CSV/JSON/print/snapshot exports, Tinder exemplar selection and AI-flag reset, breadcrumbs,

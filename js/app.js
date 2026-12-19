@@ -5728,7 +5728,7 @@ function mergeImagesFromIdb() {
     if (!map) return;
     let n = 0;
     state.creatures.forEach(c => {
-      const imgs = map[c.species];
+      const imgs = (c.id && map["id:" + c.id]) || map[c.species];
       if (!Array.isArray(imgs) || !imgs.length) return;
       const current = Array.isArray(c.images) ? c.images : [];
       const hasEmbeddedBackup = imgs.some(src => typeof src === "string" && src.startsWith("data:"));
@@ -5813,7 +5813,9 @@ function idbSave(payload, callback) {
         store.put(payload, "autosave");
         const imageMap = {};
         (payload.creatures || []).forEach(c => {
-          if (c && typeof c.species === "string" && Array.isArray(c.images) && c.images.length) imageMap[c.species] = c.images;
+          if (!c || !Array.isArray(c.images) || !c.images.length) return;
+          if (typeof c.id === "string" && c.id) imageMap["id:" + c.id] = c.images;
+          if (typeof c.species === "string" && c.species) imageMap[c.species] = c.images;
         });
         store.put(imageMap, "images");
       } catch (error) {

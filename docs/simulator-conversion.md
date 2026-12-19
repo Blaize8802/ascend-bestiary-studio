@@ -79,9 +79,11 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [ ] Species picker UI, editable roster controls, spawn preview, and live population panel.
 
 ### Phase 4 — Living ecosystem
-- Needs, aging, life/death, movement, food, water, rest, and resource updates.
-- Deterministic tick scheduler and pause/speed controls.
-- Reproduction and individual ancestry.
+- [x] Add a deterministic, manually advanced tick runtime with pause/force controls.
+- [x] Advance individual age and needs independently; clamp need values and apply configurable starvation/dehydration damage.
+- [x] Record deterministic death events and update the world calendar without relying on wall-clock timers.
+- [ ] Add movement, navigation, food/water gathering, rest recovery, and resource regeneration.
+- [ ] Add reproduction and individual ancestry.
 
 ### Phase 5 — God mode
 - Select/inspect/spawn/remove/heal/injure/modify/possess individuals.
@@ -127,8 +129,8 @@ Neural-network learning and unconstrained species divergence are deliberately la
 
 ## 8. Current implementation boundary
 
-Implemented foundations now include versioned world/organism state, independent individual snapshots/resources, deterministic seeded terrain generation, biome/resource tiles, non-destructive manual terrain overlays, deterministic initial population seeding, habitat override placement, population summaries, and idempotent population seeding. The roster/population engine is headless: there is still no live 2.5D renderer, interactive terrain editor, pathfinding, needs simulation, combat AI, reproduction, god-mode UI, or natural evolution. Those remain separate phases with their own acceptance tests.
+Implemented foundations now include versioned world/organism state, independent individual snapshots/resources, deterministic seeded terrain generation, biome/resource tiles, non-destructive manual terrain overlays, deterministic initial population seeding, habitat override placement, population summaries, and idempotent population seeding. The roster and runtime engines are headless: there is still no live 2.5D renderer, interactive terrain editor, pathfinding, movement/needs decision AI, combat AI, reproduction, god-mode UI, or natural evolution. Phase 4 now includes deterministic age/needs/lifecycle ticking, but food/water/rest actions and movement remain unimplemented.
 
 ---
 *Maintaining this document: keep decisions, invariants, phase status, and exit criteria current.*
-*Changelog: 2026-12-18 — approved conversion blueprint; Phase 1 organism foundation, Phase 2 deterministic terrain/edit-overlay kernel, and Phase 3 headless population seeding implemented.*
+*Changelog: 2026-12-18 — approved conversion blueprint; Phase 1 organism foundation, Phase 2 deterministic terrain/edit-overlay kernel, Phase 3 headless population seeding, and Phase 4 initial deterministic needs/aging/lifecycle runtime implemented.*

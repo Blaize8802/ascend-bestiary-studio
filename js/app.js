@@ -4776,7 +4776,7 @@ function renderRadarSvg(creature) {
     const labels = keys.map((k, i) => {
       const m = radarLabelMeta(i, n, cx, cy, R + 10);
       const v = Number(stats[k]) || 0, tv = totals[k]?.total ?? v;
-      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k === "MaxBlood" ? "Blood" : k === "MaxSoul" ? "Soul" : k === "MaxAura" ? "Aura" : k;
       return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" font-weight="' + (v > 0 ? 600 : 400) + '" fill="' + (v > 0 ? "#cbd5e1" : "#5b6b8c") + '"><title>' + escapeHtml(k) + ': base ' + v + ' · with skills ' + tv + ' · roster max ' + axisMax[k] + '</title>' + label + '</text>';
     }).join("");
     const dots = (pts, color) => pts.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="1.8" fill="' + color + '"/>').join("");
@@ -5831,7 +5831,7 @@ function printableRadarGroupSvg(c, group, x, y, size) {
   const total = keys.map((k, i) => pt(i, totals[k]?.total ?? c.base_stats[k], k).map(v => v.toFixed(1)).join(",")).join(" ");
   const rings = [0.25, 0.5, 0.75, 1].map(f => '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R * f) + '" fill="none" stroke="#2d3852" stroke-width="0.7"/>').join("");
   const axes = keys.map((k, i) => { const ang = (Math.PI * 2 * i / n) - Math.PI / 2; return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R) + '" y2="' + (cy + Math.sin(ang) * R) + '" stroke="#334155" stroke-width="0.7"/>'; }).join("");
-  const labels = keys.map((k, i) => { const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k; return '<text x="' + m.x + '" y="' + (m.y + 2) + '" text-anchor="' + m.anchor + '" font-size="6.5" fill="#94a3b8">' + label + '</text>'; }).join("");
+  const labels = keys.map((k, i) => { const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k === "MaxBlood" ? "Blood" : k === "MaxSoul" ? "Soul" : k === "MaxAura" ? "Aura" : k; return '<text x="' + m.x + '" y="' + (m.y + 2) + '" text-anchor="' + m.anchor + '" font-size="6.5" fill="#94a3b8">' + label + '</text>'; }).join("");
   return '<g transform="translate(' + x + ' ' + y + ')"><text x="' + cx + '" y="8" text-anchor="middle" font-size="10" font-weight="bold" fill="#fbbf24" font-family="sans-serif">' + group.label + '</text><g transform="translate(0 10)">' + rings + axes + '<polygon points="' + base + '" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.2"/><polygon points="' + total + '" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.2"/>' + labels + '</g></g>';
 }
 function printableCardSvg(c) {
@@ -7130,7 +7130,7 @@ function zRadarSvg(c) {
     }).join("");
     const labels = keys.map((k, i) => {
       const m = radarLabelMeta(i, n, cx, cy, R + 10);
-      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      const label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k === "MaxBlood" ? "Blood" : k === "MaxSoul" ? "Soul" : k === "MaxAura" ? "Aura" : k;
       return '<text x="' + m.x.toFixed(1) + '" y="' + (m.y + 2.5).toFixed(1) + '" text-anchor="' + m.anchor + '" font-size="7.5" fill="#94a3b8">' + label + '</text>';
     }).join("");
     const dots = zs.map((z, i) => {
@@ -7693,7 +7693,7 @@ function printRadarHtml(c) {
       return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos(ang) * R) + '" y2="' + (cy + Math.sin(ang) * R) + '" stroke="#c9b991" stroke-width="0.7"/>';
     }).join("");
     const labels = keys.map((k, i) => {
-      const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k;
+      const m = radarLabelMeta(i, n, cx, cy, R + 9), label = k === "MaxHealth" ? "HP" : k === "MaxStamina" ? "Sta" : k === "MaxMana" ? "MP" : k === "MaxBlood" ? "Blood" : k === "MaxSoul" ? "Soul" : k === "MaxAura" ? "Aura" : k;
       return '<text x="' + m.x + '" y="' + (m.y + 2) + '" text-anchor="' + m.anchor + '" font-size="7" fill="#675b46">' + label + '</text>';
     }).join("");
     return '<div class="radar-print-card"><b>' + group.label + '</b><svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="' + group.label + ' stat radar">' + rings + axes + '<polygon points="' + base + '" fill="#f59e0b" fill-opacity=".14" stroke="#c17b12" stroke-width="1.4"/><polygon points="' + total + '" fill="#10b981" fill-opacity=".12" stroke="#16865f" stroke-width="1.4"/>' + labels + '</svg></div>';

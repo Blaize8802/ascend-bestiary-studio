@@ -231,7 +231,7 @@
       Object.entries(c.base_stats || {}).forEach(([k, v]) => {
         const n = Number(v);
         if (!Number.isFinite(n)) out.push(`${c.species}: base stat ${k} is not a number (${JSON.stringify(v)})`);
-        else if (n < 1 || n > 255) out.push(`${c.species}: base stat ${k}=${n} outside the 1-255 range`);
+        else if ((["MaxBlood", "MaxSoul", "MaxAura"].includes(k) ? n < 0 : n < 1) || n > 255) out.push(`${c.species}: base stat ${k}=${n} outside the ${["MaxBlood", "MaxSoul", "MaxAura"].includes(k) ? "0-255" : "1-255"} range`);
       });
       Object.entries(c.defense_stats || {}).forEach(([k, v]) => {
         const n = Number(v);

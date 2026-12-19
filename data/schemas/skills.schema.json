@@ -131,6 +131,33 @@
       "source_url": {
         "type": "string",
         "description": "Source page URL for imported catalogue data."
+      },
+      "resource_cost": {
+        "type": "object",
+        "description": "Per-use cost paid from one or more resource pools.",
+        "properties": {
+          "blood": {
+            "type": "number",
+            "minimum": 0
+          },
+          "soul": {
+            "type": "number",
+            "minimum": 0
+          },
+          "aura": {
+            "type": "number",
+            "minimum": 0
+          },
+          "mana": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stamina": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
       }
     }
   }

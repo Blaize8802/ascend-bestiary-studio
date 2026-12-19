@@ -69,16 +69,39 @@
     }
     return Math.floor(target);
   }
-  function placementIndex(roster, start, index, tileCount) {
+  function placementPlan(roster, tiles, start, count) {
+    if (!tiles.length || count <= 0) return [];
     const pattern = roster.spawn_pattern || "scattered";
-    if (pattern === "scattered") return (start + index) % tileCount;
+    if (pattern === "scattered") return Array.from({ length: count }, (_, index) => tiles[(start + index) % tiles.length]);
     const groupSize = pattern === "nests" ? Math.max(2, Number(roster.spawn_group_size) || 4) :
       pattern === "colonies" ? Math.max(5, Number(roster.spawn_group_size) || 8) :
       pattern === "settlements" ? Math.max(8, Number(roster.spawn_group_size) || 12) :
       Math.max(2, Number(roster.spawn_group_size) || 4);
-    const groupIndex = Math.floor(index / groupSize);
-    const memberIndex = index % groupSize;
-    return (start + groupIndex * groupSize + memberIndex) % tileCount;
+    const remaining = tiles.slice();
+    const ordered = [];
+    let centerIndex = start % remaining.length;
+    while (remaining.length && ordered.length < count) {
+      const center = remaining.splice(centerIndex, 1)[0];
+      const group = [center];
+      while (remaining.length && group.length < groupSize) {
+        let nearest = 0, nearestDistance = Infinity;
+        remaining.forEach((tile, index) => {
+          const distance = Math.abs(tile.x - center.x) + Math.abs(tile.y - center.y);
+          if (distance < nearestDistance) { nearest = index; nearestDistance = distance; }
+        });
+        group.push(remaining.splice(nearest, 1)[0]);
+      }
+      ordered.push(...group);
+      if (remaining.length) {
+        let farthest = 0, farthestDistance = -1;
+        remaining.forEach((tile, index) => {
+          const distance = Math.abs(tile.x - center.x) + Math.abs(tile.y - center.y);
+          if (distance > farthestDistance) { farthest = index; farthestDistance = distance; }
+        });
+        centerIndex = farthest;
+      }
+    }
+    return Array.from({ length: count }, (_, index) => ordered[index % ordered.length]);
   }
   function seedInitialPopulations(world, speciesCatalog, options = {}) {
     if (!world || !Array.isArray(world.species_roster) || !Array.isArray(world.organisms)) {
@@ -114,9 +137,10 @@
       const spawnCount = Math.min(requested, worldCapacity, speciesCapacity);
       const start = hash([world.seed, roster.species_key, "population-start"].join("|")) % candidates.tiles.length;
       const placed = [];
+      const spawnPlan = placementPlan(roster, candidates.tiles, start, spawnCount);
       let mismatched = 0;
       for (let i = 0; i < spawnCount; i++) {
-        const tile = candidates.tiles[placementIndex(roster, start, i, candidates.tiles.length)];
+        const tile = spawnPlan[i];
         const preferredForCheck = Array.isArray(roster.preferred_biomes) && roster.preferred_biomes.length ? roster.preferred_biomes : (roster.habitat_overrides || []);
         if (candidates.preferred_count + candidates.tolerated_count > 0 &&
             !(preferredForCheck.some(v =>

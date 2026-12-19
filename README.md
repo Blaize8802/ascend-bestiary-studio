@@ -6,7 +6,7 @@
 
 A single-page studio for designing a Digimon World: Next Order-style bestiary: an evolution web,
 codex book, skills compendium, equipment armory, an evolution simulator, data-health linting,
-and live LLM prompt templates — all driven by plain JSON data files. The separate 2.5D World Simulator now has deterministic terrain generation, an isometric map editor, reusable world presets, versioned save/load, population seeding, and an initial needs/aging/lifecycle tick engine. Open it from the main toolbar or [launch the World Simulator](simulator.html). See the [conversion blueprint](docs/simulator-conversion.md) for the staged ecosystem roadmap.
+and live LLM prompt templates — all driven by plain JSON data files. The separate 2.5D World Simulator now includes a first-run world/species setup wizard, an in-world Species Manager, searchable Bestiary species selection, world-specific population and habitat settings, deterministic spawn previews, individual organism inspection and taming, seeded terrain, map editing, reusable presets, and versioned saves. Open it from the main toolbar or [launch the World Simulator](simulator.html). See the [conversion blueprint](docs/simulator-conversion.md) for the staged ecosystem roadmap.
 
 **Workflow status:**
 

@@ -318,6 +318,8 @@ function migrateDataset(p, options = {}) {
     if (typeof c.id !== "string" || !c.id) c.id = creatureSlug(c && c.species);
     });
     const idSeen = new Map();
+    const usedImageAssetIds = new Set();
+    p.creatures.forEach(c => { if (c && typeof c === "object") ensureCreatureImageAssets(c, usedImageAssetIds); });
     p.creatures.forEach(c => {
       if (!c || typeof c.id !== "string" || !c.id) return;
       const first = idSeen.get(c.id);
@@ -786,6 +788,87 @@ function jumpNearestNode(cur, dir) {
 function creatureSlug(name) {
   return String(name || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "species";
 }
+
+const CREATURE_INTERNAL_FIELDS = new Set(["id", "image_asset_ids", "image_asset_fingerprints"]);
+function creatureImageFingerprint(source) {
+  const value = String(source || "");
+  let a = 2166136261, b = 0x9e3779b9;
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    a = Math.imul(a ^ code, 16777619);
+    b = Math.imul(b ^ (code + i), 2246822519);
+  }
+  return value.length + ":" + (a >>> 0).toString(16) + ":" + (b >>> 0).toString(16);
+}
+function createImageAssetId() {
+  try { if (window.crypto && typeof window.crypto.randomUUID === "function") return "img_" + window.crypto.randomUUID(); } catch (e) {}
+  return "img_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 13);
+}
+function ensureCreatureImageAssets(creature, usedIds = null) {
+  if (!creature || typeof creature !== "object") return [];
+  const images = Array.isArray(creature.images) ? creature.images : [];
+  const oldIds = Array.isArray(creature.image_asset_ids) ? creature.image_asset_ids : [];
+  const oldFingerprints = Array.isArray(creature.image_asset_fingerprints) ? creature.image_asset_fingerprints : [];
+  if (!images.length && oldIds.length) return oldIds;
+  const seen = new Set(), ids = [], fingerprints = [];
+  images.forEach((source, index) => {
+    const fingerprint = creatureImageFingerprint(source);
+    let id = typeof oldIds[index] === "string" ? oldIds[index] : "";
+    if (!id || oldFingerprints[index] !== fingerprint || seen.has(id) || (usedIds && usedIds.has(id))) id = createImageAssetId();
+    seen.add(id); if (usedIds) usedIds.add(id);
+    ids.push(id); fingerprints.push(fingerprint);
+  });
+  creature.image_asset_ids = ids;
+  creature.image_asset_fingerprints = fingerprints;
+  return ids;
+}
+function appendCreatureImage(creature, source) {
+  ensureCreatureImageAssets(creature);
+  creature.images = Array.isArray(creature.images) ? creature.images : [];
+  creature.images.push(source);
+  creature.image_asset_ids.push(createImageAssetId());
+  creature.image_asset_fingerprints.push(creatureImageFingerprint(source));
+  return creature.image_asset_ids[creature.image_asset_ids.length - 1];
+}
+function reorderCreatureImage(creature, from, to) {
+  ensureCreatureImageAssets(creature);
+  const lists = [creature.images || [], creature.image_asset_ids || [], creature.image_asset_fingerprints || []];
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || from >= lists[0].length || to < 0 || to >= lists[0].length || from === to) return false;
+  lists.forEach(list => { const item = list.splice(from, 1)[0]; list.splice(to, 0, item); });
+  return true;
+}
+function removeCreatureImage(creature, index) {
+  ensureCreatureImageAssets(creature);
+  if (!Number.isInteger(index) || index < 0 || index >= (creature.images || []).length) return false;
+  creature.images.splice(index, 1);
+  creature.image_asset_ids.splice(index, 1);
+  creature.image_asset_fingerprints.splice(index, 1);
+  return true;
+}
+function creatureSchemaFieldSet() {
+  const props = window.ASCEND_DATA?.schemas?.creatures?.items?.properties || {};
+  return new Set(Object.keys(props).concat([...CREATURE_INTERNAL_FIELDS]));
+}
+function getCreatureExtraFields(creature) {
+  const known = creatureSchemaFieldSet(), extras = {};
+  Object.keys(creature || {}).forEach(key => { if (!known.has(key)) extras[key] = cloneDeep(creature[key]); });
+  return extras;
+}
+function parseCreatureExtraFields(raw) {
+  const parsed = typeof raw === "string" ? JSON.parse(raw || "{}") : cloneDeep(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Additional fields must be a JSON object (use {} when empty).");
+  const known = creatureSchemaFieldSet();
+  const invalid = Object.keys(parsed).filter(key => known.has(key) || ["__proto__", "prototype", "constructor"].includes(key));
+  if (invalid.length) throw new Error("These keys are protected or already have standard editor fields: " + invalid.join(", "));
+  return parsed;
+}
+function applyCreatureExtraFields(creature, raw) {
+  const parsed = parseCreatureExtraFields(raw);
+  Object.keys(getCreatureExtraFields(creature)).forEach(key => { delete creature[key]; });
+  Object.keys(parsed).forEach(key => { creature[key] = cloneDeep(parsed[key]); });
+  return parsed;
+}
+
 function creatureId(c) { return (c && c.id) || creatureSlug(c && c.species); }
 function getCreature(sp) { return state.creatures.find(c => c.species === sp || c.id === sp); }
 // Display form of the danger rank: bare "C" shows as "C-Mid" (bare = Mid rule).
@@ -1991,14 +2074,14 @@ function bindEntryButtons(container, creature, incoming, activePath) {
   container.querySelectorAll(".gallery-thumb").forEach(t => t.addEventListener("click", () => {
     const c = getCreature(t.dataset.gallerySpecies); if (!c) return;
     const idx = Number(t.dataset.galleryIdx), imgs = c.images || [];
-    if (idx > 0) { const [im] = imgs.splice(idx, 1); imgs.unshift(im); pushUndoSnapshot("Reorder Image"); saveStateLocal(); renderAll(); showToast("Set main portrait.", "success"); }
+    if (idx > 0) { pushUndoSnapshot("Reorder Image"); reorderCreatureImage(c, idx, 0); saveStateLocal(); renderAll(); showToast("Set main portrait.", "success"); }
   }));
   container.querySelectorAll(".gallery-remove").forEach(b => b.addEventListener("click", (e) => {
     e.stopPropagation();
     const c = getCreature(b.dataset.gallerySpecies); if (!c) return;
     const idx = Number(b.dataset.galleryRemove);
     pushUndoSnapshot("Remove Image");
-    (c.images || []).splice(idx, 1);
+    removeCreatureImage(c, idx);
     saveStateLocal(); renderAll(); showToast("Image removed.", "success");
   }));
   bindInlineBio(container);
@@ -3470,6 +3553,9 @@ function bindPromptContextPanel(buttonId,panelId,type,creature,readContext){
 
 function openEditCreatureModal(c) {
   c = getCreature(c.species) || c;
+  ensureCreatureImageAssets(c);
+  const extraFieldsJson = JSON.stringify(getCreatureExtraFields(c), null, 2);
+  const imageAssetRows = (c.images || []).map((source, index) => '<div class="flex items-center justify-between gap-2 py-1 border-b border-[#263149] last:border-0"><span class="text-slate-400">Image ' + (index + 1) + (index === 0 ? ' · Main' : '') + '</span><code class="text-[10px] text-sky-200 break-all">' + escapeHtml(c.image_asset_ids?.[index] || 'pending') + '</code></div>').join("");
   openModal(`Edit Bestiary Entry: ${c.species}`, `
     <div class="text-xs mb-1"><label class="block text-slate-400 mb-1">Species Name (renames the map node, evolution paths, pins and recents)</label><input id="ecName" type="text" value="${escapeHtml(c.species)}" class="w-full px-2.5 py-1.5 rounded bg-[#0b0d12] border border-[#2d3852] text-slate-100" /></div>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
@@ -3511,6 +3597,15 @@ function openEditCreatureModal(c) {
       <div id="ecAppearanceGuide" class="hidden rounded-lg border border-amber-400/20 bg-[#111827] p-3 space-y-2"></div>
     </div>
     </div>
+    <details class="rounded-lg border border-[#34415e] bg-[#101725] p-3 text-xs">
+      <summary class="cursor-pointer text-sky-200 font-semibold">Advanced data & hidden fields · ${Object.keys(getCreatureExtraFields(c)).length} unrecognized fields</summary>
+      <p class="mt-2 text-slate-400">These properties are not part of the standard creature schema/editor. They remain untouched when you edit normal fields. Edit them as a JSON object; invalid JSON or collisions with standard fields will block saving.</p>
+      <textarea id="ecExtraFields" rows="8" spellcheck="false" class="mt-2 w-full font-mono text-[11px] px-2.5 py-2 rounded bg-[#090d15] border border-[#34415e] text-slate-100">${escapeHtml(extraFieldsJson)}</textarea>
+      <div class="mt-3 border-t border-[#263149] pt-2"><div class="text-slate-300 font-semibold mb-1">Persistent image asset IDs</div>
+        ${imageAssetRows || '<div class="text-slate-500">No uploaded images.</div>'}
+        <p class="mt-1 text-[10px] text-slate-500">Each image has its own ID and source fingerprint. Reordering keeps the ID with its image; replacing an image creates a new identity.</p>
+      </div>
+    </details>
     <div class="flex justify-end gap-2"><button id="btnCancelModal" class="px-3 py-1.5 rounded-lg border border-[#2f3b56] text-slate-300 text-xs">Cancel</button><button id="btnSaveCreature" class="px-4 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/50 text-amber-100 font-semibold text-xs">Save</button></div>
   `);
   bindKeyValueEditor("ecDefs");
@@ -3619,6 +3714,7 @@ function openEditCreatureModal(c) {
   loader.$("btnDetailedArtworkCopy").addEventListener("click",()=>copyToClipboard(loader.$("ecDetailedImagePrompt").value.trim(),"detailed artwork prompt"));
   loader.$("btnSaveCreature").addEventListener("click", () => {
     try {
+      const extraFields = parseCreatureExtraFields(loader.$("ecExtraFields").value);
       const newName = loader.$("ecName").value.trim();
       if (newName && newName !== c.species && getCreature(newName)) { showToast(`A species named "${newName}" already exists.`, "error"); return; }
       const defs = readKeyValueEditor("ecDefs", { nonNegative: true });
@@ -3632,6 +3728,7 @@ function openEditCreatureModal(c) {
       c.behavior = loader.$("ecBehav").value.trim(); c.size_height = loader.$("ecSize").value.trim();
       c.combat_style = loader.$("ecCombat").value.trim(); c.species_titles = loader.$("ecSpeciesTitles").value.split(",").map(x=>x.trim()).filter(Boolean); c.defense_stats = Object.assign({}, c.defense_stats || {}, defs);
       c.proficiency_grants = proficiencyGrants;
+      applyCreatureExtraFields(c, extraFields);
       c.flavor_bio = loader.$("ecBio").value.trim(); c.appearance = loader.$("ecAppearance").value.trim(); c.image_prompt = loader.$("ecImagePrompt").value.trim(); c.portrait_image_prompt = loader.$("ecPortraitImagePrompt").value.trim(); c.detailed_image_prompt = loader.$("ecDetailedImagePrompt").value.trim();
       saveStateLocal(); closeModal(); renderAll(); showToast(`Saved ${c.species}.`, "success");
     } catch (e) { showToast(e.message || "Review the defense values.", "error"); }
@@ -4402,7 +4499,7 @@ function initEvents() {
 
   loader.$("portraitUploadInput").addEventListener("change", e => {
     const f = e.target.files[0], sp = e.target.dataset.targetSpecies; if (!f || !sp) return;
-    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { downscaleImage(r.result, small => { pushUndoSnapshot("Add Image"); c.images = c.images || []; c.images.push(small); saveStateLocal(); renderAll(); showToast("Image added (downscaled to 256px).", "success"); }); } }; r.readAsDataURL(f); e.target.value = "";
+    const r = new FileReader(); r.onload = () => { const c = getCreature(sp); if (c) { downscaleImage(r.result, small => { pushUndoSnapshot("Add Image"); appendCreatureImage(c, small); saveStateLocal(); renderAll(); showToast("Image added (downscaled to 256px).", "success"); }); } }; r.readAsDataURL(f); e.target.value = "";
   });
 }
 
@@ -5931,7 +6028,12 @@ function mergeImagesFromIdb() {
     restoreImageSet(state.creatures);
     const undoTop = state.undoStack?.[state.undoStack.length - 1];
     if (undoTop && Array.isArray(undoTop.creatures)) restoreImageSet(undoTop.creatures, "undo:");
-    if (n) { try { renderAll(); } catch (e) {} }
+    if (n) {
+      const used = new Set();
+      state.creatures.forEach(c => ensureCreatureImageAssets(c, used));
+      if (undoTop && Array.isArray(undoTop.creatures)) undoTop.creatures.forEach(c => ensureCreatureImageAssets(c, used));
+      try { saveStateLocal(); renderAll(); } catch (e) {}
+    }
   });
 }
 function idbPruneImages() {
@@ -6008,6 +6110,8 @@ function idbSave(payload, callback) {
           if (!c || !Array.isArray(c.images) || !c.images.length) return;
           if (typeof c.id === "string" && c.id) imageMap[prefix + "id:" + c.id] = c.images;
           if (typeof c.species === "string" && c.species) imageMap[prefix + "species:" + c.species] = c.images;
+          ensureCreatureImageAssets(c);
+          c.images.forEach((source, index) => { const assetId = c.image_asset_ids?.[index]; if (assetId) imageMap["asset:" + prefix + assetId] = source; });
         });
         indexImages(payload.creatures);
         indexImages(payload.undoTop?.creatures, "undo:");
@@ -9463,6 +9567,13 @@ window.__rearrangeTest = {
   getRegionsForTest: () => cloneDeep(state.regions),
   getTrainingDefsForTest: () => cloneDeep(state.trainingDefs),
   captureUndoSnapshotForTest: () => captureUndoSnapshot(),
+  ensureCreatureImageAssetsForTest: (creature, used) => ensureCreatureImageAssets(creature, used),
+  appendCreatureImageForTest: appendCreatureImage,
+  reorderCreatureImageForTest: reorderCreatureImage,
+  removeCreatureImageForTest: removeCreatureImage,
+  getCreatureExtraFieldsForTest: creature => getCreatureExtraFields(creature),
+  parseCreatureExtraFieldsForTest: raw => parseCreatureExtraFields(raw),
+  applyCreatureExtraFieldsForTest: applyCreatureExtraFields,
   getHistoryRingLengthForTest: () => (state.historyRing || []).length,
   getTitles: () => cloneDeep(state.titles),
   getSpecimenRecords: () => cloneDeep(state.specimenRecords),

@@ -103,11 +103,13 @@ Do not duplicate the species catalogue or make the renderer the owner of simulat
 - [x] Add explicit, deterministic feeding, drinking, and resting action APIs with needs/resource recovery and action history.
 - [ ] Add autonomous behavior that selects and schedules survival actions.
 - [x] Add deterministic A* pathfinding, continuous tile-relative movement, capability-aware elevation/terrain/organism collision, √2 diagonal cost, stat/size/fatigue-derived speed, terrain/elevation stamina cost, and dynamic route replanning.
-- [ ] Add visual line-of-sight perception with darkness/weather modifiers; scent trails, directional hearing, decaying knowledge, and encounter-based recognition follow in staged substeps.
+- [x] Add configurable visual perception with species/individual field of view, line-of-sight opacity/elevation checks, darkness/weather modifiers, camouflage/stealth stat and skill scoring, decaying target knowledge, and encounter-based individual recognition.
+- [ ] Add wind/rain/terrain/time-modulated scent trails and directional hearing/sound propagation.
+- [ ] Expand special senses (thermal, magical, echolocation, vibration) into modality-specific detection rules and visual awareness overlays.
 - [ ] Add reproduction and individual ancestry creation.
 - [ ] Add a world-level scheduler and player-facing pause/speed controls.
 
-**Status:** The tick kernel advances needs, aging, death, passive resource regrowth, and issued movement orders. A* uses deterministic tile routing while organism positions move continuously between tile centers; diagonal edges use √2 cost, and terrain, elevation, occupancy, movement capabilities, fatigue, and stamina affect traversal. Movement orders are saved as typed command records in the world event log. Organisms still do not autonomously choose movement or survival targets. Visual perception and the remaining senses, autonomous survival decisions, reproduction, and social/ecology systems remain open.
+**Status:** The tick kernel advances needs, aging, death, passive resource regrowth, issued movement orders, and visual perception/awareness. A* uses deterministic tile routing while organism positions move continuously between tile centers; diagonal edges use √2 cost, and terrain, elevation, occupancy, movement capabilities, fatigue, and stamina affect traversal. Movement orders are saved as typed command records in the world event log. Visual perception considers configurable species/individual field of view, partial line-of-sight obstructions, elevation, lighting, weather, camouflage, stealth stats, and stealth/perception skills; it stores decaying last-known target positions and recognizes individuals after repeated encounters. Organisms still do not autonomously choose movement or survival targets. Directional scent/hearing, full thermal/magical sensing behavior, autonomous decisions, reproduction, and social/ecology systems remain open.
 
 ### Phase 5 — God mode
 - Select/inspect/spawn/remove/heal/injure/modify/possess individuals.
@@ -164,6 +166,7 @@ The following status describes branch fix/species-proficiency-validation. A chec
 - **Organism inspection and naming —** the inspector exposes identity, stats/defenses, genetics/ancestry, skills/proficiencies, resource pools, needs/personality, instincts/rules, lifecycle, and history. Sapient naming is enabled per roster species; feral individuals are unnamed until tamed.
 - **Persistence —** js/simulation/persistence.js validates and serializes world saves, preserves unknown extension fields, rejects future/invalid saves, and migrates schema v1→v2→v3.
 - **Navigation —** js/simulation/navigation.js provides deterministic A* route planning, capability-aware terrain/elevation/occupancy checks, diagonal corner protection, stat/size/fatigue-derived continuous movement, terrain-sensitive stamina use, route replanning, and typed movement command events.
+- **Perception —** js/simulation/perception.js provides deterministic visual detection, configurable sensory profiles, terrain/elevation/obstacle line-of-sight with partial opacity, field of view, lighting/weather visibility, camouflage/stealth stat and catalogue-skill scoring, decaying individual knowledge, and encounter-based recognition. Smell/hearing profiles are defined, but their propagation models remain staged follow-ons.
 - **Integration —** the standalone simulator loads the Bestiary data as its catalogue, uses the same world save, and includes the Species Manager and navigation scripts in the offline service-worker cache.
 
 ### Partially implemented / important limits
@@ -180,7 +183,7 @@ The following status describes branch fix/species-proficiency-validation. A chec
 
 ### Not implemented
 
-- Full ecology actions: visual/scent/hearing perception, autonomous survival-action selection, reproduction, and predation. Navigation and explicit movement orders now work, but organisms do not yet choose destinations or actions autonomously. Resource regrowth, tile harvesting, and explicit feeding/drinking/resting actions are not yet driven by autonomous behavior.
+- Full ecology actions: autonomous survival-action selection, full scent/hearing propagation, reproduction, and predation. Navigation and visual awareness now work, but organisms do not yet choose destinations or survival actions autonomously. Resource regrowth, tile harvesting, and explicit feeding/drinking/resting actions are not yet driven by autonomous behavior.
 - World combat, executable skill use, status effects, equipment actions, and full resource-pool consumption.
 - Authored and natural evolution execution, inheritance, mutation, selection, subspecies, and species divergence.
 - Complete god-mode command history, undo/redo, world event editing, snapshots, possession, and direct manual spawn tools.
@@ -215,7 +218,7 @@ The 50-question runtime design pass adopts hybrid/configurable behavior, but imp
 - Diagonal edges cost √2 times the corresponding orthogonal movement distance. Diagonal corner-cutting is prohibited when either adjoining orthogonal tile is impassable.
 - Traversal uses explicit species movement/terrain capabilities when available, with conservative inference from existing species tags/habitat only when those fields are absent. Elevation changes and tile/organism collisions are checked during pathfinding and movement.
 - Movement speed is derived from individual movement-relevant stats. Stamina cost includes distance and terrain/elevation modifiers. A changed obstacle or newly occupied tile triggers dynamic replanning.
-- Perception is separated from navigation. Initial visual perception uses line-of-sight and visibility modifiers; scent trails, directional hearing, persistent decaying knowledge, and recognition learned through encounters are incremental follow-ons.
+- Perception is separated from navigation. Species/individual profiles define field of view, range, low-light sensitivity, special senses, smell, hearing, and recognition thresholds. Vision combines field of view, terrain/elevation-aware partial line-of-sight, light/weather modifiers, target camouflage, stealth stats, and stealth/perception skills. Scent trails and directional sound propagation are separate follow-on modalities; knowledge decays and individual recognition accumulates through distinct-tick encounters.
 - A failed route or action should expose a stable reason code and useful diagnostic context rather than silently doing nothing.
 
 ### Intelligence and autonomy contracts
@@ -233,3 +236,17 @@ The 50-question runtime design pass adopts hybrid/configurable behavior, but imp
 - Adaptive level-of-detail is not implemented pre-emptively. Profile real workloads first; only add distant-organism simplification when measured performance demonstrates a need.
 - The first playable target remains a deliberately small editable world. Larger regional weather, full hydrology, elaborate plant life cycles, neural learning, and large-world optimization must not expand the initial slice beyond its exit criteria.
 
+
+
+## 11. Perception and sensory-awareness decisions
+
+The sensory design pass confirms configurable hybrid perception across species and individuals:
+
+- **Vision:** Field of view is configurable per species/individual. Detection combines range, facing direction, terrain-aware ray checks, elevation, opaque obstacles, and partial obstruction rather than treating every tile in range as visible.
+- **Lighting and weather:** Darkness, fog, rain, snow, smoke, ashfall, and sandstorms reduce visual range/clarity. Species and individual sensory profiles can counter those penalties through low-light sensitivity, special senses, and weather resistance.
+- **Camouflage and stealth:** Detection incorporates camouflage rating, terrain affinity, movement/posture signature, explicit stealth-related stats, stealth skill descriptions/tags/levels, and observer perception stats/skills. Detection returns reason codes and a factor breakdown for later AI diagnostics.
+- **Smell and hearing:** The profile contract already includes smell/hearing range and sensitivity. Actual scent-trail and sound propagation remain a separate implementation step and will account for wind, rain, terrain, distance, and obstruction.
+- **Special senses:** Profiles can declare night vision, thermal/infrared vision, magical sight, echolocation, and vibration sensing. Night vision and thermal/magical detection modifiers are part of the initial vision layer; modality-specific echolocation and vibration rules remain later work.
+- **Knowledge and recognition:** Sightings preserve last-known individual positions and confidence. Confidence decays over time, with intelligence improving retention. Familiarity accumulates only across distinct simulation ticks; recognition can reveal an individual's name after the configured encounter threshold.
+
+Sensory configuration is layered and non-destructive: template profile defaults, world-specific species roster overrides, then individual overrides. Existing schema-v3 saves remain compatible because sensory profiles and knowledge are additive optional fields. The engine runs visual awareness after movement on each unpaused tick; it does not yet make movement or survival decisions autonomously.

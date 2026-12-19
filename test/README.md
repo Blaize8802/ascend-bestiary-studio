@@ -109,3 +109,8 @@ Tests diet-compatible feeding and resource consumption, plant/animal diet restri
 ## simulation-navigation.test.js — deterministic navigation and movement
 
 Tests A* route stability and √2 diagonal costs, diagonal corner protection, capability-aware elevation and water traversal, occupied/obstacle collision, stat/size/fatigue speed derivation, replayable movement command records, continuous movement and stamina costs, dynamic replanning, runtime integration/replay determinism, and invalid movement orders. Run with node test/simulation-navigation.test.js; included in npm test.
+
+
+## simulation-perception.test.js — sensory detection and awareness
+
+Tests configurable species/world/individual sensory profile inheritance, field-of-view direction, terrain/obstacle/elevation line-of-sight, partial obstruction, darkness/night vision, weather resistance, camouflage and stealth skill/stat scoring, observer perception bonuses, decaying target knowledge, distinct-encounter identity recognition, and deterministic runtime perception. Run with node test/simulation-perception.test.js; included in npm test.

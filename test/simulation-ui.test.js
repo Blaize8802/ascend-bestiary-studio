@@ -19,6 +19,7 @@ const population = read("js/simulation/population.js");
 const ecology = read("js/simulation/ecology.js");
 const survival = read("js/simulation/survival.js");
 const navigation = read("js/simulation/navigation.js");
+const perception = read("js/simulation/perception.js");
 const serviceWorker = read("sw.js");
 const css = read("css/simulator.css");
 
@@ -34,7 +35,8 @@ test("main Bestiary page loads ecology before the shared simulation runtime", ()
 });
 test("first-run setup wizard loads the Species Manager after all dependencies", () => {
   const scripts = [
-    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/navigation.js", "js/simulation/survival.js", "js/simulation/population.js",
+    "js/data/creatures.js", "js/data/skills.js",
+    "js/simulation/core.js", "js/simulation/world.js", "js/simulation/ecology.js", "js/simulation/navigation.js", "js/simulation/perception.js", "js/simulation/survival.js", "js/simulation/population.js",
     "js/simulation/runtime.js", "js/simulation/persistence.js",
     "js/simulation/editor.js", "js/simulation/species-manager.js"
   ];
@@ -77,13 +79,17 @@ test("schema v3 migration and population preview APIs are wired", () => {
   assert(navigation.includes("findPath"));
   assert(navigation.includes("setMovementGoal"));
   assert(navigation.includes("advanceWorldMovement"));
+  assert(perception.includes("detectBySight"));
+  assert(perception.includes("traceLineOfSight"));
+  assert(perception.includes("advanceWorldPerception"));
 });
 test("new Species Manager assets are styled and cached offline", () => {
   assert(css.includes(".species-wizard-backdrop"));
-  assert(serviceWorker.includes("ascend-shell-v13"));
+  assert(serviceWorker.includes("ascend-shell-v14"));
   assert(serviceWorker.includes("./js/simulation/survival.js"));
   assert(serviceWorker.includes("./js/simulation/ecology.js"));
   assert(serviceWorker.includes("./js/simulation/navigation.js"));
+  assert(serviceWorker.includes("./js/simulation/perception.js"));
   assert(serviceWorker.includes("./js/simulation/species-manager.js"));
 });
 if (failures) process.exitCode = 1;

@@ -349,6 +349,8 @@
       const spent = stamina ? traveled * staminaRate * multiplier : 0;
       organism.position.x = Number((organism.position.x + dx * fraction).toFixed(6));
       organism.position.y = Number((organism.position.y + dy * fraction).toFixed(6));
+      const directionLength = Math.hypot(dx, dy) || 1;
+      organism.facing = { x: Number((dx / directionLength).toFixed(6)), y: Number((dy / directionLength).toFixed(6)) };
       organism.position.z = Number((finite(organism.position.z, finite(fromTile.elevation, 0)) +
         (finite(toTile.elevation, 0) - finite(organism.position.z, finite(fromTile.elevation, 0))) * fraction).toFixed(6));
       if (stamina) stamina.current = Number(clamp(finite(stamina.current, 0) - spent, 0, finite(stamina.max, 0)).toFixed(4));

@@ -26,6 +26,18 @@
   function clone(value) {
     return value == null ? value : JSON.parse(JSON.stringify(value));
   }
+
+  function mergeConfig(base, override) {
+    if (!override || typeof override !== "object" || Array.isArray(override)) return override === undefined ? clone(base) : clone(override);
+    const result = base && typeof base === "object" && !Array.isArray(base) ? clone(base) : {};
+    Object.keys(override).forEach(key => {
+      const value = override[key];
+      result[key] = value && typeof value === "object" && !Array.isArray(value)
+        ? mergeConfig(result[key], value) : clone(value);
+    });
+    return result;
+  }
+
   function finite(value, fallback = 0) {
     const n = Number(value);
     return Number.isFinite(n) ? n : fallback;
@@ -86,6 +98,10 @@
       terrain_access: clone(species.terrain_access || null),
       allowed_terrain: clone(species.allowed_terrain || null),
       allowed_biomes: clone(species.allowed_biomes || null),
+      sensory_profile: clone(species.sensory_profile || null),
+      camouflage_profile: clone(species.camouflage_profile || null),
+      stealth_footprint: finite(species.stealth_footprint, 0),
+      weather_affinity: clone(species.weather_affinity || null),
       sapience: species.sapience || species.sentience || null,
       personality_tendencies: clone(species.personality_tendencies || null)
     };
@@ -124,6 +140,8 @@
     const random = mulberry32(seed);
     const template = snapshotTemplate(species);
     const stats = makeStats(template, variation, random);
+    const sensoryProfile = mergeConfig(template.sensory_profile || {}, options.sensory_profile || {});
+    const camouflageProfile = mergeConfig(template.camouflage_profile || {}, options.camouflage_profile || {});
     const sequence = integer(options.sequence, 1, 1, 2147483647);
     const id = String(options.individual_id || (slug(species.species) + "-" + seed.toString(36) + "-" + sequence));
     const position = options.position || {};
@@ -156,6 +174,9 @@
       proficiency_grants: clone(template.proficiency_grants),
       needs: { hunger: 0, thirst: 0, fatigue: 0, social: 0 },
       position: { x: Math.max(0, finite(position.x, 0)), y: Math.max(0, finite(position.y, 0)), z: finite(position.z, 0) },
+      facing: { x: finite(options.facing && options.facing.x, 1), y: finite(options.facing && options.facing.y, 0) },
+      sensory_profile: sensoryProfile,
+      camouflage_profile: camouflageProfile,
       genetics: {
         seed,
         stat_variation: variation,
@@ -265,6 +286,8 @@
       tolerated_biomes: tolerated,
       stat_variation: Math.max(0, Math.min(DEFAULTS.maxStatVariation, finite(options.stat_variation, DEFAULTS.defaultStatVariation))),
       personality_variation: Math.max(0, Math.min(25, finite(options.personality_variation, 10))),
+      sensory_profile: clone(options.sensory_profile || {}),
+      camouflage_profile: clone(options.camouflage_profile || {}),
       sapience: valid(options.sapience, ["sapient", "feral"], inferSapience(species)),
       inherited_traits: clone(options.inherited_traits || { personality: species.personality_tendencies || {} }),
       auto_name_sapient: options.auto_name_sapient !== false,
@@ -289,7 +312,7 @@
       "initial_population_mode", "max_population", "spawn_policy", "placement_mode", "spawn_pattern",
       "spawn_group_size", "selected_spawn_tiles", "spawn_regions", "habitat_profile",
       "habitat_overrides", "preferred_biomes", "tolerated_biomes", "stat_variation",
-      "personality_variation", "sapience", "inherited_traits", "auto_name_sapient", "name_pool", "regional_max_population",
+      "personality_variation", "sensory_profile", "camouflage_profile", "sapience", "inherited_traits", "auto_name_sapient", "name_pool", "regional_max_population",
       "cap_enforcement"
     ];
     allowed.forEach(key => {
@@ -308,7 +331,7 @@
       else if (key === "spawn_group_size") entry[key] = integer(patch[key], entry[key], 1, 100);
       else if (key === "sapience") entry[key] = patch[key] === "sapient" ? "sapient" : "feral";
       else if (key === "name_pool") entry[key] = Array.isArray(patch[key]) ? patch[key].map(value => String(value).trim()).filter(Boolean) : [];
-      else if (key === "inherited_traits") entry[key] = clone(patch[key] || {});
+      else if (key === "inherited_traits" || key === "sensory_profile" || key === "camouflage_profile") entry[key] = clone(patch[key] || {});
       else if (["selected_spawn_tiles", "spawn_regions", "habitat_profile", "habitat_overrides", "preferred_biomes", "tolerated_biomes"].includes(key)) entry[key] = clone(patch[key]);
       else if (key === "initial_population_mode") entry[key] = ["fixed", "range", "target_variation"].includes(patch[key]) ? patch[key] : "fixed";
       else if (key === "spawn_pattern") entry[key] = ["scattered", "groups", "nests", "colonies", "settlements"].includes(patch[key]) ? patch[key] : "scattered";
@@ -404,6 +427,11 @@
     }
     if (organism.position.x > world.map.width || organism.position.y > world.map.height) {
       throw new RangeError("Organism position is outside the world bounds.");
+    }
+    const rosterEntry = world.species_roster.find(item => item && item.species_key === species.species);
+    if (rosterEntry) {
+      organism.sensory_profile = mergeConfig(mergeConfig(organism.template_snapshot.sensory_profile || {}, rosterEntry.sensory_profile || {}), options.sensory_profile || {});
+      organism.camouflage_profile = mergeConfig(mergeConfig(organism.template_snapshot.camouflage_profile || {}, rosterEntry.camouflage_profile || {}), options.camouflage_profile || {});
     }
     if (regionId) organism.region_id = regionId;
     world.organisms.push(organism);

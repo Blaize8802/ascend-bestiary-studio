@@ -72,3 +72,31 @@
 .sim-empty{padding:12px;color:var(--sim-muted);font-size:12px;line-height:1.5}
 @media(max-width:1050px){.species-manager-grid{grid-template-columns:1fr}.species-catalog-list{max-height:350px}}
 @media(max-width:720px){.species-manager-heading{align-items:flex-start;flex-direction:column}.species-config-grid,.species-individual-layout{grid-template-columns:1fr}.species-roster-card{grid-template-columns:1fr}.species-roster-actions{justify-content:flex-start}.species-roster-stats{flex-direction:row;flex-wrap:wrap}.species-manager-view{max-height:none;padding:10px}}
+
+
+/* New-world wizard: shown on first launch or explicitly from the Species Manager. */
+.species-wizard-backdrop{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(3,7,13,.86);backdrop-filter:blur(4px)}
+.species-wizard-backdrop[hidden]{display:none}
+.species-wizard{width:min(820px,100%);max-height:min(92vh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #53627b;border-radius:12px;background:#111c2c;box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.species-wizard>header,.species-wizard>footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 17px;background:#172338}
+.species-wizard>header{border-bottom:1px solid var(--sim-line)}
+.species-wizard>header h2{margin:0 0 4px;color:#f4d49a;font-family:Cinzel,serif;font-size:20px}
+.species-wizard>header p,.species-wizard-selection p{margin:0;color:var(--sim-muted);font-size:11px;line-height:1.45}
+.species-wizard button{border:1px solid var(--sim-line);border-radius:6px;padding:8px 11px;background:#1b2940;color:var(--sim-text);font:inherit;font-size:12px;cursor:pointer}
+.species-wizard button.sim-primary{background:#73501d;border-color:#a87a35;color:#fff1d7}
+.species-wizard-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;padding:12px 17px;border-bottom:1px solid var(--sim-line)}
+.species-wizard-fields>label:first-child,.species-wizard-fields>label:nth-child(3),.species-wizard-fields>label:nth-child(4){grid-column:1/-1}
+.species-wizard-fields label{display:block;margin:5px 0;color:var(--sim-muted);font-size:11px}
+.species-wizard-fields input,.species-wizard-fields select,.species-wizard-selection>input{display:block;width:100%;margin-top:5px;padding:8px;border:1px solid var(--sim-line);border-radius:6px;background:#0b1220;color:var(--sim-text);font:inherit;font-size:12px}
+.species-wizard-selection{display:flex;min-height:0;flex:1;flex-direction:column;padding:12px 17px}
+.species-wizard-selection h3{margin:0 0 4px;color:#e7c58e;font-size:13px;text-transform:uppercase}
+.species-wizard-selection>input{margin:10px 0}
+.species-wizard-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-height:80px;overflow:auto}
+.species-wizard-item{display:flex;align-items:center;gap:8px;margin:0!important;padding:8px;border:1px solid rgba(43,56,80,.65);border-radius:6px;background:#0d1726;cursor:pointer}
+.species-wizard-item input{width:15px;height:15px;accent-color:#d6a04d}
+.species-wizard-item span{display:flex;min-width:0;flex-direction:column;gap:3px}
+.species-wizard-item strong{font-size:11px;color:var(--sim-text)}
+.species-wizard-item small{font-size:10px;color:var(--sim-muted)}
+.species-wizard>footer{border-top:1px solid var(--sim-line);font-size:11px;color:var(--sim-muted)}
+.species-wizard>footer>div{display:flex;gap:7px}
+@media(max-width:600px){.species-wizard-fields,.species-wizard-list{grid-template-columns:1fr}.species-wizard>footer{align-items:flex-start;flex-direction:column}.species-wizard>footer>div{width:100%}.species-wizard>footer>div button{flex:1}}

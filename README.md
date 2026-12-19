@@ -49,13 +49,16 @@ npx serve .
 ## Project layout
 
 ```
-index.html                  Bestiary Studio app shell\nsimulator.html               standalone 2.5D World Simulator
+index.html                  Bestiary Studio app shell
+simulator.html               standalone 2.5D World Simulator
 css/tailwind.css            prebuilt Tailwind (generated; do not edit)
 css/tailwind.src.css        Tailwind entry
 css/fonts.css               self-hosted Cinzel + Inter @font-face
-css/styles.css              Bestiary custom styles\ncss/simulator.css            World Simulator layout and map editor styles
+css/styles.css              Bestiary custom styles
+css/simulator.css            World Simulator layout and map editor styles
 fonts/                      woff2 files (Cinzel 600-800, Inter 400-700)
-js/app.js                   Bestiary application logic (IIFE)\njs/simulation/               world core, terrain, population, runtime, persistence, and editor
+js/app.js                   Bestiary application logic (IIFE)
+js/simulation/               world core, terrain, population, runtime, persistence, and editor
 js/data/                    GENERATED from data/*.json (one file per entity) — do not edit
 js/prompts.js               the LLM prompt pack (constant)
 data/creatures.json         source of truth: 68 species
